@@ -1,0 +1,146 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { buildReview } from '../../src/design-review/build'
+import { newPrd } from '../../src/prd/new'
+import { measure } from '../../src/quality/measure'
+import { writeReport } from '../../src/quality/report'
+import { resolvePlaywright } from '../../src/walkthrough/playwright'
+import { makeRepo as reviewRepo, sample, writeSample } from '../design-review/helpers'
+import { fill, makeRepo } from '../prd/helpers'
+import { fakeRun, pyRepo } from '../quality/helpers'
+
+// The real browser: the Markdown view reads the live page, its CSS and what its scripts drew.
+const found = resolvePlaywright(process.cwd())
+const reason = found ? '' : ' (SKIPPED: cannot resolve `playwright`)'
+
+interface Download {
+  suggestedFilename(): string
+  path(): Promise<string | null>
+}
+interface Page {
+  goto(url: string): Promise<unknown>
+  click(selector: string): Promise<void>
+  waitForSelector(selector: string, options?: object): Promise<unknown>
+  waitForEvent(event: 'download'): Promise<Download>
+  isVisible(selector: string): Promise<boolean>
+  getAttribute(selector: string, name: string): Promise<string | null>
+  textContent(selector: string): Promise<string | null>
+  close(): Promise<void>
+}
+interface Browser {
+  newPage(options?: object): Promise<Page>
+  close(): Promise<void>
+}
+
+describe(`the Markdown view of a page in a browser${reason}`, () => {
+  let browser: Browser | undefined
+  let prdUrl: string
+  let reviewUrl: string
+  let qualityUrl: string
+
+  beforeAll(async () => {
+    if (!found) return
+    const root = makeRepo()
+    const path = newPrd(root, {
+      slug: 'shelf',
+      title: 'Hold shelf',
+      owner: 'Joe',
+      date: '2026-10-23',
+    })
+    writeFileSync(path, fill(path, root))
+    prdUrl = pathToFileURL(path).href
+    const rroot = reviewRepo()
+    const dir = writeSample(
+      rroot,
+      sample({ context: 'Readers pick up held books from the shelf.' }),
+    )
+    buildReview(rroot, dir)
+    reviewUrl = pathToFileURL(`${dir}/index.html`).href
+    const qroot = pyRepo()
+    const m = measure(qroot, { base: 'main', run: fakeRun(qroot) })
+    qualityUrl = pathToFileURL(writeReport(qroot, m, undefined, { owner: 'Dev' }).path).href
+    const mod = (await import(pathToFileURL(found).href)) as {
+      chromium?: { launch(): Promise<Browser> }
+      default?: { chromium: { launch(): Promise<Browser> } }
+    }
+    browser = await (mod.chromium ?? mod.default!.chromium).launch()
+  }, 60_000)
+  afterAll(() => browser?.close(), 60_000)
+
+  /** Opens the page, waits for its diagrams, opens the Markdown view and returns its text. */
+  async function open(url: string, ready: string): Promise<{ page: Page; text: string }> {
+    const page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
+    await page.goto(url)
+    await page.waitForSelector(ready)
+    expect(await page.isVisible('#skillsaw-markdown')).toBe(false)
+    expect(await page.getAttribute('.md-toggle', 'aria-expanded')).toBe('false')
+    await page.click('.md-toggle')
+    expect(await page.isVisible('#skillsaw-markdown')).toBe(true)
+    expect(await page.getAttribute('.md-toggle', 'aria-expanded')).toBe('true')
+    return { page, text: (await page.textContent('#skillsaw-markdown code')) ?? '' }
+  }
+
+  it.skipIf(!found)(
+    'gives a PRD as Markdown: the text, the CSS labels, and the Mermaid source of each diagram',
+    async () => {
+      const { page, text } = await open(prdUrl, '#fig-flow svg')
+      expect(text.startsWith('# Hold shelf\n\nProduct requirements\n')).toBe(true)
+      expect(text).toContain('- **Status:** Draft')
+      expect(text).toContain('## [To-be] Proposed state')
+      expect(text).toContain('**Diagram: filled**\n\n*Current:*\n\n```mermaid\nflowchart LR\n')
+      expect(text).toContain('*Proposed:*\n\n```mermaid\nerDiagram\n')
+      expect(text).toContain('Elements of the diagram:')
+      // The work items chart: prd.js makes its Mermaid source from the cards.
+      expect(text).toContain('\ngantt\n  dateFormat YYYY-MM-DD\n')
+      expect(text).toContain('- **Estimate:** 3 pts')
+      expect(text).toMatch(/\| filled \[Chosen\] \| filled \|/)
+      expect(text).toContain('### FR-1 filled')
+      // Not the controls, the contents rail, the drawn SVG or the view itself.
+      for (const not of ['☾ Dark', 'Contents', '<svg', 'Download .md', '⏮'])
+        expect(text).not.toContain(not)
+
+      // The download is the same text, in a file named after the folder of the page.
+      const wait = page.waitForEvent('download')
+      await page.click('[data-act="save"]')
+      const file = await wait
+      expect(file.suggestedFilename()).toBe('2026-10-23-shelf.md')
+      expect(readFileSync((await file.path())!, 'utf8')).toBe(text)
+
+      await page.click('.md-toggle')
+      expect(await page.isVisible('#skillsaw-markdown')).toBe(false)
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'gives each step of a design review, though the screen shows one view',
+    async () => {
+      const { page, text } = await open(reviewUrl, '#who-role')
+      expect(text.startsWith('# Hold shelf\n\nDesign review\n')).toBe(true)
+      expect(text).toContain('## Context\n\nReaders pick up held books from the shelf.')
+      expect(text).toContain('### The shelf list')
+      expect(text).toContain('### Anything else')
+      expect(text).toContain('**Choices:**\n\n- Use proposed\n- Keep current\n- Needs change')
+      expect(text).toContain('## Interview record')
+      expect(text).not.toContain('Who sees the answers')
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'gives the coupling graph of a quality report as a Mermaid flowchart',
+    async () => {
+      const { page, text } = await open(qualityUrl, '#q-graph svg')
+      expect(text).toContain('## Coupling of the changed modules')
+      expect(text).toMatch(/```mermaid\nflowchart LR\n {2}m1\["[^"]+"\]/)
+      expect(text).toContain(
+        '| Module | Changed | Ce: imports out | Ca: imports in | Instability |',
+      )
+      expect(text).not.toContain('[Graphic: Coupling graph')
+      // The score meter and the trend chart are drawn: their labels give the numbers.
+      expect(text).toMatch(/\[Graphic: Health \d+ of 100\]/)
+      await page.close()
+    },
+  )
+})

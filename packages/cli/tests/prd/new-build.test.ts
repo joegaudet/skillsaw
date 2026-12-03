@@ -194,8 +194,8 @@ describe('prd build', () => {
     expect(once).toContain('class Diagram')
     expect(once).toContain('--accent:')
     const block = SCRIPT_BLOCK.exec(once)![0]
-    // The Mermaid file, the page data, base.js and prd.js: no script closes before its end.
-    expect(block.match(/<\/script/gi)).toHaveLength(4)
+    // The Mermaid file, the page data, base.js, markdown.js and prd.js: no script closes before its end.
+    expect(block.match(/<\/script/gi)).toHaveLength(5)
     expect(await command.run(['build', PAGE], out)).toBe(0)
     expect(readFileSync(path, 'utf8')).toBe(once)
     expect(out.lines).toEqual([`built ${PAGE}`, `built ${PAGE}`])

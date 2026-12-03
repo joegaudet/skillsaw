@@ -10,17 +10,39 @@ const pkg = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const SOURCE = join(pkg, 'src', 'design-review', 'core.ts')
 export const TARGET = join(pkg, 'assets', 'design-review', 'core.js')
 
-/** The browser script for the TypeScript source: one global, `ReviewCore`, with each export. */
-export function coreJs(source) {
-  const js = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext },
+/**
+ * The browser script for a TypeScript module with no import: one global with each export.
+ * `from` is the source and `by` is the script that writes the copy, for the first line.
+ * `compact` makes a smaller copy, with no comments, no indents and no blank lines, for a script
+ * that goes into each page.
+ */
+export function browserCopy(source, global, from, by, { compact = false } = {}) {
+  const out = ts.transpileModule(source, {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2020,
+      module: ts.ModuleKind.ESNext,
+      removeComments: compact,
+    },
   }).outputText
+  // A template literal over two lines would change, but the sources of a compact copy have none.
+  const js = compact
+    ? out
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .join('\n')
+    : out
   const names = [...js.matchAll(/^export (?:function|const) (\w+)/gm)].map(m => m[1])
   const body = js.replace(/^export (?=function|const)/gm, '').replace(/^export \{\};?\n?/m, '')
   return (
-    `// Generated from src/design-review/core.ts by scripts/review-core.mjs. Do not edit.\n` +
-    `window.ReviewCore = (() => {\n${body.trim()}\nreturn { ${names.join(', ')} };\n})();\n`
+    `// Generated from ${from} by ${by}. Do not edit.\n` +
+    `window.${global} = (() => {\n${body.trim()}\nreturn { ${names.join(', ')} };\n})();\n`
   )
+}
+
+/** The browser script for the TypeScript source: one global, `ReviewCore`, with each export. */
+export function coreJs(source) {
+  return browserCopy(source, 'ReviewCore', 'src/design-review/core.ts', 'scripts/review-core.mjs')
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

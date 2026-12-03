@@ -41,7 +41,13 @@ export function buildPageText(text: string, root: string): string {
 
 /** Builds the text of one mock-up page in `ui/`. */
 export function buildUiText(text: string, root: string): string {
-  return buildText(text, { root, css: [asset('ui.css')], js: [asset('ui.js')] })
+  // A mock-up is a screen, not a document: it has no Markdown view.
+  return buildText(text, {
+    root,
+    css: [asset('ui.css')],
+    js: [asset('ui.js')],
+    markdown: false,
+  })
 }
 
 /** The `index.html` of a one-pager, from its path or the path of its folder. */

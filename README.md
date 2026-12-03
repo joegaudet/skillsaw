@@ -54,6 +54,10 @@ folder. The CLI writes the index again each time it builds a page.
   they are in `skillsaw/<kind>` at the repo root. `docs set` writes the folders.
 - **Small pages.** A PRD or ADR page loads Mermaid from the `_assets/` folder of its kind.
   `build --inline` also writes one portable file with all in it.
+- **Markdown for an LLM.** Each page has a **Markdown** button next to the light / dark toggle.
+  It opens the text of the page as Markdown, with a Copy and a Download button. Each diagram is
+  its Mermaid source, with the explanation of each element. The view is closed until you open
+  it, and the file has no copy of the text: the page makes the Markdown when you open the view.
 - **Links.** An ADR can link one PRD and one of its decision cards: `adr new --prd <dir>
 --decision DEC-n`. An ADR or a one-pager can link an epic or a project of the issue
   tracker: `--epic <url>` or `--project <url>`.

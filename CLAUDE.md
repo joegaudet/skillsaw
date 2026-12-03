@@ -75,6 +75,17 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   and one indented line for each problem, with exit code 1.
 - Each `new` and `build` also runs `updateIndex(root, kind)`, so the index is always current.
   `index all` writes the index only of a kind that has a page or an index.
+- Each page has a Markdown view for an LLM: a button in the brand bar opens a closed panel with
+  the page as Markdown, Copy and Download. `buildText` adds `assets/runtime/markdown.js`, the
+  browser copy of `src/markdown/core.ts` (pure, no import) that `scripts/markdown-core.mjs`
+  writes in `pnpm build`; a test fails when the copy is old. base.js makes a plain tree of
+  `main.sheet` from the live page, with the text of `::before` and `::after`, the CSS display
+  and the side margins, so the text has what the scripts drew. A diagram is its Mermaid source
+  and its `uml-details`. An element with `data-md="skip"` or `hidden` (except a tab panel) is
+  not in the text. A kind whose view is not the whole page gives its own Markdown with
+  `SKILLSAW.markdownFor(selector, fn)`: the design review (`#app`, from `reviewMarkdown` in
+  `src/design-review/core.ts`) and the coupling graph of the quality report. A mock-up page
+  (`buildUiText`) has no Markdown view (`markdown: false`).
 - The header of each page has an `h1`, a `p.lead`, `dd[data-meta="status"][data-status]` with a
   `span.tag`, and `dd[data-meta="owner"]`. A `section#changelog` has rows of date, author and
   change. `pageRow` in `src/core/index-page.ts` reads these for the index.

@@ -28,6 +28,15 @@
   };
   const app = document.getElementById('app');
   const rail = document.getElementById('rail');
+  // The Markdown view of the page (base.js): the screen shows one step, so the text of #app comes
+  // from the data, with the results that the page can show (allRecords: the closed rounds only).
+  if (window.SKILLSAW && window.SKILLSAW.markdownFor) {
+    window.SKILLSAW.markdownFor('#app', () => {
+      const records = allRecords();
+      const names = new Map(records.map((r) => [r.reviewer, displayName(r)]));
+      return C.reviewMarkdown(R, records, (id) => names.get(id) || C.shownName(id));
+    });
+  }
 
   const S = {
     status: R.status, me: null, answers: {}, otherRounds: {}, at: -1, variant: {},

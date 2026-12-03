@@ -306,5 +306,112 @@ function noteText(review, steps) {
 function estimateMinutes(steps) {
     return steps.reduce((sum, s) => sum + (s.type === 'compare' ? 2 : 1), 0);
 }
-return { ROLES, TEXT_LIMIT, DEFAULT_VERDICTS, setName, choicesFor, valueProblem, answerProblem, timeOk, cleanRecord, linkOk, reviewerSlug, shownName, stepSince, currentRound, activeIds, effectiveAnswers, isSplit, summarize, latest, progressOf, noteText, estimateMinutes };
+// ---------- Markdown ----------
+// The page shows one step at a time, so the Markdown view of the page (base.js) gets the steps
+// from this function, from the review data, and not from the view on the screen.
+/** A fenced code block, with a fence longer than each run of backticks in the code. */
+function mdFence(lang, code) {
+    const longest = Math.max(0, ...[...code.matchAll(/`+/g)].map(m => m[0].length));
+    const fence = '`'.repeat(Math.max(3, longest + 1));
+    return `${fence}${lang}\n${code.trim()}\n${fence}`;
+}
+/** A link target: in angle brackets when it has a space or a bracket. */
+const mdTarget = (href) => (/[\s()<>]/.test(href) ? `<${href}>` : href);
+/** What a variant shows, as Markdown. */
+function stageMarkdown(stage) {
+    if (!stage)
+        return '';
+    const src = stage.src ?? '';
+    switch (stage.kind) {
+        case 'mermaid':
+            return mdFence('mermaid', stage.text ?? '');
+        case 'code':
+            return mdFence('', stage.text ?? '');
+        case 'text':
+            return (stage.text ?? '').trim();
+        case 'image':
+            return `![${(stage.alt ?? '').replace(/[[\]]/g, '\\$&')}](${mdTarget(src)})`;
+        case 'mockup':
+            return `[Mock-up: ${src}](${mdTarget(src)})`;
+        case 'url':
+            return `[Page: ${src}](${mdTarget(src)})`;
+    }
+    return '';
+}
+function evidenceMarkdown(e) {
+    const ref = `\`${e.ref.replace(/`/g, "'")}\``;
+    if (e.href)
+        return `- [${ref}](${mdTarget(e.href)})`;
+    return e.path ? `- ${ref} (${e.path})` : `- ${ref}`;
+}
+/** The label of an answer value: the label of its choice, or the order of a rank. */
+function valueLabel(review, step, value) {
+    if (Array.isArray(value))
+        return value.join(' > ');
+    return choicesFor(review, step).find(c => c.id === String(value))?.label ?? String(value);
+}
+/** The results of one step: the count of each choice, the notes and the text answers. */
+function resultMarkdown(review, step, sum, nameOf) {
+    if (!sum.total)
+        return [];
+    const keys = step.type === 'rank'
+        ? (step.choices ?? []).map(c => ({ id: c, label: `${c} first` }))
+        : choicesFor(review, step);
+    const head = `**Results:** ${sum.total} ${sum.total === 1 ? 'answer' : 'answers'}${sum.split ? ', split' : ''}`;
+    const counts = keys.map(c => `- ${c.label}: ${sum.counts[c.id] ?? 0}`);
+    const notes = Object.entries(sum.notes).flatMap(([role, list]) => list.map(n => `- Note (${role}, ${nameOf(n.reviewer)}, ${valueLabel(review, step, n.value)}): ${n.note}`));
+    const texts = step.type === 'text'
+        ? sum.answers.map(a => `- ${a.role}, ${nameOf(a.reviewer)}: ${String(a.value)}`)
+        : [];
+    return [head, [...counts, ...notes, ...texts].join('\n')].filter(Boolean);
+}
+function stepMarkdown(review, step, sum, nameOf) {
+    const out = [`### ${step.title}`, `*Step \`${step.id}\`, ${step.type}.* ${step.prompt}`];
+    if (step.reason)
+        out.push(`**Reason:** ${step.reason}`);
+    for (const v of step.variants) {
+        out.push(`#### ${v.key}: ${v.label}`);
+        const stage = stageMarkdown(v.stage);
+        if (stage)
+            out.push(stage);
+    }
+    if (step.type === 'scale' && step.scale)
+        out.push(`**Scale:** 1 is ${step.scale.low}, 5 is ${step.scale.high}.`);
+    else {
+        const choices = step.type === 'rank' ? (step.choices ?? []) : choicesFor(review, step).map(c => c.label);
+        if (choices.length)
+            out.push(`**Choices:**\n\n${choices.map(c => `- ${c}`).join('\n')}`);
+    }
+    if (step.evidence?.length)
+        out.push(`**Evidence:**\n\n${step.evidence.map(evidenceMarkdown).join('\n')}`);
+    if (step.source) {
+        const from = Object.entries(step.source).map(([k, v]) => `${k} ${v}`);
+        if (from.length)
+            out.push(`**Source:** ${from.join(', ')}`);
+    }
+    if (sum)
+        out.push(...resultMarkdown(review, step, sum, nameOf));
+    return out;
+}
+/**
+ * The steps of the review as Markdown, with their stages (a Mermaid stage as its source), and the
+ * results when there are records. Give only the records that the page shows: those of the closed
+ * rounds. `nameOf` gives the name to show for a reviewer id.
+ */
+function reviewMarkdown(review, records = [], nameOf = shownName) {
+    const sums = records.length ? summarize(review, records) : [];
+    const out = [];
+    if (review.context)
+        out.push('## Context', review.context.trim());
+    let section = '';
+    review.steps.forEach((step, i) => {
+        if (step.section && step.section !== section) {
+            section = step.section;
+            out.push(`## ${section}`);
+        }
+        out.push(...stepMarkdown(review, step, sums[i], nameOf));
+    });
+    return out.join('\n\n');
+}
+return { ROLES, TEXT_LIMIT, DEFAULT_VERDICTS, setName, choicesFor, valueProblem, answerProblem, timeOk, cleanRecord, linkOk, reviewerSlug, shownName, stepSince, currentRound, activeIds, effectiveAnswers, isSplit, summarize, latest, progressOf, noteText, estimateMinutes, reviewMarkdown };
 })();
