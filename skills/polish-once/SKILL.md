@@ -1,6 +1,6 @@
 ---
 name: polish-once
-description: Run one polish round on the current diff (simplify, code quality, code review, security review), fix each actionable finding, and optionally post one comment on the pull request or write it to a file. Use for one quick pass before or after a pull request; use polish-loop to repeat until the diff is stable.
+description: Run one polish round on the current diff (simplify, code quality, code review, security review), fix each actionable finding, and optionally post one review on the pull request, with each finding inline and a reply with its remediation, or write it to a file. Use for one quick pass before or after a pull request; use polish-loop to repeat until the diff is stable.
 argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]"
 ---
 
@@ -11,7 +11,7 @@ argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]
 One round has four passes in a fixed order. Fix the findings of each pass before the next
 pass. In `reference/`,
 `interview.md` has the questions, `passes.md` the method of each pass, the severities and the
-levels, and `round-comment.md` the round record and the comment.
+levels, and `round-comment.md` the round record and the review.
 
 ## Safety rules
 
@@ -44,9 +44,9 @@ Find the case before the interview, and tell the user.
 
 - **(a)** `gh --version` works, `git remote get-url origin` is a GitHub host, and
   `gh pr view` finds a pull request. `comments=yes` makes one commit, pushes it and posts the
-  comment.
-- **(b)** Any test of (a) fails. `comments=yes` makes one commit, and writes the comment to
-  `.skillsaw/polish/<branch-slug>/round-<n>.md` and prints it. Push only to a GitHub host.
+  review.
+- **(b)** Any test of (a) fails. `comments=yes` makes one commit, and writes the review to
+  `.skillsaw/polish/<branch-slug>/round-<n>.json` and `round-<n>.md`. Push only to a GitHub host.
 
 `<branch-slug>` is the branch name, with `-` for each character that is not a letter, a digit,
 `.`, `_` or `-`. `<n>` is the round number, or with no loop the first free number.
@@ -140,17 +140,19 @@ code:
    `.skillsaw/quality-history.json`.
 3. Record the score after the round: the number after the arrow in the health line, or the
    only number. Put each `Warning:` line in the round record.
+4. Do the publish procedure of `skillsaw-interviews.md` (section 9). The `report` of the round
+   record is the claude.ai link of the report, else its path.
 
 A round saves exactly one report. At other times, use `quality measure --json` or
 `quality report --no-save`.
 
 ### 8. Round record
 
-Write the record as `reference/round-comment.md` says: for each finding its pass, severity,
-`path:line`, the finding, the remediation and its state, in your own words. Do not paste tool
-output.
+Write the JSON record as `reference/round-comment.md` says: for each finding its pass,
+severity, file, line, the finding, the remediation and its state, in your own words. Do not
+paste tool output.
 
-### 9. Commit and comment (only with `comments=yes`)
+### 9. Commit and review (only with `comments=yes`)
 
 If the round changed files:
 
@@ -159,11 +161,11 @@ If the round changed files:
    only if git tracks the quality folder.
 2. If the remote is a GitHub host, run `git push`; if it fails, stop and tell the user. Else
    tell the user that the commit is local.
-3. Put the short SHA into the round record.
+3. Put the short SHA into `commit`.
 
-Then give the comment, also for a round that found nothing. Case (a): run
-`gh pr comment <number> --body-file <file>`. Case (b): write `round-<n>.md`, print it, and
-give the user the path.
+Then put `git rev-parse HEAD` into `head`. Give the review, also for a round that found
+nothing, as "Post it" in `reference/round-comment.md` says. Case (a): `polish review --post`. Case (b):
+`polish review --out`, then `round-<n>.md`; give the user the paths.
 
 ## Result
 
@@ -172,6 +174,6 @@ give the user the path.
   `.skillsaw/polish/`.
 - The score before and after, and the report path.
 - The findings not fixed, with reasons, and the accepted findings.
-- In case (b): the comment path, and if the commit is pushed. With `comments=no`: a note
-  that nothing is committed.
+- Case (a): the review URL. Case (b): the paths of the review, and if the commit is pushed.
+- With `comments=no`: a note that nothing is committed.
 - Each assumption that you made with no question.

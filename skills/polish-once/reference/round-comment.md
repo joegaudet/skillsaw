@@ -1,73 +1,127 @@
-# The round record and the pull request comment
+# The round record and the pull request review
 
-The round record is the result of one round. With `comments=yes`, the same text is the comment
-on the pull request. Together, the comments of all rounds are the review record of the pull
-request. In case (b) of `polish-once` (no `gh`, no GitHub host or no pull request), the same
-text goes to `.skillsaw/polish/<branch-slug>/round-<n>.md`.
+The round record is the result of one round: a JSON file that you write.
+`npx @skillsaw/cli polish review` makes one GitHub review from it:
+
+- The body: the round table, the gates and the line about the AI agent.
+- One inline comment (the call) for each finding on a line of the diff: the pass, the
+  severity, the metric ID and the finding.
+- One reply (the response) to each inline comment: the remediation and the state.
+
+The CLI resolves the thread of each fixed or accepted finding. A thread that is not fixed
+stays open. The reviews of all rounds are the review record of the pull request.
 
 ## Rules for the text
 
 - Write in ASD-STE100 Simplified Technical English.
 - Write each finding and each remediation in your own words. Do not paste the output of a
   tool, a command or a log. Do not paste text from a file or from another person.
-- Point to the source: a `path:line` for each finding, and the short commit SHA of the fix.
-- One finding is one row, with one exception: put the broken limits of one function in one
-  row. Name each metric ID and its value in the finding, for example "`parse` breaks CQ-CC
-  (19), CQ-FLOC (71) and CQ-NEST (6)".
-- The table has 20 rows or fewer. Sort the rows by severity: Critical, then Important, then
-  Nit. In a severity, put the rows that the round fixed first. When the round has more
-  findings, add one line below the table with the count of the rest for each severity and
-  the path of the report page of the round, which has each finding.
-- A remediation says what you changed, not what you will do.
+- Give `file` for each finding. Give `line` when the finding is on one line, so that it is an
+  inline comment. The line is a line of the pull request head after the push of the round.
+- One finding is one entry, with one exception: put the broken limits of one function in one
+  entry. Name each metric ID and its value, for example "`parse` breaks CQ-CC (19), CQ-FLOC
+  (71) and CQ-NEST (6)".
+- A remediation says what you changed, not what you will do. With no change: "None."
 - Give counts for the gates (passed, failed). Do not paste the gate output.
-- Say that an AI agent wrote the comment.
 
-## Template
+## The record
+
+Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
+
+| Field      | Contents                                                                                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `round`    | The round number.                                                                                                                                                    |
+| `rounds`   | Optional. The round limit when a loop runs.                                                                                                                          |
+| `level`    | `low`, `medium` or `high`.                                                                                                                                           |
+| `commit`   | The short SHA of the commit of the round, or `null` when the round changed nothing or did not commit.                                                                |
+| `head`     | The full SHA of the pull request head after the push (`git rev-parse HEAD`).                                                                                         |
+| `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 7. A round compares two heads; do not use `score.before` of the JSON. |
+| `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
+| `report`   | Optional. The claude.ai link of the quality report of the round (`published` in `tree.json`), else its path.                                                         |
+| `notes`    | Optional. Lines in your own words, for example the stop line of `polish-loop`.                                                                                       |
+| `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
+
+| Finding field | Contents                                                                 |
+| ------------- | ------------------------------------------------------------------------ |
+| `pass`        | `Simplify`, `Code quality`, `Code review` or `Security review`.          |
+| `severity`    | `Critical`, `Important` or `Nit`.                                        |
+| `id`          | Optional. The metric ID, for example `CQ-CC`.                            |
+| `state`       | `fixed`, `accepted` (in `accepted.json`) or `not-fixed`.                 |
+| `reason`      | Necessary for `accepted` and `not-fixed`, for example "below the level". |
+| `sha`         | Optional. The SHA of the fix. Absent: `commit`.                          |
+
+Do not add a finding that an earlier round accepted. Give their count in `notes`.
+
+```json
+{
+  "round": 2,
+  "rounds": 5,
+  "level": "medium",
+  "commit": "3f9c2ab",
+  "head": "3f9c2ab0e1d2c3b4a5968778695a4b3c2d1e0f9a",
+  "score": { "before": 71, "after": 74 },
+  "gates": [{ "command": "pnpm test", "result": "212 passed, 0 failed" }],
+  "report": "https://claude.ai/artifact/…",
+  "findings": [
+    {
+      "pass": "Code review",
+      "severity": "Important",
+      "file": "src/jobs/retry.ts",
+      "line": 42,
+      "finding": "The retry count does not go back to zero after a success.",
+      "remediation": "`finish()` now sets the count to zero. A new test shows the defect.",
+      "state": "fixed"
+    }
+  ]
+}
+```
+
+## Post it
+
+The CLI checks the record. A bad record exits with code 2 and one message: correct the file.
+
+- **Case (a):** run
+  `npx @skillsaw/cli polish review --record <file> --pr <number> --post`. It prints the review
+  URL. If GitHub refuses an inline comment, the CLI puts that finding in the body only.
+- **Case (b):** run
+  `npx @skillsaw/cli polish review --record <file> --base <base> --out .skillsaw/polish/<branch-slug>/round-<n>.json`
+  (with a pull request, `--pr <number>` in place of `--base`). Write `review.body` of that file
+  to `round-<n>.md`, and print it.
+
+## The body
+
+The CLI writes it. Each location links to its line at `head`, and each SHA to its commit.
 
 ```markdown
 ### Polish round 2 of 5 (level: medium)
 
 Commit: `3f9c2ab`. Quality score: 71 before, 74 after (up).
 
+Simplify: no finding. Code quality: 1 finding. Code review: 1 finding. Security review: no finding.
+
 | # | Pass | Severity | Location | Finding | Remediation | State |
 |---|------|----------|----------|---------|-------------|-------|
 | 1 | Code review | Important | `src/jobs/retry.ts:42` | The retry count does not go back to zero after a success. | `finish()` now sets the count to zero. A new test shows the defect. | Fixed in `3f9c2ab` |
-| 2 | Security review | Critical | `src/api/upload.ts:17` | The file name from the request is part of the storage path. | The handler now makes the name from the upload id. | Fixed in `3f9c2ab` |
-| 3 | Simplify | Nit | `src/jobs/queue.ts:88` | `nextJob` has the same logic as `peek`. | None. | Not fixed: below the level |
+| 2 | Code quality | Nit | `src/jobs/queue.ts:88` | `nextJob` has the same logic as `peek`. | None. | Not fixed: below the level |
 
-14 more findings are not in the table: 2 Important and 12 Nit. Each one is in the report
-`docs/quality/2026-12-02-feat-retry-02/index.html`.
+2 findings are inline comments on their lines. 0 are only in this table.
 
-Gates: `pnpm test` 212 passed, 0 failed. `pnpm typecheck` passed.
+The quality report: https://claude.ai/artifact/…
 
-An AI agent wrote this comment with the skillsaw `polish-once` skill.
+Gates: `pnpm test` 212 passed, 0 failed.
+
+An AI agent wrote this review with the skillsaw `polish-once` skill.
 ```
 
-Leave the line about more findings out when the table has each finding.
+- The table has 20 rows or fewer, sorted by severity, with the fixed rows first in each
+  severity. One line below the table counts the other findings for each severity.
+- With no findings, the body says "The four passes found nothing".
+- The state is "Fixed in `<sha>`", "Fixed, not committed", "Accepted: <reason>" or
+  "Not fixed: <reason>".
 
-## Fields
+## The last review of a loop
 
-| Field | Contents |
-|-------|----------|
-| Heading | The round number, the round limit when a loop runs, and the level. For one round: "Polish round (level: medium)". |
-| Commit | The short SHA of the commit of the round. With no commit: "No commit: the round changed nothing" or "Not committed". |
-| Quality score | The health of the change now (`score.after`), before and after the round, and the direction between the two (up, same, down). The number before is from the measurement of step 4. The number after is from the report of step 7. A round compares two heads, so it uses `score.after` two times. It does not use `score.before` or `score.direction` of the JSON: they compare the base with the head. Leave the sentence out if the score is not measured. |
-| Pass | Simplify, Code quality, Code review or Security review. |
-| State | "Fixed in `<sha>`", "Fixed, not committed", "Accepted: <reason>", or "Not fixed: <reason>". "Accepted" is for a finding in `accepted.json` (`polish-once`, "Accepted findings"). Show a finding that an earlier round accepted only in the count below the table. |
-
-## A round with no findings
-
-```markdown
-### Polish round 3 of 5 (level: medium)
-
-The four passes found nothing, and the round changed no file. Quality score: 74 (same).
-
-An AI agent wrote this comment with the skillsaw `polish-once` skill.
-```
-
-## The last comment of a loop
-
-`polish-loop` adds one line to the comment of its last round, before the last line:
+`polish-loop` adds its stop line to `notes` of the last round:
 
 ```markdown
 The loop stopped after round 3: the round changed nothing.
