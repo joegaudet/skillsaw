@@ -1,0 +1,2 @@
+{"code":"S1008","severity":"error","location":{"file":"/repo/sample.go","line":28,"column":2},"end":{"file":"/repo/sample.go","line":32,"column":3},"message":"should use 'return out == \"\"' instead of 'if out == \"\" { return true }; return false'"}
+{"code":"U1000","severity":"error","location":{"file":"/repo/sample.go","line":3,"column":6},"end":{"file":"","line":0,"column":0},"message":"func Simple is unused"}

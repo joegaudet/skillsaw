@@ -1,0 +1,42 @@
+# @skillsaw/cli
+
+The CLI of [skillsaw](https://joegaudet.com/skillsaw/): skills for AI coding agents, each with
+an adaptive interview and an HTML artifact in the livery of your repo.
+
+```sh
+npx @skillsaw/cli install     # copy the skills and rules into this repo
+npx @skillsaw/cli help        # list the commands
+```
+
+The skills call the other commands to build and check their pages:
+
+| Command                                                        | Use                                                                                                                                                                     |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `livery show`, `livery set`                                    | Show or set the look of the pages.                                                                                                                                      |
+| `docs show`, `docs set`                                        | Show or set the folder of each artifact type. The default is `docs/<kind>`.                                                                                             |
+| `adr`, `prd`                                                   | `new`, `build` (`--inline`) and `check`. Mermaid is in `_assets/` of the folder.                                                                                        |
+| `adr new --prd <dir> --decision DEC-n`                         | Link the ADR with a PRD and with one of its decision cards.                                                                                                             |
+| `one-pager`                                                    | `new`, `ui`, `build` and `check`.                                                                                                                                       |
+| `review`                                                       | A design review: `new` (`--from-prd`, `--from-one-pager`), `build`, `check`, `status`, `close`, `round`, `remove-step`, `publish-record`, `merge`, `summary`, `invite`. |
+| `walkthrough`                                                  | `profile`, `new`, `capture` (`--video`), `build` (`--inline`), `check`.                                                                                                 |
+| `walkthrough voice`, `walkthrough video`, `walkthrough doctor` | Pick, install and test the voice of a video; set its aids, cards and pause; show what a video needs.                                                                    |
+| `quality doctor`, `measure`, `report`, `check`                 | Measure a change and write the report in `<date>-<branch-slug>`, then `-02`, `-03`.                                                                                     |
+| `quality report --no-save`, `--accepted FILE`                  | Print the summary only, or give the list of the findings that the team keeps.                                                                                           |
+| `hints`                                                        | Advisory structure hints. It never blocks.                                                                                                                              |
+| `index`                                                        | Write the index page of an artifact type.                                                                                                                               |
+
+`prd.regimes` of `.skillsaw/config.json` is empty by default: a PRD then has no compliance
+section. `walkthrough.navigationTimeout` (default 60000 ms) is the time limit of one page load.
+`walkthrough.settle` (default `animations`) is the wait before each screenshot. A capture fails
+a step when a stylesheet of the page does not load.
+Each `check` prints `<path>: ok`, or `<path>: N problems` and one indented line for each problem.
+`build --inline` also writes `index.inline.html`, one portable file. Do not commit that file.
+Each page records its interview in one table: question, answer and source.
+
+`playwright` is an optional peer dependency. Only `walkthrough capture` needs it.
+`walkthrough capture --video` also needs `ffmpeg` on PATH and a speech engine: Piper
+(`pipx install piper-tts`, then `walkthrough voice install <voice>`), the system voice, or a cloud
+engine with its key in `OPENAI_API_KEY` or `ELEVENLABS_API_KEY` and consent in the repo.
+
+Read the [guide](https://joegaudet.com/skillsaw/guide/) and the
+[repo](https://github.com/joegaudet/skillsaw) for the full documentation.

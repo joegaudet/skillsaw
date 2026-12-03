@@ -1,0 +1,105 @@
+# The skillsaw skills
+
+Each skill is one folder with a `SKILL.md` file and a question bank, `reference/interview.md`.
+A skill calls the CLI as `npx @skillsaw/cli <command>`.
+
+## Skills
+
+| Skill | What it does | Artifact | CLI commands |
+|-------|--------------|----------|--------------|
+| `feature-one-pager` | Plans one feature at a high level, with UI mock-ups, release steps and rollback. It comes first. | `docs/one-pagers/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `one-pager new`, `ui`, `build`, `check` |
+| `prd` | Writes the low-level specification of the feature from the approved one-pager. | `docs/prd/YYYY-MM-DD-slug/index.html`, and Mermaid in `docs/prd/_assets/` | `prd new`, `build` (`--inline`), `check` |
+| `adr` | Records one architecture decision, with its options. It can link one PRD and one of its decision cards. | `docs/adr/NNNN-slug/index.html`, and Mermaid in `docs/adr/_assets/` | `adr new`, `build` (`--inline`), `check` |
+| `design-review` | Collects the verdicts and notes of several reviewers on the alternatives of a plan (PRD decision cards, one-pager mock-ups), on a page that works on claude.ai and from a file. The owner decides each split; the results go into the PRD and are evidence for an ADR. | `docs/design-reviews/YYYY-MM-DD-slug/` with `review.json` (the source), `index.html`, `stages/`, `responses/*.json` and `responses.json` | `review new`, `build`, `check`, `status`, `close`, `round`, `merge`, `summary`, `invite` |
+| `walkthrough` | Makes a test script, a help guide or the two from real screenshots of one flow, and as an option a narrated video. It reads the PRD or the one-pager. | `docs/walkthroughs/YYYY-MM-DD-slug/` with `index.html`, `steps.json` and `shots/`, and `video/` for a video | `walkthrough profile`, `new`, `capture`, `build`, `check`, `voice`, `video`, `doctor` |
+| `code-quality` | Gives the quality method for plan, code and review work, and builds the quality report. | `docs/quality/YYYY-MM-DD-branch/index.html` (then `-02`, `-03` for the next reports of that day and branch) and `.skillsaw/quality-history.json` | `quality doctor`, `measure`, `report` (`--no-save`, `--accepted`), `check`; `hints` |
+| `polish-once` | Runs one polish round on the diff: simplify, code quality, code review, security review. Its code-quality pass is the Review role of `code-quality`. | A round record. With `comments=yes`: one commit and one pull request comment, or a comment file in `.skillsaw/polish/<branch-slug>/` when there is no pull request. One quality report for the round, built after its fixes and gates. The accepted findings in `.skillsaw/polish/<branch-slug>/accepted.json`. | `quality measure`, `quality report` |
+| `polish-loop` | Calls `polish-once` for each round until the diff is stable. | One round record and one quality report for each round | `quality measure` |
+| `pr` | Opens a pull request, then calls `polish-once` or `polish-loop`. | The pull request and its comments. With no `gh` or no GitHub remote: `.skillsaw/polish/<branch-slug>/pull-request.md` and one `round-<n>.md` for each round. | None |
+| `switchyard`, `switchyard-design` | Synced copies from the Switchyard repo. Do not edit them here. | None | None |
+
+The skills that make a page also use `livery show` and `livery set` for the look of the pages.
+The rule `skillsaw-interviews.md` gives the livery procedure and the folder check, one time for
+each repo. `docs set` writes the folders. `index <kind>` writes the index page of one artifact
+type again. `index all` writes the index of each type that has a page or an index.
+
+## Links between the artifacts
+
+| From | To | Cell or element | Who writes it |
+|------|----|-----------------|---------------|
+| PRD | One-pager | `dd[data-meta="one-pager"]` of the PRD | `prd new --one-pager <dir>` |
+| One-pager | PRD | `dd[data-meta="prd"]` of the one-pager | `prd new --one-pager <dir>`, which also builds the one-pager |
+| ADR | PRD | `dd[data-meta="prd"]` of the ADR | `adr new --prd <dir>` |
+| PRD | ADR | `dd[data-meta="related"]` of the PRD | `adr new --prd <dir>`, which also builds the PRD |
+| PRD decision card | ADR | `p.adr` in `article.decision#DEC-n` of the PRD | `adr new --prd <dir> --decision DEC-n` |
+| Design review | PRD, one-pager | `links` of `review.json`, shown as `dd[data-meta="prd"]` and `dd[data-meta="one-pager"]` of the review page | `review new --from-prd <dir>`, `--from-one-pager <dir>` |
+| PRD decision card | Design review | `p.review[data-state]` in `article.decision#DEC-n` of the PRD: `in-review`, then `applied`. `prd check` refuses In review or later while a linked review is not applied. | `review new --from-prd <dir> --decisions DEC-n`; the agent sets `applied` when it applies the results |
+| One-pager | Design review | `dd[data-meta="review"]` of the one-pager (optional; the command adds it) | `review new --from-one-pager <dir>`, which also builds the one-pager |
+| ADR | Design review | `dd[data-meta="related"]` of the ADR | The agent, by hand, when the review is evidence |
+| PRD | Walkthrough | `a.walkthrough` in the PRD. It is necessary from the status Shipped. | The agent, by hand, then `prd build` |
+
+## Rules
+
+A skill names a rule by its file name. The file is in `.claude/rules/` (npm install, Claude
+Code), in `.agents/rules/` (npm install, other agents), or in `rules/` of the skillsaw plugin
+(`${CLAUDE_PLUGIN_ROOT}/rules/` in Claude Code).
+
+## Config keys
+
+All keys are optional. They are in `.skillsaw/config.json` of the host repo. "Agent" in the
+last column tells you that the CLI does not read the key: the agent reads the file.
+
+| Key | Default | Meaning | Who reads it |
+|-----|---------|---------|--------------|
+| `livery.name` | empty | The project name in the brand bar. | CLI: `src/core/config.ts`. Write with `livery set --name`. |
+| `livery.logo` | empty | The path of an SVG or PNG logo in the repo. | CLI. `livery set --logo`. |
+| `livery.accent` | `#475569` | The signal colour on a light page, as `#rrggbb`. | CLI. `livery set --accent`. |
+| `livery.accentDark` | made from `accent` | The signal colour on a dark page. | CLI. `livery set --accent-dark`. |
+| `livery.fontSans`, `livery.fontSerif`, `livery.fontMono` | System fonts | The font lists. | CLI. `livery set --font-sans`, `--font-serif`, `--font-mono`. |
+| `livery.fontsUrl` | empty | An https stylesheet URL for web fonts. | CLI. `livery set --fonts-url`. |
+| `docs.adr` | `docs/adr` | The folder of the ADR pages. | CLI: `src/core/config.ts`. Write the six folders with `docs set`. |
+| `docs.prd` | `docs/prd` | The folder of the PRD pages. | CLI |
+| `docs.one-pager` | `docs/one-pagers` | The folder of the one-pagers. | CLI |
+| `docs.walkthrough` | `docs/walkthroughs` | The folder of the walkthroughs. | CLI |
+| `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
+| `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
+| `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
+| `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
+| `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |
+| `walkthrough.baseUrl` | empty | The address of the app. The capture needs it. | CLI: `src/walkthrough/profile.ts`. Write with `walkthrough profile set --base-url`. |
+| `walkthrough.start` | `[]` | The start command, as a list of the program and its arguments. It has no shell: `&&` is not permitted. | CLI. `--start-command`. |
+| `walkthrough.startTimeout` | `60000` | The time that `capture --start` waits for the app, in milliseconds. | CLI. `--start-timeout`. |
+| `walkthrough.actionTimeout` | `10000` | The time limit of one action, in milliseconds. | CLI. `--action-timeout`. |
+| `walkthrough.navigationTimeout` | `60000` | The time limit of one page load (`goto`), in milliseconds. | CLI. `--navigation-timeout`. |
+| `walkthrough.settle` | `animations` | The wait before each screenshot, for a step with no `settle`: `animations`, milliseconds, or `0` for no wait. | CLI. `--settle`. |
+| `walkthrough.signIn` | `none` | `none`, `steps` or `storage-state`. | CLI. `--sign-in`. |
+| `walkthrough.storageState` | empty | The path of the storage state file. Git must ignore it. | CLI. `--storage-state`. |
+| `walkthrough.seed` | empty | Text that says how to make the seed data. | CLI. `--seed`. |
+| `walkthrough.viewportWidth`, `walkthrough.viewportHeight` | `1280`, `800` | The size of the screenshots. | CLI. `--viewport 1280x800`. |
+| `walkthrough.deviceScale` | `2` | The pixel scale of the screenshots. | CLI. `--scale`. |
+| `walkthrough.locale` | `en-US` | The locale of the browser. | CLI. `--locale`. |
+| `walkthrough.video.engine` | empty | The speech engine of the video: `piper`, `system`, `openai` or `elevenlabs`. Empty: Piper, else the system voice. | CLI: `src/walkthrough/video/settings.ts`. Write with `walkthrough voice set --engine`. |
+| `walkthrough.video.voice` | empty | The voice of the engine. Empty: for Piper `en_US-ryan-medium` when it is installed, else the first voice for the language. | CLI. `voice set --voice`. |
+| `walkthrough.video.model` | empty | The model of a cloud engine. Empty: `gpt-4o-mini-tts` or `eleven_multilingual_v2`. | CLI. `voice set --model`. |
+| `walkthrough.video.aids` | all `true` | `pointer`, `highlight`, `zoom` and `bar`: the visual aids of the video. | CLI. `walkthrough video set --aids pointer,highlight,zoom,bar`. |
+| `walkthrough.video.cards` | `true` | The title card and the end card. | CLI. `walkthrough video set --cards` or `--no-cards`. |
+| `walkthrough.video.pause` | `600` | The silence after the narration of each step, in milliseconds (0 to 5000). | CLI. `walkthrough video set --pause MS`. |
+| `walkthrough.video.cloudConsent` | `[]` | One `{ "engine", "who", "date" }` for each cloud engine that may get the narration text. | CLI. `walkthrough voice consent <engine>`. |
+| `walkthrough.pronunciations` | `{}` | A word, and how the voice says it. Only the text for the engine changes. | CLI. `walkthrough voice say <word> "<how>"`. |
+| `prd.audiences` | `[]` | The customer groups. With a list, `#customers` needs `data-customers`. | CLI: `src/prd/check-base.ts` |
+| `prd.regimes` | `[]` | The compliance regimes of the repo, for example `["HIPAA", "GDPR"]`: one row each in `#compliance`. With no regime, a PRD has no compliance section. | CLI: `src/prd/check-base.ts`, `src/prd/new.ts` |
+| `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `pr` |
+| `polish.rounds` | `5` | The default round limit of `polish-loop`. | Agent: `polish-loop`, `pr` |
+| `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. | Agent: `polish-once`, `polish-loop`, `pr` |
+| `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once` |
+| `pr.base` | The default branch of the remote | The base branch of the pull request and of the polish diff. | Agent: `pr`, `polish-once`, `polish-loop` |
+| `pr.draft` | `true` | `true`: open the pull request as a draft. | Agent: `pr` |
+| `pr.titlePattern` | The style of the last commits | The pattern of the title, with `{summary}`, `{type}`, `{scope}`, `{ticket}`. | Agent: `pr` |
+| `pr.bodyTemplate` | `.github/pull_request_template.md`, if it is there | The path of the description template. | Agent: `pr` |
+| `pr.polish` | `loop` | `none`, `once` or `loop`. | Agent: `pr` |
+| `pr.order` | `pr-first` | `pr-first` or `polish-first`. | Agent: `pr` |
+| `rules.libraries.<language>.stateMachine` | The table in `state-machines.md` | The state machine library of one language. | Agent: the rule `state-machines.md` |
+| `rules.libraries.<language>.enum` | The table in `enum-comparisons.md` | The enum library or feature of one language. | Agent: the rule `enum-comparisons.md` |
+
+`pr.base` and `quality.base` are two keys. The polish skills find the base (`pr.base`) and give
+it to the CLI as `--base`, so `quality.base` applies only when a skill gives no `--base`.

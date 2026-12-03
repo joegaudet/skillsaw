@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "RET505",
+    "end_location": {
+      "column": 9,
+      "row": 24
+    },
+    "filename": "/repo/sample.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    return out",
+          "end_location": {
+            "column": 19,
+            "row": 25
+          },
+          "location": {
+            "column": 1,
+            "row": 24
+          }
+        }
+      ],
+      "message": "Remove unnecessary `else`"
+    },
+    "location": {
+      "column": 5,
+      "row": 24
+    },
+    "message": "Unnecessary `else` after `return` statement",
+    "name": "superfluous-else-return",
+    "noqa_row": 24,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/superfluous-else-return"
+  }
+]

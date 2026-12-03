@@ -1,0 +1,11 @@
+{
+  "package": "@switchyard-ts/skills",
+  "version": "0.6.0",
+  "files": {
+    "rules/switchyard-state-machines.md": "c2af17ecd610686769a838839a639f7af962c84731a4b5c7febdbb0257612fc6",
+    "skills/switchyard-design/reference/bindings.md": "fc3908100213b35d0e01581f55f4d14ba293e37d038026aa742b821f834009c4",
+    "skills/switchyard-design/reference/interview.md": "c8c16fd115af27d270f0d6f4d23328c22cd6f9ed3a2dcc1aba34a2df4e182967",
+    "skills/switchyard-design/SKILL.md": "69fb5fc61bd27e599377499789d72d586ff9204398d52ea05262d015a15c0a7c",
+    "skills/switchyard/SKILL.md": "048f1cb0c31ac2e1046d94e2cef4d633663c62bace037070900b0eaddc3dabeb"
+  }
+}

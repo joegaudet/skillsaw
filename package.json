@@ -1,0 +1,28 @@
+{
+  "name": "skillsaw-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' run build",
+    "typecheck": "pnpm -r --filter './packages/*' run typecheck",
+    "test": "pnpm -r --filter './packages/*' run test && node --test scripts/*.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "sync:switchyard": "node scripts/sync-switchyard.mjs",
+    "site": "node scripts/site-examples.mjs && node scripts/build-site.mjs",
+    "release": "pnpm build && node scripts/publish.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3",
+    "@types/node": "^22.10.0",
+    "prettier": "^3.9.10",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.4"
+  }
+}

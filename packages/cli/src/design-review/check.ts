@@ -1,0 +1,173 @@
+// `review check`: the rules of review.json, responses.json and the built page.
+import { existsSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { UsageError } from '../core/command'
+import { DATE } from '../core/repo'
+import { activeIds, estimateMinutes, ROLES, type ResponseRecord, type Review } from './core'
+import { renderPage, stageCopies } from './build'
+import { prdIds, stepsErrors, urlErrors, verdictErrors } from './check-steps'
+import { outboundErrors } from './links'
+import { titleProblem } from './new'
+import { hashes, readResponses, readReview, STATUSES } from './review'
+
+/** The soft limits: a longer review gets a warning and a split. */
+export const STEP_LIMIT = 15
+export const MINUTE_LIMIT = 15
+const CONTEXT_LIMIT = 4
+/** A reason that gives the pick of the PRD anchors the reviewers on it. */
+const ANCHOR = /recommend|the PRD picks/i
+
+// Text that looks like a key or a password. A review page goes to other people.
+const SECRETS = [
+  /AKIA[0-9A-Z]{16}/,
+  /gh[pousr]_[A-Za-z0-9]{30,}/,
+  /sk-[A-Za-z0-9_-]{20,}/,
+  /xox[abprs]-[A-Za-z0-9-]{10,}/,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /(password|passwd|secret|api[_-]?key|token)"?\s*[:=]\s*"?[^\s"]{6,}/i,
+]
+
+function headerErrors(review: Review): string[] {
+  const out: string[] = []
+  for (const key of ['title', 'purpose', 'owner'] as const) {
+    if (typeof review[key] !== 'string' || !review[key].trim())
+      out.push(`review.json: ${key} is empty`)
+  }
+  if (!STATUSES.includes(review.status))
+    out.push(`review.json: status must be one of ${STATUSES.join(', ')}`)
+  if (review.deadline && !DATE.test(review.deadline))
+    out.push('review.json: deadline must be YYYY-MM-DD')
+  const full = (rows: object[]) =>
+    rows.some(r => Object.values(r).filter(v => String(v ?? '').trim()).length >= 3)
+  if (!full(review.interview)) {
+    out.push('review.json: interview needs one row or more of question, answer and source')
+  }
+  if (!full(review.changelog))
+    out.push('review.json: changelog needs one row or more of date, author and change')
+  return out
+}
+
+function roundErrors(root: string, dir: string, review: Review): string[] {
+  if (review.status === 'draft') return []
+  const last = review.rounds.at(-1)
+  if (!last)
+    return [`the review is ${review.status} but has no round; run \`review status <dir> open\``]
+  let now: Record<string, string>
+  try {
+    now = hashes(review, root, dir)
+  } catch (e) {
+    if (e instanceof UsageError) return [] // the step checks give this error
+    throw e
+  }
+  const changed = Object.keys(now).filter(id => last.hashes[id] !== now[id])
+  return changed.length
+    ? [
+        `the steps changed after round ${last.n} opened: ${changed.join(', ')}; run \`review round\`, or undo the change`,
+      ]
+    : []
+}
+
+function recordErrors(record: ResponseRecord, i: number): string[] {
+  const ok =
+    typeof record.reviewer === 'string' &&
+    record.reviewer.trim() &&
+    ROLES.includes(record.role) &&
+    Number.isInteger(record.round) &&
+    record.round >= 1 &&
+    typeof record.answers === 'object' &&
+    record.answers !== null
+  return ok
+    ? []
+    : [
+        `responses.json record ${i + 1}: it needs a reviewer, a role (${ROLES.join(', ')}), a round of 1 or more and answers`,
+      ]
+}
+
+function responseErrors(dir: string, review: Review): string[] {
+  let records: ResponseRecord[] | undefined
+  try {
+    records = readResponses(dir)
+  } catch (e) {
+    if (e instanceof UsageError) return [e.message]
+    throw e
+  }
+  if (!records)
+    return review.status === 'applied'
+      ? ['the status applied needs responses.json; run `review merge`']
+      : []
+  return records.flatMap(recordErrors)
+}
+
+/** The page and the stage copies are what `review build` writes now. */
+function pageErrors(root: string, dir: string, review: Review): string[] {
+  const page = join(dir, 'index.html')
+  const stale = (file: string, text: string | Buffer) =>
+    !existsSync(file) || !readFileSync(file).equals(Buffer.from(text))
+  const copies = [...stageCopies(root, dir, review).values()].filter(c => existsSync(c.from))
+  const old =
+    stale(page, renderPage(root, dir, review)) ||
+    copies.some(c => stale(join(dir, c.to), readFileSync(c.from)))
+  return old
+    ? [`${relative(root, page)} or its stages/ copies are not current; run \`review build\``]
+    : []
+}
+
+function secretErrors(dir: string): string[] {
+  const text = readFileSync(join(dir, 'review.json'), 'utf8')
+  const out = SECRETS.some(re => re.test(text))
+    ? ['review.json has text that looks like a secret (a key, a token or a password); remove it']
+    : []
+  const todo = /"[^"]*TODO:[^"]*"/.exec(text)
+  if (todo) out.push(`review.json has a placeholder: ${todo[0].slice(0, 70)}`)
+  return out
+}
+
+/** The warnings: the length of the review, a title that is not a name, and a reason with a pick. */
+function warningsOf(review: Review): string[] {
+  const ids = activeIds(review)
+  const minutes = estimateMinutes(review.steps.filter(s => ids.includes(s.id)))
+  const sentences = (review.context ?? '').split(/[.!?](?:\s|$)/).filter(t => t.trim()).length
+  const title = titleProblem(review.title ?? '')
+  return [
+    ...(ids.length > STEP_LIMIT
+      ? [
+          `the review has ${ids.length} steps; the limit is ${STEP_LIMIT}: split it into two reviews, or remove steps`,
+        ]
+      : []),
+    ...(minutes > MINUTE_LIMIT
+      ? [
+          `the review takes about ${minutes} minutes; the limit is ${MINUTE_LIMIT} (10 or fewer is better): split it, or remove steps`,
+        ]
+      : []),
+    ...(title ? [`the title: ${title}`] : []),
+    ...(sentences > CONTEXT_LIMIT
+      ? [`the context has ${sentences} sentences; use ${CONTEXT_LIMIT} short sentences or fewer`]
+      : []),
+    ...review.steps
+      .filter(s => ANCHOR.test(s.reason ?? ''))
+      .map(
+        s =>
+          `${s.id}: the reason gives a pick ("recommend" or "the PRD picks"); write the trade-off of each option`,
+      ),
+  ]
+}
+
+/** The errors and the warnings of one review folder. */
+export function checkReview(root: string, dir: string): { errors: string[]; warnings: string[] } {
+  const review = readReview(dir)
+  const ctx = { root, dir, review, prdIds: prdIds(root, review) }
+  const steps = stepsErrors(ctx)
+  const errors = [
+    ...headerErrors(review),
+    ...urlErrors(review),
+    ...verdictErrors(review),
+    ...steps,
+    ...roundErrors(root, dir, review),
+    ...responseErrors(dir, review),
+    ...secretErrors(dir),
+  ]
+  // The page needs good stage files to build; with a step error the page check says nothing new.
+  if (!steps.length) errors.push(...pageErrors(root, dir, review))
+  if (existsSync(join(dir, 'index.html'))) errors.push(...outboundErrors(root, dir))
+  return { errors, warnings: warningsOf(review) }
+}

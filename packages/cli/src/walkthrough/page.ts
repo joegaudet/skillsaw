@@ -1,0 +1,460 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { UsageError } from '../core/command'
+import { docsDir, loadConfig } from '../core/config'
+import { escapeHtml, parse, type Node } from '../core/html'
+import { updateIndex } from '../core/index-page'
+import { assetDir } from '../core/paths'
+import { DATE, SLUG } from '../core/repo'
+import { buildText } from '../core/runtime'
+import { loadProfile } from './profile'
+import { narrationProblems } from './video/narration'
+import { playButton, POSTER_ATTR, videoPanel } from './video/page'
+import { loadVideo } from './video/settings'
+import {
+  AUDIENCES,
+  loadSteps,
+  shotPath,
+  type Action,
+  type Audience,
+  type Step,
+  type StepsFile,
+  type Target,
+} from './steps'
+
+export const STATUSES = ['draft', 'in-review', 'approved', 'superseded']
+const BLOCK = /<!-- walkthrough:steps -->[\s\S]*?<!-- \/walkthrough:steps -->/
+const MASK = '••••••••'
+const CLI = 'npx @skillsaw/cli walkthrough'
+
+// Straight marks, as in the text of steps.json: the build does not change the marks of the step
+// text, so the two kinds of text in one step agree.
+const quote = (text: string) => escapeHtml(`"${text}"`)
+const code = (text: string) => `<code>${escapeHtml(text)}</code>`
+
+function describeTarget(t: Target): string {
+  if (t.role !== undefined)
+    return t.name ? `the ${quote(t.name)} ${escapeHtml(t.role)}` : `the ${escapeHtml(t.role)}`
+  if (t.label !== undefined) return `the ${quote(t.label)} field`
+  if (t.text !== undefined) return `the text ${quote(t.text)}`
+  if (t.placeholder !== undefined) return `the field with the placeholder ${quote(t.placeholder)}`
+  return `the element ${code(t.testId ?? t.css ?? '')}`
+}
+
+const optionOf = (el: string) => el.replace(/ field$/, ' option')
+
+/** A `waitFor` as a check for the tester, for each state. */
+const WAIT_TEXT = {
+  visible: (el: string) => `Make sure that ${el} shows.`,
+  hidden: (el: string) => `Make sure that ${el} does not show.`,
+  enabled: (el: string) => `Make sure that ${el} is available.`,
+  disabled: (el: string) => `Make sure that ${el} is not available.`,
+}
+
+/** The address that the tester opens: the path below the base URL of the profile, when there is one. */
+function address(url: string, baseUrl: string): string {
+  if (!baseUrl || /^[a-z][a-z0-9+.-]*:/i.test(url)) return url
+  return `${baseUrl.replace(/\/+$/, '')}/${url.replace(/^\/+/, '')}`
+}
+
+/** The instruction for each action kind. A kind that is not here is not for the tester. */
+const DESCRIBERS: Partial<
+  Record<Action['kind'], (a: Action, el: string, baseUrl: string) => string>
+> = {
+  goto: (a, _, baseUrl) => `Go to ${code(address(a.url!, baseUrl))}.`,
+  click: (_, el) => `Click ${el}.`,
+  fill: (a, el) =>
+    typeof a.value === 'object'
+      ? `Enter the secret value of ${code(a.value.env)} (<span class="wt-mask">${MASK}</span>) in ${el}.`
+      : `Enter ${code(a.value ?? '')} in ${el}.`,
+  press: (a, el) => `Press <kbd>${escapeHtml(a.key!)}</kbd>${el ? ` in ${el}` : ''}.`,
+  select: (a, el) => `Select ${quote(String(a.value))} in ${el}.`,
+  hover: (_, el) => `Move the pointer to ${el}.`,
+  check: (_, el) => `Select ${optionOf(el)}.`,
+  uncheck: (_, el) => `Clear ${optionOf(el)}.`,
+  waitFor: (a, el) => WAIT_TEXT[a.state ?? 'visible'](el),
+}
+
+/** One action as an instruction for the tester, or '' for an action that the tester does not do. */
+function describeAction(a: Action, baseUrl: string): string {
+  const el = a.target ? describeTarget(a.target) : ''
+  return DESCRIBERS[a.kind]?.(a, el, baseUrl) ?? ''
+}
+
+/** A list of instructions. A list of checks only (`waitFor`) is no work for the tester: it gives ''. */
+function instructions(actions: Action[], baseUrl: string): string {
+  if (actions.every(a => a.kind === 'waitFor')) return ''
+  const items = actions.map(a => describeAction(a, baseUrl)).filter(Boolean)
+  return items.length ? `<ol>${items.map(t => `<li>${t}</li>`).join('')}</ol>` : ''
+}
+
+const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map(p => p.trim())
+    .filter(Boolean)
+    .map(p => `<p>${escapeHtml(p)}</p>`)
+    .join('')
+
+export interface RenderOptions {
+  /** The folder of the walkthrough: `steps.json` and `shots/` are in it. */
+  dir: string
+  /** True: put each screenshot into the page as a data URI. */
+  inline?: boolean
+  /** The base URL of the profile. The test script shows it with the path of each `goto`. */
+  baseUrl?: string
+}
+
+/** What the markup of the steps reads: the steps file, the folder and the screenshot mode. */
+interface StepCtx {
+  file: StepsFile
+  dir: string
+  inline: boolean
+  baseUrl: string
+}
+
+function figure(c: StepCtx, step: Step, i: number): string {
+  const src = (path: string) =>
+    c.inline ? `data:image/png;base64,${readFileSync(join(c.dir, path)).toString('base64')}` : path
+  const shot = shotPath(i, step.id)
+  if (!existsSync(join(c.dir, shot))) {
+    return `<p class="wt-missing">No screenshot. Run ${code(`${CLI} capture`)}, then the build.</p>`
+  }
+  const phone = shotPath(i, step.id, 'phone')
+  const small =
+    c.file.phone && existsSync(join(c.dir, phone))
+      ? `<source media="(max-width:640px)" srcset="${src(phone)}">`
+      : ''
+  const label = `step ${i + 1}: ${escapeHtml(step.title)}`
+  return (
+    `<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of ${label} larger">` +
+    `<picture>${small}<img src="${src(shot)}" alt="Screenshot of ${label}" loading="lazy"></picture></button></figure>`
+  )
+}
+
+const head = (step: Step, i: number) =>
+  `<h3><span class="id">${i + 1}</span><span class="wt-title">${escapeHtml(step.title)}</span></h3>`
+
+/** "Then": the actions after the screenshot, and their result. '' for a step with no such action. */
+function thenPart(c: StepCtx, step: Step): string {
+  const then = instructions(step.after, c.baseUrl)
+  if (!then) return ''
+  const result = step.expectedAfter
+    ? `<div class="wt-expected-after">${paragraphs(step.expectedAfter)}</div>`
+    : ''
+  return `<h4>Then</h4>\n${then}\n${result}`
+}
+
+/**
+ * One step of the test script, in the sequence of the capture: "Do this" (`actions`), "You see"
+ * (`expected`) with the screenshot that shows it, then "Then" (`after`, with `expectedAfter`).
+ */
+function testStep(c: StepCtx, step: Step, i: number): string {
+  const id = escapeHtml(step.id)
+  const radio = (value: string, label: string) =>
+    `<label><input type="radio" name="r-${id}" value="${value}"> ${label}</label>`
+  return [
+    `<article class="wt-step" id="test-${id}" data-step="${id}">`,
+    head(step, i),
+    `<h4>Do this</h4>`,
+    instructions(step.actions, c.baseUrl) || `<p>No action. Look at the page.</p>`,
+    `<h4>You see</h4>`,
+    `<div class="wt-expected">${paragraphs(step.expected)}</div>`,
+    figure(c, step, i),
+    thenPart(c, step),
+    `<div class="wt-result" role="group" aria-label="Result of step ${i + 1}">`,
+    radio('pass', 'Pass') + radio('fail', 'Fail') + radio('blocked', 'Blocked'),
+    `<input type="text" class="filter" name="n-${id}" placeholder="Note" aria-label="Note for step ${i + 1}">`,
+    `</div>`,
+    `</article>`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function helpStep(c: StepCtx, step: Step, i: number): string {
+  const id = escapeHtml(step.id)
+  return [
+    `<article class="wt-step" id="help-${id}" data-step="${id}">`,
+    head(step, i),
+    // STE: the warning comes before the instruction that it applies to.
+    step.warning
+      ? `<div class="callout warn"><p><strong>Warning:</strong> ${escapeHtml(step.warning)}</p></div>`
+      : '',
+    paragraphs(step.help),
+    step.tip
+      ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>`
+      : '',
+    figure(c, step, i),
+    c.file.video ? playButton(step.id) : '',
+    `</article>`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+const BAR = [
+  `<div class="wt-bar">`,
+  `<label>Tester <input type="text" class="filter" data-wt="tester" autocomplete="name"></label>`,
+  `<span class="wt-count" data-wt="count" aria-live="polite"></span>`,
+  `<span class="wt-buttons">`,
+  ...[
+    ['json', 'Export JSON'],
+    ['text', 'Export text'],
+    ['print', 'Print'],
+    ['clear', 'Clear results'],
+  ].map(([key, label]) => `<button type="button" data-wt="${key}">${label}</button>`),
+  `</span></div>`,
+].join('\n')
+
+/** The block between the step markers: the test script, the help guide, or the two as tabs. */
+export function renderSteps(
+  file: StepsFile,
+  { dir, inline = false, baseUrl = '' }: RenderOptions,
+): string {
+  const c: StepCtx = { file, dir, inline, baseUrl }
+  const tabs = [
+    file.audience !== 'users' && {
+      name: 'test',
+      label: 'Test script',
+      body: () => [BAR, ...file.steps.map((st, i) => testStep(c, st, i))].join('\n'),
+    },
+    file.audience !== 'qa' && {
+      name: 'help',
+      label: 'Help guide',
+      body: () => file.steps.map((st, i) => helpStep(c, st, i)).join('\n'),
+    },
+    file.video && { name: 'video', label: 'Video', body: () => videoPanel(dir) },
+  ].filter(t => t !== false && t !== undefined)
+  const many = tabs.length > 1
+  const panel = (t: (typeof tabs)[number]) =>
+    `<div class="wt-${t.name}${many ? ` tab-panel" data-group="doc" data-tab="${t.name}` : ''}">\n${t.body()}\n</div>`
+  return [
+    `<!-- walkthrough:steps -->`,
+    `<div class="wt wide" data-walkthrough="${escapeHtml(basename(dir))}">`,
+    many
+      ? `<div class="tabs" data-group="doc">${tabs.map(t => `<button data-tab="${t.name}" type="button">${t.label}</button>`).join('\n')}</div>`
+      : '',
+    ...tabs.map(panel),
+    `</div>`,
+    `<!-- /walkthrough:steps -->`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function readPage(dir: string): string {
+  const file = join(dir, 'index.html')
+  if (!existsSync(file)) throw new UsageError(`${file} is not there`)
+  return readFileSync(file, 'utf8')
+}
+
+/** The name of the portable copy that `build --inline` writes next to the page. */
+export const INLINE_NAME = 'index.inline.html'
+
+/**
+ * Writes the steps and the runtime blocks into the page of the walkthrough in `dir`, and updates
+ * the index. The page keeps the screenshots as files. With `inline`, also writes
+ * `index.inline.html`: a copy with each screenshot in it as a data URI. Returns the path of the page.
+ */
+export function buildPage(root: string, dir: string, inline = false): string {
+  const text = readPage(dir)
+  if (!BLOCK.test(text))
+    throw new UsageError(`${join(dir, 'index.html')}: missing <!-- walkthrough:steps --> markers`)
+  const file = loadSteps(dir)
+  const css = [readFileSync(assetDir('walkthrough', 'walkthrough.css'), 'utf8')]
+  const js = [readFileSync(assetDir('walkthrough', 'walkthrough.js'), 'utf8')]
+  for (const withShots of inline ? [false, true] : [false]) {
+    const block = renderSteps(file, { dir, inline: withShots, baseUrl: loadProfile(root).baseUrl })
+    writeFileSync(
+      join(dir, withShots ? INLINE_NAME : 'index.html'),
+      buildText(
+        text.replace(BLOCK, () => block),
+        { root, css, js },
+      ),
+    )
+  }
+  updateIndex(root, 'walkthrough')
+  return join(dir, 'index.html')
+}
+
+export interface NewOptions {
+  slug: string
+  title: string
+  owner: string
+  date: string
+  audience: Audience
+}
+
+/** Makes `<docs folder>/<date>-<slug>/` with the page and an empty steps file. Returns the folder. */
+export function newPage(root: string, o: NewOptions): string {
+  if (!SLUG.test(o.slug))
+    throw new UsageError(
+      `the slug "${o.slug}" must be lower-case words with hyphens, for example sign-in`,
+    )
+  if (!DATE.test(o.date)) throw new UsageError(`the date "${o.date}" must be YYYY-MM-DD`)
+  if (!AUDIENCES.includes(o.audience))
+    throw new UsageError(`--audience must be ${AUDIENCES.join(', ')}`)
+  const dir = join(root, docsDir(loadConfig(root), 'walkthrough'), `${o.date}-${o.slug}`)
+  if (existsSync(join(dir, 'index.html')))
+    throw new UsageError(`${join(dir, 'index.html')} is there already`)
+  mkdirSync(dir, { recursive: true })
+  const text = readFileSync(assetDir('walkthrough', 'template.html'), 'utf8')
+    .replaceAll('__TITLE__', () => escapeHtml(o.title))
+    .replaceAll('__OWNER__', () => escapeHtml(o.owner))
+    .replaceAll('__DATE__', o.date)
+  writeFileSync(join(dir, 'index.html'), text)
+  if (!existsSync(join(dir, 'steps.json'))) {
+    writeFileSync(
+      join(dir, 'steps.json'),
+      JSON.stringify({ audience: o.audience, phone: false, allowOrigins: [], steps: [] }, null, 2) +
+        '\n',
+    )
+  }
+  buildPage(root, dir)
+  return dir
+}
+
+const flat = (s: string) => s.split(/\s+/).filter(Boolean).join(' ')
+
+/** The header contract of each skillsaw page. */
+function headerProblems(doc: Node): string[] {
+  const problems: string[] = []
+  if (!flat(doc.findAll('h1')[0]?.text() ?? '')) problems.push('header: no h1')
+  if (!flat(doc.findAll('p', 'lead')[0]?.text() ?? '')) problems.push('header: no p.lead')
+  const meta = (name: string) => doc.findAll('dd').find(n => n.attrs['data-meta'] === name)
+  problems.push(...statusProblems(meta('status')))
+  if (!flat(meta('owner')?.text() ?? ''))
+    problems.push('header: no dd[data-meta="owner"] with a name')
+  return problems
+}
+
+function statusProblems(status: Node | undefined): string[] {
+  if (!status) return ['header: no dd[data-meta="status"]']
+  const problems: string[] = []
+  const state = status.attrs['data-status'] ?? ''
+  if (!STATUSES.includes(state))
+    problems.push(`status: "${state}" is not one of ${STATUSES.join(', ')}`)
+  if (!flat(status.findAll('span', 'tag')[0]?.text() ?? ''))
+    problems.push('status: no span.tag with the status as text')
+  return problems
+}
+
+/** The problems of the changelog, the interview, the runtime markers and the placeholders. */
+function bodyProblems(doc: Node, text: string): string[] {
+  const problems: string[] = []
+  const rows = (id: string, cells: number) =>
+    (doc.byId(id)?.findAll('tr') ?? []).filter(
+      tr => !('data-todo' in tr.attrs) && tr.findAll('td').length >= cells,
+    )
+  if (!rows('changelog', 3).length)
+    problems.push('changelog: section#changelog needs one row or more of date, author, change')
+  if (!rows('interview', 2).length) {
+    problems.push(
+      'interview record: section#interview needs one row or more of question, answer, source',
+    )
+  }
+  for (const marker of ['skillsaw:style', 'skillsaw:script', 'walkthrough:steps']) {
+    if (!text.includes(`<!-- ${marker} -->`) || !text.includes(`<!-- /${marker} -->`))
+      problems.push(`missing <!-- ${marker} --> markers`)
+  }
+  for (const n of doc.findAll().filter(n => 'data-todo' in n.attrs)) {
+    const name = n.tag + (n.attrs.class ? `.${n.attrs.class}` : '')
+    problems.push(
+      `placeholder text is in <${name}>: write the real text and remove data-todo ("${flat(n.text()).slice(0, 50)}…")`,
+    )
+  }
+  return problems
+}
+
+/** The problems of each step: the text that the audience needs, and the screenshots. */
+function stepProblems(file: StepsFile, dir: string): string[] {
+  const problems: string[] = []
+  if (!file.steps.length) problems.push('steps.json has no steps')
+  for (const [i, step] of file.steps.entries()) {
+    const at = `step "${step.id}"`
+    if (file.audience !== 'users' && !step.expected.trim())
+      problems.push(`${at}: no expected result ("expected"), and the test script needs it`)
+    if (file.audience !== 'qa' && !step.help.trim())
+      problems.push(`${at}: no help text ("help"), and the help guide needs it`)
+    for (const sub of file.phone ? ['', 'phone'] : ['']) {
+      const shot = shotPath(i, step.id, sub)
+      if (!existsSync(join(dir, shot)))
+        problems.push(`${at}: no screenshot ${shot}; run \`skillsaw walkthrough capture\``)
+    }
+  }
+  return [...problems, ...failedShots(file, dir)]
+}
+
+/** The screenshots of a failed capture that are still in `shots/`. They must not go into a commit. */
+function failedShots(file: StepsFile, dir: string): string[] {
+  return (file.phone ? ['shots', 'shots/phone'] : ['shots'])
+    .filter(sub => existsSync(join(dir, sub)))
+    .flatMap(sub =>
+      readdirSync(join(dir, sub))
+        .filter(name => /^failed-.*\.png$/.test(name))
+        .map(
+          name =>
+            `${sub}/${name} is the screenshot of a failed capture; run the capture again until it passes, or delete the file`,
+        ),
+    )
+}
+
+/** True when the steps block of the page is the block that the build writes now. */
+function stepsAreFresh(file: StepsFile, dir: string, text: string, baseUrl: string): boolean {
+  // The poster is a local file, as the MP4: a clone with no poster has a fresh page too.
+  const noPoster = (html: string) => html.replace(POSTER_ATTR, '')
+  const block = BLOCK.exec(text)?.[0]
+  if (!block) return true
+  const fresh = (inline: boolean) => {
+    try {
+      return noPoster(renderSteps(file, { dir, inline, baseUrl })) === noPoster(block)
+    } catch {
+      return false
+    }
+  }
+  return fresh(false) || fresh(true)
+}
+
+/**
+ * Returns one line for each problem of the walkthrough in `dir`. An empty list: the page is good.
+ *
+ * @param root - The repo root. Its profile gives the base URL that the steps of the page show.
+ */
+export function checkPage(dir: string, root?: string): string[] {
+  const text = readPage(dir)
+  const doc = parse(text)
+  const problems = [...headerProblems(doc), ...bodyProblems(doc, text)]
+
+  // The steps. A bad steps file is one problem; the other step checks need a good file.
+  let file: StepsFile
+  try {
+    file = loadSteps(dir)
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e
+    return [...problems, e.message]
+  }
+  problems.push(...stepProblems(file, dir))
+  problems.push(...narrationProblems(file, root ? loadVideo(root).cards : true))
+  if (!stepsAreFresh(file, dir, text, root ? loadProfile(root).baseUrl : '')) {
+    problems.push(
+      'the steps in the page are not the steps of steps.json, shots/ and the base URL of the profile; run `skillsaw walkthrough build`',
+    )
+  }
+  return problems
+}
+
+/**
+ * The warnings of a check: they do not fail it. A livery name that is the README title in a
+ * different case is usually a mistake, and the video shows it on each card and in the bar.
+ */
+export function checkWarnings(root: string): string[] {
+  const readme = join(root, 'README.md')
+  const name = loadConfig(root).livery.name
+  if (!name || !existsSync(readme)) return []
+  const title = /^#\s+(.+?)\s*#*\s*$/m.exec(readFileSync(readme, 'utf8'))?.[1] ?? ''
+  if (title === name || title.toLowerCase() !== name.toLowerCase()) return []
+  return [
+    `the livery name "${name}" and the README title "${title}" differ only in case. The video cards and the bar show "${name}". To change it: npx @skillsaw/cli livery set --name "${title}"`,
+  ]
+}

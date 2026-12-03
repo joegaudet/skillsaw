@@ -1,0 +1,12 @@
+{
+  "name": "skillsaw",
+  "displayName": "skillsaw",
+  "description": "Skills for AI coding: code quality, ADR, PRD, feature one-pager, design review, walkthrough, polish and pr. Each skill has an adaptive interview and makes an HTML artifact in the livery of your repo.",
+  "author": {
+    "name": "Joe Gaudet"
+  },
+  "homepage": "https://joegaudet.com/skillsaw/",
+  "repository": "https://github.com/joegaudet/skillsaw",
+  "license": "MIT",
+  "keywords": ["code-quality", "adr", "prd", "planning", "walkthrough", "review"]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The hold shelf</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+<style>
+/* Styles of this mock-up only. */
+.scan{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:end}
+.scan .field{flex:1 1 200px;margin:0}
+.prompt{margin-top:var(--space-4)}
+.prompt b{font-size:17px}
+</style>
+</head>
+<body data-start="scan:idle moss:ready salt:waiting tides:ready">
+<div class="ui-banner">
+  <strong>Mock-up</strong>
+  <p>The desk screen for staff. Check in a returned copy, then mark a hold as collected or let it expire.</p>
+  <span class="ui-states">
+    <button class="btn small" data-set="tides:expired" data-toast="5 days are over. The hold of J. Lindqvist expired.">Go forward 5 days</button>
+  </span>
+</div>
+
+<div class="ui-app">
+  <div class="ui-cols">
+    <div class="ui-panel">
+      <h2>Hold shelf · Central</h2>
+
+      <div class="ui-row">
+        <div><b>A Field Guide to Moss</b><small>For R. Okafor · card 2041 · until 14 March</small></div>
+        <span class="chip ok" data-when="moss:ready">Ready</span>
+        <span class="chip" data-when="moss:collected">Collected</span>
+        <button class="btn small" data-when="moss:ready" data-set="moss:collected" data-toast="Loan made for R. Okafor">Collected</button>
+      </div>
+
+      <div class="ui-row" data-when="salt:ready|collected">
+        <div><b>The Salt Road</b><small>For A. Benally · card 3310 · until 19 March</small></div>
+        <span class="chip ok" data-when="salt:ready">Ready</span>
+        <span class="chip" data-when="salt:collected">Collected</span>
+        <button class="btn small" data-when="salt:ready" data-set="salt:collected" data-toast="Loan made for A. Benally">Collected</button>
+      </div>
+
+      <div class="ui-row">
+        <div><b>Night Tides</b>
+          <small data-when="tides:ready">For J. Lindqvist · card 1187 · until 10 March</small>
+          <small data-when="tides:expired">Expired. No other reader waits.</small>
+          <small data-when="tides:shelved">Back on the open shelf.</small>
+        </div>
+        <span class="chip ok" data-when="tides:ready">Ready</span>
+        <span class="chip bad" data-when="tides:expired">Expired</span>
+        <span class="chip" data-when="tides:shelved">Available</span>
+        <button class="btn small" data-when="tides:ready" data-set="tides:collected" data-toast="Loan made for J. Lindqvist">Collected</button>
+        <button class="btn small" data-when="tides:expired" data-set="tides:shelved" data-toast="Copy is available again">Put back on the shelf</button>
+        <span class="chip" data-when="tides:collected">Collected</span>
+      </div>
+    </div>
+
+    <div class="ui-panel">
+      <h2>Check in</h2>
+      <div class="scan">
+        <label class="field">Copy barcode<input type="text" value="C-00417 · The Salt Road"></label>
+        <button class="btn primary" data-set="scan:done">Check in</button>
+      </div>
+      <div class="prompt" data-when="scan:idle">
+        <p class="ui-hint">Scan a returned copy. If a reader waits for the title, this panel names the reader.</p>
+      </div>
+      <div class="prompt callout" data-when="scan:done">
+        <p><b>Put this copy on the hold shelf.</b></p>
+        <p>The Salt Road is for <strong>A. Benally</strong>, number 1 of 3 in the queue. Pickup at Central.</p>
+        <div class="ui-actions">
+          <button class="btn" data-toggle="#why" aria-expanded="false">Why this reader?</button>
+          <button class="btn primary" data-set="salt:ready" data-toast="Notice sent to A. Benally">Done, send the notice</button>
+        </div>
+        <p id="why" class="ui-hint" hidden>A. Benally placed the oldest waiting hold on this title, on 2 March.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

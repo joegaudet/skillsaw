@@ -1,0 +1,168 @@
+{
+  "skill": "prd",
+  "request": "write the PRD",
+  "found": [
+    {
+      "question": "There is no approved one-pager for this feature. Do you want one first?",
+      "answer": "A one-pager for the feature exists, with the status In review. It is not approved.",
+      "source": "skillsaw/one-pagers/2026-12-02-coverage-command/index.html"
+    },
+    {
+      "question": "Is this a change to a thing that exists, or a new thing?",
+      "answer": "Standard. `coverage()` and the CLI exist; the feature adds a command and a file writer to them.",
+      "source": "packages/test/src/index.ts:142, packages/cli/src/index.ts:153-166"
+    },
+    {
+      "question": "Who owns the PRD and approves it?",
+      "answer": "Joe Gaudet, the owner of the one-pager.",
+      "source": "earlier interview"
+    },
+    {
+      "question": "Which customers is this for?",
+      "answer": "Developers who test machines with `@switchyard-ts/test`.",
+      "source": "earlier interview (one-pager section 1)"
+    },
+    {
+      "question": "Which persons in the company must review this, or get a change from it?",
+      "answer": "None. The project has one maintainer and no company teams.",
+      "source": "git log (one author), no CODEOWNERS file"
+    },
+    {
+      "question": "What does a reader expect that this PRD does not do?",
+      "answer": "The 'Not in scope' answer of the one-pager.",
+      "source": "earlier interview"
+    },
+    {
+      "question": "Which scenario is most important, and which error case must work?",
+      "answer": "Main: run the tests, run `switchyard coverage`, read the transitions that no test took. Error cases from the code: no report file, and a report whose transitions do not agree with the class of today.",
+      "source": "earlier interview (UI detail answer), packages/test/src/index.ts:148-155"
+    },
+    {
+      "question": "Where does the new logic go in the code?",
+      "answer": "The writer goes in `packages/test/src/index.ts` next to `coverage()`; the command goes in `packages/cli/src/index.ts` with its logic in a new `packages/cli/src/coverage/` folder, as `design/` does. How the data goes from the test run to the CLI is an architecture decision: the `adr` skill records it.",
+      "source": "packages/cli/src/index.ts, packages/cli/src/design/"
+    },
+    {
+      "question": "Which data does the feature add or change, and does old data need a backfill?",
+      "answer": "One new JSON report file. No model, no table, no backfill.",
+      "source": "earlier interview (one-pager section 6)"
+    },
+    {
+      "question": "Which screens change, and what shows them in the PRD?",
+      "answer": "The three `ui/` mock-ups of the one-pager.",
+      "source": "earlier interview"
+    },
+    {
+      "question": "Which product or UX standard is the best example for this job?",
+      "answer": "nyc (raw files, then a report command that merges), @xstate/test version 4 (`testModel.testCoverage()` in the test process) and WCAG 2.2 criterion 1.4.1.",
+      "source": "https://github.com/istanbuljs/nyc, https://xstate.js.org/docs/packages/xstate-test/, https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+    },
+    {
+      "question": "Is there a walkthrough of the flow?",
+      "answer": "Not yet. The feature is not built, and `docs/walkthroughs/` does not exist. The link stays empty while the PRD is a draft.",
+      "source": "repo (no docs/walkthroughs folder)"
+    },
+    {
+      "question": "How does the feature go to users, and how do we go back?",
+      "answer": "The release steps of the one-pager: each slice is a changeset and an npm release by tag.",
+      "source": "earlier interview, CONTRIBUTING.md 'Releasing'"
+    },
+    {
+      "question": "What is not known and needs research, and what do we want but not commit to?",
+      "answer": "One spike: how a page gives data to testem in `testem ci` (FW-1). Two stretch goals: the `--min` gate (FW-2) and tracking with no call (FW-3). QUnit browser runs are in scope after the scope answer.",
+      "source": "earlier interview"
+    },
+    {
+      "question": "Which decisions in this plan had a second good answer?",
+      "answer": "DEC-1 surface, DEC-2 runners, DEC-3 transport (it gets the ADR), DEC-4 count of files, DEC-5 if the command loads the machine module.",
+      "source": "SWITCHYARD_PLAN.md:241-243, packages/test/src/index.ts"
+    },
+    {
+      "question": "Which risk is the largest, and what decreases it?",
+      "answer": "The 'Top risk' answer of the one-pager.",
+      "source": "earlier interview"
+    }
+  ],
+  "skipped": [
+    {
+      "question": "Which endpoints change, and who can call them?",
+      "why": "Skip when the feature has no API: it is a CLI command and a library function."
+    },
+    {
+      "question": "Which teams do the work, and what is the unit of the estimates?",
+      "why": "Skip when the repo has one team: one maintainer."
+    },
+    {
+      "question": "For each regime in the config: does it apply to this change?",
+      "why": "Skip when the answer about sensitive data decides each regime: no sensitive data, and `prd.regimes` is empty, so the PRD has no compliance section."
+    }
+  ],
+  "asked": [
+    {
+      "header": "Metric",
+      "question": "Which result shows, with a number, that the `switchyard coverage` command of switchyard works?",
+      "options": [
+        {
+          "label": "Same counts",
+          "description": "For each machine in the test suite of switchyard, the command prints the same state and transition counts as `coverage().report()` in the test process: 100% agreement, and a test can prove it.",
+          "recommended": true
+        },
+        {
+          "label": "Used in the gate",
+          "description": "The gate of switchyard runs the command on its own packages and the guide machines, and the count of machines with a report is the number.",
+          "recommended": false
+        },
+        {
+          "label": "No number is known",
+          "description": "The PRD records the metric as an open question and the goals stay in words.",
+          "recommended": false
+        }
+      ],
+      "answer": "Same counts"
+    },
+    {
+      "header": "Limit",
+      "question": "Which limit must the `switchyard coverage` feature of switchyard keep?",
+      "options": [
+        {
+          "label": "Test time",
+          "description": "The writer adds 5% or less to the time of `pnpm test`, measured on the test suite of switchyard; a slow recorder makes people turn it off.",
+          "recommended": true
+        },
+        {
+          "label": "Command time",
+          "description": "`switchyard coverage` finishes in 2 seconds or less for 50 machine classes, measured in a CLI test with fixtures.",
+          "recommended": false
+        },
+        {
+          "label": "No new dependency",
+          "description": "`@switchyard-ts/test` and `@switchyard-ts/core` get no new runtime dependency; the limit is a count of 0 in each package.json.",
+          "recommended": false
+        },
+        {
+          "label": "No limit is known",
+          "description": "The PRD has one NFR with an open question, and the limit is decided before approval.",
+          "recommended": false
+        }
+      ],
+      "answer": "Test time"
+    }
+  ],
+  "assumptions": [
+    "The one-pager has the status In review, not Approved. The skill says: tell the user, recommend approval, and the user can tell the agent to continue. The task of this run told the agent to continue. The PRD stays a Draft.",
+    "Which personal or sensitive data does the feature touch? None (the recommended option). `prd.regimes` is empty by default, so the PRD has no compliance section: its security section says that the feature touches no personal data. Nobody asked the maintainer.",
+    "Prior art: nyc, @xstate/test (version 4) and WCAG 2.2 criterion 1.4.1, from a web search by the agent on 2026-12-02.",
+    "The walkthrough link is empty: the feature is not built. This is permitted only while the status is Draft.",
+    "The names `toJSON`, `writeCoverage`, `CoverageData`, `switchyardCoverage`, `SWITCHYARD_COVERAGE_DIR`, the file name pattern, the 5 MB limit and the `--clean` option are proposals of the agent.",
+    "The error case \"no report files\" (FR-7) is a choice of the agent from the code.",
+    "DEC-4 (one file for each process) and DEC-5 (the command does not load the machine module) are choices of the agent from the code.",
+    "Estimates are points, and the team is \"Maintainer\"."
+  ],
+  "commands": [
+    "npx @skillsaw/cli prd new coverage-command --title \"Switchyard Coverage Command\" --owner \"Joe Gaudet\" --one-pager skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli prd build skillsaw/prd/2026-12-02-coverage-command/index.html",
+    "npx @skillsaw/cli prd check skillsaw/prd/2026-12-02-coverage-command/index.html",
+    "npx @skillsaw/cli prd build skillsaw/prd/2026-12-02-coverage-command/index.html",
+    "npx @skillsaw/cli prd check skillsaw/prd/2026-12-02-coverage-command/index.html"
+  ]
+}

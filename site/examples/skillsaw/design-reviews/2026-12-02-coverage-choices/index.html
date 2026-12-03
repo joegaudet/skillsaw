@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>switchyard coverage choices</title>
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+c3dpdGNoeWFyZDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNGY0NmU1OyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzMTJlODE7IH0KICAgIC5kIHsgY29sb3I6ICMxNzE1M2Y7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTMyIDM4QzMyIDI3IDIwIDI4IDIwIDE3IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNS4yNSIgZmlsbD0idXJsKCNmKSIvPjwvZz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQ5LjUiIHI9IjUuMjUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogICAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjE2IiByPSI1LjI1IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0OS41IiByPSI1LjI1IiBmaWxsPSJ1cmwoI2YpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTYiIHI9IjUuMjUiIGZpbGw9InVybCgjZikiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuMiAxNmEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaTTM0LjIgNDkuNWEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPg=="><style>
+:root{--accent:#4f46e5;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:color-mix(in oklab, #4f46e5 62%, #fff)}}
+:root[data-theme="dark"]{--accent:color-mix(in oklab, #4f46e5 62%, #fff)}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* Design review styles. `skillsaw review build` inlines this file after base.css. Colour comes
+   from --accent and the state colours of base.css only. */
+.dr-shell{max-width:1320px;margin:0 auto;padding-block:var(--space-8);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-6);align-items:start}
+.dr-main{padding:var(--space-8) var(--space-10) var(--space-8)}
+.dr-main .brand{margin-bottom:var(--space-6)}
+body:not([data-view="intro"]) .dr-head,body:not([data-view="intro"]) .dr-record{display:none}
+.dr-record h2{font-size:20px}
+
+/* the rail */
+.dr-rail{position:sticky;top:var(--space-6);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - var(--space-12));overflow-y:auto;padding-right:var(--space-2)}
+.dr-rail .overline{margin:var(--space-4) 0 var(--space-1);padding:0 var(--space-3)}
+.dr-rail-title{all:unset;cursor:pointer;font-weight:700;color:var(--ink);font-size:15px;line-height:1.35;padding:var(--space-1) var(--space-3)}
+.dr-rail-title:focus-visible{box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+.dr-count{font-size:13px;color:var(--muted);margin:0 0 var(--space-2);padding:0 var(--space-3)}
+.dr-rail-step{display:flex;gap:var(--space-2);align-items:flex-start;text-align:left;font:400 14px/1.35 var(--font-sans);color:var(--text);background:none;border:0;border-radius:var(--radius-sm);padding:7px var(--space-3);cursor:pointer}
+.dr-rail-step:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.dr-rail-step[aria-current="step"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.dr-rail-sum{margin-top:var(--space-3);border-top:1px solid var(--line);border-radius:0;padding-top:var(--space-3);font-weight:600}
+.dr-dot{flex:none;width:10px;height:10px;margin-top:4px;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface)}
+.dr-dot.part{border-color:var(--warn);background:var(--warn-bg)}
+.dr-dot.done{border-color:var(--accent);background:var(--accent)}
+
+/* a step */
+.dr-crumbs{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-2)}
+.dr-menu{display:none;font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer}
+.dr-title{border:0;padding:0;margin:0 0 var(--space-2);font-size:26px}
+.dr-prompt{font-size:18px;color:var(--ink);margin-bottom:var(--space-1)}
+.dr-small{font-size:13px;color:var(--muted);margin:0 0 var(--space-3)}
+kbd{font:600 11px/1 var(--font-mono);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:var(--radius-sm);padding:2px 5px;background:var(--surface-2);color:var(--muted)}
+kbd:empty{display:none}
+.dr-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-2) 0 var(--space-3)}
+.dr-seg button{font:500 14px/1 var(--font-sans);color:var(--text);background:none;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;display:inline-flex;gap:var(--space-2);align-items:center}
+.dr-seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent-ink);box-shadow:var(--shadow-subtle);font-weight:600}
+.dr-variant{position:relative;margin:0 0 var(--space-4)}
+.dr-flag-variant{display:inline-block;font:600 12px/1.5 var(--font-sans);letter-spacing:.04em;text-transform:uppercase;padding:2px 10px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;background:var(--line);color:var(--muted)}
+.dr-flag-variant.proposed,.dr-flag-variant.proposal{background:var(--accent);color:var(--surface)}
+.dr-flag-variant.A,.dr-flag-variant.B,.dr-flag-variant.C,.dr-flag-variant.D{background:var(--accent-soft);color:var(--accent-ink)}
+.dr-stage{border:1px solid var(--line-strong);border-radius:0 var(--radius-md) var(--radius-md) var(--radius-md);background:var(--surface-2);overflow:hidden}
+.dr-frame{position:relative}
+.dr-scale{transform-origin:0 0;position:absolute;top:0;left:0}
+.dr-scale iframe{display:block;border:0;background:var(--surface)}
+.dr-open{display:inline-block;font-size:13px;margin-top:var(--space-2)}
+.dr-texts{margin:var(--space-3) 0;padding-left:var(--space-6)}
+.dr-image img{display:block;margin:0 auto;max-height:80vh}
+.dr-text{padding:var(--space-6);font-size:17px;color:var(--ink)}
+.dr-text p:last-child{margin-bottom:0}
+.dr-code pre{margin:0;border:0;border-radius:0}
+.dr-code .dr-small{padding:var(--space-2) var(--space-4) 0}
+.dr-empty{padding:var(--space-6);color:var(--muted)}
+.dr-why{border-left:4px solid var(--accent);background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:0 0 var(--space-4);font-size:15px}
+.dr-evidence{list-style:none;padding:0;margin:var(--space-2) 0 0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.dr-evidence li{margin:0}
+
+/* the answer */
+.dr-answer{border-top:1px solid var(--line);padding-top:var(--space-4)}
+.dr-choices{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3)}
+.dr-choices>.dr-small{flex-basis:100%;margin:0}
+.dr-choices button,.dr-nav button,.dr-go,.dr-danger,.dr-rank button{font:500 15px/1 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:11px 14px;cursor:pointer;display:inline-flex;gap:var(--space-2);align-items:center;min-height:44px}
+.dr-choices button:hover,.dr-nav button:hover{border-color:var(--accent-line)}
+.dr-choices button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.dr-choices button[aria-pressed="true"] kbd{background:transparent;color:inherit;border-color:currentColor}
+button.dr-go,.dr-nav button.dr-go{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.dr-go:hover,.dr-nav button.dr-go:hover{background:var(--accent-strong)}
+.dr-danger{color:var(--bad);border-color:var(--bad)}
+.dr-note label{display:block;font-weight:600;font-size:14px;color:var(--ink);margin-bottom:var(--space-1)}
+.dr-note textarea{width:100%;font:400 15px/1.45 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:10px 12px;resize:vertical}
+.dr-note.needed textarea{border-color:var(--warn)}
+.dr-note textarea:focus-visible,.dr-who .filter:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dr-warn{color:var(--warn);font-size:14px;margin:var(--space-1) 0 0}
+.dr-rank{padding-left:var(--space-6)}
+.dr-rank li{display:flex;align-items:center;gap:var(--space-2)}
+.dr-rank li span{flex:1}
+.dr-rank button{padding:6px 12px;min-height:36px}
+.dr-nav{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin-top:var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--line)}
+.dr-nav .dr-small{margin:0;text-align:center}
+
+/* the intro */
+.dr-intro{margin-top:var(--space-6)}
+.dr-facts{display:grid;grid-template-columns:160px minmax(0,1fr);gap:var(--space-2) var(--space-4);margin:0 0 var(--space-6)}
+.dr-facts dt{font-weight:600;color:var(--ink)}
+.dr-facts dd{margin:0}
+.dr-who{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:end;padding:var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface-2)}
+.dr-who label{display:flex;flex-direction:column;gap:var(--space-1);font-weight:600;font-size:14px;color:var(--ink)}
+.dr-who p{margin:0;flex-basis:100%}
+.dr-owner h2{font-size:20px}
+
+/* the results */
+.dr-result{margin:0 0 var(--space-4)}
+.dr-result.split{border-color:var(--warn)}
+.dr-result h3{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:0 0 var(--space-1)}
+.dr-flag{font:600 12px/1.5 var(--font-sans);background:var(--warn-bg);color:var(--warn);border-radius:var(--radius-pill);padding:1px 10px}
+.dr-bars{display:grid;gap:var(--space-1);margin:var(--space-3) 0}
+.dr-bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 32px;gap:var(--space-3);align-items:center;font-size:14px}
+.dr-bar i{height:10px;border-radius:var(--radius-pill);background:linear-gradient(to right,var(--accent-line) var(--w),var(--line) var(--w))}
+.dr-bar.top i{background:linear-gradient(to right,var(--accent) var(--w),var(--line) var(--w))}
+.dr-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.dr-notes h4{margin:var(--space-3) 0 var(--space-1)}
+.dr-notes ul{margin:0;padding-left:var(--space-6)}
+.dr-each select{margin:var(--space-2) 0}
+
+/* a phone: the rail becomes a menu */
+@media (max-width:760px){
+  .dr-shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-3)}
+  .dr-main{padding:var(--space-4)}
+  .dr-rail{display:none}
+  .dr-menu{display:inline-flex}
+  body.dr-menu-open .dr-rail{display:flex;position:fixed;inset:0 0 0 auto;width:min(320px,86vw);max-height:none;z-index:10;background:var(--surface);box-shadow:var(--shadow-pop);padding:var(--space-4)}
+  .dr-title{font-size:22px}
+  .dr-facts{grid-template-columns:minmax(0,1fr)}
+  .dr-facts dd{margin-bottom:var(--space-2)}
+  .dr-bar{grid-template-columns:minmax(0,1fr) 32px}
+  .dr-bar i{grid-column:1/-1;grid-row:2}
+  .dr-nav .dr-small{display:none}
+  .dr-wide{display:none}
+}
+@media print{.dr-rail,.dr-menu{display:none}.dr-shell{display:block}}
+</style><!-- /skillsaw:style -->
+</head>
+<body class="dr" data-view="intro">
+<!-- `skillsaw review build` writes this page from review.json and responses.json. Do not edit it: edit review.json, then build. -->
+<div class="dr-shell">
+<aside class="dr-rail" id="rail" aria-label="Steps"></aside>
+<main class="sheet dr-main">
+<header class="dr-head">
+  <div class="overline">Design review</div>
+  <h1>switchyard coverage choices</h1>
+  <p class="lead">switchyard is an open-source statechart library for Ember apps. Its new command, switchyard coverage, shows the states and transitions of each machine that no test reached. Help choose its text report, its HTML page and how test workers write their data.</p>
+  <dl class="meta">
+  <div><dt>Status</dt><dd data-meta="status" data-status="open"><span class="tag">Open</span></dd></div>
+  <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+  <div><dt>Deadline</dt><dd data-meta="deadline">None</dd></div>
+  <div><dt>Round</dt><dd data-meta="round">1</dd></div>
+  <div><dt>PRD</dt><dd data-meta="prd"><a href="../../prd/2026-12-02-coverage-command/index.html">2026-12-02-coverage-command</a></dd></div>
+  <div><dt>One-pager</dt><dd data-meta="one-pager"><a href="../../one-pagers/2026-12-02-coverage-command/index.html">2026-12-02-coverage-command</a></dd></div>
+  </dl>
+</header>
+<div id="app" class="dr-app"><noscript><p class="callout warn">This review needs JavaScript. Open the page in a browser with JavaScript, or answer with Claude Code: <code>/skillsaw:design-review respond &lt;this folder&gt;</code>.</p></noscript></div>
+<section id="interview" class="dr-record">
+  <h2>Interview record</h2>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+<tr><td>What must this review decide, in one sentence?</td><td>The format of the text report, the layout of the coverage page, the mark of a part that no test reached, and DEC-4 (the report files of parallel test workers).</td><td>User</td></tr>
+<tr><td>Which choices go into the review?</td><td>DEC-4, the text report and the coverage page (layout and mark). DEC-1, DEC-2 and DEC-3 are out: the maintainer answered them in the one-pager and ADR interviews, and the skill asks for a review only of open choices. DEC-5 is out to keep the review at 10 minutes: its option B needs one module path for each machine and the --legacy option, and does not agree with the goal &quot;Same counts&quot;.</td><td>User. DEC-5: Assumption</td></tr>
+<tr><td>Which screens need a second design?</td><td>The coverage page had one mock-up. The agent added variant B (ui/coverage-page-list.html: the missing parts first) and the mark style #mark=muted of variant A. The text report is terminal text, so the two formats are code stages, not mock-ups.</td><td>One-pager</td></tr>
+<tr><td>Who reviews, and in which roles?</td><td>Engineers, designers and product owners who use Claude Code. The names come from the claude.ai sign-in.</td><td>User</td></tr>
+<tr><td>Is there a deadline?</td><td>No deadline. The owner closes the review.</td><td>Assumption: the recommended option for a small team</td></tr>
+<tr><td>Who sees the answers while the review is open?</td><td>Each reviewer sees only their own answers. The owner sees who answered and how far.</td><td>Assumption: the recommended option</td></tr>
+<tr><td>Do the verdicts need other words?</td><td>No. The default words: the options A to D, or None of these.</td><td>Assumption: the recommended option</td></tr>
+<tr><td>How do the reviewers get the review?</td><td>A claude.ai link. The owner publishes the page.</td><td>User</td></tr>
+<tr><td>Which livery and which folders does the page get?</td><td>The livery of .skillsaw/config.json (Switchyard, #4f46e5, docs/logo.svg). The folders are skillsaw/&lt;kind&gt;, because docs/ holds the site. The agent added the missing design-review folder: skillsaw/design-reviews.</td><td>Code: .skillsaw/config.json</td></tr>
+<tr><td>Do you approve this list of steps?</td><td>Not asked yet. The review stays a draft until the owner approves the list.</td><td>Assumption</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="changelog" class="dr-record">
+  <h2>Changes</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Drafted the review: 4 compare steps (text report, coverage page layout, mark of a missing part, DEC-4), one scale and one free-text question.</td></tr>
+<tr><td>2026-12-02</td><td>Joe Gaudet</td><td>Open.</td></tr>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Published on claude.ai. The link is private to the reviewers.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<p class="foot dr-record">Built by skillsaw from review.json.</p>
+</main>
+</div>
+<script type="application/json" id="review-data">{"id":"2026-12-02-coverage-choices","review":{"title":"switchyard coverage choices","purpose":"switchyard is an open-source statechart library for Ember apps. Its new command, switchyard coverage, shows the states and transitions of each machine that no test reached. Help choose its text report, its HTML page and how test workers write their data.","owner":"Joe Gaudet","status":"open","links":{"prd":"skillsaw/prd/2026-12-02-coverage-command","onePager":"skillsaw/one-pagers/2026-12-02-coverage-command"},"rounds":[{"n":1,"opened":"2026-12-02","hashes":{"text-report":"90f80345f619","screen-coverage-page":"a5b1907fbbd5","coverage-marks":"d23e473381d2","dec-4":"4494fa707c1e","useful":"3bcbc1f4f96a","missing":"3ff9930ab2d0"}}],"steps":[{"id":"text-report","section":"Screens","type":"compare","title":"The text report in the terminal","prompt":"Which text report do you want to read in a terminal and in a CI log?","reason":"The command prints the result for all machines after a test run. Option A prints one block for each machine, with the same text that a test prints today with report().toString(). Then a test can prove that the command and the test run give the same text. Option B starts with a table of all machines, then lists the missing parts only for the machines that are not complete. B is easier to scan when a project has many machines. With B, the test can compare only the counts, not the text.","evidence":[{"ref":"FR-4","href":"../../prd/2026-12-02-coverage-command/index.html#FR-4"},{"ref":"packages/test/src/index.ts:201"},{"ref":"skillsaw/one-pagers/2026-12-02-coverage-command/ui/text-report.html:233"},{"ref":"PRD: the text report screen","href":"../../prd/2026-12-02-coverage-command/index.html#ui-text"}],"variants":[{"key":"A","label":"One block for each machine","stage":{"kind":"code","text":"$ switchyard coverage\nFetch: states 4/7, transitions 3/6\n  state not reached: loading.retrying\n  state not reached: done\n  state not reached: timedOut\n  transition not taken: loading -> done: resolve\n  transition not taken: loading -> timedOut: after 1000ms / timeout\n  transition not taken: loading.first -> loading.retrying: stall\nTrafficLight: states 6/6, transitions 5/5\n\n2 machines, 3 report files in coverage/switchyard"}},{"key":"B","label":"A table first, then the missing parts","stage":{"kind":"code","text":"$ switchyard coverage\nMachine        States   Transitions   Missing\nFetch          4/7      3/6           6\nTrafficLight   6/6      5/5           0\n\nFetch: 6 parts missing\n  state not reached: loading.retrying\n  state not reached: done\n  state not reached: timedOut\n  transition not taken: loading -> done: resolve\n  transition not taken: loading -> timedOut: after 1000ms / timeout\n  transition not taken: loading.first -> loading.retrying: stall\n\n2 machines, 3 report files in coverage/switchyard"}}],"source":{"onePager":"text-report"}},{"id":"screen-coverage-page","section":"Screens","type":"compare","title":"The coverage page: what comes first","prompt":"Which layout helps you find a missing test and add it faster?","reason":"The command can also write one HTML page with the chart of each machine. Variant A shows the chart first, with one button for each machine above it. Variant B shows the list of missing parts first, with the machines in a side column, most missing parts at the top. A shows where in the machine the tests stop. B puts the next task first, and its side column has space for many machines. Both variants show the same data: click a red transition or a list entry to see its line.","evidence":[{"ref":"FR-8","href":"../../prd/2026-12-02-coverage-command/index.html#FR-8"},{"ref":"NFR-3","href":"../../prd/2026-12-02-coverage-command/index.html#NFR-3"},{"ref":"skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html:262"},{"ref":"skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page-list.html:263"},{"ref":"One-pager: the coverage page","href":"../../one-pagers/2026-12-02-coverage-command/index.html#examples"}],"variants":[{"key":"A","label":"Chart first","stage":{"kind":"mockup","src":"stages/screen-coverage-page-a.html#pick=resolve"}},{"key":"B","label":"Missing parts first","stage":{"kind":"mockup","src":"stages/screen-coverage-page-b.html#pick=resolve"}}],"source":{"onePager":"coverage-page"}},{"id":"coverage-marks","section":"Screens","type":"compare","title":"The mark of a part that no test reached","prompt":"In which chart do you see the missing parts faster?","reason":"In both variants, a state or a transition that no test reached has a red dashed line. The dashed line makes sure that the mark does not depend on colour only (NFR-3, WCAG 2.2 criterion 1.4.1). Variant A also shows the reached parts in green, so the reader sees the progress. Variant B shows the reached parts in grey, so only the missing parts have colour, and the chart has no red and green pair.","evidence":[{"ref":"NFR-3","href":"../../prd/2026-12-02-coverage-command/index.html#NFR-3"},{"ref":"skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html:224"},{"ref":"skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html:240"},{"ref":"WCAG 2.2 criterion 1.4.1","href":"https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"}],"variants":[{"key":"A","label":"Reached parts in green","stage":{"kind":"mockup","src":"stages/coverage-marks-a.html#pick=none"}},{"key":"B","label":"Reached parts in grey","stage":{"kind":"mockup","src":"stages/coverage-marks-b.html#mark=muted&pick=none"}}],"source":{"onePager":"coverage-page"}},{"id":"dec-4","section":"Technical decisions","type":"compare","title":"How many report files does a test run write?","prompt":"Which option do you choose for parallel test workers?","reason":"Vitest runs each package of the repo as a project, in parallel workers (vitest.config.ts:6). Two workers can track the same machine class at the same time, and the merged counts must lose no data (NFR-2). Option A writes one file for each coverage object of each process: no two processes write one file, but the command must merge many files. Option B writes one file for each machine class: the folder is easy to read, but two workers can write the same file at the same time, so the writes need a lock. Option C writes one file for the whole run: the command reads one file, but a reporter must collect the data of all workers, and each test runner needs its own reporter.","evidence":[{"ref":"DEC-4","href":"../../prd/2026-12-02-coverage-command/index.html#DEC-4"},{"ref":"NFR-2","href":"../../prd/2026-12-02-coverage-command/index.html#NFR-2"},{"ref":"FR-5","href":"../../prd/2026-12-02-coverage-command/index.html#FR-5"},{"ref":"vitest.config.ts:6"}],"variants":[{"key":"A","label":"One file for each process","stage":{"kind":"text","text":"One file for each coverage object of each process. The command merges the files.\n\nCost: many small files, and a merge step in the command.\n\nThe PRD says: no process reads the file of a different process, so no lock is necessary."}},{"key":"B","label":"One file for each machine","stage":{"kind":"text","text":"One file for each machine. Each process reads the file, merges its data and writes the file again.\n\nCost: a file lock, or lost data.\n\nThe PRD says: two writes at the same time lose one result. This is the largest risk."}},{"key":"C","label":"One file for the run","stage":{"kind":"text","text":"One file for the full test run. Each process adds one line to the file.\n\nCost: an append that is safe on each platform.\n\nThe PRD says: a browser hand-off and a Node process then need the same lock."}}],"source":{"prd":"DEC-4"}},{"id":"useful","section":"Your view","type":"scale","title":"How useful is the command?","prompt":"How useful is a report of the states and transitions that no test reached, for a team that tests state machines?","variants":[],"scale":{"low":"Not useful","high":"Very useful"}},{"id":"missing","section":"Your view","type":"text","title":"Anything missing?","prompt":"What is missing from these plans, or what must change? Write \"Nothing\" if you have no comment.","variants":[]}],"interview":[{"question":"What must this review decide, in one sentence?","answer":"The format of the text report, the layout of the coverage page, the mark of a part that no test reached, and DEC-4 (the report files of parallel test workers).","source":"User"},{"question":"Which choices go into the review?","answer":"DEC-4, the text report and the coverage page (layout and mark). DEC-1, DEC-2 and DEC-3 are out: the maintainer answered them in the one-pager and ADR interviews, and the skill asks for a review only of open choices. DEC-5 is out to keep the review at 10 minutes: its option B needs one module path for each machine and the --legacy option, and does not agree with the goal \"Same counts\".","source":"User. DEC-5: Assumption"},{"question":"Which screens need a second design?","answer":"The coverage page had one mock-up. The agent added variant B (ui/coverage-page-list.html: the missing parts first) and the mark style #mark=muted of variant A. The text report is terminal text, so the two formats are code stages, not mock-ups.","source":"One-pager"},{"question":"Who reviews, and in which roles?","answer":"Engineers, designers and product owners who use Claude Code. The names come from the claude.ai sign-in.","source":"User"},{"question":"Is there a deadline?","answer":"No deadline. The owner closes the review.","source":"Assumption: the recommended option for a small team"},{"question":"Who sees the answers while the review is open?","answer":"Each reviewer sees only their own answers. The owner sees who answered and how far.","source":"Assumption: the recommended option"},{"question":"Do the verdicts need other words?","answer":"No. The default words: the options A to D, or None of these.","source":"Assumption: the recommended option"},{"question":"How do the reviewers get the review?","answer":"A claude.ai link. The owner publishes the page.","source":"User"},{"question":"Which livery and which folders does the page get?","answer":"The livery of .skillsaw/config.json (Switchyard, #4f46e5, docs/logo.svg). The folders are skillsaw/\u003ckind>, because docs/ holds the site. The agent added the missing design-review folder: skillsaw/design-reviews.","source":"Code: .skillsaw/config.json"},{"question":"Do you approve this list of steps?","answer":"Not asked yet. The review stays a draft until the owner approves the list.","source":"Assumption"}],"changelog":[{"date":"2026-12-02","author":"Joe Gaudet (agent)","change":"Drafted the review: 4 compare steps (text report, coverage page layout, mark of a missing part, DEC-4), one scale and one free-text question."},{"date":"2026-12-02","author":"Joe Gaudet","change":"Open."},{"date":"2026-12-02","author":"Joe Gaudet (agent)","change":"Published on claude.ai. The link is private to the reviewers."}]},"round":1,"active":["text-report","screen-coverage-page","coverage-marks","dec-4","useful","missing"],"since":{"text-report":1,"screen-coverage-page":1,"coverage-marks":1,"dec-4":1,"useful":1,"missing":1},"responses":null}</script>
+<!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">switchyard\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #4f46e5; }\n    .b { stop-color: #312e81; }\n    .d { color: #17153f; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #818cf8; }\n      .b { stop-color: #4338ca; }\n      .d { color: #25226b; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#e0e7ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cg opacity=\"0.45\">\u003cpath d=\"M32 38C32 27 20 28 20 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003ccircle cx=\"20\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\u003c/g>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"currentColor\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"currentColor\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"url(#f)\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M46.2 16a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0ZM34.2 49.5a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0Z\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Switchyard\u003c/span>","name":"Switchyard"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// Generated from src/design-review/core.ts by scripts/review-core.mjs. Do not edit.
+window.ReviewCore = (() => {
+// The pure logic of a design review: verdict sets, answer rules, rounds, the summary and the
+// newest record of each reviewer. The CLI imports this file. The page uses a browser copy,
+// `assets/design-review/core.js`, that `scripts/review-core.mjs` writes from this file.
+// So this file has no import, and each export is a function or a constant.
+const ROLES = ['engineer', 'design', 'product', 'other'];
+/** The longest note or text answer, in characters. */
+const TEXT_LIMIT = 4000;
+// Values come from other people: a key such as "constructor" must not find a prototype property.
+const own = (obj, key) => Object.hasOwn(obj, key);
+const DEFAULT_VERDICTS = {
+    'now-proposed': [
+        { id: 'proposed', label: 'Use proposed' },
+        { id: 'current', label: 'Keep current' },
+        { id: 'change', label: 'Needs change', note: true },
+    ],
+    proposal: [
+        { id: 'accept', label: 'Accept' },
+        { id: 'change', label: 'Needs change', note: true },
+        { id: 'reject', label: 'Reject', note: true },
+    ],
+};
+/** The name of the verdict set of a compare step. */
+function setName(step) {
+    if (step.verdicts)
+        return step.verdicts;
+    const keys = step.variants.map(v => v.key);
+    if (keys.includes('now') || keys.includes('proposed'))
+        return 'now-proposed';
+    if (keys.length === 1 && keys[0] === 'proposal')
+        return 'proposal';
+    return 'options';
+}
+/** The choices of a step: a verdict set, the options with None, the pick list or the scale. */
+function choicesFor(review, step) {
+    if (step.type === 'scale')
+        return ['1', '2', '3', '4', '5'].map(id => ({ id, label: id }));
+    if (step.type === 'pick')
+        return (step.choices ?? []).map(c => ({ id: c, label: c }));
+    if (step.type !== 'compare')
+        return [];
+    const name = setName(step);
+    if (name === 'options') {
+        const opts = step.variants.map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }));
+        return [...opts, { id: 'none', label: 'None of these' }];
+    }
+    if (review.verdicts && own(review.verdicts, name))
+        return review.verdicts[name];
+    return own(DEFAULT_VERDICTS, name) ? DEFAULT_VERDICTS[name] : [];
+}
+/** True when the value has the form of the step type: a list of texts, a text, or a choice id. */
+function valueShapeOk(step, value) {
+    if (step.type === 'rank')
+        return Array.isArray(value) && value.every(v => typeof v === 'string');
+    if (step.type === 'text')
+        return typeof value === 'string';
+    return typeof value === 'string' || typeof value === 'number';
+}
+/** A rank answer has each choice one time. */
+function rankProblem(step, answer) {
+    const order = Array.isArray(answer.value) ? answer.value : [];
+    const all = step.choices ?? [];
+    return order.length === all.length && all.every(c => order.includes(c))
+        ? ''
+        : 'put each choice in the order';
+}
+const choiceOf = (review, step, answer) => choicesFor(review, step).find(c => c.id === String(answer.value));
+/** Why the value of an answer is not a value of the step, or ''. A missing note is not a problem here. */
+function valueProblem(review, step, answer) {
+    if (!answer || typeof answer !== 'object' || String(answer.value ?? '').trim() === '')
+        return 'no answer';
+    if (!valueShapeOk(step, answer.value))
+        return 'the answer has the wrong type';
+    if (step.type === 'text')
+        return String(answer.value).length > TEXT_LIMIT
+            ? `the text is over ${TEXT_LIMIT} characters`
+            : '';
+    if (step.type === 'rank')
+        return rankProblem(step, answer);
+    return choiceOf(review, step, answer) ? '' : 'the answer is not a choice of the step';
+}
+/** Why an answer is not complete, or '' when it is complete. */
+function answerProblem(review, step, answer) {
+    const problem = valueProblem(review, step, answer);
+    if (problem || step.type === 'text' || step.type === 'rank')
+        return problem;
+    const choice = choiceOf(review, step, answer);
+    return choice.note && !String(answer.note ?? '').trim()
+        ? `a note is necessary for "${choice.label}"`
+        : '';
+}
+/** Why the review drops an answer: a bad value, a note that is not text, or a note that is too long. */
+function dropReason(review, step, answer) {
+    if (!step)
+        return 'no such step in the review';
+    const problem = valueProblem(review, step, answer);
+    if (problem)
+        return problem;
+    if (answer.note !== undefined && typeof answer.note !== 'string')
+        return 'the note is not text';
+    return (answer.note ?? '').length > TEXT_LIMIT ? `the note is over ${TEXT_LIMIT} characters` : '';
+}
+/** True when the time is an ISO time that is not later than `now` (ms). */
+function timeOk(time, now) {
+    const ms = typeof time === 'string' ? timeValue(time) : -Infinity;
+    return Number.isFinite(ms) && ms <= now;
+}
+/** A time in ms. A time that is not an ISO time is the lowest. */
+function timeValue(time) {
+    const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+    const ms = iso.test(time) ? Date.parse(time) : NaN;
+    return Number.isNaN(ms) ? -Infinity : ms;
+}
+/**
+ * The record with only its valid answers, and why each other answer is dropped. `record` is null
+ * when the role is not known. A time that is not valid or is in the future becomes '' (the lowest).
+ */
+function cleanRecord(review, r, now) {
+    if (typeof r !== 'object' || r === null)
+        return { record: null, dropped: ['not a record'] };
+    if (!ROLES.includes(r.role))
+        return { record: null, dropped: [`the role "${r.role}" is not one of ${ROLES.join(', ')}`] };
+    const answers = {};
+    const dropped = [];
+    for (const [id, a] of Object.entries(r.answers ?? {})) {
+        const why = dropReason(review, review.steps.find(s => s.id === id), a);
+        if (why)
+            dropped.push(`${id}: ${why}`);
+        else
+            answers[id] = {
+                value: a.value,
+                ...(a.note ? { note: a.note } : {}),
+                time: String(a.time ?? ''),
+            };
+    }
+    const updated = timeOk(r.updated, now) ? r.updated : '';
+    return { record: { ...r, answers, updated }, dropped };
+}
+/**
+ * True for a link that the page can open: https, http to localhost or 127.0.0.1, or a relative
+ * link. A link with a control character or a backslash is never one.
+ */
+function linkOk(href) {
+    if (typeof href !== 'string' || /[\u0000-\u0020\u007f\\]/.test(href.trim()))
+        return false;
+    let url;
+    try {
+        url = new URL(href.trim(), 'http://relative.invalid/');
+    }
+    catch {
+        return false;
+    }
+    if (url.host === 'relative.invalid')
+        return !/^[a-z][a-z0-9+.-]*:/i.test(href.trim());
+    if (url.protocol === 'https:')
+        return true;
+    return url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1');
+}
+/** The file name part of a reviewer: a to z, 0 to 9 and hyphens only. */
+function reviewerSlug(name) {
+    const slug = String(name)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    return slug || 'reviewer';
+}
+/** The name to show for a reviewer: a typed name without its `name:` prefix. */
+function shownName(reviewer) {
+    return reviewer.startsWith('name:') ? reviewer.slice(5) : reviewer;
+}
+/** The round in which the step got its current content. 0: the step is in no round. */
+function stepSince(review, id) {
+    const rounds = review.rounds;
+    const last = rounds[rounds.length - 1];
+    if (!last || !own(last.hashes, id))
+        return 0;
+    let since = last.n;
+    for (let i = rounds.length - 2; i >= 0; i--) {
+        if (rounds[i].hashes[id] !== last.hashes[id])
+            break;
+        since = rounds[i].n;
+    }
+    return since;
+}
+/** The number of the current round: 1 before the first round opens. */
+function currentRound(review) {
+    return review.rounds.length ? review.rounds[review.rounds.length - 1].n : 1;
+}
+/** The ids of the steps that the reviewers answer in the current round: the new and changed steps. */
+function activeIds(review) {
+    const round = currentRound(review);
+    return review.steps
+        .filter(s => review.rounds.length === 0 || stepSince(review, s.id) === round)
+        .map(s => s.id);
+}
+/** The answer of each reviewer to a step: from the newest round that is not older than the step content. */
+function effectiveAnswers(review, records, id) {
+    const since = review.rounds.length ? stepSince(review, id) : 0;
+    const best = new Map();
+    for (const record of records) {
+        const answer = own(record.answers, id) ? record.answers[id] : undefined;
+        if (!answer || record.round < since)
+            continue;
+        const old = best.get(record.reviewer);
+        if (!old || old.record.round < record.round)
+            best.set(record.reviewer, { record, answer });
+    }
+    return [...best.values()];
+}
+/** True when reviewers disagree: two answers or more, and the most common choice has less than two thirds. */
+function isSplit(counts, total) {
+    const top = Math.max(0, ...Object.values(counts));
+    return total >= 2 && top * 3 < total * 2;
+}
+/** The choice that a count key gets from one answer: the first place of a rank, else the value. */
+function countKey(step, answer) {
+    return step.type === 'rank' && Array.isArray(answer.value)
+        ? String(answer.value[0] ?? '')
+        : String(answer.value);
+}
+/** The scale is split when two answers are 2 or more apart. */
+function scaleSplit(values) {
+    return values.length >= 2 && Math.max(...values) - Math.min(...values) >= 2;
+}
+function stepSummary(review, step, records) {
+    const found = effectiveAnswers(review, records, step.id).filter(f => ROLES.includes(f.record.role) && !valueProblem(review, step, f.answer));
+    const keys = step.type === 'rank' ? (step.choices ?? []) : choicesFor(review, step).map(c => c.id);
+    const counts = Object.fromEntries(keys.map(k => [k, 0]));
+    const notes = Object.create(null);
+    const answers = found.map(({ record, answer }) => {
+        var _a;
+        const key = countKey(step, answer);
+        if (own(counts, key))
+            counts[key] += 1;
+        const note = String(answer.note ?? '').trim();
+        if (note)
+            (notes[_a = record.role] ?? (notes[_a] = [])).push({ reviewer: record.reviewer, value: answer.value, note });
+        return { reviewer: record.reviewer, role: record.role, value: answer.value, note };
+    });
+    const top = Object.entries(counts).reduce((b, e) => (e[1] > b[1] ? e : b), ['', 0])[0];
+    const split = step.type === 'scale'
+        ? scaleSplit(found.map(f => Number(f.answer.value)))
+        : step.type !== 'text' && isSplit(counts, found.length);
+    return { id: step.id, total: found.length, counts, top, split, notes, answers };
+}
+/** The summary of each step, in the order of the steps. */
+function summarize(review, records) {
+    return review.steps.map(step => stepSummary(review, step, records));
+}
+/** The ids of the steps whose answer is different in the two records. */
+function changedAnswers(a, b) {
+    const ids = new Set([...Object.keys(a.answers), ...Object.keys(b.answers)]);
+    const same = (id) => {
+        const x = a.answers[id];
+        const y = b.answers[id];
+        return JSON.stringify([x?.value, x?.note ?? '']) === JSON.stringify([y?.value, y?.note ?? '']);
+    };
+    return [...ids].filter(id => !same(id)).sort();
+}
+/**
+ * The newest record of each reviewer and round. `replaced` lists, for each older record that a
+ * newer one replaced, the steps whose answer changed.
+ */
+function latest(records) {
+    const keep = new Map();
+    const replaced = [];
+    for (const r of records) {
+        const key = `${r.reviewer}\u0000${r.round}`;
+        const old = keep.get(key);
+        if (!old) {
+            keep.set(key, r);
+            continue;
+        }
+        const [newer, older] = timeValue(old.updated) >= timeValue(r.updated) ? [old, r] : [r, old];
+        keep.set(key, newer);
+        const steps = changedAnswers(newer, older);
+        if (steps.length)
+            replaced.push({ reviewer: r.reviewer, round: r.round, steps });
+    }
+    const sorted = [...keep.values()].sort((x, y) => x.reviewer.localeCompare(y.reviewer) || x.round - y.round);
+    return { records: sorted, replaced };
+}
+/** How many active steps of the current round the record answers in full. */
+function progressOf(review, record) {
+    const ids = activeIds(review);
+    const answered = ids.filter(id => {
+        const step = review.steps.find(s => s.id === id);
+        return record && !answerProblem(review, step, record.answers[id]);
+    }).length;
+    return { answered, total: ids.length };
+}
+/** The time for the steps, in minutes: 2 for a compare step, 1 for each other step. */
+function estimateMinutes(steps) {
+    return steps.reduce((sum, s) => sum + (s.type === 'compare' ? 2 : 1), 0);
+}
+return { ROLES, TEXT_LIMIT, DEFAULT_VERDICTS, setName, choicesFor, valueProblem, answerProblem, timeOk, cleanRecord, linkOk, reviewerSlug, shownName, stepSince, currentRound, activeIds, effectiveAnswers, isSplit, summarize, latest, progressOf, estimateMinutes };
+})();
+</script>
+<script>
+// skillsaw design review page. `skillsaw review build` inlines this file after core.js.
+// The page works with no runtime (file://, another agent): the answers stay in this browser, and
+// the reviewer downloads a response file. On claude.ai, with the `db`, `user` and `downloads`
+// capabilities, each signed-in reviewer writes one document, `responses/<user id>`.
+// The db rules of the publish (SKILL.md gives them):
+//   ""                 read view,  write admin   meta/state and results/all: only the owner writes
+//   "responses"        read admin, write owner   the owner page counts the progress of each row
+//   "responses/{self}" read interact, write interact   each reviewer reads and writes only their row
+// `data/users/<id>/` is not used: there, the owner cannot read a row, so the owner gets no
+// progress and the close cannot copy the answers. The rule is a read rule, not encryption: the
+// owner and the editors can read the raw rows. The page shows them only the progress until close.
+// Values from other viewers (names, notes) go into the page as text, never as markup, and each
+// row goes through ReviewCore.cleanRecord, so one bad row cannot break the page for all.
+// A mock-up or a URL runs in a frame with no `allow-same-origin`: on claude.ai, `stages/*` has the
+// origin of the page, so without the sandbox a mock-up could call `parent.claude` as the viewer.
+(() => {
+  const C = window.ReviewCore;
+  const DATA = JSON.parse(document.getElementById('review-data').textContent);
+  const R = DATA.review;
+  const ROUND = DATA.round;
+  const STEPS = R.steps.filter((s) => DATA.active.includes(s.id));
+  const KEY = 'skillsaw-review:' + DATA.id;
+  const ROLE_TEXT = { engineer: 'Engineer', design: 'Design', product: 'Product', other: 'Other' };
+  // The same words as PRIVACY in src/design-review/report.ts.
+  const PRIVACY = {
+    claude: 'Other reviewers do not see your answers until the review closes. The owner and the editors of this page can read them.',
+    folder: 'Response files are in the repo: anyone with access to the repo can read them.',
+  };
+  const app = document.getElementById('app');
+  const rail = document.getElementById('rail');
+
+  const S = {
+    status: R.status, me: null, answers: {}, otherRounds: {}, at: -1, variant: {},
+    db: null, user: null, downloads: null, owner: false, rows: null, names: {},
+    results: null, save: 'local', pick: '',
+  };
+
+  // ---------- small helpers ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'class') el.className = v;
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+    return el;
+  }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window: the page still works */ } },
+  };
+  const now = () => new Date().toISOString();
+  const who = () => (S.me && S.me.id) || 'name:' + ((S.me && S.me.name) || '');
+  const answersKey = () => KEY + ':r' + ROUND + ':' + who();
+  const record = (reviewer, role, answers, round, updated) => ({ reviewer, role, round, answers, updated });
+  const myRecord = () => record(who(), (S.me && S.me.role) || '', S.answers, ROUND, now());
+  const stepById = (id) => R.steps.find((s) => s.id === id);
+  const problem = (step) => C.answerProblem(R, step, S.answers[step.id]);
+  const answeredCount = () => STEPS.filter((s) => !problem(s)).length;
+  const closed = () => S.status === 'closed' || S.status === 'applied';
+
+  // ---------- identity ----------
+  function loadIdentity() {
+    const typed = store.get(KEY + ':me');
+    if (typed && typed.name) S.me = { id: null, name: typed.name, role: typed.role || '' };
+    if (S.me) S.answers = store.get(answersKey()) || {};
+  }
+  function setIdentity(name, role) {
+    if (S.me && S.me.id) {
+      S.me.role = role;
+      store.set(KEY + ':role:' + S.me.id, role);
+    } else {
+      S.me = { id: null, name, role };
+      store.set(KEY + ':me', { name, role });
+      S.answers = store.get(answersKey()) || {};
+    }
+  }
+  // A signed-in reviewer whose name the runtime does not give (file://, another agent) gets a number.
+  const anon = {};
+  function displayName(rec) {
+    if (S.names[rec.reviewer]) return S.names[rec.reviewer];
+    if (rec.signedIn !== true || /^Reviewer \d+$/.test(rec.reviewer)) return C.shownName(rec.reviewer);
+    anon[rec.reviewer] = anon[rec.reviewer] || Object.keys(anon).length + 1;
+    return 'Signed-in reviewer ' + anon[rec.reviewer];
+  }
+
+  // ---------- saving ----------
+  let writing = false;
+  let dirty = false;
+  async function flush() {
+    if (!S.db || !S.me || !S.me.id) return;
+    if (writing) { dirty = true; return; }
+    writing = true;
+    try {
+      do {
+        dirty = false;
+        const rounds = Object.assign({}, S.otherRounds, { [ROUND]: { answers: S.answers, updated: now() } });
+        await S.db.doc('responses/' + S.me.id).set({ reviewer: S.me.id, role: S.me.role, rounds });
+        S.save = 'db';
+      } while (dirty);
+    } catch (e) {
+      S.save = 'failed';
+    } finally {
+      writing = false;
+      drawSave();
+    }
+  }
+  function answer(id, patch) {
+    if (closed()) return; // the owner closed the review: results/all is the record now
+    const old = S.answers[id] || { value: '', note: '' };
+    S.answers[id] = Object.assign({}, old, patch, { time: now() });
+    store.set(answersKey(), S.answers);
+    flush();
+  }
+  const SAVE_TEXT = {
+    local: 'Saved in this browser only. Download your answers at the end.',
+    db: 'Saved on claude.ai for the owner.',
+    failed: 'Not saved on claude.ai. Your answers stay in this browser: download them at the end.',
+  };
+  function drawSave() {
+    const el = document.getElementById('save');
+    if (el) el.textContent = SAVE_TEXT[S.save];
+  }
+
+  // ---------- the rail ----------
+  function dotClass(step) {
+    if (!S.answers[step.id]) return '';
+    return problem(step) ? 'part' : 'done';
+  }
+  function drawRail() {
+    rail.replaceChildren();
+    rail.append(h('button', { type: 'button', class: 'dr-rail-title', onclick: () => go(-1) }, R.title));
+    rail.append(h('p', { class: 'dr-count' }, closed() ? `Closed · round ${ROUND}` : `${answeredCount()} of ${STEPS.length} answered · round ${ROUND}`));
+    let section = '';
+    STEPS.forEach((step, i) => {
+      if (step.section !== section) { section = step.section; rail.append(h('div', { class: 'overline' }, section)); }
+      rail.append(h('button', { type: 'button', class: 'dr-rail-step', 'aria-current': i === S.at ? 'step' : null, onclick: () => go(i) },
+        h('i', { class: 'dr-dot ' + dotClass(step), 'aria-hidden': 'true' }), h('span', {}, step.title)));
+    });
+    rail.append(h('button', { type: 'button', class: 'dr-rail-step dr-rail-sum', 'aria-current': S.at === STEPS.length ? 'step' : null, onclick: () => go(STEPS.length) },
+      closed() ? 'Results' : 'Your answers'));
+  }
+
+  // ---------- the stage ----------
+  function themeOf() {
+    const t = document.documentElement.dataset.theme;
+    return t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function tellTheme() {
+    app.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage({ skillsawTheme: themeOf() }, '*'); } catch (e) { /* a cross-origin frame */ } });
+  }
+  document.addEventListener('skillsaw:theme', tellTheme);
+
+  // A link that is not https, http to localhost or relative shows as text.
+  const link = (href, attrs, ...kids) => C.linkOk(href) ? h('a', Object.assign({ href, target: '_blank', rel: 'noopener noreferrer' }, attrs), ...kids) : h('span', attrs, ...kids);
+  // No allow-same-origin: the frame gets an opaque origin, so it cannot reach the page or its runtime.
+  // A live app that needs its own cookies does not run in the frame: the link opens it in a new tab.
+  const SANDBOX = { mockup: 'allow-scripts', url: 'allow-scripts allow-forms' };
+  let fitter = null;
+  function frameStage(stage) {
+    const width = stage.width || (stage.kind === 'url' ? 1280 : 1200);
+    const frame = h('iframe', { src: stage.src, title: 'The design of this variant', width, height: 760, sandbox: SANDBOX[stage.kind] });
+    frame.addEventListener('load', tellTheme);
+    const scale = h('div', { class: 'dr-scale', style: `width:${width}px` }, frame);
+    const box = h('div', { class: 'dr-stage dr-frame' }, scale);
+    box.link = link(stage.src, { class: 'dr-open' }, stage.kind === 'url' ? 'Open this app in a new tab ↗' : 'Open this design at full size ↗');
+    const fit = () => {
+      const s = Math.min(1, box.clientWidth / width);
+      scale.style.transform = `scale(${s})`;
+      box.style.height = Math.ceil(frame.height * s) + 'px';
+    };
+    box.fit = fit;
+    box.frame = frame;
+    if (fitter) fitter.disconnect();
+    if ('ResizeObserver' in window) { fitter = new ResizeObserver(fit); fitter.observe(box); }
+    return box;
+  }
+  window.addEventListener('message', (e) => {
+    const height = e.data && e.data.skillsawHeight;
+    const box = app.querySelector('.dr-frame');
+    if (!height || !box || e.source !== box.frame.contentWindow) return;
+    box.frame.height = Math.min(4000, Math.max(200, height));
+    box.fit();
+  });
+  function stageOf(stage) {
+    if (!stage) return h('div', { class: 'dr-stage dr-empty' }, 'This variant has no picture.');
+    if ((stage.kind === 'mockup' || stage.kind === 'url') && !C.linkOk(stage.src)) return h('div', { class: 'dr-stage dr-empty' }, 'This link is not safe to open: ', String(stage.src));
+    if (stage.kind === 'mockup' || stage.kind === 'url') return frameStage(stage);
+    if (stage.kind === 'image') return h('div', { class: 'dr-stage dr-image' }, h('img', { src: stage.src, alt: stage.alt || 'The design of this variant' }));
+    if (stage.kind === 'text') return h('div', { class: 'dr-stage dr-text' }, (stage.text || '').split(/\n\s*\n/).map((p) => h('p', {}, p)));
+    // shortcut: Mermaid shows as its source; render it when a later version ships Mermaid with the page.
+    const label = stage.kind === 'mermaid' ? h('p', { class: 'dr-small' }, 'Mermaid source') : null;
+    return h('div', { class: 'dr-stage dr-code' }, label, h('pre', {}, h('code', {}, stage.text || '')));
+  }
+  const FLIP_KEY = { now: 'N', proposed: 'P', A: 'A', B: 'B', C: 'C', D: 'D' };
+  const VARIANT_TEXT = { now: 'Now', proposed: 'Proposed', proposal: 'Proposal' };
+  function variantBar(step) {
+    if (step.variants.length < 2) return null;
+    const at = S.variant[step.id] || 0;
+    return h('div', { class: 'dr-seg', role: 'group', 'aria-label': 'Variant' }, step.variants.map((v, i) =>
+      h('button', { type: 'button', 'aria-pressed': String(i === at), onclick: () => flip(step, i) },
+        (VARIANT_TEXT[v.key] || v.key) + (v.label && !VARIANT_TEXT[v.key] ? ': ' + v.label : ''), ' ', h('kbd', {}, FLIP_KEY[v.key] || ''))));
+  }
+  function flip(step, i) {
+    S.variant[step.id] = i;
+    const old = app.querySelector('.dr-variant');
+    if (old) old.replaceWith(variantView(step));
+    app.querySelectorAll('.dr-seg button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    const box = app.querySelector('.dr-frame');
+    if (box) box.fit();
+  }
+  function variantView(step) {
+    const v = step.variants[S.variant[step.id] || 0];
+    if (!v) return h('div', { class: 'dr-variant' });
+    const flag = h('div', { class: 'dr-flag-variant ' + v.key }, (VARIANT_TEXT[v.key] || 'Option ' + v.key) + (v.label && v.label !== VARIANT_TEXT[v.key] ? ': ' + v.label : ''));
+    const stage = stageOf(v.stage);
+    const view = h('div', { class: 'dr-variant' }, flag, stage, stage.link || null);
+    requestAnimationFrame(() => { const box = view.querySelector('.dr-frame'); if (box) box.fit(); });
+    return view;
+  }
+
+  // ---------- the answer ----------
+  function choiceButtons(step) {
+    const a = S.answers[step.id] || {};
+    const choices = C.choicesFor(R, step);
+    const low = step.type === 'scale' && step.scale ? h('span', { class: 'dr-small' }, '1 = ' + step.scale.low + ' · 5 = ' + step.scale.high) : null;
+    return h('div', { class: 'dr-choices' }, low, choices.map((c, i) =>
+      h('button', { type: 'button', 'aria-pressed': String(String(a.value) === c.id), class: c.note ? 'needs-note' : '', onclick: () => choose(step, c.id) },
+        c.label, ' ', h('kbd', {}, i < 9 ? String(i + 1) : ''))));
+  }
+  function choose(step, id) {
+    const note = document.getElementById('note');
+    answer(step.id, { value: step.type === 'scale' ? Number(id) : id, note: note ? note.value : '' });
+    draw();
+  }
+  function rankList(step) {
+    const a = S.answers[step.id];
+    const order = a && Array.isArray(a.value) ? a.value.slice() : (step.choices || []).slice();
+    const move = (i, d) => { const j = i + d; if (j < 0 || j >= order.length) return; [order[i], order[j]] = [order[j], order[i]]; answer(step.id, { value: order }); draw(); };
+    return h('div', {},
+      h('ol', { class: 'dr-rank' }, order.map((c, i) => h('li', {}, h('span', {}, c),
+        h('button', { type: 'button', 'aria-label': 'Move ' + c + ' up', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+        h('button', { type: 'button', 'aria-label': 'Move ' + c + ' down', disabled: i === order.length - 1, onclick: () => move(i, 1) }, '↓')))),
+      a ? null : h('button', { type: 'button', class: 'dr-go', onclick: () => { answer(step.id, { value: order }); draw(); } }, 'Use this order'));
+  }
+  function noteField(step) {
+    const a = S.answers[step.id] || {};
+    const isText = step.type === 'text';
+    const msg = problem(step);
+    const needed = /note is necessary/.test(msg);
+    const area = h('textarea', { id: 'note', rows: isText ? 5 : 3, placeholder: isText ? 'Your answer' : needed ? 'Necessary: what must change, and why?' : 'Optional' });
+    area.value = isText ? (a.value || '') : (a.note || '');
+    area.addEventListener('change', () => answer(step.id, isText ? { value: area.value } : { note: area.value }));
+    const label = isText ? 'Your answer' : needed ? 'Note (necessary)' : 'Note (optional)';
+    return h('div', { class: 'dr-note' + (needed ? ' needed' : '') }, h('label', { for: 'note' }, label), area,
+      needed ? h('p', { class: 'dr-warn', role: 'status' }, 'Write a note: ' + msg.replace(/^a note is necessary for/, 'it is necessary for') + '.') : null);
+  }
+  function answerArea(step) {
+    if (step.type === 'rank') return h('div', { class: 'dr-answer' }, rankList(step), noteField(step));
+    if (step.type === 'text') return h('div', { class: 'dr-answer' }, noteField(step));
+    return h('div', { class: 'dr-answer' }, choiceButtons(step), noteField(step));
+  }
+
+  // ---------- the views ----------
+  function evidenceList(step) {
+    const ev = step.evidence || [];
+    if (!ev.length) return null;
+    return h('ul', { class: 'dr-evidence' }, ev.map((e) => h('li', {},
+      e.href ? link(e.href, {}, h('code', {}, e.ref)) : h('code', {}, e.ref))));
+  }
+  function stepView(i) {
+    const step = STEPS[i];
+    const help = step.variants.length > 1 ? 'Press the letter keys or the buttons to flip the variants. Press a number key to answer.' : 'Press a number key or a button to answer.';
+    return h('article', { class: 'dr-step' },
+      h('div', { class: 'dr-crumbs' }, h('button', { type: 'button', class: 'dr-menu', onclick: toggleMenu, 'aria-label': 'Show the steps' }, '☰ Steps'),
+        `Step ${i + 1} of ${STEPS.length} · ${step.section}`),
+      h('h2', { class: 'dr-title' }, step.title),
+      h('p', { class: 'dr-prompt' }, step.prompt),
+      h('p', { class: 'dr-small' }, help),
+      variantBar(step),
+      variantView(step),
+      step.reason ? h('div', { class: 'dr-why' }, h('strong', {}, 'Why: '), step.reason, evidenceList(step)) : null,
+      answerArea(step),
+      h('div', { class: 'dr-nav' },
+        h('button', { type: 'button', onclick: () => go(i - 1) }, '← Back'),
+        h('span', { id: 'save', class: 'dr-small' }, SAVE_TEXT[S.save]),
+        h('button', { type: 'button', class: 'dr-go', onclick: () => go(i + 1) }, i === STEPS.length - 1 ? 'Your answers →' : 'Next →')));
+  }
+  function toggleMenu() { document.body.classList.toggle('dr-menu-open'); }
+
+  function factsList() {
+    const minutes = C.estimateMinutes(STEPS);
+    return h('dl', { class: 'dr-facts' },
+      h('dt', {}, 'Who asked'), h('dd', {}, R.owner),
+      h('dt', {}, 'Time'), h('dd', {}, `About ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}: ${STEPS.length} ${STEPS.length === 1 ? 'step' : 'steps'}${ROUND > 1 ? ` that changed since round ${ROUND - 1}` : ''}.`),
+      h('dt', {}, 'Deadline'), h('dd', {}, R.deadline || 'None'),
+      h('dt', {}, 'How to answer'), h('dd', {}, 'Look at each step and choose an answer. A note is necessary for "Needs change" and "Reject". Keys: ← and → move, N and P or A to D flip the variants, the numbers choose.'),
+      h('dt', {}, 'Who sees the answers'), h('dd', {}, S.db ? PRIVACY.claude : PRIVACY.folder, ' After the close, all reviewers see the summary.'));
+  }
+  function identityForm() {
+    const signed = S.me && S.me.id;
+    const name = h('input', { id: 'who-name', class: 'filter', autocomplete: 'name', placeholder: 'Your name' });
+    name.value = (S.me && S.me.name) || '';
+    const role = h('select', { id: 'who-role', class: 'filter' }, h('option', { value: '' }, 'Choose your role'),
+      C.ROLES.map((r) => h('option', { value: r }, ROLE_TEXT[r])));
+    role.value = (S.me && S.me.role) || '';
+    const start = () => {
+      const n = signed ? S.me.name : name.value.trim();
+      if (!n && !signed) { name.focus(); return; }
+      if (!role.value) { role.focus(); return; }
+      setIdentity(n, role.value);
+      go(0);
+    };
+    const nameRow = signed ? h('p', {}, 'You are signed in as ', h('strong', {}, S.me.name || 'a claude.ai user'), '.') : h('label', {}, 'Name ', name);
+    return h('div', { class: 'dr-who' }, nameRow, h('label', {}, 'Role ', role),
+      h('button', { type: 'button', class: 'dr-go', id: 'start', onclick: start }, S.answers && Object.keys(S.answers).length ? 'Continue' : 'Start the review'));
+  }
+  function ownerPanel() {
+    if (!S.owner || !S.db) return null;
+    const rows = (S.rows || []).map((r) => {
+      const p = C.progressOf(R, r);
+      return h('tr', {}, h('td', {}, displayName(r)), h('td', {}, ROLE_TEXT[r.role] || r.role), h('td', { class: 'num' }, `${p.answered} of ${p.total}`), h('td', { class: 'dr-wide' }, (r.updated || '').slice(0, 16).replace('T', ' ')));
+    });
+    const table = rows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'dr-progress' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Reviewer'), h('th', {}, 'Role'), h('th', { class: 'num' }, 'Answered'), h('th', { class: 'dr-wide' }, 'Updated'))), h('tbody', {}, rows))) : h('p', {}, 'Nobody answered yet.');
+    return h('section', { class: 'dr-owner', id: 'owner' }, h('h2', {}, 'Progress (owner view)'),
+      h('p', { class: 'dr-small' }, 'This view shows who answered and how far, not the answers. The answers show here after you close the review.'),
+      table, closed() ? null : h('button', { type: 'button', class: 'dr-danger', id: 'close', onclick: closeReview }, 'Close the review'));
+  }
+  function introView() {
+    return h('div', { class: 'dr-intro' },
+      closed() ? h('p', { class: 'callout ok' }, 'The owner closed this review. ', h('a', { href: '#results' }, 'See the results.')) : null,
+      ownerPanel(), factsList(), closed() ? null : identityForm());
+  }
+
+  function answerLabel(step, a) {
+    if (!a) return 'No answer';
+    if (Array.isArray(a.value)) return a.value.join(' > ');
+    const c = C.choicesFor(R, step).find((x) => x.id === String(a.value));
+    return c ? c.label : String(a.value);
+  }
+  function download() {
+    // A response file is always a typed name: `review merge` refuses a claude.ai id from a file.
+    const name = (S.me && S.me.name) || 'reviewer';
+    const rec = Object.assign(myRecord(), { review: DATA.id, reviewer: name, signedIn: false });
+    const slug = C.reviewerSlug(name);
+    const filename = `${DATA.id}-${slug}-r${ROUND}.json`;
+    const text = JSON.stringify(rec, null, 2) + '\n';
+    const fallback = () => {
+      const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: filename });
+      document.body.append(a); a.click(); a.remove();
+    };
+    if (S.downloads) S.downloads.save({ filename, data: text }).catch(fallback); else fallback();
+  }
+  function mineView() {
+    const rows = STEPS.map((s) => h('tr', {}, h('td', {}, h('a', { href: '#' + s.id }, s.title)), h('td', {}, answerLabel(s, S.answers[s.id])),
+      h('td', { class: 'dr-note-cell' }, s.type === 'text' ? '' : (S.answers[s.id] && S.answers[s.id].note) || ''), h('td', {}, problem(s) ? h('span', { class: 'dr-warn' }, problem(s)) : 'Done')));
+    return h('div', { class: 'dr-mine' }, h('div', { class: 'dr-crumbs' }, h('button', { type: 'button', class: 'dr-menu', onclick: toggleMenu }, '☰ Steps'), 'Your answers'),
+      h('h2', { class: 'dr-title' }, `${answeredCount()} of ${STEPS.length} steps answered`),
+      h('p', { id: 'save' }, SAVE_TEXT[S.save]),
+      h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Step'), h('th', {}, 'Your answer'), h('th', {}, 'Note'), h('th', {}, 'State'))), h('tbody', {}, rows))),
+      h('p', {}, h('button', { type: 'button', class: 'dr-go', id: 'download', onclick: download }, 'Download my answers (JSON)')),
+      h('p', { class: 'dr-small' }, S.save === 'db'
+        ? 'Your answers are saved on claude.ai. Do not send the file to the owner: the owner would count your answers two times. Keep it only as your copy.'
+        : 'Send the file to the owner, or put it in responses/ of the review folder. With Claude Code: /skillsaw:design-review respond <this folder>.'));
+  }
+
+  // ---------- the results, after the close ----------
+  // With the results/all snapshot, it is the copy of the signed-in records: responses.json can
+  // have the same people as "Reviewer <n>", so its signed-in records stay out.
+  function allRecords() {
+    const repo = (DATA.responses || []).filter((r) => !(S.results && S.results.length && r.signedIn === true));
+    return C.latest([].concat(repo, S.results || [])).records;
+  }
+  function countBars(step, sum) {
+    const labels = step.type === 'rank' ? (step.choices || []).map((c) => ({ id: c, label: c + ' (first place)' })) : C.choicesFor(R, step);
+    return h('div', { class: 'dr-bars' }, labels.map((c) => {
+      const n = sum.counts[c.id] || 0;
+      const pct = sum.total ? Math.round((n * 100) / sum.total) : 0;
+      return h('div', { class: 'dr-bar' + (c.id === sum.top && n ? ' top' : '') }, h('span', {}, c.label), h('i', { style: `--w:${pct}%` }), h('b', {}, String(n)));
+    }));
+  }
+  function textAnswers(sum, records) {
+    const byId = (id) => records.find((r) => r.reviewer === id) || { reviewer: id };
+    return h('ul', { class: 'dr-texts' }, sum.answers.map((a) => h('li', {}, h('strong', {}, displayName(byId(a.reviewer))), ` (${ROLE_TEXT[a.role] || a.role}): `, String(a.value))));
+  }
+  function notesByRole(step, sum, records) {
+    const roles = Object.keys(sum.notes);
+    if (!roles.length) return h('p', { class: 'dr-small' }, 'No notes.');
+    const byId = (id) => records.find((r) => r.reviewer === id) || { reviewer: id };
+    return h('div', { class: 'dr-notes' }, roles.map((role) => h('div', {}, h('h4', {}, ROLE_TEXT[role] || role),
+      h('ul', {}, sum.notes[role].map((n) => h('li', {}, h('strong', {}, displayName(byId(n.reviewer))), ' · ', answerLabel(step, n), ': ', n.note))))));
+  }
+  function reviewerTable(records, sums) {
+    const select = h('select', { class: 'filter', id: 'reviewer', 'aria-label': 'Reviewer' }, records.map((r, i) => h('option', { value: String(i) }, `${displayName(r)} (${ROLE_TEXT[r.role] || r.role}, round ${r.round})`)));
+    select.value = S.pick || '0';
+    const body = h('tbody');
+    const fill = () => {
+      S.pick = select.value;
+      const r = records[Number(select.value)];
+      body.replaceChildren(...R.steps.map((s) => h('tr', {}, h('td', {}, s.title), h('td', {}, answerLabel(s, r && r.answers[s.id])), h('td', {}, (r && r.answers[s.id] && r.answers[s.id].note) || ''))));
+    };
+    select.addEventListener('change', fill);
+    fill();
+    return h('section', { class: 'dr-each' }, h('h3', {}, 'The answers of each reviewer'), select,
+      h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Step'), h('th', {}, 'Answer'), h('th', {}, 'Note'))), body)));
+  }
+  function resultsView() {
+    const records = allRecords();
+    const sums = C.summarize(R, records);
+    const splits = sums.filter((s) => s.split).length;
+    const people = new Set(records.map((r) => r.reviewer)).size;
+    return h('div', { class: 'dr-results' }, h('div', { class: 'dr-crumbs' }, h('button', { type: 'button', class: 'dr-menu', onclick: toggleMenu }, '☰ Steps'), 'Results'),
+      h('h2', { class: 'dr-title' }, `${people} ${people === 1 ? 'reviewer' : 'reviewers'} · ${splits} ${splits === 1 ? 'split' : 'splits'}`),
+      records.length ? null : h('p', {}, 'No answers are in the page yet.'),
+      R.steps.map((step, i) => h('article', { class: 'dr-result card' + (sums[i].split ? ' split' : '') },
+        h('h3', {}, step.title, sums[i].split ? h('span', { class: 'dr-flag' }, 'Reviewers disagree') : null),
+        h('p', { class: 'dr-small' }, `${sums[i].total} ${sums[i].total === 1 ? 'answer' : 'answers'} · ${step.section}`),
+        step.type === 'text' ? textAnswers(sums[i], records) : countBars(step, sums[i]),
+        notesByRole(step, sums[i], records))),
+      records.length ? reviewerTable(records, sums) : null);
+  }
+
+  // ---------- navigation ----------
+  function draw() {
+    const view = S.at < 0 ? 'intro' : S.at >= STEPS.length ? (closed() ? 'results' : 'mine') : 'step';
+    document.body.dataset.view = view;
+    document.body.classList.remove('dr-menu-open');
+    drawRail();
+    const make = { intro: introView, results: resultsView, mine: mineView, step: () => stepView(S.at) }[view];
+    app.replaceChildren(make());
+  }
+  function canAnswer() { return S.me && S.me.role && (S.me.id || S.me.name); }
+  function go(i) {
+    const note = document.getElementById('note');
+    if (note && S.at >= 0 && S.at < STEPS.length && note.value !== (note.defaultValue || '')) note.dispatchEvent(new Event('change'));
+    if (i >= 0 && i < STEPS.length && closed()) i = STEPS.length;
+    if (i >= 0 && i < STEPS.length && !canAnswer()) i = -1;
+    S.at = Math.max(-1, Math.min(STEPS.length, i));
+    const hash = S.at < 0 ? 'intro' : S.at >= STEPS.length ? (closed() ? 'results' : 'summary') : STEPS[S.at].id;
+    try { history.replaceState(null, '', '#' + hash); } catch (e) { /* file:// in some browsers */ }
+    draw();
+    window.scrollTo(0, 0);
+  }
+  function fromHash() {
+    const id = location.hash.slice(1);
+    if (id === 'summary' || id === 'results') return STEPS.length;
+    const i = STEPS.findIndex((s) => s.id === id);
+    return i >= 0 ? i : -1;
+  }
+  window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== S.at) go(i); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('textarea, input, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight') return go(S.at + 1);
+    if (e.key === 'ArrowLeft') return go(S.at - 1);
+    const step = STEPS[S.at];
+    if (!step || S.at < 0 || closed()) return;
+    const k = e.key.toUpperCase();
+    const flipTo = step.variants.findIndex((v) => FLIP_KEY[v.key] === k);
+    if (flipTo >= 0 && step.variants.length > 1) return flip(step, flipTo);
+    const choices = C.choicesFor(R, step);
+    const n = Number(e.key);
+    if (n >= 1 && n <= choices.length) choose(step, choices[n - 1].id);
+  });
+
+  // ---------- the claude.ai runtime ----------
+  const within = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(null), ms))]);
+  const use = (name) => within(Promise.resolve(window.claude && window.claude.use ? window.claude.use(name) : null).catch(() => null), 10000);
+  // The reviewer of a row is its document id, which the db rules verify, never a field of the body.
+  function docRecords(doc) {
+    const d = doc.data() || {};
+    const rounds = d.rounds && typeof d.rounds === 'object' ? d.rounds : {};
+    return Object.entries(rounds).map(([n, r]) => {
+      const raw = Object.assign(record(doc.id, String(d.role || ''), (r && r.answers) || {}, Number(n), String((r && r.updated) || '')), { signedIn: true });
+      return C.cleanRecord(R, raw, Date.now()).record;
+    }).filter(Boolean);
+  }
+  async function resolveNames(ids) {
+    if (!S.user || !ids.length) return;
+    const found = await S.user.profiles(ids);
+    for (const id of ids) if (found[id] && found[id].name) S.names[id] = found[id].name;
+  }
+  async function closeReview() {
+    if (!confirm('Close the review? The reviewers cannot change their answers after the close, and each reviewer sees the summary.')) return;
+    const snap = await S.db.collection('responses').get();
+    const records = snap.docs.flatMap(docRecords);
+    const closedAt = now();
+    await S.db.doc('results/all').set({ records, closedAt });
+    await S.db.doc('meta/state').set({ status: 'closed', round: ROUND, closedAt });
+  }
+  async function onState(doc) {
+    const d = doc.exists ? doc.data() : null;
+    if (!d || d.round !== ROUND) return;
+    S.status = d.status;
+    if (closed()) {
+      const res = await S.db.doc('results/all').get();
+      const rows = res.exists && Array.isArray(res.data().records) ? res.data().records : [];
+      S.results = rows.map((r) => C.cleanRecord(R, r, Date.now()).record).filter(Boolean);
+      await resolveNames([...new Set(S.results.map((r) => r.reviewer))]);
+      if (S.at >= 0) S.at = STEPS.length;
+    }
+    draw();
+  }
+  function onMine(doc) {
+    const d = doc.exists ? doc.data() : null;
+    if (!d || doc.metadata.hasPendingWrites) return;
+    S.otherRounds = Object.assign({}, d.rounds || {});
+    const mine = S.otherRounds[ROUND];
+    delete S.otherRounds[ROUND];
+    if (mine && !Object.keys(S.answers).length) { S.answers = mine.answers || {}; store.set(answersKey(), S.answers); }
+    if (d.role && !S.me.role) S.me.role = d.role;
+    S.save = 'db';
+    if (S.at < 0 || S.at >= STEPS.length) draw(); else drawRail();
+  }
+  async function onRows(snap) {
+    S.rows = snap.docs.flatMap(docRecords).filter((r) => r.round === ROUND);
+    await resolveNames(S.rows.map((r) => r.reviewer).filter((id) => !S.names[id]));
+    if (S.at < 0) draw();
+  }
+  async function signIn(user) {
+    const me = await user.me();
+    S.owner = me.isOwner || me.canEdit;
+    if (!me.id) return;
+    const typed = S.me;
+    S.me = { id: me.id, name: me.name, role: store.get(KEY + ':role:' + me.id) || (typed && typed.role) || '' };
+    S.answers = store.get(answersKey()) || {};
+  }
+  async function connect() {
+    const [user, db, downloads] = await Promise.all([use('user'), use('db'), use('downloads')]);
+    S.user = user; S.db = db; S.downloads = downloads;
+    if (user) await signIn(user);
+    if (!db) return draw();
+    const fail = () => { S.save = S.me && S.me.id ? 'failed' : 'local'; drawSave(); };
+    db.doc('meta/state').onSnapshot(onState, fail);
+    if (S.me && S.me.id) { db.doc('responses/' + S.me.id).onSnapshot(onMine, fail); S.save = 'db'; }
+    if (S.owner) db.collection('responses').onSnapshot(onRows, fail);
+    draw();
+  }
+
+  loadIdentity();
+  S.at = fromHash();
+  if (S.at >= 0 && S.at < STEPS.length) S.at = closed() ? STEPS.length : canAnswer() ? S.at : -1;
+  draw();
+  connect();
+})();
+</script><!-- /skillsaw:script -->
+</body>
+</html>

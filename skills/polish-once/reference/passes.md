@@ -1,0 +1,124 @@
+# The passes
+
+Each pass reads the current diff: `git diff <base>...HEAD` and the changes that are not
+committed. Each pass has a method in this file. The method is a full replacement for a
+built-in command of the agent.
+
+| Pass | Built-in command, if the agent has it | Method |
+|------|----------------------------------------|--------|
+| Simplify | Claude Code: `/simplify` | "Simplify" below |
+| Code quality | None: always the Review role of the skillsaw `code-quality` skill | `npx @skillsaw/cli quality measure --json` before the fixes, and one `quality report --findings <file>` after the gates |
+| Code review | Claude Code: `/code-review <level>` | "Code review" below |
+| Security review | Claude Code: `/security-review` | "Security review" below |
+
+For another agent, use its command for the same work, if it has one.
+
+## Built-in commands
+
+Use a built-in command only when it runs in the current context, as it is. Each of these
+conditions is necessary:
+
+- The command does not start other agents. A command that starts review agents on the full
+  diff has a cost that this skill does not show, and a subagent must not always start agents.
+- The command does not ask the user a question. A round that a caller started has no user.
+- You are the main agent of the session, not a subagent.
+- The command keeps the review level of the round: it does not fix more than the level
+  includes.
+
+If one condition is not true, or if you are not sure, use the method of this file. Say in the
+result which of the two you used for each pass.
+
+## Severities
+
+| Severity | Meaning |
+|----------|---------|
+| Critical | The change breaks behaviour, loses data or opens a security hole. You can name the input that shows it. |
+| Important | A probable defect, a broken rule of the repo, or code that the next change will break. |
+| Nit | A small improvement. The code is correct without it. |
+
+The `code-quality` skill has the levels `Important`, `Nit` and `Good`. `Important` and `Nit`
+are the same as here. `Good` is not a finding to fix. It has no Critical level.
+
+## Review levels
+
+| Level | What each pass reads | Severities that the round fixes |
+|-------|----------------------|---------------------------------|
+| `low` | The changed lines | Critical |
+| `medium` | Each changed file in full | Critical and Important |
+| `high` | Each changed file, the callers of each changed symbol, and their tests | Critical, Important and Nit |
+
+Report a finding that the level does not fix in the round record, with the state "Not fixed:
+below the level".
+
+## A finding
+
+A finding has a severity, a `path:line` pointer, one sentence that says what is wrong, and one
+sentence that says what to do. Before you record a finding, make sure that it is real:
+
+- Read the code around it. Do not record a finding from the diff lines only.
+- Name the input, the state or the caller that shows the problem. If you cannot, do not record it.
+- Do not record a problem in code that the diff does not change, unless the change makes it worse.
+
+## Simplify
+
+This pass does not look for defects. It makes the changed code smaller and clearer, with the
+same behaviour.
+
+The review level applies to this pass as to the other passes. Give each finding a severity:
+
+| Simplify finding | Severity |
+|------------------|----------|
+| The change copies code that the repo has, and the two copies must change together. | Important |
+| Work that grows with the input and that can occur one time: a query in a loop, the same file read in each pass of a loop. | Important |
+| Each other finding of items 1 to 5: unused code, a wrapper, a nested condition, a comment. | Nit |
+
+A simplify finding is not Critical: a defect belongs to the code-review pass.
+
+| Level | What the simplify pass fixes |
+|-------|------------------------------|
+| `low` | Nothing. Record the Important findings as "Not fixed: below the level". |
+| `medium` | The Important findings. Record each Nit, to a limit of 10, as "Not fixed: below the level". |
+| `high` | The Important and the Nit findings. |
+
+1. Reuse: for each new function, search the repo for code that does the same work. Use it.
+2. Remove: code that nothing calls, an option that has one value, a wrapper that adds nothing,
+   a variable that the code uses one time.
+3. Flatten: a nested condition that an early return makes flat; a loop that a standard
+   function replaces.
+4. Efficiency: work that a loop does again each time and that can occur one time; a query in a
+   loop.
+5. Comments: remove a comment that says what the code says. Keep a comment that gives a reason.
+6. Run the tests after the changes. The behaviour must not change.
+
+## Code review
+
+1. Read the rules that apply: the agent instructions of the repo (`CLAUDE.md`, `AGENTS.md`),
+   each `REVIEW.md` above a changed file, and the skillsaw rules (`state-machines.md`,
+   `enum-comparisons.md`). `SKILL.md` says where the rules are.
+2. For each changed function, check:
+   - Correctness: empty input, a null value, the first and the last item, an error from a
+     call, two callers at the same time.
+   - Contracts: each caller of a changed signature still passes correct values.
+   - Errors: the code ignores no error; a failure does not leave data half written.
+   - Tests: each new behaviour has a test, and the test fails without the change.
+   - Rules: the change obeys each rule from item 1.
+3. Record each finding as "A finding" says.
+
+## Security review
+
+Look only at what the diff adds or changes. For each item, follow the data from the input to
+its use.
+
+1. Injection: user input in SQL, a shell command, a file path, HTML, a template or a regular
+   expression.
+2. Access: each new route or action checks who the user is and what the user can do. An id
+   from the request does not give access to the data of another user.
+3. Secrets: no key, token or password in the code, the logs or an error message.
+4. Outside requests: a URL from the user cannot reach an internal address. Untrusted data is
+   not deserialized into objects.
+5. Dependencies: each new package is necessary, has a fixed version and comes from the
+   official registry.
+6. Data: the code does not log personal data and does not send it to a new place.
+
+Give a security finding the severity Critical when you can name the request that uses it. If
+not, give it Important.

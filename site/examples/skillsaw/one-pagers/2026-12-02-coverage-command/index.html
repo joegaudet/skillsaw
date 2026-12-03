@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>switchyard coverage: see what the tests did not reach</title>
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+c3dpdGNoeWFyZDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNGY0NmU1OyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzMTJlODE7IH0KICAgIC5kIHsgY29sb3I6ICMxNzE1M2Y7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTMyIDM4QzMyIDI3IDIwIDI4IDIwIDE3IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNS4yNSIgZmlsbD0idXJsKCNmKSIvPjwvZz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQ5LjUiIHI9IjUuMjUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogICAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjE2IiByPSI1LjI1IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0OS41IiByPSI1LjI1IiBmaWxsPSJ1cmwoI2YpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTYiIHI9IjUuMjUiIGZpbGw9InVybCgjZikiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuMiAxNmEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaTTM0LjIgNDkuNWEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPg=="><style>
+:root{--accent:#4f46e5;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:color-mix(in oklab, #4f46e5 62%, #fff)}}
+:root[data-theme="dark"]{--accent:color-mix(in oklab, #4f46e5 62%, #fff)}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* Feature one-pager. Colour comes from the base variables only, so the livery themes the page. */
+.todo{border:1px dashed var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:14px}
+
+/* concept tiles: .grid.concepts > .card, each with a span.id number */
+.concepts{counter-reset:concept}
+.concepts .card h3{font-size:16px;margin-bottom:var(--space-1)}
+.concepts .card p{font-size:14px;margin:0}
+.concepts .card .id{display:inline-block;margin-bottom:var(--space-2)}
+
+/* UI examples: one tab for each slice, an embedded mock-up page, then the under-the-hood part */
+.tabs .id{margin-right:var(--space-2)}
+.tabs .pr{font-size:12px;font-weight:600;color:var(--muted);margin-left:var(--space-2)}
+.viewer{border:1px solid var(--line-strong);border-radius:var(--radius-md);overflow:hidden;background:var(--surface-2)}
+.viewer-bar{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);justify-content:space-between;align-items:baseline;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);font-size:14px}
+.viewer-say{margin:0;flex:1 1 320px;color:var(--text)}
+.viewer-bar a{white-space:nowrap;font-weight:600}
+.viewer iframe{display:block;width:100%;height:640px;border:0;background:var(--paper)}
+.hood{margin-top:var(--space-8)}
+.hood>.overline{display:block;color:var(--accent-ink)}
+.hood h3{margin-top:var(--space-1)}
+.hood h4{margin-top:var(--space-6)}
+
+/* models: .models > .entity, with li.new and li.changed for the fields that the feature adds or changes */
+.models{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.entity{flex:1 1 200px;max-width:320px;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);min-width:0}
+.entity h4{margin:0;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--line-strong);display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)}
+.entity.new{border-color:var(--accent-line)}
+.entity.new h4{background:var(--accent-soft);color:var(--accent-ink);border-radius:var(--radius-md) var(--radius-md) 0 0}
+.entity ul{list-style:none;margin:0;padding:var(--space-2) var(--space-3);font:400 13px/1.7 var(--font-mono);color:var(--muted)}
+.entity li{margin:0;overflow-wrap:anywhere}
+.entity li.new,.entity li.changed{color:var(--ink)}
+.entity li.new::before{content:"+ ";color:var(--ok);font-weight:600}
+.entity li.changed::before{content:"~ ";color:var(--warn);font-weight:600}
+.entity small{font-family:var(--font-sans);color:var(--muted)}
+
+/* how it works: ol.flow > li, each with a span.where (the place in the system) and a div (b + text) */
+.flow{list-style:none;margin:var(--space-4) 0 var(--space-6);padding:0;counter-reset:flow}
+.flow>li{display:grid;grid-template-columns:28px 200px minmax(0,1fr);gap:var(--space-3);padding:var(--space-3) 0;margin:0;border-top:1px solid var(--line);counter-increment:flow;align-items:start}
+.flow>li::before{content:counter(flow);font:600 13px/1.9 var(--font-mono);color:var(--accent-ink)}
+.flow .where{font:400 12.5px/1.5 var(--font-mono);color:var(--accent-ink);background:var(--accent-soft);border-radius:var(--radius-sm);padding:3px 8px;overflow-wrap:anywhere}
+.flow b{display:block;color:var(--ink);font-weight:600}
+.flow div{font-size:15px}
+@media (max-width:640px){.flow>li{grid-template-columns:28px minmax(0,1fr)}.flow>li>div{grid-column:2}}
+
+/* release logistics: ol.steps > li, each with an h3 and a dl.parts */
+.steps{list-style:none;margin:var(--space-4) 0;padding:0;counter-reset:step}
+.steps>li{position:relative;border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-4) 60px;margin:0 0 var(--space-3);counter-increment:step;background:var(--surface)}
+.steps>li::before{content:counter(step);position:absolute;left:var(--space-4);top:var(--space-4);width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font:600 13px/28px var(--font-mono);text-align:center}
+.steps h3{margin:0 0 var(--space-2);font-size:17px}
+.steps h3 .tag{margin-left:var(--space-2);vertical-align:2px}
+.parts{display:grid;grid-template-columns:110px minmax(0,1fr);gap:var(--space-1) var(--space-4);margin:0;font-size:15px}
+.parts dt{font:500 11px/2 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.parts dd{margin:0}
+@media (max-width:640px){.steps>li{padding-left:var(--space-4);padding-top:52px}.parts{grid-template-columns:minmax(0,1fr)}}
+.sheet section>.steps,.sheet section>.models,.sheet section>.flow{max-width:none}
+@media print{.viewer iframe{display:none}}
+</style><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Feature one-pager</div>
+  <h1>switchyard coverage: see what the tests did not reach</h1>
+  <p class="lead">After a test run, a developer runs <code>switchyard coverage</code> and sees, for each machine, the states that no test reached and the transitions that no test took. Today that report is only in the memory of the test process. The roadmap deferred the command because no test run writes the report to a file.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="in-review"><span class="tag">In review</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+    <div><dt>Date</dt><dd data-meta="date">2026-12-02</dd></div>
+    <div><dt>PRD</dt><dd data-meta="prd"><a href="../../prd/2026-12-02-coverage-command/index.html">Switchyard Coverage Command</a></dd></div>
+    <div><dt>Draft PR</dt><dd data-meta="pr">None</dd></div>
+    <div><dt>Design review</dt><dd data-meta="review"><a href="../../design-reviews/2026-12-02-coverage-choices/index.html">switchyard coverage choices</a></dd></div>
+  </dl>
+</header>
+
+<section id="change">
+  <h2>The change and its purpose</h2>
+  <p>Switchyard has a coverage recorder: <code>coverage(Class)</code> in <code>packages/test/src/index.ts:142</code>. A test calls <code>track(machine)</code>, and <code>report()</code> gives the counts and the missing parts. The recorder keeps its data in two <code>Set</code> objects (<code>packages/test/src/index.ts:155-156</code>). When the test process stops, the data is gone.</p>
+  <p>The roadmap lists the CLI as <code>switchyard diagram|export|import|coverage</code> (<code>SWITCHYARD_PLAN.md:116</code>, <code>PHASES.md:150</code>). Phase 9 deferred the command: it "needs reports serialized from test runs" (<code>SWITCHYARD_PLAN.md:242-243</code>). The command list of today has no <code>coverage</code> (<code>packages/cli/src/index.ts:153-168</code>).</p>
+  <p>This feature adds the two missing parts. A test run writes report files, from each test runner. Then <code>switchyard coverage</code> reads the files, prints the text report and can write one HTML page with the chart of each machine. The users are developers who test machines with <code>@switchyard-ts/test</code> (<code>README.md:37</code>). Start with the <a href="#examples">UI examples</a>: they come in the order they ship.</p>
+  <div class="grid concepts">
+    <div class="card"><span class="id">1</span><h3>The report becomes a file</h3><p>A test run writes JSON files into <code>coverage/switchyard/</code>. Git and Prettier ignore <code>coverage/</code> already (<code>.gitignore:6</code>, <code>.prettierignore:4</code>).</p></div>
+    <div class="card"><span class="id">2</span><h3>One format for each runner</h3><p>The maintainer put no runner out of scope. A Node runner such as Vitest and a browser runner such as QUnit give the same file format.</p></div>
+    <div class="card"><span class="id">3</span><h3>One file for each process</h3><p>Vitest runs each package as a project (<code>vitest.config.ts:6</code>), in many workers. Each process writes its own files. The command merges them as a union, so no worker changes the data of a different worker.</p></div>
+    <div class="card"><span class="id">4</span><h3>A report file is complete</h3><p>A file has the full lists of states and transitions, and the graph. The command does not compile the machine module, so it needs no <code>--legacy</code> option (<code>packages/cli/src/bundle.ts:49-51</code>).</p></div>
+    <div class="card"><span class="id">5</span><h3>Text first, then a page</h3><p>The text is the text of <code>report().toString()</code> (<code>packages/test/src/index.ts:201-206</code>). The page is one file with no outside requests, as the page of <code>design build</code> is (<code>packages/cli/src/design/page.ts:1-2</code>).</p></div>
+    <div class="card"><span class="id">6</span><h3>One decision gets an ADR</h3><p>How the data goes from the test run to the file is an architecture decision with three options. The mock-ups show the explicit call, because it works in each runner. <a href="../../adr/0001-coverage-data-transport/index.html">ADR-0001</a> proposes that option.</p></div>
+  </div>
+  <h3>Not in scope</h3>
+  <ul>
+    <li>A minimum coverage that fails CI, for example a <code>--min</code> option. The maintainer did not ask for it. This is an assumption.</li>
+    <li>A change to how <code>coverage()</code> counts. The counts of today stay.</li>
+    <li>Line coverage of the code. This feature reports states and transitions only.</li>
+  </ul>
+</section>
+
+<section id="examples">
+  <h2>UI examples, in delivery order</h2>
+  <p>Each page is interactive. The tabs follow the order of the release steps: the report files first, then the text report, then the page. Under each page, one part shows the data and how the slice works.</p>
+  <div class="tabs" data-group="ui">
+    <button data-tab="write-report"><span class="id">1</span>The report files<span class="pr">Steps 1 and 2</span></button>
+    <button data-tab="text-report"><span class="id">2</span>The text report<span class="pr">Step 3</span></button>
+    <button data-tab="coverage-page"><span class="id">3</span>The coverage page<span class="pr">Step 4</span></button>
+  </div>
+
+  <div class="tab-panel" data-group="ui" data-tab="write-report">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">A project before and after a test run. Select the runner, run the tests, then open a report file.</p>
+        <a href="ui/write-report.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/write-report.html" title="The report files" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 1</span>
+      <h3>The recorder gets a data form and a writer</h3>
+      <p>The recorder of today does not change how it counts. It gets a form that is safe for JSON, and one function writes that form. The function name <code>writeCoverage</code> in the mock-up is a proposal: the PRD gives the contract.</p>
+      <div class="models">
+        <div class="entity"><h4>The object of <code>coverage(Class)</code></h4><ul><li>track(machine)</li><li>report() <small>counts, missing parts, toString()</small></li><li class="new">the report as data <small>safe for JSON</small></li></ul></div>
+        <div class="entity new"><h4>Report file <span class="tag">new</span></h4><ul><li class="new">version <small>1</small></li><li class="new">machine <small>the class name</small></li><li class="new">states <small>all, reached</small></li><li class="new">transitions <small>all, taken</small></li><li class="new">graph <small>the <code>Graph</code> of <code>toGraph(Class)</code></small></li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">Test file</span><div><b>A test tracks its machines</b><code>track(machine)</code> records each state and each transition, as it does today (<code>packages/test/src/index.ts:160-183</code>).</div></li>
+        <li><span class="where">End of the tests</span><div><b>The test code calls the writer one time</b>The call is the one new line in a test file. The ADR decides if this call stays explicit.</div></li>
+        <li><span class="where">Node process · step 1</span><div><b>The process writes its own files</b>One file for each machine class, with a name that no other process uses. No process reads or changes a file of a different process.</div></li>
+        <li><span class="where">Browser page · step 2</span><div><b>The page gives the data to the runner</b>A browser cannot write a file. The Node side of the runner gets the JSON and writes the same file format. <code>test-app</code> runs QUnit through <code>testem ci</code> (<code>test-app/package.json:15</code>).</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-group="ui" data-tab="text-report">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The terminal of a developer after a test run. Run the command, add the test that the report asks for, then run the command again.</p>
+        <a href="ui/text-report.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/text-report.html" title="The text report" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 2</span>
+      <h3>The command reads files and merges them</h3>
+      <p>The command loads no machine module. All that it prints comes from the report files.</p>
+      <div class="models">
+        <div class="entity"><h4>Report file</h4><ul><li>machine, graph</li><li>states.reached</li><li>transitions.taken</li></ul></div>
+        <div class="entity new"><h4>Merged report <span class="tag">new</span></h4><ul><li class="new">one for each machine class</li><li class="new">reached <small>the union of all files</small></li><li class="new">taken <small>the union of all files</small></li><li class="new">counts and missing parts <small>as <code>CoverageReport</code></small></li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">switchyard coverage [dir]</span><div><b>The command finds the files</b>The default folder is <code>coverage/switchyard/</code>. The command gets its own branch in <code>run()</code>, as <code>design</code> has, because <code>file</code> is not mandatory (<code>packages/cli/src/index.ts:196-212</code>).</div></li>
+        <li><span class="where">packages/cli/src/coverage/</span><div><b>It groups the files by machine</b>Files with the same machine name and the same graph are one group. A file with an unknown <code>version</code> stops the command with a clear message.</div></li>
+        <li><span class="where">Merge</span><div><b>It makes the union of each group</b>A union gives the same result for each order of the files. A file that the command reads two times changes nothing.</div></li>
+        <li><span class="where">Terminal</span><div><b>It prints the lines</b>For each machine: the counts, then one line for each state not reached and each transition not taken. The exit code is 0 when the command can read the files.</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-group="ui" data-tab="coverage-page">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">Variant A of the page that the command writes: the chart first. Select a machine, then click a red transition in the chart or in the list, and read its line.</p>
+        <a href="ui/coverage-page.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/coverage-page.html" title="A: Chart first" loading="lazy"></iframe>
+    </div>
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">Variant B of the same page, with the same data. The missing parts come first, the machines are in a side column, and the chart is below.</p>
+        <a href="ui/coverage-page-list.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/coverage-page-list.html" title="B: Missing parts first" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 3</span>
+      <h3>The chart of the graph package, with marks</h3>
+      <p>The charts in the mock-up are real output of <code>toSvg()</code> for two machines of the repo: <code>Fetch</code> (<code>packages/test/tests/test.test.ts:28-57</code>) and <code>TrafficLight</code> (<code>docs-app/app/machines/light.ts:17</code>). The counts of <code>Fetch</code> are the counts of the test at <code>packages/test/tests/test.test.ts:104-120</code>.</p>
+      <div class="models">
+        <div class="entity"><h4>Merged report</h4><ul><li>graph</li><li>reached, taken</li></ul></div>
+        <div class="entity new"><h4>Coverage page <span class="tag">new</span></h4><ul><li class="new">one HTML file <small>no outside requests</small></li><li class="new">one chart for each machine</li><li class="new">the lines of the text report</li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">switchyard coverage --html</span><div><b>The command draws each graph</b><code>toSvg(graph)</code> takes a <code>Graph</code>, not a class (<code>packages/graph/src/svg.ts:29-32</code>). The graph in the report file is sufficient.</div></li>
+        <li><span class="where">packages/graph/src/svg.ts</span><div><b>The SVG names its parts</b>Each state is a <code>g[data-state]</code> (<code>:102</code>). Each transition is a <code>g</code> with <code>data-source</code>, <code>data-target</code> and <code>data-event</code> (<code>:150</code>). The command adds one class to each part: reached or not reached.</div></li>
+        <li><span class="where">coverage/switchyard/index.html</span><div><b>The command writes one file</b>The file has the charts, the lists and a small script for the selection. <code>design build</code> writes its page in the same manner (<code>packages/cli/src/design/commands.ts:67-71</code>).</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="codebase">
+  <h2>Parts of the codebase</h2>
+  <p>No draft PR exists. The paths come from the <code>main</code> branch at commit <code>203fb36</code>, on 2026-12-02.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Area</th><th>Paths</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td>Recorder and writer</td><td><code>packages/test/src/index.ts</code>, <code>packages/test/tests/test.test.ts</code></td><td>The report as data, and the writer. <code>track()</code> and <code>report()</code> do not change.</td></tr>
+      <tr><td>Browser runs</td><td><code>packages/test/</code> (a new Node entry in <code>package.json</code>), <code>test-app/testem.cjs</code>, <code>test-app/tests/</code></td><td>The Node side that gets the data from a browser run. <code>test-app</code> uses it, so the gate proves it.</td></tr>
+      <tr><td>The command</td><td><code>packages/cli/src/index.ts</code>, <code>packages/cli/src/coverage/</code> (new), <code>packages/cli/tests/</code></td><td>The <code>coverage</code> branch of <code>run()</code>, the usage text, the merge and the text report.</td></tr>
+      <tr><td>The page</td><td><code>packages/cli/src/coverage/</code> (new), <code>packages/cli/assets/coverage/</code> (new)</td><td>The page template and its build. <code>packages/cli/package.json</code> ships <code>assets</code> already.</td></tr>
+      <tr><td>The chart</td><td><code>packages/graph/src/svg.ts</code></td><td>No change. The command uses <code>toSvg()</code> as it is.</td></tr>
+      <tr><td>Documents</td><td><code>docs-app/app/templates/testing.gts</code>, <code>packages/test/README.md</code>, <code>packages/cli/README.md</code>, <code>README.md</code>, <code>packages/skills/assets/skills/switchyard/SKILL.md</code></td><td>The guide page for tests, the two package READMEs, the CLI row of the package table (<code>README.md:41</code>) and the line of the agent skill (<code>:119</code>).</td></tr>
+      <tr><td>The plan files</td><td><code>SWITCHYARD_PLAN.md</code>, <code>PHASES.md</code></td><td>The "Deferred" note of Phase 9 changes when the command ships. <code>CLAUDE.md</code> tells to record each plan change there.</td></tr>
+      <tr><td>Releases</td><td><code>.changeset/</code></td><td>One changeset for each step (<code>CONTRIBUTING.md:60</code>).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="release">
+  <h2>Release logistics</h2>
+  <p>Four steps, one pull request for each. Each step ships alone and has a changeset. A release is a tag that the maintainer pushes (<code>CONTRIBUTING.md:58</code>). The repo has no feature flags, so a rollback is a revert. The release has no fixed date.</p>
+  <ol class="steps">
+    <li>
+      <h3>Node runners write the report files</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The report as data and the writer, in a minor version of <code>@switchyard-ts/test</code>. A run of Vitest, Jest or <code>node --test</code> can write <code>coverage/switchyard/*.json</code>. No command reads the files yet.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Before the tag: revert the pull request. After the release: revert, publish a patch version and run <code>npm deprecate</code> on the bad version. Delete <code>coverage/switchyard/</code>: git ignores it.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>Browser runners write the same files</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The hand-off from a browser page to the Node side of the runner, with testem as the first runner. <code>test-app</code> writes report files in <code>pnpm test:ember</code>.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request, or publish a patch version that removes the Node entry. Remove the call from <code>test-app</code>. Step 1 continues to work.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3><code>switchyard coverage</code> prints the text report</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The command, in a minor version of <code>@switchyard-ts/cli</code>, with the usage text, the READMEs and the guide page. The "Deferred" note in <code>SWITCHYARD_PLAN.md</code> goes away.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and publish a patch version. The command is then absent, as it is today. The report files stay valid.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>The coverage page</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The <code>--html</code> option, which writes <code>coverage/switchyard/index.html</code> with the chart of each machine.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and publish a patch version. The text report of step 3 continues to work.</dd>
+      </dl>
+    </li>
+  </ol>
+  <div class="callout warn" data-part="no-return"><p><strong>No rollback after:</strong> Each step has a rollback. But a version that is on npm stays there: the rollback of a released step is a revert and a new patch version. After the release of step 1, the report format with <code>version: 1</code> is public. A later change of its shape must use a new version number.</p></div>
+</section>
+
+<section id="interface">
+  <h2>Interface components</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Component</th><th>For</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>The writer function of <code>@switchyard-ts/test</code> (proposal: <code>writeCoverage</code>)</td><td>Test code</td><td>New. In Node it writes the files. In a browser it gives the data to the runner.</td></tr>
+      <tr><td>The report as data, on the object of <code>coverage(Class)</code></td><td>Test code, other tools</td><td>New.</td></tr>
+      <tr><td><code>track()</code> and <code>report()</code></td><td>Test code</td><td>No change.</td></tr>
+      <tr><td>Report files, <code>coverage/switchyard/*.json</code></td><td>The command, other tools</td><td>New. A public format with a <code>version</code> field.</td></tr>
+      <tr><td><code>switchyard coverage [dir]</code></td><td>Developers, CI logs</td><td>New command. It prints the text report.</td></tr>
+      <tr><td><code>switchyard coverage --html</code></td><td>Developers</td><td>New option. It writes the coverage page.</td></tr>
+      <tr><td>The usage text of <code>switchyard</code></td><td>Developers</td><td>Changed: one new command line (<code>packages/cli/src/index.ts:153-168</code>).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="risks">
+  <h2>Key risks</h2>
+  <p>The maintainer named the first risk as the largest concern.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risk</th><th>Effect</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Parallel test workers. Two processes record the same machine class at the same time (<code>vitest.config.ts:6</code>).</td><td>One process writes on the data of the other process. The counts are then too low.</td><td>Each process writes only its own files. The command merges with a union. A test starts two processes for one class and compares the merged counts with the counts of one process.</td></tr>
+      <tr><td>Files of an older run stay in the folder.</td><td>A test that is gone continues to count. The counts are then too high.</td><td>The command prints the count of files and the age of the oldest file. The guide tells to delete the folder before a run. The PRD decides if the command gets an option that deletes it.</td></tr>
+      <tr><td>The folder has files from two versions of one class.</td><td>The merge mixes transitions of two different graphs.</td><td>The command merges only files with the same graph. It uses the newest graph and prints the count of files that it ignored.</td></tr>
+      <tr><td>The hand-off from a browser depends on the runner.</td><td>Step 2 takes longer, or works for testem only.</td><td>Step 2 is a separate step. The writer accepts a function for the hand-off, so a runner with no adapter can pass the JSON. A short test with testem comes before the work on step 2.</td></tr>
+      <tr><td>The report format is public after step 1.</td><td>A later change of the shape breaks other tools and older files.</td><td>The file has a <code>version</code> field. The command refuses a version that it does not know, with a clear message.</td></tr>
+      <tr><td>The writer makes the tests slower.</td><td>Developers remove the call.</td><td>The writer does its work one time, after the tests. The PRD gives a limit for the added time.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="migrations">
+  <h2>Migrations</h2>
+  <p>This feature has no migration. Switchyard is a library with no database. The report file is a new format, and no file that exists changes.</p>
+</section>
+
+<section id="infrastructure">
+  <h2>Infrastructure changes</h2>
+  <p>This feature changes no infrastructure. CI runs the same gate commands (<code>.github/workflows/ci.yml</code>, <code>CONTRIBUTING.md:6-18</code>).</p>
+  <ul>
+    <li>No new npm package. The Node side for browser runs is an entry of <code>@switchyard-ts/test</code>, because a new package cannot publish through OIDC the first time (<code>CONTRIBUTING.md:77-81</code>).</li>
+    <li>No feature flag, no environment variable in CI and no cost.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>The questions and answers that this plan comes from. The source shows if the user gave the answer, the code gave it, or the agent assumed it. The user is Joe Gaudet, the maintainer.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>What is the result for the user, in one sentence?</td><td>After a test run, a developer runs <code>switchyard coverage</code> and sees the states that no test reached and the transitions that no test took, for each machine.</td><td>Code: <code>SWITCHYARD_PLAN.md:116</code>, <code>:242-243</code>, <code>PHASES.md:150</code></td></tr>
+      <tr><td>Who uses the feature?</td><td>Developers who test machines with <code>@switchyard-ts/test</code>. There is one group of users.</td><td>Code: <code>README.md:37</code></td></tr>
+      <tr><td>The switchyard roadmap names a <code>switchyard coverage</code> command but no screen. What must the user see when the command runs?</td><td>"Text and a page": the command prints the counts and writes one HTML page with the chart. The one-pager has UI mock-ups.</td><td>User</td></tr>
+      <tr><td>What is not in scope for the first release of the <code>switchyard coverage</code> command in switchyard?</td><td>"Should support all test runners", in the words of the maintainer. The agent read it as: no runner is out of scope, and QUnit in a browser is in scope with Vitest.</td><td>User</td></tr>
+      <tr><td>Is a minimum coverage that fails CI (<code>--min</code>) in scope?</td><td>No. The answer about the scope named the runners only, and nobody asked for a gate.</td><td>Assumption</td></tr>
+      <tr><td>In how many slices does the <code>switchyard coverage</code> feature of switchyard ship?</td><td>"One for each part": the test run writes the report file, the command prints the text report, the coverage page.</td><td>User</td></tr>
+      <tr><td>Is the hand-off of browser runs a part of the first slice?</td><td>No. It is step 2 of four release steps, because it has its own risk. The options of the slices question did not name it.</td><td>Assumption</td></tr>
+      <tr><td>Which screen is most important to see first?</td><td>Not asked. The feature has one screen, the coverage page.</td><td>Code</td></tr>
+      <tr><td>How detailed must the UI mock-ups of the switchyard coverage page be in the one-pager?</td><td>"Clickable main flow": select a machine, see the chart, click a transition that no test took and read its line.</td><td>User</td></tr>
+      <tr><td>Is there a feature flag? Who gets the feature first?</td><td>No flag. Switchyard is a library with no flag system. All users get a release at the same time.</td><td>Code: <code>CONTRIBUTING.md:56-75</code></td></tr>
+      <tr><td>Does the feature change stored data or the schema?</td><td>No. The library has no database. The feature adds one new file format.</td><td>Code: <code>packages/test/src/index.ts</code>, <code>packages/cli/src/index.ts</code></td></tr>
+      <tr><td>Is there a step that cannot go back?</td><td>No. No migration changes data and no message goes to users. A version on npm stays, so a rollback is a new patch version.</td><td>Code: <code>CONTRIBUTING.md:72-75</code></td></tr>
+      <tr><td>Does the feature need new infrastructure?</td><td>No. The command is a part of <code>@switchyard-ts/cli</code>, and CI runs the same gate.</td><td>Code: <code>packages/cli/package.json</code>, <code>.github/workflows/ci.yml</code></td></tr>
+      <tr><td>Which risk of the <code>switchyard coverage</code> feature in switchyard gives you the most concern?</td><td>"Parallel test workers". It is the first row of the risks.</td><td>User</td></tr>
+      <tr><td>Is there a date or an event that the release must meet?</td><td>No. The plan files give no dates.</td><td>Assumption</td></tr>
+      <tr><td>Who approves the one-pager?</td><td>Joe Gaudet. He is the only author in the git history.</td><td>Code: <code>git log</code></td></tr>
+      <tr><td>Which name do the pages of this repo get?</td><td>Switchyard. The maintainer saw the name in the accent question and did not change it.</td><td>Code: <code>README.md:1</code>, <code>docs/site/index.html:6</code></td></tr>
+      <tr><td>The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?</td><td>"Indigo #4f46e5". It is <code>--brand-indigo</code> of the site (<code>docs/site/site.css:5</code>).</td><td>User</td></tr>
+      <tr><td>Which logo do the pages get?</td><td><code>docs/logo.svg</code>. The README shows the same file (<code>README.md:3</code>).</td><td>Code</td></tr>
+      <tr><td>In which folders do you want the skillsaw pages?</td><td><code>skillsaw/one-pagers</code>, <code>skillsaw/prd</code> and <code>skillsaw/adr</code>. This is the default when <code>docs/</code> has a different use: <code>docs/</code> holds the published site (<code>.github/workflows/pages.yml:68</code>), and the repo names no folder for plans. Nobody asked the maintainer.</td><td>Assumption</td></tr>
+      <tr><td>Does the repo have a format check that can change the pages?</td><td>Yes: <code>pnpm format:check</code> runs Prettier. The agent added the line <code>skillsaw/</code> to <code>.prettierignore</code>.</td><td>Code: <code>package.json</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changes</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Draft.</td></tr>
+      <tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Wrote the sections and the three mock-ups. Sent for review. The maintainer did not approve the plan yet.</td></tr>
+      <tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>The PRD links this page. Concept 6 links ADR-0001, which has the status Proposed.</td></tr>
+      <tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Moved the page from <code>plans/</code> to <code>skillsaw/</code>, the default folder when <code>docs/</code> has a different use. Built again with the current CLI.</td></tr>
+      <tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Added variant B of the coverage page (<code>ui/coverage-page-list.html</code>: the missing parts first) and the mark style <code>#mark=muted</code> of variant A, for the design review.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>feature-one-pager</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli one-pager build</code> and <code>one-pager check</code> on it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">switchyard\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #4f46e5; }\n    .b { stop-color: #312e81; }\n    .d { color: #17153f; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #818cf8; }\n      .b { stop-color: #4338ca; }\n      .d { color: #25226b; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#e0e7ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cg opacity=\"0.45\">\u003cpath d=\"M32 38C32 27 20 28 20 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003ccircle cx=\"20\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\u003c/g>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"currentColor\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"currentColor\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"url(#f)\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M46.2 16a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0ZM34.2 49.5a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0Z\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Switchyard\u003c/span>","name":"Switchyard"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// Feature one-pager runtime. It connects the page to the mock-up pages that it embeds:
+// each mock-up tells its height, and the page tells each mock-up the light or dark theme.
+(() => {
+  const frames = [...document.querySelectorAll('.viewer iframe')];
+  const tell = (frame) => {
+    const theme = document.documentElement.dataset.theme;
+    if (theme && frame.contentWindow) frame.contentWindow.postMessage({ skillsawTheme: theme }, '*');
+  };
+  window.addEventListener('message', (e) => {
+    const frame = frames.find((f) => f.contentWindow === e.source);
+    const height = frame && e.data && Number(e.data.skillsawHeight);
+    if (!frame || !height) return;
+    if (height > 100) frame.style.height = Math.min(height, 4000) + 'px';
+    tell(frame); // a mock-up sends its height when it loads, so this also gives it the theme
+  });
+  document.addEventListener('skillsaw:theme', () => frames.forEach(tell));
+})();
+</script><!-- /skillsaw:script -->
+</body>
+</html>

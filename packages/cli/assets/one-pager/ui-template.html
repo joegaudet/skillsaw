@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+<style>
+/* Put the design tokens of the host repo here, and the styles of this mock-up only. */
+</style>
+</head>
+<body>
+<!-- The banner says what this page shows and what the reader can do. Write it first. -->
+<div class="ui-banner">
+  <strong>Mock-up</strong>
+  <p>__TITLE__. Write here what this page shows and what the reader can do on it.</p>
+  <span class="ui-states">State:
+    <button class="btn small" data-set="state:ready">With data</button>
+    <button class="btn small" data-set="state:empty">Empty</button>
+  </span>
+</div>
+
+<!-- A starter that shows each primitive. Replace it with the screen of your slice. -->
+<div class="ui-app">
+  <div class="ui-bar">
+    <h1>__TITLE__</h1>
+    <button class="btn primary" data-open="#add">Add item</button>
+  </div>
+  <div class="ui-cols">
+    <div class="ui-panel">
+      <h2>Items</h2>
+      <div data-when="state:ready">
+        <div class="ui-row">
+          <div><b>First item</b><small>A line of detail</small></div>
+          <span class="chip ok">Ready</span>
+          <button class="btn small" data-set="item:first">Open</button>
+        </div>
+        <div class="ui-row">
+          <div><b>Second item</b><small>A line of detail</small></div>
+          <span class="chip warn">Waiting</span>
+          <button class="btn small" data-set="item:second">Open</button>
+        </div>
+      </div>
+      <div class="ui-empty" data-when="state:empty">There are no items. Add the first one.</div>
+    </div>
+    <div class="ui-panel">
+      <h2>Detail</h2>
+      <p data-when="item:first">The detail of the first item.</p>
+      <p data-when="item:second">The detail of the second item.</p>
+      <button class="btn small" data-toggle="#more" aria-expanded="false">More</button>
+      <p id="more" class="ui-hint" hidden>A part that the reader can show and hide.</p>
+    </div>
+  </div>
+</div>
+
+<dialog id="add">
+  <h2>Add item</h2>
+  <label class="field">Name<input type="text" value="Third item"></label>
+  <div class="ui-actions">
+    <button class="btn" data-close>Cancel</button>
+    <button class="btn primary" data-close data-set="state:ready" data-toast="Item added">Add</button>
+  </div>
+</dialog>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

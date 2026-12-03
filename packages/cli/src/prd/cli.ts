@@ -1,0 +1,86 @@
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { parseArgs, type Args } from '../core/args'
+import { printCheck } from '../core/check'
+import { UsageError, type IO } from '../core/command'
+import { updateIndex } from '../core/index-page'
+import { buildPage, syncVendor, type PageKind } from './build'
+
+/** The value of a flag that the command needs. */
+export function need(args: Args, name: string): string {
+  const value = args.flags[name]
+  if (typeof value !== 'string' || !value) throw new UsageError(`--${name} is necessary`)
+  return value
+}
+
+/** What differs between the page kinds: how `new` makes a page, how `check` checks it, and the boolean flags. */
+export interface PageHooks {
+  create: (args: Args) => string
+  check: (path: string, root: string) => string[]
+  booleans?: string[]
+}
+
+function readArgs(argv: string[], booleans: string[]): Args {
+  try {
+    return parseArgs(argv, { booleans })
+  } catch (e) {
+    throw new UsageError((e as Error).message)
+  }
+}
+
+/** The page file of an argument: a page, or a folder with an `index.html`. */
+function pagePath(root: string, file: string): string {
+  let path = resolve(root, file)
+  if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
+  if (!existsSync(path)) throw new UsageError(`${file} does not exist`)
+  return path
+}
+
+/** Throws unless the action is `build` or `check` and the command has a file. */
+function requireFiles(kind: PageKind, action: string | undefined, files: string[]): void {
+  if (action !== 'build' && action !== 'check')
+    throw new UsageError(`use \`${kind} new\`, \`${kind} build\` or \`${kind} check\``)
+  if (!files.length) throw new UsageError(`${kind} ${action} needs one file or more`)
+}
+
+/** The name of the portable copy that `build --inline` writes next to the page. */
+export const INLINE_NAME = 'index.inline.html'
+
+/** Builds one page and its Mermaid asset. With `inline`, also writes the portable copy. */
+function buildOne(page: { file: string; path: string }, kind: PageKind, inline: boolean, io: IO) {
+  const { file, path } = page
+  const text = readFileSync(path, 'utf8')
+  writeFileSync(path, buildPage(text, io.cwd, kind))
+  syncVendor(path)
+  io.out(`built ${file}`)
+  if (!inline) return
+  const copy = join(dirname(path), INLINE_NAME)
+  writeFileSync(copy, buildPage(text, io.cwd, kind, true))
+  io.out(`built ${relative(io.cwd, copy)}`)
+}
+
+/**
+ * Runs `new`, `build` or `check` for the PRD or ADR pages of the repo at `io.cwd`.
+ * A file argument is a page or its folder, relative to the repo root. `build` also writes the
+ * Mermaid asset and the index of the kind again; `build --inline` also writes `index.inline.html`.
+ * Returns the exit code: 1 when a check finds a problem.
+ */
+export function runPages(kind: PageKind, argv: string[], io: IO, hooks: PageHooks): number {
+  const args = readArgs(argv, ['inline', ...(hooks.booleans ?? [])])
+  const [action, ...rest] = args.positionals
+  const root = io.cwd
+  if (action === 'new') {
+    if (!rest[0]) throw new UsageError(`${kind} new needs a slug`)
+    io.out(relative(root, hooks.create(args)))
+    return 0
+  }
+  requireFiles(kind, action, rest)
+  let failed = false
+  for (const file of rest) {
+    const path = pagePath(root, file)
+    if (action === 'build') buildOne({ file, path }, kind, args.flags.inline === true, io)
+    else failed = printCheck(io, file, hooks.check(path, root)) || failed
+  }
+  if (action === 'build') updateIndex(root, kind)
+  return failed ? 1 : 0
+}

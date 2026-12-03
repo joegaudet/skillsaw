@@ -1,0 +1,251 @@
+{
+  "skill": "feature-one-pager",
+  "request": "Plan the `switchyard coverage` feature",
+  "found": [
+    {
+      "question": "What is the result for the user, in one sentence?",
+      "answer": "After a test run, a developer runs `switchyard coverage` and sees the states that no test reached and the transitions that no test took, for each machine.",
+      "source": "SWITCHYARD_PLAN.md:116, SWITCHYARD_PLAN.md:242-243, PHASES.md:150"
+    },
+    {
+      "question": "Who uses the feature?",
+      "answer": "Developers who test Switchyard machines with `@switchyard-ts/test`. One group.",
+      "source": "README.md:37"
+    },
+    {
+      "question": "Does the feature change stored data or the schema?",
+      "answer": "No. The library has no database. The feature adds one new file format.",
+      "source": "packages/test/src/index.ts, packages/cli/src/index.ts"
+    },
+    {
+      "question": "Does the feature need new infrastructure?",
+      "answer": "No. The command is a part of `@switchyard-ts/cli`, and CI runs the same gate.",
+      "source": "packages/cli/package.json, .github/workflows/ci.yml, CONTRIBUTING.md:6-18"
+    },
+    {
+      "question": "Who approves the one-pager?",
+      "answer": "Joe Gaudet, the only author in the git history.",
+      "source": "git log, git config user.name"
+    },
+    {
+      "question": "Livery: which name do the pages get? (`livery show` had exit code 1)",
+      "answer": "Switchyard.",
+      "source": "README.md:1, docs/site/index.html:6 (the two say \"switchyard\" in lower case; the maintainer saw \"Switchyard\" in the accent question and did not change it)"
+    },
+    {
+      "question": "Livery: which logo do the pages get?",
+      "answer": "docs/logo.svg",
+      "source": "README.md:3 shows the same file"
+    },
+    {
+      "question": "Folders: does `docs/` have a different use?",
+      "answer": "Yes. `docs/site` is the published site and `docs/api` is generated. The folder question applies.",
+      "source": ".github/workflows/pages.yml:68-69, .gitignore"
+    },
+    {
+      "question": "Does the repo have a format check that can change the pages?",
+      "answer": "Yes, Prettier (`pnpm format:check`). The agent added the line `skillsaw/` to `.prettierignore`.",
+      "source": "package.json scripts"
+    }
+  ],
+  "skipped": [
+    {
+      "question": "Does the feature change something that a user sees or calls?",
+      "why": "Asked in a specific form: the \"Surface\" question."
+    },
+    {
+      "question": "Which screen is most important to see first?",
+      "why": "Skip when the feature has one screen, or no UI: the coverage page is the one screen."
+    },
+    {
+      "question": "Is there a feature flag?",
+      "why": "Skip when the repo has no flag system: switchyard is a library with no flag code."
+    },
+    {
+      "question": "Who gets the feature first?",
+      "why": "Skip when there is no flag."
+    },
+    {
+      "question": "Is there a step that cannot go back?",
+      "why": "Skip when no migration removes or changes data and no message goes out to users."
+    },
+    {
+      "question": "Who approves the one-pager?",
+      "why": "Skip when the user is the only owner."
+    },
+    {
+      "question": "Is there a date or an event that the release must meet?",
+      "why": "Not asked in the read-first phase. The plan files give no dates. The bank has no skip rule for this case, so the page records \"No\" as an assumption."
+    }
+  ],
+  "asked": [
+    {
+      "header": "Surface",
+      "question": "The switchyard roadmap names a `switchyard coverage` command but no screen. What must the user see when the command runs?",
+      "options": [
+        {
+          "label": "Text and a page",
+          "description": "The command prints the counts in the terminal and writes one HTML page that shows the chart with the reached and not-reached parts marked; the one-pager then has UI mock-ups.",
+          "recommended": true
+        },
+        {
+          "label": "Terminal text only",
+          "description": "The command prints the same lines as `coverage().report()`; the one-pager then has no UI examples.",
+          "recommended": false
+        },
+        {
+          "label": "A design page tab",
+          "description": "The page of `switchyard design build` gets a Coverage tab; this reuses that page but applies only to machines that have a design folder.",
+          "recommended": false
+        }
+      ],
+      "answer": "Text and a page"
+    },
+    {
+      "header": "Not in scope",
+      "question": "What is not in scope for the first release of the `switchyard coverage` command in switchyard?",
+      "options": [
+        {
+          "label": "Browser runs and a gate",
+          "description": "QUnit runs in a browser (test-app) and a minimum coverage that fails CI are out; the first release reads Vitest runs and only reports.",
+          "recommended": true
+        },
+        {
+          "label": "Browser runs only",
+          "description": "QUnit runs in a browser are out, but a `--min` option that fails the command below a limit is in scope.",
+          "recommended": false
+        },
+        {
+          "label": "Nothing is out",
+          "description": "Browser runs and the `--min` gate are in scope; this makes the feature large and adds a browser-to-disk path.",
+          "recommended": false
+        }
+      ],
+      "answer": "Should support all test runners",
+      "freeText": true,
+      "effect": "No runner is out of scope: QUnit in a browser is in scope with Vitest. The later ADR questions changed: 'Works in each runner' became the recommended top driver and 'Explicit write call' the recommended decision."
+    },
+    {
+      "header": "Slices",
+      "question": "In how many slices does the `switchyard coverage` feature of switchyard ship?",
+      "options": [
+        {
+          "label": "One for each part",
+          "description": "Slice 1: the test run writes the report file. Slice 2: the command prints the text report. Slice 3: the coverage page, if you chose it. Each slice can ship alone.",
+          "recommended": true
+        },
+        {
+          "label": "One slice",
+          "description": "All parts ship in one release of `@switchyard-ts/test` and `@switchyard-ts/cli`; it is one large pull request.",
+          "recommended": false
+        },
+        {
+          "label": "Let the agent propose",
+          "description": "The agent reads the code again after your other answers and proposes the slices in the review of the one-pager.",
+          "recommended": false
+        }
+      ],
+      "answer": "One for each part"
+    },
+    {
+      "header": "UI detail",
+      "question": "How detailed must the UI mock-ups of the switchyard coverage page be in the one-pager?",
+      "options": [
+        {
+          "label": "Clickable main flow",
+          "description": "One path: select a machine, see the chart, click a transition that no test took and read its line; this is sufficient to approve the plan.",
+          "recommended": true
+        },
+        {
+          "label": "Main flow and edge states",
+          "description": "Also the states 'no report file found', 'the report is older than the machine' and 'all reached'; this costs more but shows the error cases.",
+          "recommended": false
+        },
+        {
+          "label": "Static layout only",
+          "description": "One picture of the page with no controls; it is the fastest, but nobody can try the flow.",
+          "recommended": false
+        }
+      ],
+      "answer": "Clickable main flow"
+    },
+    {
+      "header": "Top risk",
+      "question": "Which risk of the `switchyard coverage` feature in switchyard gives you the most concern?",
+      "options": [
+        {
+          "label": "Parallel test workers",
+          "description": "Vitest runs the packages as projects in many workers, so two processes can write report data for the same machine class and the merge can lose data.",
+          "recommended": false
+        },
+        {
+          "label": "A report that is stale",
+          "description": "A report from an older version of a machine has transitions that the class does not have now, and the command then shows wrong counts.",
+          "recommended": false
+        },
+        {
+          "label": "Legacy decorator machines",
+          "description": "A machine of an Ember app needs `--legacy` to load in the CLI, so the command can fail on the apps that most need it.",
+          "recommended": false
+        },
+        {
+          "label": "The format is public",
+          "description": "After the first release, other tools can read the report file, and each later change of its shape is a breaking change.",
+          "recommended": false
+        }
+      ],
+      "answer": "Parallel test workers"
+    },
+    {
+      "header": "Accent",
+      "question": "The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?",
+      "options": [
+        {
+          "label": "Indigo #4f46e5",
+          "description": "It is `--brand-indigo`, the primary colour of the Switchyard site (docs/site/site.css:5), so the pages agree with the site.",
+          "recommended": true
+        },
+        {
+          "label": "Amber #f59e0b",
+          "description": "It is `--brand-amber`, the second brand colour of the site; it gives less contrast for links and tags.",
+          "recommended": false
+        },
+        {
+          "label": "Slate #475569",
+          "description": "It is the default of skillsaw; the pages then do not look like Switchyard.",
+          "recommended": false
+        }
+      ],
+      "answer": "Indigo #4f46e5"
+    }
+  ],
+  "assumptions": [
+    "A minimum coverage that fails CI (`--min`) is not in scope. The scope answer named the runners only, and nobody asked for a gate.",
+    "The hand-off of browser runs is its own release step (step 2 of 4). The maintainer chose \"One for each part\" when the options named three parts; the scope answer added browser runs.",
+    "The release has no date. The plan files give none.",
+    "Folders: `skillsaw/one-pagers`, `skillsaw/prd`, `skillsaw/adr`, and `skillsaw/<kind>` for the other page types (the default when `docs/` has a different use). Nobody asked the maintainer.",
+    "The name `writeCoverage` and the shape of a report file in the mock-ups are proposals. The PRD gives the contract.",
+    "The status is In review. The maintainer did not see the page, so the agent did not set Approved."
+  ],
+  "commands": [
+    "npx @skillsaw/cli livery show",
+    "npx @skillsaw/cli docs show",
+    "npx @skillsaw/cli livery set --name Switchyard --accent '#4f46e5' --logo docs/logo.svg",
+    "npx @skillsaw/cli livery show",
+    "npx @skillsaw/cli docs set --adr skillsaw/adr --prd skillsaw/prd --one-pager skillsaw/one-pagers --walkthrough skillsaw/walkthroughs --quality skillsaw/quality",
+    "npx @skillsaw/cli one-pager new coverage-command --title \"switchyard coverage: see what the tests did not reach\" --owner \"Joe Gaudet\"",
+    "npx @skillsaw/cli one-pager ui skillsaw/one-pagers/2026-12-02-coverage-command write-report --title \"A test run writes the coverage report files\"",
+    "npx @skillsaw/cli one-pager ui skillsaw/one-pagers/2026-12-02-coverage-command text-report --title \"switchyard coverage prints the text report\"",
+    "npx @skillsaw/cli one-pager ui skillsaw/one-pagers/2026-12-02-coverage-command coverage-page --title \"The coverage page of one machine\"",
+    "npx @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command"
+  ]
+}

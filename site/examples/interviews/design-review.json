@@ -1,0 +1,75 @@
+{
+  "skill": "design-review",
+  "request": "Run a real design review on switchyard: the coverage page mock-ups or the coverage data decision. The reviewers are engineers, designers and product owners who use Claude Code.",
+  "note": "This record comes from the `interview` list of `review.json`, the notes of the run and the answers of the owner. The `interview` list in the live `review.json` is older than the approval of the steps: its last row says \"Not asked yet\". The live review was not changed for this page.",
+  "found": [
+    {
+      "question": "What must this review decide, in one sentence?",
+      "answer": "The format of the text report, the layout of the coverage page, the mark of a part that no test reached, and DEC-4 (the report files of parallel test workers).",
+      "source": "User: the request and the answers given before this run (`review.json`)"
+    },
+    {
+      "question": "Which choices go into the review?",
+      "answer": "DEC-4, the text report and the coverage page (layout and mark). DEC-1, DEC-2 and DEC-3 are out: the maintainer answered them in the one-pager and ADR interviews, and ADR-0001 records DEC-3.",
+      "source": "PRD, one-pager and ADR interview records"
+    },
+    {
+      "question": "Which screens need a second design?",
+      "answer": "The coverage page had one mock-up. The agent added variant B (the missing parts first) and a grey mark style for variant A. The text report is terminal text, so its two formats are code stages.",
+      "source": "One-pager"
+    },
+    {
+      "question": "Who reviews, and in which roles?",
+      "answer": "Engineers, designers and product owners who use Claude Code. The names come from the claude.ai sign-in.",
+      "source": "User (answer given before this run)"
+    },
+    {
+      "question": "How do the reviewers get the review?",
+      "answer": "A claude.ai link. The owner publishes the page.",
+      "source": "User (answer given before this run)"
+    },
+    {
+      "question": "Which livery and which folders does the page get?",
+      "answer": "The livery of `.skillsaw/config.json` (#4f46e5 and the logo of the repo). The folders are `skillsaw/<kind>`, because `docs/` holds the site. The config had no `design-review` folder, so the agent ran `docs set` with all six.",
+      "source": "Code: `.skillsaw/config.json`"
+    }
+  ],
+  "skipped": [
+    {
+      "question": "What happens when a step changes after the reviewers answered?",
+      "why": "Skip when the review is new, with no round."
+    }
+  ],
+  "asked": [
+    {
+      "header": "Steps",
+      "question": "Do you approve this list of steps? (4 compare steps, one scale, one free-text question: about 10 minutes)",
+      "answer": "Approve as is",
+      "note": "After this answer, the owner opened the review and published it on claude.ai."
+    },
+    {
+      "header": "Reasons",
+      "question": "Do the reasons of the steps show the pick of the PRD?",
+      "answer": "Neutral, no pick shown",
+      "note": "Each reason states the trade-off of each option. The text of this question is a short form of the question that the owner saw."
+    }
+  ],
+  "assumptions": [
+    "Is there a deadline? No deadline: the owner closes the review. The recommended option for a small team.",
+    "Who sees the answers while the review is open? Each reviewer sees only their own answers. The owner sees who answered and how far. The recommended option.",
+    "Do the verdicts need other words? No: options A to D, or None of these. The recommended option.",
+    "DEC-5 stays out, to keep the review at about 10 minutes. Its option B needs one module path for each machine and does not agree with the goal \"Same counts\"."
+  ],
+  "commands": [
+    "(reconstructed from the notes of the run; the review is in the clone of switchyard)",
+    "skillsaw docs set …   (all six folders as skillsaw/<kind>; the config had no design-review folder)",
+    "skillsaw review new coverage-choices --title \"…\" --owner \"…\" --purpose \"…\" --from-prd skillsaw/prd/2026-12-02-coverage-command --decisions DEC-4,DEC-5 --from-one-pager skillsaw/one-pagers/2026-12-02-coverage-command",
+    "(edited review.json: prompts, reasons, evidence, the second mock-up; DEC-5 taken out)",
+    "skillsaw review build skillsaw/design-reviews/2026-12-02-coverage-choices",
+    "skillsaw review check skillsaw/design-reviews/2026-12-02-coverage-choices   (ok)",
+    "(the owner approved the list of steps: \"Approve as is\")",
+    "skillsaw review status skillsaw/design-reviews/2026-12-02-coverage-choices open   (round 1)",
+    "(Artifact tool: published index.html and stages/ with the db, user and downloads capabilities)",
+    "skillsaw review invite skillsaw/design-reviews/2026-12-02-coverage-choices --link <artifact link>"
+  ]
+}

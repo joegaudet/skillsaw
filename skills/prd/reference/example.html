@@ -1,0 +1,503 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Notebook Export Jobs (Example)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="prd:version" content="1">
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Product requirements · Example</div>
+  <h1>Notebook Export Jobs (Example)</h1>
+  <p class="lead">A PDF export of a notebook runs as a background job with a progress dialog, so a large notebook does not time out. Fernbook is an invented product for this example.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Example Owner</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-11-03</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-11-03</time></dd></div>
+    <div><dt>One-pager</dt><dd data-meta="one-pager"><a href="../../one-pagers/2026-11-02-notebook-export/index.html">Notebook Export</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0001-export-jobs-on-the-queue/index.html">ADR-0001</a></dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>Today a PDF export renders in the web request and fails after 30 seconds, which is the case for notebooks of more than approximately 80 pages. This PRD moves the export to a job on the queue, shows the progress in a dialog, and keeps the file for 7 days. It has 2 functional and 2 non-functional requirements. The render time of very large notebooks has the most risk.</p>
+</section>
+
+<section id="glossary">
+  <h2>Glossary</h2>
+  <dl class="glossary">
+    <div><dt>Export job</dt><dd>One row of <code>ExportJob</code>: one request to make one PDF from one notebook.</dd></div>
+    <div><dt>Export file</dt><dd>The PDF that an export job writes to the file store, at <code>ExportJob.file_key</code>.</dd></div>
+    <div><dt>Member</dt><dd>A signed-in user who can read the notebook.</dd></div>
+  </dl>
+</section>
+
+<section id="problem">
+  <h2>Problem and context</h2>
+  <p>The export request has a 30-second limit. In October 2026, 212 of 1,940 export requests (11%) ended in a timeout. All 212 were for notebooks with more than 80 pages. Support got 37 requests about this in the same month.</p>
+  <p>The one-pager gives the business case. This PRD gives the behaviour and the plan.</p>
+</section>
+
+<section id="goals">
+  <h2>Goals and non-goals</h2>
+  <h3 id="goals-in">Goals</h3>
+  <ul>
+    <li>No export fails because of the request time limit.</li>
+    <li>A member sees the progress of an export and gets the file with one click.</li>
+  </ul>
+  <h3 id="goals-out">Non-goals</h3>
+  <ul>
+    <li>Export formats other than PDF.</li>
+    <li>An export of more than one notebook at a time.</li>
+  </ul>
+</section>
+
+<section id="customers">
+  <h2>Customers</h2>
+  <ul class="customers">
+    <li>Teams with long notebooks (research groups, field teams): the export completes.</li>
+    <li>Single members with short notebooks: the same result, with a dialog in place of a browser download.</li>
+  </ul>
+</section>
+
+<section id="stakeholders">
+  <h2>Internal stakeholders</h2>
+  <p>Support lead (macro text for export questions). Operations (queue capacity).</p>
+</section>
+
+<section id="users">
+  <h2>Users and scenarios</h2>
+  <ul>
+    <li>A member exports a 200-page notebook before a review meeting and waits for the file.</li>
+    <li>A member starts an export, closes the dialog, and gets the file from the notification later.</li>
+    <li>A member starts an export of a notebook that has a broken image. The export fails with a clear message.</li>
+  </ul>
+</section>
+
+<section id="current-state">
+  <h2 data-state="current">Current state</h2>
+  <p><code>ExportHandler.get</code> renders all pages in the request and sends the bytes (<code class="path">src/export/handler.ts:4</code>). The renderer makes one page at a time (<code class="path">src/export/render.ts:2</code>). The job queue exists and other features use it (<code class="path">src/jobs/queue.ts:3</code>).</p>
+  <figure class="uml" id="fig-current-export" data-title="Export in the request">
+    <script type="text/x-mermaid">
+      sequenceDiagram
+        participant M as Member
+        participant H as ExportHandler
+        participant R as Renderer
+        M->>H: GET /api/notebooks/7/export/
+        H->>R: render each page
+        R-->>H: PDF bytes
+        H-->>M: 200 with the file, or 504 after 30 s
+    </script>
+    <script type="application/json" class="uml-details">
+      {"M": {"title": "Member", "summary": "Starts the export.", "body": "Clicks Export in the notebook menu and waits for the browser download."},
+       "H": {"title": "ExportHandler", "summary": "Does all the work in the request.", "body": "Loads the notebook and calls the renderer for each page.", "paths": ["src/export/handler.ts:4"]},
+       "R": {"title": "Renderer", "summary": "Makes the PDF.", "body": "Renders one page at a time. A 200-page notebook takes approximately 50 seconds.", "paths": ["src/export/render.ts:2"]},
+       "1": {"title": "The export request", "summary": "One GET request.", "body": "The request stays open until the file is complete."},
+       "2": {"title": "Render", "summary": "Page by page.", "body": "The handler has no progress value to give to the member."},
+       "3": {"title": "PDF bytes", "summary": "Held in memory.", "body": "The file is not stored. A second export renders all pages again."},
+       "4": {"title": "The response", "summary": "The file, or a timeout.", "body": "After 30 seconds the gateway returns 504 and the work is lost."}}
+    </script>
+  </figure>
+</section>
+
+<section id="proposed">
+  <h2 data-state="proposed">Proposed state</h2>
+  <p>The handler makes an <code>ExportJob</code> and puts it on the queue. A worker renders the pages, writes the progress, and stores the file. The dialog polls the job.</p>
+  <figure class="uml" id="fig-flow" data-title="Where the export runs" data-default="proposed">
+    <script type="text/x-mermaid" data-state="current">
+      flowchart LR
+        M([Member]) --> H[ExportHandler] --> R[Renderer]
+    </script>
+    <script type="text/x-mermaid" data-state="proposed">
+      flowchart LR
+        M([Member]) --> H[ExportHandler]:::changed --> Q[Job queue]
+        Q --> W[ExportWorker]:::added --> R[Renderer]
+        W --> S[(File store)]
+    </script>
+    <script type="application/json" class="uml-details">
+      {"M": {"title": "Member", "summary": "No change.", "body": "Starts the export from the notebook menu."},
+       "H": {"title": "ExportHandler", "summary": "Makes a job and returns.", "body": "Answers in less than 1 second with the id of the job.", "reqs": ["FR-1"], "paths": ["src/export/handler.ts:4"]},
+       "Q": {"title": "Job queue", "summary": "Exists today.", "body": "The queue that other features use. This PRD adds one job name.", "paths": ["src/jobs/queue.ts:3"]},
+       "W": {"title": "ExportWorker", "summary": "New. Renders and stores.", "body": "Renders page by page, writes the progress after each 10 pages, and stores the PDF.", "reqs": ["FR-1", "NFR-1"]},
+       "R": {"title": "Renderer", "summary": "No change.", "body": "The same renderer, called from the worker.", "paths": ["src/export/render.ts:2"]},
+       "S": {"title": "File store", "summary": "Exists today.", "body": "Keeps the export file for 7 days.", "reqs": ["NFR-2"]}}
+    </script>
+  </figure>
+  <figure class="uml" id="fig-job-states" data-title="States of an export job">
+    <script type="text/x-mermaid">
+      stateDiagram-v2
+        [*] --> Queued
+        Queued --> Rendering: worker starts
+        Rendering --> Ready: file stored
+        Rendering --> Failed: render error
+        Ready --> Expired: after 7 days
+        Expired --> [*]
+        Failed --> [*]
+    </script>
+    <script type="application/json" class="uml-details">
+      {"Queued": {"title": "Queued", "summary": "The job waits for a worker.", "body": "The dialog shows \"Waiting to start\"."},
+       "Rendering": {"title": "Rendering", "summary": "The worker makes the PDF.", "body": "progress goes from 0 to 100.", "reqs": ["FR-2"]},
+       "Ready": {"title": "Ready", "summary": "The file is in the store.", "body": "The dialog and the notification give the download link.", "reqs": ["FR-2"]},
+       "Failed": {"title": "Failed", "summary": "The render stopped.", "body": "The dialog shows the page that failed. The member can start a new export."},
+       "Expired": {"title": "Expired", "summary": "The file is deleted.", "body": "The cleanup job deleted the file. The job row stays for the audit log.", "reqs": ["NFR-2"]}}
+    </script>
+  </figure>
+</section>
+
+<section id="ui">
+  <h2>User interface and prior art</h2>
+  <p>One screen changes: the notebook menu opens an export dialog. The before state is a sketch of the screen today. The after state is the mock-up page of the one-pager.</p>
+  <a class="walkthrough" href="">Walkthrough <span>Start an export, close the dialog, download from the notification.</span></a>
+  <figure class="screen" id="ui-export" data-title="Export dialog" data-reqs="FR-1 FR-2" data-where="Notebook page, menu ⋯ › Export as PDF. Each member who can read the notebook.">
+    <span class="screen-title">Export of a 200-page notebook</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="current"><img alt="The notebook page with a browser spinner and, after 30 seconds, an error page with the text 504 Gateway Timeout." src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 300'%3E%3Crect width='640' height='300' fill='%23f4f3f0'/%3E%3Crect x='170' y='70' width='300' height='160' rx='10' fill='%23fff' stroke='%23dcdad5'/%3E%3Ctext x='320' y='140' font-family='sans-serif' font-size='22' text-anchor='middle' fill='%23b42318'%3E504 Gateway Timeout%3C/text%3E%3Ctext x='320' y='175' font-family='sans-serif' font-size='13' text-anchor='middle' fill='%235b5b5b'%3EThe export did not complete.%3C/text%3E%3C/svg%3E"></div>
+      <div class="screen-state" data-state="proposed"><iframe src="../../one-pagers/2026-11-02-notebook-export/ui/export-dialog.html" title="The export dialog at 62%, with a progress bar, the page count, and the Close and Download buttons" loading="lazy"></iframe></div>
+    </div>
+    <ol class="pins">
+      <li>The progress bar and the page count replace the browser spinner.</li>
+      <li>Close does not stop the export. The text above the bar says so.</li>
+      <li>Download PDF becomes active when the job is Ready.</li>
+    </ol>
+  </figure>
+  <h3 id="ui-prior">Prior art</h3>
+  <p>Long exports in other products run in the background and tell the user when the file is ready.</p>
+  <div class="priors">
+    <article class="prior" data-kind="standard">
+      <h3>Nielsen Norman Group: visibility of system status</h3>
+      <p class="prior-where">Heuristic 1 of the 10 usability heuristics</p>
+      <div class="prior-shot"><img alt="A sketch of a progress bar with a percentage and the text Page 124 of 200." src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 120'%3E%3Crect width='640' height='120' fill='%23fff'/%3E%3Crect x='60' y='50' width='520' height='12' rx='6' fill='%23eceae6'/%3E%3Crect x='60' y='50' width='322' height='12' rx='6' fill='%235b5b5b'/%3E%3Ctext x='60' y='90' font-family='sans-serif' font-size='14' fill='%235b5b5b'%3EPage 124 of 200%3C/text%3E%3Ctext x='580' y='90' font-family='sans-serif' font-size='14' text-anchor='end' fill='%235b5b5b'%3E62%25%3C/text%3E%3C/svg%3E"></div>
+      <p>For an operation of more than 10 seconds, show a progress indicator with a percentage.</p>
+      <p><b>Take:</b> A bar with a number, and text that says what the system does.</p>
+      <p><b>Avoid:</b> A spinner with no end, because the member cannot tell a slow export from a failed one.</p>
+      <p><a class="source" href="https://www.nngroup.com/articles/ten-usability-heuristics/">Source</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+  <p>A functional requirement is <code>FR-n</code>. A non-functional requirement is <code>NFR-n</code>.</p>
+  <article class="req" id="FR-1">
+    <h3><span class="req-id">FR-1</span>An export runs as a job</h3>
+    <p>The export request makes an export job and returns its id. A worker makes the PDF.</p>
+    <ul class="ac">
+      <li><b>Given</b> a member who can read a notebook of 200 pages<br><b>When</b> the member starts an export<br><b>Then</b> the API answers in less than 1 second with a job in the state <code>queued</code><br><b>And</b> the job goes to <code>ready</code> with a PDF of 200 pages<br></li>
+      <li><b>Given</b> a user who cannot read the notebook<br><b>When</b> the user starts an export<br><b>Then</b> the API answers 404 and makes no job<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-2">
+    <h3><span class="req-id">FR-2</span>The member sees the progress and gets the file</h3>
+    <p>The dialog shows the state and the progress of the job. When the job is ready, the dialog and a notification give the download link.</p>
+    <ul class="ac">
+      <li><b>Given</b> an export job in the state <code>rendering</code> at page 124 of 200<br><b>When</b> the dialog polls the job<br><b>Then</b> the dialog shows 62% and "Page 124 of 200"<br></li>
+      <li><b>Given</b> a member who closed the dialog<br><b>When</b> the job becomes <code>ready</code><br><b>Then</b> the member gets a notification with the download link<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-1">
+    <h3><span class="req-id">NFR-1</span>A 200-page notebook exports in 60 seconds</h3>
+    <p>Measured from the start of the job to the state <code>ready</code>, at the 95th percentile.</p>
+    <ul class="ac">
+      <li><b>Given</b> the 200-page fixture notebook and a free worker<br><b>When</b> 20 exports run one after the other<br><b>Then</b> 19 or more complete in 60 seconds or less<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-2">
+    <h3><span class="req-id">NFR-2</span>Export files are deleted after 7 days</h3>
+    <p>An export file contains the content of the notebook, so it does not stay in the file store.</p>
+    <ul class="ac">
+      <li><b>Given</b> an export job that became <code>ready</code> 7 days and 1 hour ago<br><b>When</b> the cleanup job runs<br><b>Then</b> the file is not in the file store<br><b>And</b> the job is in the state <code>expired</code><br></li>
+    </ul>
+  </article>
+</section>
+
+<section id="data-api">
+  <h2>Data model and API changes</h2>
+  <div class="data-model">
+    <h3 id="data-model">Data model</h3>
+    <p>One new table, <code>export_job</code>.</p>
+    <figure class="uml" id="fig-model" data-title="Data model" data-default="proposed">
+      <script type="text/x-mermaid" data-state="current">
+        erDiagram
+          NOTEBOOK ||--o{ PAGE : has
+          NOTEBOOK {
+            int id
+            string title
+          }
+      </script>
+      <script type="text/x-mermaid" data-state="proposed">
+        erDiagram
+          NOTEBOOK ||--o{ PAGE : has
+          NOTEBOOK ||--o{ EXPORT_JOB : has
+          NOTEBOOK {
+            int id
+            string title
+          }
+          EXPORT_JOB {
+            int id
+            string state
+            int progress
+            string file_key
+            datetime expires_at
+          }
+      </script>
+      <script type="application/json" class="uml-details">
+        {"NOTEBOOK": {"title": "Notebook", "summary": "No change.", "body": "The notebook that the job exports."},
+         "PAGE": {"title": "Page", "summary": "No change.", "body": "The renderer reads the pages in their order."},
+         "EXPORT_JOB": {"title": "ExportJob (new)", "summary": "One export request.", "body": "state is queued, rendering, ready, failed or expired. progress is 0 to 100. Only the member who made the job can read it.", "why": "The request cannot hold the state of work that continues after the response. The dialog and the cleanup job need a row to read.", "reqs": ["FR-1", "FR-2", "NFR-2"]}}
+      </script>
+    </figure>
+    <p>One migration adds the table. There is no backfill.</p>
+  </div>
+  <div class="api">
+    <h3 id="api">API</h3>
+    <p>Two new endpoints replace the export endpoint of today.</p>
+    <details class="endpoint" id="api-1" data-change="added" data-reqs="FR-1">
+      <summary><span class="method">POST</span><code class="route">/api/notebooks/{id}/exports/</code><span class="purpose">Start an export job</span></summary>
+      <div class="semantics"><p>The dialog calls it one time. A member who can read the notebook can call it. A second call while a job of the same member and notebook is queued or rendering returns that job. 404 if the member cannot read the notebook.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Request</div><pre class="request"><code>POST /api/notebooks/7/exports/
+{}</code></pre></div>
+        <div><div class="overline">Response</div><pre class="response"><code>201 Created
+{"id": 31, "state": "queued", "progress": 0}</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-2" data-change="added" data-reqs="FR-2">
+      <summary><span class="method">GET</span><code class="route">/api/exports/{id}/</code><span class="purpose">Read the state of a job</span></summary>
+      <div class="semantics"><p>The dialog calls it each 2 seconds. Only the member who made the job can read it. <code>download_url</code> is a signed link that is good for 10 minutes, and is there only in the state ready.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Request</div><pre class="request"><code>GET /api/exports/31/</code></pre></div>
+        <div><div class="overline">Response</div><pre class="response"><code>200 OK
+{"id": 31, "state": "ready", "progress": 100,
+ "download_url": "https://files.example.com/exports/31.pdf?sig=…"}</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-3" data-change="removed" data-reqs="FR-1">
+      <summary><span class="method">GET</span><code class="route">/api/notebooks/{id}/export/</code><span class="purpose">Render in the request</span></summary>
+      <div class="semantics"><p>Removed one release after the dialog ships. Until then it returns 410 with a message that names the new endpoint.</p></div>
+    </details>
+    <figure class="uml" id="fig-backend" data-layer="backend" data-title="Backend classes" data-default="proposed">
+      <script type="text/x-mermaid" data-state="current">
+        classDiagram
+          class ExportHandler {
+            +get(request) Response
+          }
+          class Renderer {
+            +render(notebook) Buffer
+          }
+          class JobQueue {
+            +enqueue(name, payload)
+          }
+          ExportHandler --> Renderer
+      </script>
+      <script type="text/x-mermaid" data-state="proposed">
+        classDiagram
+          class ExportHandler {
+            +create(request) Response
+            +status(request) Response
+          }
+          class ExportWorker {
+            +run(job) void
+          }
+          class Renderer {
+            +render(notebook) Buffer
+          }
+          class JobQueue {
+            +enqueue(name, payload)
+          }
+          ExportHandler --> JobQueue
+          ExportWorker --> Renderer
+      </script>
+      <script type="application/json" class="uml-details">
+        {"ExportHandler": {"title": "ExportHandler", "summary": "Makes and reads jobs.", "body": "create makes the ExportJob and puts it on the queue. status returns the job of the member.", "why": "It can no longer render in the request, because the request has a 30-second limit.", "paths": ["src/export/handler.ts:4"]},
+         "ExportWorker": {"title": "ExportWorker (new)", "summary": "Runs one export job.", "body": "Renders, writes the progress, stores the file and sends the notification.", "why": "The render needs a process with no request time limit and with a retry."},
+         "Renderer": {"title": "Renderer", "summary": "No change.", "body": "Makes the PDF from the pages.", "paths": ["src/export/render.ts:2"]},
+         "JobQueue": {"title": "JobQueue", "summary": "No change.", "body": "The queue that the product has today.", "paths": ["src/jobs/queue.ts:3"]}}
+      </script>
+    </figure>
+  </div>
+  <div class="frontend">
+    <h3 id="frontend">Frontend</h3>
+    <p>The export button opens a new dialog component.</p>
+    <figure class="uml" id="fig-frontend" data-layer="frontend" data-title="Frontend classes" data-default="proposed">
+      <script type="text/x-mermaid" data-state="current">
+        classDiagram
+          class ExportButton {
+            +notebook
+            +onClick()
+          }
+      </script>
+      <script type="text/x-mermaid" data-state="proposed">
+        classDiagram
+          class ExportButton {
+            +notebook
+            +onClick()
+          }
+          class ExportDialog {
+            +job
+            +poll()
+            +download()
+          }
+          ExportButton --> ExportDialog
+      </script>
+      <script type="application/json" class="uml-details">
+        {"ExportButton": {"title": "ExportButton", "summary": "Same interface.", "body": "onClick opens the dialog. It does not start a browser download."},
+         "ExportDialog": {"title": "ExportDialog (new)", "summary": "Shows one export job.", "body": "Starts the job, polls it each 2 seconds, and stops the poll when the dialog closes.", "why": "The progress and the download link need a place on the screen that stays while the job runs."}}
+      </script>
+    </figure>
+  </div>
+</section>
+
+<section id="security">
+  <h2>Security and permissions</h2>
+  <p>Only a member who can read the notebook can start an export. Only the member who made a job can read it or download its file. The download link is signed and is good for 10 minutes.</p>
+</section>
+
+<section id="compliance">
+  <h2>Privacy and compliance</h2>
+  <p>An export file is a copy of the notebook content, which can contain personal data. The file store is in the same region as the database. No new party gets the data.</p>
+  <div class="table-wrap"><table class="regimes">
+    <thead><tr><th>Regime</th><th>Applies</th><th>Why, and what this PRD does about it</th></tr></thead>
+    <tbody>
+      <tr data-regime="hipaa" data-applies="no"><td>HIPAA</td><td><span class="tag">No</span></td><td>The terms of service do not permit health records in Fernbook.</td></tr>
+      <tr data-regime="ccpa-cpra" data-applies="yes"><td>CCPA/CPRA</td><td><span class="tag">Yes</span></td><td>The file is a new copy of personal information. It is deleted after 7 days: <a href="#NFR-2">NFR-2</a>.</td></tr>
+      <tr data-regime="gdpr" data-applies="yes"><td>GDPR</td><td><span class="tag">Yes</span></td><td>Storage limitation applies to the copy: <a href="#NFR-2">NFR-2</a>. A deleted notebook also deletes its export files.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="observability">
+  <h2>Observability and success metrics</h2>
+  <ul>
+    <li>Log one line when a job changes state, with the job id, the notebook id and the duration.</li>
+    <li>Monitor: more than 5% of jobs in the state failed in 1 hour.</li>
+    <li>Target: export timeouts go from 11% to 0%. Support requests about exports go below 5 each month.</li>
+  </ul>
+</section>
+
+<section id="rollout">
+  <h2>Rollout and migration</h2>
+  <p>Deploy the backend first. Turn on the flag <code>export_jobs</code> for staff, then for 10% of teams, then for all teams. To go back, turn off the flag: the button uses the endpoint of today until WI-5 removes it.</p>
+</section>
+
+<section id="work-items">
+  <h2>Work items</h2>
+  <p>Proposed issues for the tracker. One item or more covers each requirement.</p>
+  <figure class="work-graph" id="fig-work-items" data-title="Work item dependencies"></figure>
+  <article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="5" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-1</span>ExportJob model and ExportWorker</h3>
+    <p>The migration, the state machine and the worker. Tests cover each transition and the 200-page fixture.</p>
+  </article>
+  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="FR-1 FR-2" data-estimate="3" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-2</span>Endpoints to start and read an export job</h3>
+    <p>POST and GET, with permission tests for a member, a different member and a user with no access.</p>
+  </article>
+  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-2" data-estimate="5" data-team="Frontend" data-issue="">
+    <h3><span class="work-id">WI-3</span>Export dialog with progress and download</h3>
+    <p>The dialog behind the flag <code>export_jobs</code>, with the states waiting, rendering, ready and failed.</p>
+  </article>
+  <article class="work" id="WI-4" data-depends="WI-1" data-reqs="NFR-2" data-estimate="2" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-4</span>Cleanup job for export files</h3>
+    <p>Runs each hour. Deletes files of jobs that became ready more than 7 days ago.</p>
+  </article>
+  <article class="work" id="WI-5" data-depends="WI-3" data-reqs="FR-1" data-estimate="1" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-5</span>Remove the export endpoint of today</h3>
+    <p>After the flag is on for all teams for one release.</p>
+  </article>
+</section>
+
+<section id="future-work">
+  <h2>Future work and research</h2>
+  <p>One spike and one stretch goal.</p>
+  <article class="future" id="FW-1" data-kind="spike" data-timebox="3d" data-reqs="NFR-1">
+    <h3><span class="future-id">FW-1</span>Can two workers render one notebook in parallel?</h3>
+    <p>Render the 200-page and the 1,000-page fixture with 1, 2 and 4 workers and measure the time and the memory.</p>
+    <p class="decides"><b>Decides:</b> If the worker splits a notebook into chunks. The backend lead decides.</p>
+  </article>
+  <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-3">
+    <h3><span class="future-id">FW-2</span>A list of past exports in the notebook menu</h3>
+    <p>Members can download a file again in its 7 days with no new render.</p>
+  </article>
+</section>
+
+<section id="alternatives">
+  <h2>Alternatives considered</h2>
+  <p>Two decisions had real alternatives.</p>
+  <h3>Product decisions</h3>
+  <article class="decision" id="DEC-1" data-kind="product" data-reqs="FR-2">
+    <h3><span class="decision-id">DEC-1</span>How does the member get the file?</h3>
+    <p>A member can wait for a short export, but not for a long one.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Dialog with progress, and a notification if the dialog is closed</td><td>5 points of frontend work</td><td>Good for short and long exports. <a href="#FR-2">FR-2</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: browser download from the request</td><td>11% of exports fail</td><td>The problem stays.</td></tr>
+        <tr><td>Email with the file</td><td>2 points, and attachments of 50 MB</td><td>Mail servers refuse large attachments.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> More than half of the members close the dialog before the job is ready.</p>
+  </article>
+  <h3>Technical decisions</h3>
+  <article class="decision" id="DEC-2" data-kind="technical" data-reqs="FR-1 NFR-1">
+    <h3><span class="decision-id">DEC-2</span>Where does the render run?</h3>
+    <p>The render needs more time than a request has.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>A job on the existing queue</td><td>No new infrastructure</td><td>Same deploy and logs as the API. <a href="#data-api">Data model and API</a></td></tr>
+        <tr><td>A serverless function for each export</td><td>A second deploy pipeline</td><td>The renderer library is too large for the function package.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> Export jobs make other jobs on the queue wait more than 1 minute.</p>
+    <p class="adr">Recorded in <a href="../../adr/0001-export-jobs-on-the-queue/index.html">ADR-0001</a>.</p>
+  </article>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Notebooks of more than 1,000 pages use too much worker memory</td><td>Medium</td><td>High</td><td>FW-1 measures it. A limit of 1,000 pages until then, with a clear message.</td></tr>
+      <tr><td>Export jobs fill the queue</td><td>Low</td><td>Medium</td><td>One export job at a time for each member.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="open-questions">
+  <h2>Open questions</h2>
+  <ul><li>Does the notification also go by email? The product owner answers before the status is Approved.</li></ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Who is the feature for?</td><td>Teams with notebooks of more than 80 pages.</td><td>One-pager</td></tr>
+      <tr><td>How long does the export file stay?</td><td>7 days (recommended option).</td><td>User</td></tr>
+      <tr><td>What does the member see when the export fails?</td><td>The page that failed, and a button to start again.</td><td>User</td></tr>
+      <tr><td>Does the old endpoint stay?</td><td>For one release, then it is removed.</td><td>User</td></tr>
+      <tr><td>How often does the dialog ask for the progress?</td><td>Each 2 seconds, as the import dialog of the product does.</td><td>Code</td></tr>
+      <tr><td>How many export jobs can one member have at one time?</td><td>One. No source gave a number.</td><td>Assumption</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-11-03</td><td>Example Owner</td><td>First draft.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>prd</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->

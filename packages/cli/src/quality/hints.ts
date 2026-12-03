@@ -1,0 +1,129 @@
+// Advisory hints on the lines that an agent just changed. This never blocks: each error gives
+// no hint, and the command always exits 0.
+import { existsSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { loadConfig } from '../core/config'
+import { changedRanges, type Range } from './git'
+import { FN_KEYS } from './health'
+import { mergeHits } from './measure-lint'
+import { parseLint, parseLizard } from './parse'
+import { findTool, type Run } from './run'
+import { isTest, languageOf, loadSpec, thresholdsFor, type Thresholds } from './spec'
+
+const ID = { cc: 'CQ-CC', floc: 'CQ-FLOC', param: 'CQ-PARAM', nest: 'CQ-NEST' } as const
+const LABEL = { cc: 'CC', floc: 'code lines', param: 'parameters', nest: 'nesting' } as const
+// A hook has about 30 seconds. Two git calls, lizard and one linter stay under that.
+const TIMEOUT = 10_000
+
+/** The changed lines of a file since HEAD. `null`: git does not track the file, so each line is new. */
+function changedSinceHead(root: string, run: Run, file: string): Range[] | null {
+  const tracked = run(
+    'git',
+    ['-C', root, 'ls-files', '--error-unmatch', '--', `:(literal)${file}`],
+    { timeout: TIMEOUT },
+  )
+  return tracked?.code === 0 ? changedRanges(root, run, 'HEAD', file).head : null
+}
+
+type Touched = (first: number, last: number) => boolean
+
+function ignoredByGit(root: string, file: string, run: Run): boolean {
+  return (
+    run('git', ['-C', root, 'check-ignore', '-q', '--', file], { timeout: TIMEOUT })?.code === 0
+  )
+}
+
+/** The file to hint on, with the repo and the runner. */
+interface Target {
+  root: string
+  file: string
+  run: Run
+}
+
+function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touched): string[] {
+  const lizard = findTool(loadSpec(), 'lizard', root, run)
+  const measured = lizard && run(lizard, ['-ENS', file], { cwd: root, timeout: TIMEOUT })
+  const fns = (measured ? parseLizard(measured.stdout).fns[file] : undefined) ?? []
+  return fns
+    .filter(fn => touched(fn.line, fn.end))
+    .flatMap(fn =>
+      FN_KEYS.filter(key => fn[key] > t[key]).map(
+        key => `${file}:${fn.line} ${ID[key]} ${fn.name}: ${LABEL[key]} ${fn[key]} > ${t[key]}`,
+      ),
+    )
+}
+
+function lintHints({ root, file, run }: Target, lang: string, touched: Touched): string[] {
+  const spec = loadSpec()
+  // A linter that reads the full project is too slow for a hint after each edit.
+  const l = spec.languages[lang]!.linter
+  const linter = l.scope === 'files' ? findTool(spec, l.tool, root, run) : undefined
+  const linted = linter && run(linter, [...l.args, file], { cwd: root, timeout: TIMEOUT })
+  const out: string[] = []
+  for (const h of mergeHits(
+    (linted ? parseLint(l.format, linted.stdout, root) : undefined) ?? [],
+  )) {
+    const id = Object.keys(l.rules).find(i => l.rules[i]!.some(rule => h.rule.startsWith(rule)))
+    if (id && !h.fatal && h.file === file && touched(h.line, h.end))
+      out.push(`${file}:${h.line} ${id} ${h.rule} ${h.message}`)
+  }
+  return out
+}
+
+function fileHints(root: string, file: string, run: Run): string[] {
+  const spec = loadSpec()
+  const lang = languageOf(spec, file)
+  if (!lang || isTest(file) || !existsSync(join(root, file))) return []
+  if (ignoredByGit(root, file, run)) return []
+  const ranges = changedSinceHead(root, run, file)
+  const touched: Touched = (first, last) =>
+    ranges === null || ranges.some(([a, b]) => first <= b && a <= last)
+  const t = thresholdsFor(spec, lang, loadConfig(root).raw.quality)
+  const target = { root, file, run }
+  return [...lizardHints(target, t, touched), ...lintHints(target, lang, touched)]
+}
+
+/**
+ * The hints for the files that the agent just edited, as text. An empty string: no hint.
+ * A file outside the repo, a test file and a language that skillsaw does not know give no hint.
+ */
+export function hints(root: string, files: string[], run: Run): string {
+  const lines = files.flatMap(given => {
+    try {
+      const file = relative(root, isAbsolute(given) ? given : resolve(root, given))
+        .split(sep)
+        .join('/')
+      return file === '' || file.startsWith('..') || isAbsolute(file)
+        ? []
+        : fileHints(root, file, run)
+    } catch {
+      return [] // advice only: a failure gives no hint
+    }
+  })
+  if (!lines.length) return ''
+  return [
+    'Structure hints (advisory) for the code that you just changed:',
+    ...lines,
+    'Make the code simpler if it then reads better: extract a function, return early, flatten a branch.',
+    'If the complexity is part of the problem, keep the code and say why in the hand-off.',
+  ].join('\n')
+}
+
+/**
+ * The answer to a Claude Code PostToolUse event: the JSON with `additionalContext`, or an empty
+ * string when there is no hint or the event is not readable.
+ */
+export function hookOutput(event: string, root: string, run: Run): string {
+  try {
+    const path = (JSON.parse(event) as { tool_input?: { file_path?: unknown } }).tool_input
+      ?.file_path
+    const context = typeof path === 'string' ? hints(root, [path], run) : ''
+    return context
+      ? JSON.stringify({
+          hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: context },
+        })
+      : ''
+  } catch {
+    return ''
+  }
+}

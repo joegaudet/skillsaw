@@ -1,0 +1,96 @@
+{
+  "skill": "polish-once",
+  "request": "Called by polish-loop for each round: level=medium comments=yes base=origin/main, with the round number and the round limit.",
+  "found": [
+    {
+      "question": "Which review level do you want for this round?",
+      "answer": "medium.",
+      "source": "The caller gives it."
+    },
+    {
+      "question": "Do you want a commit and a comment for this round?",
+      "answer": "yes, in case (b).",
+      "source": "The caller gives it."
+    },
+    {
+      "question": "Which base do you want for the diff?",
+      "answer": "origin/main (28deb79). git symbolic-ref gives origin/main after `git remote set-head origin main`.",
+      "source": "The caller gives it."
+    }
+  ],
+  "skipped": [
+    {
+      "question": "The diff has commits and also changes that are not committed. Which do you want in the round?",
+      "why": "Skip when the working tree is clean. At the start of each round the tree had only .skillsaw/polish/, which does not count."
+    },
+    {
+      "question": "The other three questions",
+      "why": "When a caller (polish-loop) gives the arguments, ask nothing."
+    }
+  ],
+  "asked": [
+    {
+      "question": "Which review level do you want for the polish of the switchyard design-skill change (52 files, 7467 added lines)?",
+      "options": [
+        {
+          "label": "medium",
+          "description": "The passes read each changed file in full and fix Critical and Important findings.",
+          "recommended": true
+        },
+        {
+          "label": "low",
+          "description": "The passes read only the changed lines and fix Critical findings; it is the fastest for a diff of this size.",
+          "recommended": false
+        },
+        {
+          "label": "high",
+          "description": "The passes also read the callers and the tests, and fix Nit findings too; it costs the most.",
+          "recommended": false
+        }
+      ],
+      "answer": "medium"
+    }
+  ],
+  "assumptions": [
+    "The level question was asked in the read-first phase of the chain. In this run the skill asked nothing.",
+    "Round 1 used the report of the code-quality review as its code-quality pass: the tree and the base were the same, and the review was 40 minutes old. Round 1 built no second report. Round 2 built a report as step 4 says.",
+    "A row of a round record can name one function with more than one broken limit. The template has one row for each finding; 35 rows of measured limits made the record hard to read.",
+    "The findings of the simplify pass got a severity as in passes.md. At level medium the round fixed only the Important ones."
+  ],
+  "commands": [
+    "# round 1",
+    "git rev-parse HEAD && git diff --shortstat origin/main...HEAD && git status --short   # 328b483, clean but for .skillsaw/polish/",
+    "Skill simplify   # the built-in command asks for four parallel agents; the pass followed passes.md by hand",
+    "skillsaw quality measure --json --base origin/main   # score before: 64, 29 limits broken",
+    "# the report of the review (same tree, same base) was the code-quality pass; no second report",
+    "edit packages/cli/src/design/player.ts, analyze.ts, design.ts, index.ts, packages/interop/src/orm.ts, docs-app/designs/order/design.ts",
+    "npx vitest run tests/orm.test.ts -t \"refuses a table name\"   # red: 1 failed",
+    "npx vitest run tests/design.test.ts -t \"throws as it loads|tab or a line break\"   # red: 2 failed",
+    "edit analyze.ts (isSafeLink, loadDesign), orm.ts (identifier)",
+    "npx vitest run (packages/interop)   # 33 passed",
+    "npx vitest run (packages/cli)   # 1 failed: a type error from my edit of the order design; fixed; then 53 passed",
+    "npx prettier --write <the 8 files>",
+    "skillsaw hints <5 files>   # 17 hints",
+    "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build   # lint, typecheck and build failed: an unused import from my edit; fixed; then each one passed",
+    "npx vitest run --project @switchyard-ts/cli --project @switchyard-ts/interop   # 101 passed",
+    "node packages/cli/dist/cli.js design build docs-app/designs/order|text-editor --out <tmp>   # 35 and 45 checks pass",
+    "skillsaw quality measure --json --base origin/main   # score after: 69, 37 limits broken",
+    "git add <8 paths by name> && git commit   # debe71e",
+    "write .skillsaw/polish/feat-design-skill/round-1.md",
+    "# round 2",
+    "git status --short   # clean but for .skillsaw/polish/",
+    "pnpm run designs (in docs-app)   # command not found: a finding",
+    "skillsaw quality report --base origin/main --findings <S>/examples/tmp/round-2-findings.json   # 63 to 69, 25 Important, 14 Nit, 9 Good, 6 accepted",
+    "python script: move readDocs, scxml and the tours to docs.ts, scxml.ts, tours.ts; add the Model object",
+    "edit packages/cli/src/index.ts, packages/cli/src/design/commands.ts, docs-app/package.json",
+    "npx prettier --write <the changed files> && npx tsc -p packages/cli --noEmit",
+    "pnpm run designs (in docs-app)   # the two pages build",
+    "pnpm format:check   # failed on .skillsaw/polish/feat-design-skill/round-1.md; added .skillsaw/polish/ to .prettierignore; then passed",
+    "pnpm lint && pnpm build && pnpm typecheck && pnpm test   # each one passed",
+    "npx vitest run   # 339 passed, 0 failed, 18 s",
+    "pnpm test:ember   # 16 passed, 0 failed",
+    "skillsaw quality measure --json --base origin/main   # score after: 74, 26 limits broken",
+    "git add <11 paths by name> && git commit   # 38a5b0f",
+    "write .skillsaw/polish/feat-design-skill/round-2.md   # with the stop line of the loop"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "skillsaw: advisory structure hints on the lines that an edit changed. It never blocks.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "npx @skillsaw/cli hints --hook", "timeout": 30 }]
+      }
+    ]
+  }
+}

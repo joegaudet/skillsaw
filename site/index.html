@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skillsaw: skills that make your AI coding agent ask before it writes</title>
+<meta name="description" content="skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.">
+<link rel="canonical" href="https://joegaudet.com/skillsaw/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="skillsaw: skills that make your AI coding agent ask before it writes">
+<meta property="og:description" content="skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.">
+<meta property="og:url" content="https://joegaudet.com/skillsaw/">
+<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="index.html" class="brand-link"><img src="skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="index.html#why">Why</a></li>
+<li class="wide-only"><a href="index.html#skills">Skills</a></li>
+<li><a href="guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<main id="main">
+<header class="hero-band">
+  <svg class="blade" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path
+      d="M32 10.5L32.47 17.01Q38.98 10.53 47.2 16.8L42.93 21.73Q52.11 21.75 53.5 32L46.99 32.47Q53.47 38.98 47.2 47.2L42.27 42.93Q42.25 52.11 32 53.5L31.53 46.99Q25.02 53.47 16.8 47.2L21.07 42.27Q11.89 42.25 10.5 32L17.01 31.53Q10.53 25.02 16.8 16.8L21.73 21.07Q21.75 11.89 32 10.5ZM32 26a6 6 0 1 0 0 12a6 6 0 1 0 0 -12Z"
+      fill="currentColor"
+      fill-rule="evenodd"
+    />
+  </svg>
+  <div class="container hero">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <img src="skillsaw.svg" alt="The skillsaw gem: a white saw blade on a rose square" width="44" height="44">
+        Skills for AI coding agents
+      </p>
+      <h1>Skills that make your agent <span class="gradient-text">ask before it writes</span>.</h1>
+      <p class="hero-sub">
+        Your agent writes code fast. skillsaw gives it a method for the work around the code: the
+        plan, the record of why, the review and the proof. Each skill reads your repo first and
+        asks only the gaps. Most skills make an interactive page in the colours of your project.
+      </p>
+      <div class="hero-actions">
+        <a class="button" href="guide/index.html">Read the guide</a>
+        <a class="button ghost" href="#examples">See real pages</a>
+      </div>
+      <div class="installs">
+        <div class="install" data-copy-block>
+          <p class="install-label">Claude Code plugin</p>
+          <pre><code>claude plugin marketplace add joegaudet/skillsaw
+claude plugin install skillsaw@skillsaw</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the plugin commands">Copy</button>
+        </div>
+        <div class="install" data-copy-block>
+          <p class="install-label">Any agent, with npm</p>
+          <pre><code>npx @skillsaw/cli install</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card" role="img" aria-label="The interview of a real run of the feature-one-pager skill: the agent found 9 answers in the repo, skipped 7 questions and asked 6.">
+      <p>/skillsaw:feature-one-pager · a real run, 2026-12-02</p>
+      <ul class="tally">
+        <li><b>9</b>answers found in the repo</li>
+        <li><b>7</b>questions skipped by a rule</li>
+        <li><b>6</b>questions for the person</li>
+      </ul>
+      <div class="hero-q">
+        <p>The roadmap names a <code>coverage</code> command but no screen. What must the user see?</p>
+        <ul>
+          <li class="on">Text and a page <small>Recommended · chosen</small></li>
+          <li>Terminal text only</li>
+          <li>A design page tab</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="teeth" aria-hidden="true"></div>
+</header>
+
+<section class="section" id="why" aria-labelledby="why-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Why</p>
+      <h2 id="why-title">The code is fast. The work around the code is not.</h2>
+      <p>
+        An agent writes a feature in minutes. The parts that make the feature safe to ship are
+        slow, so teams skip them. Or the agent writes them as a wall of text that no person reads.
+      </p>
+    </div>
+    <ul class="gaps">
+      <li>
+        <h3>The plan that people agree on</h3>
+        <p class="was">Without it, the agent builds its first idea, and the team sees the design in the diff.</p>
+        <p><a href="guide/feature-one-pager.html"><code>feature-one-pager</code></a>, <a href="guide/design-review.html"><code>design-review</code></a> then <a href="guide/prd.html"><code>prd</code></a></p>
+      </li>
+      <li>
+        <h3>The record of why</h3>
+        <p class="was">Without it, the reason for a decision is in a chat that nobody can find.</p>
+        <p><a href="guide/adr.html"><code>adr</code></a></p>
+      </li>
+      <li>
+        <h3>The review</h3>
+        <p class="was">Without it, a person reads 7,000 new lines, or nobody does.</p>
+        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/pr.html"><code>pr</code></a></p>
+      </li>
+      <li>
+        <h3>The proof that it works</h3>
+        <p class="was">Without it, "it works" is a sentence in a pull request.</p>
+        <p><a href="guide/walkthrough.html"><code>walkthrough</code></a></p>
+      </li>
+    </ul>
+    <ul class="answers">
+      <li>
+        <h3>It asks before it writes</h3>
+        <p>
+          Each skill reads the repo first, then asks only what the repo does not answer. A small
+          task gets 0 to 3 questions. A large task gets up to 20.
+        </p>
+      </li>
+      <li>
+        <h3>It makes pages that people read</h3>
+        <p>
+          A plan, a decision or a report is one HTML page with tabs, diagrams, filters and
+          clickable mock-ups. The page has the name and the colour of your project.
+        </p>
+      </li>
+      <li>
+        <h3>It measures with tools you know</h3>
+        <p>
+          The quality numbers come from open tools such as lizard, ESLint and ruff. skillsaw runs
+          them on the change and joins their output. It does not replace them.
+        </p>
+      </li>
+      <li>
+        <h3>It works in each agent</h3>
+        <p>
+          A skill is a <code>SKILL.md</code> file and a CLI. No skill needs a tool that only one
+          agent has. Claude Code gets a plugin, and each other agent gets the same files.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section soft" id="skills" aria-labelledby="skills-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">The skills</p>
+      <h2 id="skills-title">One method for each slow part</h2>
+      <p>
+        The skills make a chain, but each one also works alone. Each name is a link to its guide
+        page, with a real interview and a real result.
+      </p>
+    </div>
+    <ol class="flow">
+      <li class="lane">
+        <h3>Plan</h3>
+        <p>Agree on the feature before the build starts.</p>
+        <ol>
+          <li><a class="node" href="guide/feature-one-pager.html"><b>feature-one-pager</b>The high-level plan, with clickable mock-ups, release steps and rollback.</a></li>
+          <li><a class="node" href="guide/design-review.html"><b>design-review</b>Collect input from the team on the options and the mock-ups, on one page.</a></li>
+          <li><a class="node" href="guide/prd.html"><b>prd</b>The requirements, the acceptance criteria, the diagrams and the work items.</a></li>
+          <li><a class="node" href="guide/adr.html"><b>adr</b>One architecture decision: the options, the choice and the reason.</a></li>
+        </ol>
+      </li>
+      <li class="lane">
+        <h3>Build</h3>
+        <p>Write the code with rules, not only with habits.</p>
+        <ol>
+          <li><a class="node" href="guide/rules.html"><b>rules</b>State machines, enum comparisons and clear text.</a></li>
+          <li><a class="node" href="guide/code-quality.html#hints"><b>hints</b>Structure hints after each edit. They never stop the agent.</a></li>
+          <li><a class="node" href="guide/switchyard.html"><b>switchyard</b>Two skills for state machines in TypeScript.</a></li>
+        </ol>
+      </li>
+      <li class="lane">
+        <h3>Review</h3>
+        <p>Measure the change, fix the findings, and show the record.</p>
+        <ol>
+          <li><a class="node" href="guide/code-quality.html"><b>code-quality</b>Metrics with IDs and limits, on changed code only, and a report.</a></li>
+          <li><a class="node" href="guide/polish-loop.html"><b>polish-once / polish-loop</b>Four review passes that fix what they find, one time or until the diff is stable.</a></li>
+          <li><a class="node" href="guide/pr.html"><b>pr</b>The pull request, with one comment for each polish round.</a></li>
+        </ol>
+      </li>
+      <li class="lane">
+        <h3>Prove</h3>
+        <p>Show that the feature works, with real screenshots.</p>
+        <ol>
+          <li><a class="node" href="guide/walkthrough.html"><b>walkthrough</b>A test script for QA and a help guide for users, from one capture of the app.</a></li>
+          <li><a class="node" href="guide/walkthrough.html#video"><b>narrated video</b>The same capture as a video, with a voice, captions and chapters.</a></li>
+        </ol>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="interview" aria-labelledby="interview-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">The interview adapts</p>
+        <h2 id="interview-title">Read first. Ask only the gaps.</h2>
+        <p>
+          A fixed list of questions is noise. Each skill has a question bank, and each question
+          has a rule that says when to skip it.
+        </p>
+      </div>
+      <ol class="steps">
+        <li><strong>Read.</strong> The agent reads the request, the code, the linked documents and the config.</li>
+        <li><strong>Tell.</strong> It tells you each answer that it found, in one line, so that you can correct it.</li>
+        <li><strong>Skip.</strong> It does not ask a question that a skip rule removes.</li>
+        <li><strong>Ask.</strong> It asks the gaps in rounds, with 2 to 4 options. The recommended option is first.</li>
+        <li><strong>Adapt.</strong> You can answer in your own words. The later questions then change.</li>
+        <li><strong>Record.</strong> The page keeps each question, each answer and each assumption.</li>
+      </ol>
+      <p class="small">
+        The view shows a real interview from 2026-12-02. The agent planned a feature of the
+        open-source library switchyard, and the maintainer answered. Look at question 2: the
+        answer is free text, and it changed the questions of a later skill.
+      </p>
+    </div>
+    <div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>Plan the <code>switchyard coverage</code> feature</p></div>
+
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-feature-one-pager-tab-0" aria-controls="iv-feature-one-pager-panel-0" aria-selected="false">Found <span class="count">9</span></button>
+<button type="button" role="tab" id="iv-feature-one-pager-tab-1" aria-controls="iv-feature-one-pager-panel-1" aria-selected="false">Skipped <span class="count">7</span></button>
+<button type="button" role="tab" id="iv-feature-one-pager-tab-2" aria-controls="iv-feature-one-pager-panel-2" aria-selected="true">Asked <span class="count">6</span></button>
+<button type="button" role="tab" id="iv-feature-one-pager-tab-3" aria-controls="iv-feature-one-pager-panel-3" aria-selected="false">Assumptions <span class="count">6</span></button>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-0" aria-labelledby="iv-feature-one-pager-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">What is the result for the user, in one sentence?</p><p class="f-a">After a test run, a developer runs <code>switchyard coverage</code> and sees the states that no test reached and the transitions that no test took, for each machine.</p><p class="f-src"><span>Source</span> SWITCHYARD_PLAN.md:116, SWITCHYARD_PLAN.md:242-243, PHASES.md:150</p></li>
+<li><p class="f-q">Who uses the feature?</p><p class="f-a">Developers who test Switchyard machines with <code>@switchyard-ts/test</code>. One group.</p><p class="f-src"><span>Source</span> README.md:37</p></li>
+<li><p class="f-q">Does the feature change stored data or the schema?</p><p class="f-a">No. The library has no database. The feature adds one new file format.</p><p class="f-src"><span>Source</span> packages/test/src/index.ts, packages/cli/src/index.ts</p></li>
+<li><p class="f-q">Does the feature need new infrastructure?</p><p class="f-a">No. The command is a part of <code>@switchyard-ts/cli</code>, and CI runs the same gate.</p><p class="f-src"><span>Source</span> packages/cli/package.json, .github/workflows/ci.yml, CONTRIBUTING.md:6-18</p></li>
+<li><p class="f-q">Who approves the one-pager?</p><p class="f-a">Joe Gaudet, the only author in the git history.</p><p class="f-src"><span>Source</span> git log, git config user.name</p></li>
+<li><p class="f-q">Livery: which name do the pages get? (<code>livery show</code> had exit code 1)</p><p class="f-a">Switchyard.</p><p class="f-src"><span>Source</span> README.md:1, docs/site/index.html:6 (the two say &quot;switchyard&quot; in lower case; the maintainer saw &quot;Switchyard&quot; in the accent question and did not change it)</p></li>
+<li><p class="f-q">Livery: which logo do the pages get?</p><p class="f-a">docs/logo.svg</p><p class="f-src"><span>Source</span> README.md:3 shows the same file</p></li>
+<li><p class="f-q">Folders: does <code>docs/</code> have a different use?</p><p class="f-a">Yes. <code>docs/site</code> is the published site and <code>docs/api</code> is generated. The folder question applies.</p><p class="f-src"><span>Source</span> .github/workflows/pages.yml:68-69, .gitignore</p></li>
+<li><p class="f-q">Does the repo have a format check that can change the pages?</p><p class="f-a">Yes, Prettier (<code>pnpm format:check</code>). The agent added the line <code>skillsaw/</code> to <code>.prettierignore</code>.</p><p class="f-src"><span>Source</span> package.json scripts</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-1" aria-labelledby="iv-feature-one-pager-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Does the feature change something that a user sees or calls?</p><p class="f-why">Asked in a specific form: the &quot;Surface&quot; question.</p></li>
+<li><p class="f-q">Which screen is most important to see first?</p><p class="f-why">Skip when the feature has one screen, or no UI: the coverage page is the one screen.</p></li>
+<li><p class="f-q">Is there a feature flag?</p><p class="f-why">Skip when the repo has no flag system: switchyard is a library with no flag code.</p></li>
+<li><p class="f-q">Who gets the feature first?</p><p class="f-why">Skip when there is no flag.</p></li>
+<li><p class="f-q">Is there a step that cannot go back?</p><p class="f-why">Skip when no migration removes or changes data and no message goes out to users.</p></li>
+<li><p class="f-q">Who approves the one-pager?</p><p class="f-why">Skip when the user is the only owner.</p></li>
+<li><p class="f-q">Is there a date or an event that the release must meet?</p><p class="f-why">Not asked in the read-first phase. The plan files give no dates. The bank has no skip rule for this case, so the page records &quot;No&quot; as an assumption.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-2" aria-labelledby="iv-feature-one-pager-tab-2" tabindex="0">
+<p class="iv-lead">The maintainer saw these questions. The first option is the recommended one.</p>
+<article class="q">
+<p class="q-head"><span class="chip">Surface</span> <span class="q-n">Question 1 of 6</span></p>
+<p class="q-text">The switchyard roadmap names a <code>switchyard coverage</code> command but no screen. What must the user see when the command runs?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Text and a page</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>The command prints the counts in the terminal and writes one HTML page that shows the chart with the reached and not-reached parts marked; the one-pager then has UI mock-ups.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Terminal text only</strong></p><p>The command prints the same lines as <code>coverage().report()</code>; the one-pager then has no UI examples.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>A design page tab</strong></p><p>The page of <code>switchyard design build</code> gets a Coverage tab; this reuses that page but applies only to machines that have a design folder.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Not in scope</span> <span class="q-n">Question 2 of 6</span></p>
+<p class="q-text">What is not in scope for the first release of the <code>switchyard coverage</code> command in switchyard?</p>
+<ul class="opts">
+<li class="opt is-rec"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Browser runs and a gate</strong> <span class="badge rec">Recommended</span></p><p>QUnit runs in a browser (test-app) and a minimum coverage that fails CI are out; the first release reads Vitest runs and only reports.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Browser runs only</strong></p><p>QUnit runs in a browser are out, but a <code>--min</code> option that fails the command below a limit is in scope.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Nothing is out</strong></p><p>Browser runs and the <code>--min</code> gate are in scope; this makes the feature large and adds a browser-to-disk path.</p></div></li>
+<li class="opt other is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Other</strong> <span class="badge chosen">Chosen</span></p><p class="typed">Should support all test runners</p><p>The maintainer typed this answer. It is not one of the options.</p></div></li>
+</ul>
+<p class="effect"><strong>How this answer changed later questions.</strong> No runner is out of scope: QUnit in a browser is in scope with Vitest. The later ADR questions changed: 'Works in each runner' became the recommended top driver and 'Explicit write call' the recommended decision.</p>
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Slices</span> <span class="q-n">Question 3 of 6</span></p>
+<p class="q-text">In how many slices does the <code>switchyard coverage</code> feature of switchyard ship?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>One for each part</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>Slice 1: the test run writes the report file. Slice 2: the command prints the text report. Slice 3: the coverage page, if you chose it. Each slice can ship alone.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>One slice</strong></p><p>All parts ship in one release of <code>@switchyard-ts/test</code> and <code>@switchyard-ts/cli</code>; it is one large pull request.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Let the agent propose</strong></p><p>The agent reads the code again after your other answers and proposes the slices in the review of the one-pager.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">UI detail</span> <span class="q-n">Question 4 of 6</span></p>
+<p class="q-text">How detailed must the UI mock-ups of the switchyard coverage page be in the one-pager?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Clickable main flow</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>One path: select a machine, see the chart, click a transition that no test took and read its line; this is sufficient to approve the plan.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Main flow and edge states</strong></p><p>Also the states 'no report file found', 'the report is older than the machine' and 'all reached'; this costs more but shows the error cases.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Static layout only</strong></p><p>One picture of the page with no controls; it is the fastest, but nobody can try the flow.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Top risk</span> <span class="q-n">Question 5 of 6</span></p>
+<p class="q-text">Which risk of the <code>switchyard coverage</code> feature in switchyard gives you the most concern?</p>
+<ul class="opts">
+<li class="opt is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Parallel test workers</strong> <span class="badge chosen">Chosen</span></p><p>Vitest runs the packages as projects in many workers, so two processes can write report data for the same machine class and the merge can lose data.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>A report that is stale</strong></p><p>A report from an older version of a machine has transitions that the class does not have now, and the command then shows wrong counts.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Legacy decorator machines</strong></p><p>A machine of an Ember app needs <code>--legacy</code> to load in the CLI, so the command can fail on the apps that most need it.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>The format is public</strong></p><p>After the first release, other tools can read the report file, and each later change of its shape is a breaking change.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Accent</span> <span class="q-n">Question 6 of 6</span></p>
+<p class="q-text">The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Indigo #4f46e5</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>It is <code>--brand-indigo</code>, the primary colour of the Switchyard site (docs/site/site.css:5), so the pages agree with the site.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Amber #f59e0b</strong></p><p>It is <code>--brand-amber</code>, the second brand colour of the site; it gives less contrast for links and tags.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Slate #475569</strong></p><p>It is the default of skillsaw; the pages then do not look like Switchyard.</p></div></li>
+</ul>
+
+</article>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-3" aria-labelledby="iv-feature-one-pager-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>A minimum coverage that fails CI (<code>--min</code>) is not in scope. The scope answer named the runners only, and nobody asked for a gate.</li>
+<li>The hand-off of browser runs is its own release step (step 2 of 4). The maintainer chose &quot;One for each part&quot; when the options named three parts; the scope answer added browser runs.</li>
+<li>The release has no date. The plan files give none.</li>
+<li>Folders: <code>skillsaw/one-pagers</code>, <code>skillsaw/prd</code>, <code>skillsaw/adr</code>, and <code>skillsaw/&lt;kind&gt;</code> for the other page types (the default when <code>docs/</code> has a different use). Nobody asked the maintainer.</li>
+<li>The name <code>writeCoverage</code> and the shape of a report file in the mock-ups are proposals. The PRD gives the contract.</li>
+<li>The status is In review. The maintainer did not see the page, so the agent did not set Approved.</li>
+</ul>
+</div>
+</div>
+</div>
+  </div>
+</section>
+
+<section class="section soft" id="team" aria-labelledby="team-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">Collect input</p>
+        <h2 id="team-title">Ask the team, not only the agent</h2>
+        <p>
+          A plan often has two good options. <code>design-review</code> puts each open choice on
+          one page: the mock-ups or the options side by side, the trade-off of each, and the
+          evidence in the code. Engineers, designers and product owners each choose and write a
+          note. The owner sees the counts and the notes by role, and decides each split.
+        </p>
+      </div>
+      <ul>
+        <li>The reasons state the trade-offs. They do not show the pick of the PRD, so a reviewer does not just agree with it.</li>
+        <li>On claude.ai, the name comes from the sign-in. Other reviewers cannot see your answers until the review closes. The owner and the editors of the page can read them.</li>
+        <li>Without claude.ai, the page works from a file, and each reviewer sends a response file.</li>
+        <li>The PRD stays a Draft until the owner applies the results.</li>
+      </ul>
+      <p class="small">
+        The example is a real review of the switchyard coverage plan. It is open now, so it has
+        no results yet. The guide has a copy of the page; answers that you give there stay in
+        your browser.
+      </p>
+      <p><a class="button ghost" href="guide/design-review.html">Read about design-review</a></p>
+    </div>
+    <a class="shot" href="guide/design-review.html#artifact">
+      <img src="images/review-compare-light.png" alt="A step of the real design review: two layouts of the coverage page, with the A and B buttons" width="1280" height="800" loading="lazy">
+      <b>A real review, open now</b>
+      <span>Six steps, about 10 minutes: two screens, the mark of a missing part, and one decision with three options.</span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="livery" aria-labelledby="livery-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Your livery</p>
+      <h2 id="livery-title">The pages look like your project</h2>
+      <p>
+        A skill finds the name, the colour and the logo of your project in the repo. It asks one
+        time if it cannot find them. One accent colour is sufficient: the page makes each tint
+        from the CSS variable <code>--accent</code>, for light and for dark. Try it.
+      </p>
+    </div>
+    <div class="livery" data-livery>
+      <div class="livery-controls">
+        <div>
+          <label for="livery-name">Project name</label>
+          <input id="livery-name" type="text" value="Acme" maxlength="24" autocomplete="off" data-livery-name>
+        </div>
+        <fieldset>
+          <legend>Accent colour</legend>
+          <div class="swatches">
+            <button type="button" class="swatch" style="--c: #0ea5e9" data-accent="#0ea5e9" aria-label="Sky blue"></button>
+            <button type="button" class="swatch" style="--c: #4f46e5" data-accent="#4f46e5" aria-label="Indigo"></button>
+            <button type="button" class="swatch" style="--c: #059669" data-accent="#059669" aria-label="Green"></button>
+            <button type="button" class="swatch" style="--c: #d97706" data-accent="#d97706" aria-label="Amber"></button>
+            <button type="button" class="swatch" style="--c: #be123c" data-accent="#be123c" aria-label="Rose"></button>
+            <input type="color" value="#0ea5e9" aria-label="A different colour" data-livery-accent>
+          </div>
+        </fieldset>
+        <div class="install" data-copy-block>
+          <p class="install-label">The command that sets it</p>
+          <pre><code data-livery-command>npx @skillsaw/cli livery set --name "Acme" --accent "#0ea5e9"</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the livery command">Copy</button>
+        </div>
+      </div>
+      <div class="livery-preview" aria-label="A preview of an artifact page in your livery" role="group">
+        <div class="p-brand">
+          <span class="p-name"><span class="p-mark" data-livery-initial>A</span><span data-livery-shown>Acme</span></span>
+          <span class="p-pill">Dark</span>
+        </div>
+        <p class="p-over">ADR-0007</p>
+        <h3>Export Jobs Run on the Job Queue</h3>
+        <span class="p-tag">Approved</span>
+        <div class="p-tabs" aria-hidden="true"><span class="on">Options</span><span>Matrix</span><span>Decision</span></div>
+        <p class="p-callout"><strong>Decision.</strong> The export runs as a job on the queue, not in the web request.</p>
+        <p><span class="p-id">D-1</span>An export of 50,000 rows must not stop a web worker.</p>
+        <p><span class="p-id">OPT-2</span>The option that the team chose. <span class="p-link">Read the matrix</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section soft" id="video" aria-labelledby="video-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">Prove, with a voice</p>
+        <h2 id="video-title">The walkthrough, as a narrated video</h2>
+        <p>
+          <code>walkthrough capture --video</code> records the same run as the screenshots. A
+          voice says each step while a pointer goes to the control, and the video has captions
+          and chapters. The default voice runs on your computer, so the text goes nowhere. A cloud
+          voice needs recorded consent.
+        </p>
+      </div>
+      <p class="small">
+        The real video of the switchyard example is 80 seconds. An agent cannot hear it, so a
+        person listens before it ships.
+      </p>
+      <p><a class="button ghost" href="guide/walkthrough.html#video">Watch it in the guide</a></p>
+    </div>
+    <a class="shot" href="guide/walkthrough.html#video">
+      <span class="poster"><img src="examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/video/poster.png" alt="The title card of the narrated video: switchyard, Walkthrough, Fetch, with retries" width="1920" height="1080" loading="lazy"></span>
+      <b>Narrated video</b>
+      <span>Seven steps, with a voice, captions and chapters. Open the guide to play it.</span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="examples" aria-labelledby="examples-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Real pages</p>
+      <h2 id="examples-title">Open the results of real runs</h2>
+      <p>
+        An agent used each skill on a clone of switchyard on 2026-12-02. These are the pages that
+        it made, in the indigo livery of that project, built again with the corrected CLI. Nothing here is a drawing: each picture
+        is a link to the live page.
+      </p>
+    </div>
+    <ul class="gallery">
+      <li>
+        <a class="shot" href="examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html">
+          <img src="images/one-pager-light.png" alt="The one-pager for the switchyard coverage command, with its summary and its status In review" width="1280" height="800" loading="lazy">
+          <b>Feature one-pager</b>
+          <span>The plan, with four clickable mock-ups. Its status is In review.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html">
+          <img src="images/mockup-light.png" alt="A mock-up of the coverage page: a state chart with the transitions that no test took" width="1280" height="800" loading="lazy">
+          <b>A clickable mock-up</b>
+          <span>One screen of the plan. You can click through the main flow.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/skillsaw/prd/2026-12-02-coverage-command/index.html">
+          <img src="images/prd-light.png" alt="The PRD of the coverage command, with its header and its contents menu" width="1280" height="800" loading="lazy">
+          <b>PRD</b>
+          <span>Requirements, acceptance criteria, diagrams and work items.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/skillsaw/adr/0001-coverage-data-transport/index.html">
+          <img src="images/adr-light.png" alt="ADR 0001 of switchyard: coverage data goes to the CLI through an explicit write call" width="1280" height="800" loading="lazy">
+          <b>ADR</b>
+          <span>Three options, a matrix of drivers, and the decision.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">
+          <img src="images/quality-light.png" alt="The quality report after polish round 2: health 63 to 74" width="1280" height="800" loading="lazy">
+          <b>Quality report</b>
+          <span>The health of a change of 7,467 lines after two polish rounds: 63 to 74.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html">
+          <img src="images/walkthrough-light.png" alt="The walkthrough of the Fetch, with retries example, as a test script with screenshots" width="1280" height="800" loading="lazy">
+          <b>Walkthrough</b>
+          <span>Seven steps with real screenshots, as a test script, a help guide and a narrated video.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/skillsaw/design-reviews/2026-12-02-coverage-choices/index.html">
+          <img src="images/review-intro-light.png" alt="The intro of the design review of the switchyard coverage choices, with its status Open" width="1280" height="800" loading="lazy">
+          <b>Design review</b>
+          <span>A copy of a real review that is open now. Your answers stay in your browser.</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section soft" id="rules" aria-labelledby="rules-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">The rules that ship</p>
+      <h2 id="rules-title">Four rules that the skills obey</h2>
+      <p>
+        A rule is a Markdown file in your repo. The agent reads it when it plans, writes and
+        reviews code. You can change each rule. <a href="guide/rules.html">Read about the rules.</a>
+      </p>
+    </div>
+    <ul class="cards">
+      <li class="card">
+        <h3>Simplified Technical English</h3>
+        <p>
+          The agent writes text in ASD-STE100: short active sentences and one meaning for each
+          word. The text is clear to all readers and to translation tools. This page obeys it too.
+        </p>
+      </li>
+      <li class="card">
+        <h3>State machines</h3>
+        <p>
+          A status field that many functions assign is a state machine that nobody wrote. The
+          rule tells the agent to write it as one explicit definition.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Enum comparisons</h3>
+        <p>
+          <code>status == "failed"</code> is an enum that the code does not declare. The rule
+          tells the agent to declare the enum and to compare its members.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Interviews</h3>
+        <p>
+          Read first, ask only the gaps, give options, and record each answer. Each skill uses
+          this one method, so each interview feels the same.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="cli" aria-labelledby="cli-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">The CLI</p>
+        <h2 id="cli-title">One CLI builds and checks each page</h2>
+        <p>
+          The skills call <code>@skillsaw/cli</code>. You do not usually run it by hand. It
+          copies the skills into a repo, builds each page with your livery, and checks the
+          markup of each page.
+        </p>
+      </div>
+      <div class="install" data-copy-block>
+        <pre><code>npx @skillsaw/cli help</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the help command">Copy</button>
+      </div>
+      <h3 style="margin-top: 2rem">The limits, stated</h3>
+      <ul>
+        <li>The measurement has thresholds for TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
+        <li>The linter step is verified against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. It is not verified for Go, Java, Kotlin and C#.</li>
+        <li>The coupling metric is measured for TypeScript and JavaScript, Python and Go only.</li>
+        <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers. The agent reviews them by reading.</li>
+      </ul>
+    </div>
+    <div class="table-wrap" tabindex="0" role="group" aria-label="The commands of the CLI">
+      <table>
+        <thead>
+          <tr><th>Command</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>install</code></td><td>Copy the skills and the rules into a repo.</td></tr>
+          <tr><td><code>livery show</code>, <code>livery set</code></td><td>Show or set the name, the colour and the logo of the pages.</td></tr>
+          <tr><td><code>docs show</code>, <code>docs set</code></td><td>Show or set the folders of the pages.</td></tr>
+          <tr><td><code>one-pager</code>, <code>prd</code>, <code>adr</code>, <code>walkthrough</code></td><td>Make, build and check a page of that type. <code>walkthrough capture --video</code> also makes the narrated video.</td></tr>
+          <tr><td><code>review</code></td><td>Make, open, close and merge a design review, and print its summary.</td></tr>
+          <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
+          <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
+          <tr><td><code>index</code></td><td>Write the index page of one page type.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section soft" id="start" aria-labelledby="start-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Start</p>
+      <h2 id="start-title">Give your agent the slow parts</h2>
+      <p>
+        Install the skills, then ask your agent for a plan of your next feature. The guide shows
+        each skill with a real interview, the real page, and what the first runs got wrong.
+      </p>
+    </div>
+    <p>
+      <a class="button" href="guide/index.html">Read the guide</a>
+      <a class="button ghost" href="https://github.com/joegaudet/skillsaw">GitHub</a>
+    </p>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

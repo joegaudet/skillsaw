@@ -1,0 +1,8 @@
+{
+  "livery": {
+    "name": "skillsaw",
+    "logo": "assets/brand/skillsaw.svg",
+    "accent": "#be123c",
+    "accentDark": "#fb7185"
+  }
+}

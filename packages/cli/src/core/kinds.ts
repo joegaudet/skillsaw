@@ -1,0 +1,35 @@
+/** The artifact types that skillsaw builds. Each type has one folder of pages and one index. */
+export const KINDS = {
+  adr: { label: 'ADR', title: 'Architecture decision records', dir: 'docs/adr', skill: 'adr' },
+  prd: { label: 'PRD', title: 'Product requirements', dir: 'docs/prd', skill: 'prd' },
+  'one-pager': {
+    label: 'One-pager',
+    title: 'Feature one-pagers',
+    dir: 'docs/one-pagers',
+    skill: 'feature-one-pager',
+  },
+  walkthrough: {
+    label: 'Walkthrough',
+    title: 'Walkthroughs',
+    dir: 'docs/walkthroughs',
+    skill: 'walkthrough',
+  },
+  quality: {
+    label: 'Quality report',
+    title: 'Code quality reports',
+    dir: 'docs/quality',
+    skill: 'code-quality',
+  },
+  'design-review': {
+    label: 'Design review',
+    title: 'Design reviews',
+    dir: 'docs/design-reviews',
+    skill: 'design-review',
+  },
+} as const
+
+export type Kind = keyof typeof KINDS
+
+export function isKind(value: string): value is Kind {
+  return Object.hasOwn(KINDS, value)
+}

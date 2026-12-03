@@ -1,0 +1,67 @@
+{
+  "name": "@skillsaw/cli",
+  "version": "0.0.0",
+  "description": "Installs the skillsaw skills and builds their HTML artifacts: ADR, PRD, feature one-pager, design review, quality report and walkthrough.",
+  "keywords": [
+    "agent",
+    "skill",
+    "claude-code",
+    "adr",
+    "prd",
+    "code-quality"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/skillsaw.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://joegaudet.com/skillsaw/",
+  "bugs": "https://github.com/joegaudet/skillsaw/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "skillsaw": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "payload": "node scripts/payload.mjs",
+    "build": "node scripts/payload.mjs && node scripts/review-core.mjs && tsup && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "mermaid": "11.17.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

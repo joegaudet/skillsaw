@@ -1,0 +1,50 @@
+import { flag, parseArgs } from '../core/args'
+import { UsageError, type Command } from '../core/command'
+import { loadConfig, saveConfig } from '../core/config'
+import { KINDS, type Kind } from '../core/kinds'
+
+const SOURCE_TEXT = {
+  config: 'config',
+  parent: 'the folder of the other kinds',
+  default: 'default',
+}
+
+const USAGE = `skillsaw docs <action>
+
+  show                       Print the folder of each artifact kind, as JSON. Stderr tells where
+                             each value comes from: the config, the folder of the other kinds (a
+                             kind with no key in a docs section), or the default.
+  set [--adr DIR] [--prd DIR] [--one-pager DIR] [--walkthrough DIR] [--quality DIR] [--design-review DIR]
+                             Write the folders into .skillsaw/config.json. One flag or more is necessary.
+
+  DIR is a path in the repo, relative to the repo root. The command refuses a path that leaves the repo.`
+
+export const command: Command = {
+  name: 'docs',
+  summary:
+    'Show or set the folder of each artifact kind: docs show | docs set --adr DIR --prd DIR …',
+  usage: USAGE,
+  run(argv, io) {
+    const args = parseArgs(argv)
+    const action = args.positionals[0]
+    if (action !== 'show' && action !== 'set') throw new UsageError('use `docs show` or `docs set`')
+    if (action === 'set') {
+      const docs = Object.fromEntries(
+        Object.keys(KINDS).flatMap(kind => {
+          const value = flag(args, kind)
+          return value === undefined ? [] : [[kind, value]]
+        }),
+      )
+      if (!Object.keys(docs).length) {
+        throw new UsageError('docs set needs one flag or more, for example --adr docs/decisions')
+      }
+      saveConfig(io.cwd, { docs })
+    }
+    const config = loadConfig(io.cwd)
+    io.out(JSON.stringify(config.docs, null, 2))
+    for (const [kind, dir] of Object.entries(config.docs)) {
+      io.err(`${kind}: ${dir} (${SOURCE_TEXT[config.docsSource[kind as Kind]]})`)
+    }
+    return 0
+  },
+}

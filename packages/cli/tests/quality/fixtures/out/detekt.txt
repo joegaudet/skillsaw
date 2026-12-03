@@ -1,0 +1,5 @@
+/repo/Sample.kt:5:5: The function tangled appears to be too complex based on Cognitive Complexity (complexity: 21). Defined complexity threshold for methods is set to '15' [CognitiveComplexMethod]
+/repo/Sample.kt:26:9: Function tangled has 3 return statements which exceeds the limit of 2. [ReturnCount]
+/repo/Sample.kt:12:21: This if statement can be collapsed with its parent. [CollapsibleIfStatements]
+
+detekt finished in 812 ms.

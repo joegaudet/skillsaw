@@ -1,0 +1,175 @@
+{
+  "audience": "both",
+  "phone": false,
+  "allowOrigins": [],
+  "video": {
+    "detail": "standard",
+    "language": "en-US"
+  },
+  "intro": "This video shows the Fetch, with retries example of the switchyard guide. A fetch fails, and then Retry makes it succeed.",
+  "outro": "The fetch failed while the API was down. Retry continued it, and it succeeded. After Reset, the state is Idle again.",
+  "steps": [
+    {
+      "id": "open",
+      "title": "Open the example",
+      "actions": [
+        {
+          "goto": "/"
+        },
+        {
+          "waitFor": {
+            "text": "State: Idle · retries: 0"
+          }
+        }
+      ],
+      "highlight": {
+        "text": "The API is down"
+      },
+      "expected": "The example \"Fetch, with retries\" shows \"State: Idle · retries: 0\". The \"The API is down\" checkbox is selected. The Fetch button is enabled. The Retry and Reset buttons are disabled.",
+      "help": "Open the Getting started page of the switchyard guide. Find the example \"Fetch, with retries\".\n\nMake sure that the \"The API is down\" checkbox is selected. While it is selected, each fetch fails. This lets you see how the example recovers from an error.",
+      "tip": "The chart below the buttons shows the same state as the State line. Look at the two while you do the steps.",
+      "narration": "Open the Getting started page of the guide. Find the example Fetch, with retries. The state is Idle. The checkbox The API is down is selected, so each fetch fails."
+    },
+    {
+      "id": "fetch",
+      "title": "Start the fetch",
+      "highlight": {
+        "role": "button",
+        "name": "Fetch"
+      },
+      "after": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Fetch"
+          }
+        }
+      ],
+      "expected": "The line shows \"State: Idle · retries: 0\". The Fetch button is enabled.",
+      "expectedAfter": "The state changes to Loading immediately, and all three buttons are disabled. After approximately 1 second, the state changes to Failed. The line shows \"State: Failed · retries: 0\".",
+      "help": "Select Fetch. The example asks the API for a user.\n\nThe state shows Loading for approximately 1 second. Then it shows Failed, because the API is down.",
+      "narration": "Select Fetch. The state will show Loading for approximately one second. Then it will show Failed, because the API is down."
+    },
+    {
+      "id": "retry-fails",
+      "title": "Try again while the API is down",
+      "actions": [
+        {
+          "waitFor": {
+            "text": "State: Failed · retries: 0"
+          }
+        }
+      ],
+      "settle": "animations",
+      "highlight": {
+        "role": "button",
+        "name": "Retry"
+      },
+      "after": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Retry"
+          }
+        }
+      ],
+      "expected": "The line shows \"State: Failed · retries: 0\". The Fetch button is disabled. The Retry and Reset buttons are enabled.",
+      "expectedAfter": "The state changes to Loading, then to Failed after approximately 1 second. The count increases by one: the line shows \"State: Failed · retries: 1\". The Fetch button stays disabled. The Retry and Reset buttons are enabled.",
+      "help": "The fetch failed. Select Retry to try again.\n\nThe API is down, so the fetch fails again. The retries number shows how many times you tried again.",
+      "tip": "You do not start from the beginning. Retry continues the fetch that failed.",
+      "narration": "The fetch fails, because the API is down. Now you can select Retry or Reset. Select Retry. The retries number will go to one, and the fetch will fail again."
+    },
+    {
+      "id": "api-up",
+      "title": "Repair the API",
+      "actions": [
+        {
+          "waitFor": {
+            "text": "State: Failed · retries: 1"
+          }
+        }
+      ],
+      "settle": "animations",
+      "highlight": {
+        "text": "The API is down"
+      },
+      "after": [
+        {
+          "uncheck": {
+            "label": "The API is down"
+          }
+        }
+      ],
+      "expected": "The line shows \"State: Failed · retries: 1\". The \"The API is down\" checkbox is selected. The Retry and Reset buttons are enabled.",
+      "expectedAfter": "The \"The API is down\" checkbox is clear. The state does not change: the line shows \"State: Failed · retries: 1\". The Retry button stays enabled.",
+      "help": "Clear the \"The API is down\" checkbox. The API can now give an answer.\n\nNothing else changes until you try again.",
+      "warning": "Clear the checkbox before your third retry. The example permits three retries only. After the third retry, the Retry button is not available, and Reset is the only button that you can use.",
+      "narration": "The retries number is one. Clear the checkbox The API is down. The API can now answer. The state does not change until you try again."
+    },
+    {
+      "id": "retry-succeeds",
+      "title": "Try again with the API in operation",
+      "settle": "animations",
+      "highlight": {
+        "role": "button",
+        "name": "Retry"
+      },
+      "after": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Retry"
+          }
+        }
+      ],
+      "expected": "The \"The API is down\" checkbox is clear. The line shows \"State: Failed · retries: 1\". The Retry button is enabled.",
+      "expectedAfter": "The state changes to Loading, then to Done after approximately 1 second. The line shows \"State: Done · user: Ada Lovelace · retries: 2\". The Fetch and Retry buttons are disabled. The Reset button is enabled.",
+      "help": "Select Retry. After approximately 1 second, the state shows Done and the example shows the user that the API gave: Ada Lovelace.",
+      "narration": "The checkbox is clear. Select Retry again. After approximately one second, the state will show Done, with the user Ada Lovelace."
+    },
+    {
+      "id": "reset",
+      "title": "Reset the example",
+      "actions": [
+        {
+          "waitFor": {
+            "text": "State: Done · user: Ada Lovelace · retries: 2"
+          }
+        }
+      ],
+      "settle": "animations",
+      "highlight": {
+        "role": "button",
+        "name": "Reset"
+      },
+      "after": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Reset"
+          }
+        }
+      ],
+      "expected": "The line shows \"State: Done · user: Ada Lovelace · retries: 2\". The Fetch and Retry buttons are disabled. The Reset button is enabled.",
+      "expectedAfter": "The state changes to Idle immediately. The user name goes away and the count goes back to zero: the line shows \"State: Idle · retries: 0\".",
+      "help": "The fetch is complete. Select Reset to start again.",
+      "tip": "You can also select Reset when the state is Failed, for example after three retries.",
+      "narration": "The fetch succeeds. The example shows the user Ada Lovelace. Select Reset to start again."
+    },
+    {
+      "id": "idle-again",
+      "title": "See the example at the start",
+      "actions": [
+        {
+          "waitFor": {
+            "text": "State: Idle · retries: 0"
+          }
+        }
+      ],
+      "settle": "animations",
+      "expected": "The line shows \"State: Idle · retries: 0\". The Fetch button is enabled. The Retry and Reset buttons are disabled. The \"The API is down\" checkbox stays clear.",
+      "help": "The example is at the start again, and you can select Fetch.\n\nThe \"The API is down\" checkbox stays clear, so the next fetch gives the user at the first try. Select the checkbox again if you want to see an error.",
+      "narration": "The state is Idle again, and the retries number is zero. The checkbox stays clear, so the next fetch succeeds at the first try."
+    }
+  ]
+}

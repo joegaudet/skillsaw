@@ -1,0 +1,37 @@
+{
+  "formatVersion": 0,
+  "pmdVersion": "7.7.0",
+  "timestamp": "2026-12-02T10:00:00.000-08:00",
+  "files": [
+    {
+      "filename": "/repo/Sample.java",
+      "violations": [
+        {
+          "beginline": 6,
+          "begincolumn": 19,
+          "endline": 30,
+          "endcolumn": 5,
+          "description": "The method 'tangled(int, int, int, int, int, int)' has a cognitive complexity of 21, current threshold is 15",
+          "rule": "CognitiveComplexity",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.7.0/pmd_rules_java_design.html#cognitivecomplexity"
+        },
+        {
+          "beginline": 14,
+          "begincolumn": 32,
+          "endline": 16,
+          "endcolumn": 25,
+          "description": "This if statement could be combined with its parent",
+          "rule": "CollapsibleIfStatements",
+          "ruleset": "Design",
+          "priority": 3,
+          "externalInfoUrl": "https://docs.pmd-code.org/pmd-doc-7.7.0/pmd_rules_java_design.html#collapsibleifstatements"
+        }
+      ]
+    }
+  ],
+  "suppressedViolations": [],
+  "processingErrors": [],
+  "configurationErrors": []
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ADR-{{NUMBER}} {{TITLE}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="adr:number" content="{{NUMBER}}">
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Architecture decision record · ADR-{{NUMBER}}</div>
+  <h1>{{TITLE}}</h1>
+  <p class="lead">{{One sentence: the decision, in the active voice ("Export jobs run on the job queue, one job for each file").}}</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="proposed"><span class="tag">Proposed</span></dd></div>
+    <div><dt>Deciders</dt><dd data-meta="owner">{{OWNER}}</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>{{DATE}}</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>{{DATE}}</time></dd></div>
+    <div><dt>PRD</dt><dd data-meta="prd">{{PRD}}</dd></div>
+    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+  </dl>
+</header>
+
+<section id="context">
+  <h2>Context</h2>
+  <p>{{The architecture problem and the forces on it, as facts. Cite code that exists today as code.path, with path:line.}}</p>
+</section>
+
+<section id="drivers">
+  <h2>Decision drivers</h2>
+  <ol class="drivers">
+    <li id="D-1">{{A property that the decision must have, with a number where you can measure it}}</li>
+    <li id="D-2">{{Another driver}}</li>
+  </ol>
+</section>
+
+<section id="options">
+  <h2>Options considered</h2>
+  <article class="option" id="OPT-1">
+    <h3><span class="option-id">OPT-1</span>{{Option name}}</h3>
+    <p>{{What it is, in one or two sentences.}}</p>
+    <ul class="pros"><li>{{An advantage}}</li></ul>
+    <ul class="cons"><li>{{A disadvantage}}</li></ul>
+  </article>
+  <article class="option" id="OPT-2">
+    <h3><span class="option-id">OPT-2</span>{{Option name}}</h3>
+    <p>{{What it is, in one or two sentences.}}</p>
+    <ul class="pros"><li>{{An advantage}}</li></ul>
+    <ul class="cons"><li>{{A disadvantage}}</li></ul>
+  </article>
+  <div class="table-wrap"><table class="matrix">
+    <thead><tr><th>Driver</th><th data-option="OPT-1">OPT-1</th><th data-option="OPT-2">OPT-2</th></tr></thead>
+    <tbody>
+      <tr data-driver="D-1"><th>D-1</th><td data-score="good">{{Why}}</td><td data-score="bad">{{Why}}</td></tr>
+      <tr data-driver="D-2"><th>D-2</th><td data-score="neutral">{{Why}}</td><td data-score="good">{{Why}}</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="decision">
+  <h2>Decision</h2>
+  <p class="chosen" data-option="OPT-1">{{Chosen: OPT-n, because of the drivers that it is best on. Say what the decision gives away.}}</p>
+</section>
+
+<section id="consequences">
+  <h2>Consequences</h2>
+  <ul class="consequences">
+    <li data-kind="good">{{What becomes easier or safer}}</li>
+    <li data-kind="bad">{{What becomes harder, slower or more expensive}}</li>
+  </ul>
+</section>
+
+<section id="confirmation">
+  <h2>Confirmation</h2>
+  <ul>
+    <li>{{The test, lint rule, review check or metric that shows that the team obeys the decision}}</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>{{A question from the interview}}</td><td>{{The answer}}</td><td>{{User, Code (with the path), the name of a document, or Assumption}}</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">{{DATE}}</td><td>{{OWNER}}</td><td>Proposed.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>adr</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->

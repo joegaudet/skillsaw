@@ -1,0 +1,542 @@
+// Builds the pages of the site from their sources.
+//
+//   node scripts/build-site.mjs
+//
+// Sources:  site/_src/pages/**/*.html   the text of each page, with `<!--@name args-->` directives
+//           site/examples/interviews/   the interview record of each example run
+//           site/examples/pr/           the pull request text and the round comments
+//           skills/README.md            the table of the config keys
+// Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt
+//
+// The output is committed, because GitHub Pages publishes site/ with no build step. The pages
+// use no `fetch`, so they also work from `file://`. Two runs give the same bytes.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ORIGIN = 'https://joegaudet.com/skillsaw/'
+const GITHUB = 'https://github.com/joegaudet/skillsaw'
+const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
+const WORKBENCH = 'https://joegaudet.com/ember-workbench/'
+
+// The guide, in reading order. A group is one heading of the side menu.
+const GUIDE = [
+  ['Start', ['index']],
+  ['Plan', ['feature-one-pager', 'design-review', 'prd', 'adr']],
+  ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
+  ['Prove', ['walkthrough']],
+  ['More', ['rules', 'switchyard']],
+]
+const GUIDE_PAGES = GUIDE.flatMap(([, names]) => names)
+
+const esc = text =>
+  String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+/** Text with backticks and `**`, to safe HTML. */
+export function inline(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+}
+
+// The cells of one Markdown table row. A `|` in backticks is not a cell border.
+function cells(row) {
+  const out = ['']
+  let code = false
+  for (const ch of row.trim().replace(/^\||\|$/g, '')) {
+    if (ch === '`') code = !code
+    if (ch === '|' && !code) out.push('')
+    else out[out.length - 1] += ch
+  }
+  return out.map(c => c.trim())
+}
+
+const tableRows = text =>
+  text
+    .split('\n')
+    .filter(l => l.startsWith('|') && !/^\|[\s|:-]+\|$/.test(l))
+    .map(cells)
+
+/**
+ * The Markdown of the pull request text and the round comments, to HTML.
+ * shortcut: headings, paragraphs, lists, task lists and tables only; add code fences when a
+ * source file uses them.
+ */
+export function markdown(text) {
+  const blocks = []
+  for (const line of text.split('\n')) {
+    const last = blocks[blocks.length - 1]
+    const item = /^- (?:\[([ x])\] )?(.*)$/.exec(line)
+    const heading = /^(#+) (.*)$/.exec(line)
+    if (!line.trim()) blocks.push(null)
+    else if (heading) blocks.push({ type: 'h', level: heading[1].length, text: heading[2] }, null)
+    else if (line.startsWith('|')) {
+      if (last?.type === 'table') last.rows.push(line)
+      else blocks.push({ type: 'table', rows: [line] })
+    } else if (item) {
+      const entry = { task: item[1], text: item[2] }
+      if (last?.type === 'ul') last.items.push(entry)
+      else blocks.push({ type: 'ul', items: [entry] })
+    } else if (last?.type === 'ul') last.items[last.items.length - 1].text += ` ${line.trim()}`
+    else if (last?.type === 'p') last.text += ` ${line.trim()}`
+    else blocks.push({ type: 'p', text: line.trim() })
+  }
+  return blocks
+    .filter(Boolean)
+    .map(b => {
+      if (b.type === 'h') {
+        const tag = b.level === 2 ? 'h5' : 'h4'
+        return `<${tag}>${inline(b.text)}</${tag}>`
+      }
+      if (b.type === 'p') return `<p>${inline(b.text)}</p>`
+      if (b.type === 'ul') {
+        const items = b.items.map(i => {
+          const cls = i.task === undefined ? '' : ` class="task${i.task === 'x' ? ' done' : ''}"`
+          return `<li${cls}>${inline(i.text)}</li>`
+        })
+        return `<ul>\n${items.join('\n')}\n</ul>`
+      }
+      const [head, ...rows] = tableRows(b.rows.join('\n'))
+      return table(head, rows)
+    })
+    .join('\n')
+}
+
+function table(head, rows) {
+  const tr = (row, tag) => `<tr>${row.map(c => `<${tag}>${inline(c)}</${tag}>`).join('')}</tr>`
+  return `<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead>${tr(head, 'th')}</thead>
+<tbody>
+${rows.map(r => tr(r, 'td')).join('\n')}
+</tbody>
+</table></div>`
+}
+
+// Tabs. With no script, each panel shows below the others.
+function tabs(id, label, panels, first = 0) {
+  const buttons = panels.map(
+    ([name], i) =>
+      `<button type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" aria-selected="${i === first}">${name}</button>`,
+  )
+  const bodies = panels.map(
+    ([, html], i) =>
+      `<div role="tabpanel" id="${id}-panel-${i}" aria-labelledby="${id}-tab-${i}" tabindex="0">\n${html}\n</div>`,
+  )
+  return `<div class="tabs" data-tabs>
+<div role="tablist" aria-label="${esc(label)}">
+${buttons.join('\n')}
+</div>
+${bodies.join('\n')}
+</div>`
+}
+
+const label = (name, n) => `${name} <span class="count">${n}</span>`
+
+function askedCard(q, n, total) {
+  if (!q.options)
+    return `<article class="q">
+<p class="q-head">${q.header ? `<span class="chip">${inline(q.header)}</span> ` : ''}<span class="q-n">Question ${n} of ${total}</span></p>
+<p class="q-text">${inline(q.question)}</p>
+<ul class="opts">
+<li class="opt is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>${inline(q.answer)}</strong> <span class="badge chosen">Chosen</span></p><p>The options of this question are not recorded. This is the answer of the owner.</p></div></li>
+</ul>
+${q.note ? `<p class="q-note"><strong>Note.</strong> ${inline(q.note)}</p>` : ''}
+</article>`
+  const clean = text => text.replace(/ \(Recommended\)$/, '')
+  const recommended = q.recommendedAsShown ?? clean(q.options.find(o => o.recommended)?.label ?? '')
+  const chosen = q.options.some(o => clean(o.label) === q.answer) && !q.freeText
+  const options = q.options.map(o => {
+    const name = clean(o.label)
+    const rec = name === recommended
+    const on = chosen && name === q.answer
+    const cls = ['opt', rec && 'is-rec', on && 'is-chosen'].filter(Boolean).join(' ')
+    return `<li class="${cls}"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>${inline(name)}</strong>${rec ? ' <span class="badge rec">Recommended</span>' : ''}${on ? ' <span class="badge chosen">Chosen</span>' : ''}</p><p>${inline(o.description)}</p></div></li>`
+  })
+  if (!chosen)
+    options.push(
+      `<li class="opt other is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Other</strong> <span class="badge chosen">Chosen</span></p><p class="typed">${inline(q.answer)}</p><p>The maintainer typed this answer. It is not one of the options.</p></div></li>`,
+    )
+  const extra = [
+    q.effect &&
+      `<p class="effect"><strong>How this answer changed later questions.</strong> ${inline(q.effect)}</p>`,
+    q.note && `<p class="q-note"><strong>Note.</strong> ${inline(q.note)}</p>`,
+  ].filter(Boolean)
+  return `<article class="q">
+<p class="q-head">${q.header ? `<span class="chip">${inline(q.header)}</span> ` : ''}<span class="q-n">Question ${n} of ${total}</span></p>
+<p class="q-text">${inline(q.question)}</p>
+<ul class="opts">
+${options.join('\n')}
+</ul>
+${extra.join('\n')}
+</article>`
+}
+
+/** The interactive view of one interview record. */
+export function interviewView(run, firstTab = 0) {
+  const id = `iv-${run.skill}`
+  const found = run.found.map(
+    f =>
+      `<li><p class="f-q">${inline(f.question)}</p><p class="f-a">${inline(f.answer)}</p><p class="f-src"><span>Source</span> ${inline(f.source)}</p></li>`,
+  )
+  const skipped = run.skipped.map(
+    s => `<li><p class="f-q">${inline(s.question)}</p><p class="f-why">${inline(s.why)}</p></li>`,
+  )
+  const asked = run.asked.map((q, i) => askedCard(q, i + 1, run.asked.length))
+  const context = [
+    run.case && `<p class="iv-note"><strong>Case.</strong> ${inline(run.case)}</p>`,
+    run.note && `<p class="iv-note"><strong>Note.</strong> ${inline(run.note)}</p>`,
+  ].filter(Boolean)
+  return `<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>${inline(run.request)}</p></div>
+${context.join('\n')}
+${tabs(
+  id,
+  'The interview',
+  [
+    [
+      label('Found', found.length),
+      `<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>\n<ul class="facts">\n${found.join('\n')}\n</ul>`,
+    ],
+    [
+      label('Skipped', skipped.length),
+      `<p class="iv-lead">A skip rule of the question bank removed these questions.</p>\n<ul class="facts">\n${skipped.join('\n')}\n</ul>`,
+    ],
+    [
+      label('Asked', asked.length),
+      `<p class="iv-lead">${run.asked.every(q => q.options) ? 'The maintainer saw these questions. The first option is the recommended one.' : 'The owner answered these questions. The run did not record their options.'}</p>\n${asked.join('\n')}`,
+    ],
+    [
+      label('Assumptions', run.assumptions.length),
+      `<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>\n<ul class="assume">\n${run.assumptions.map(a => `<li>${inline(a)}</li>`).join('\n')}\n</ul>`,
+    ],
+  ],
+  firstTab,
+)}
+</div>`
+}
+
+function commandsView(run) {
+  const lines = run.commands.map(c => {
+    if (/^[#(]/.test(c)) return `<span class="c">${esc(c)}</span>`
+    const [, cmd, note = ''] = /^(.*?)(\s{2,}[#(].*)?$/.exec(c)
+    return `<span class="p" aria-hidden="true">$ </span>${esc(cmd)}${note && `<span class="c">${esc(note)}</span>`}`
+  })
+  const scratch = run.commands.some(c => c.includes('<S>') || c.includes('<out>'))
+    ? '\n<p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>'
+    : ''
+  return `<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code>${lines.join('\n')}</code></pre>${scratch}`
+}
+
+const TYPES = { vtt: 'text/vtt', png: 'image/png', json: 'application/json' }
+
+/** A file as a `data:` URI. A `track` with a file URL does not load from `file://`. */
+export function dataUri(name, bytes) {
+  return `data:${TYPES[name.split('.').pop()]};base64,${bytes.toString('base64')}`
+}
+
+/** The rows of the config table in skills/README.md whose key starts with one of `prefixes`. */
+export function configKeys(readme, prefixes) {
+  const part = readme.slice(readme.indexOf('## Config keys'))
+  const [head, ...rows] = tableRows(part.slice(0, part.indexOf('\n\n', part.indexOf('\n|'))))
+  const keep = rows.filter(r => prefixes.some(p => r[0].replace(/`/g, '').startsWith(p)))
+  if (!keep.length) throw new Error(`no config key starts with ${prefixes.join(', ')}`)
+  return table(head, keep)
+}
+
+// The first run had a defect in the base score. Each page that shows a score says so.
+const RECOMPUTED = `<p class="callout">
+<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74,
+and the direction of the report changed from DOWN to UP between two runs with the same base.
+This was a defect in the base score: the set of functions for the score before changed with
+each head, so the base was 70, 70 and 48. After the fix, the base score is 63 at each point,
+and the scores are 64, 69 and 74. The findings and the fixes are from the first rounds.
+</p>`
+
+// One row for each quality report, from the history file of the run.
+function historyView(history) {
+  const names = ['Review', 'After round 1', 'After round 2']
+  return table(
+    ['Point', 'Head', 'Health', 'Direction', 'Important', 'Nit', 'Good', 'Accepted'],
+    history.runs.map((r, i) => [
+      names[i] ?? r.id,
+      `\`${r.head.slice(0, 7)}\``,
+      String(r.score),
+      r.direction,
+      String(r.important),
+      String(r.nit),
+      String(r.good),
+      String(r.accepted),
+    ]),
+  )
+}
+
+// The score of each round, what each round fixed, the pull request text and the comments.
+function polishView(loop, files, history) {
+  const rounds = loop.result.rounds
+  const scores = [rounds[0].scoreBefore, ...rounds.map(r => r.scoreAfter)]
+  const steps = scores.map(
+    (s, i) =>
+      `<li><span class="score-n">${s}</span><span class="score-l">${i === 0 ? 'Before the loop' : `After round ${i}`}</span></li>`,
+  )
+  const summary = table(
+    ['Round', 'Findings', 'Important', 'Nit', 'Fixed', 'Score', 'Commit'],
+    rounds.map(r => [
+      String(r.round),
+      String(r.findings),
+      String(r.important),
+      String(r.nit),
+      String(r.fixed),
+      `${r.scoreBefore} to ${r.scoreAfter}`,
+      `\`${r.commit}\``,
+    ]),
+  )
+  const fixed = rounds.map(r => {
+    const rows = tableRows(files[`round-${r.round}.md`]).filter(row => /^Fixed/.test(row[6] ?? ''))
+    const items = rows.map(
+      row =>
+        `<li><p class="f-q">${inline(row[3])} <span class="chip">${inline(row[1])}</span></p><p>${inline(row[5])}</p></li>`,
+    )
+    return `<h4>What round ${r.round} fixed (${rows.length} of ${r.findings} findings)</h4>\n<ul class="facts">\n${items.join('\n')}\n</ul>`
+  })
+  return `<div class="polish">
+${tabs('polish', 'The polish run', [
+  [
+    'Score and fixes',
+    `<ol class="scores" aria-label="The quality score: ${scores.join(', then ')}">\n${steps.join('\n')}\n</ol>
+<p>The loop stopped with the outcome <code>${esc(loop.result.outcome)}</code>. The next step that the agent recommended: ${inline(loop.result.nextStep)}</p>
+${RECOMPUTED}
+<h4>The rounds</h4>
+${summary}
+<h4>The quality report of each point (base score: 63)</h4>
+${historyView(history)}
+${fixed.join('\n')}`,
+  ],
+  ['Pull request text', `<div class="md">\n${markdown(files['pull-request.md'])}\n</div>`],
+  ...rounds.map(r => [
+    `Round ${r.round} comment`,
+    `<div class="md">\n${markdown(files[`round-${r.round}.md`])}\n</div>`,
+  ]),
+])}
+</div>`
+}
+
+const FONTS =
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap'
+
+function head(page, up) {
+  const url = ORIGIN + page.url
+  const title = page.guide ? `${page.title} · skillsaw guide` : page.title
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(page.description)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(page.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${ORIGIN}social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="${up}llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${FONTS}">
+<link rel="stylesheet" href="${up}site.css">
+<script src="${up}site.js"></script>
+</head>`
+}
+
+const nav = up => `<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="${up}index.html" class="brand-link"><img src="${up}skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="${up}index.html#why">Why</a></li>
+<li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
+<li><a href="${up}guide/index.html">Guide</a></li>
+<li><a href="${GITHUB}">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>`
+
+const footer = up => `<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="${up}skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="${WORKBENCH}">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="${up}guide/index.html">Guide</a></li>
+<li><a href="${GITHUB}">GitHub</a></li>
+<li><a href="${NPM}">npm</a></li>
+<li><a href="${WORKBENCH}">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>`
+
+function guideMenu(pages, current) {
+  const groups = GUIDE.map(([group, names]) => {
+    const items = names.map(n => {
+      const here = n === current ? ' aria-current="page"' : ''
+      return `<li><a href="${n}.html"${here}>${esc(pages.get(n).nav)}</a></li>`
+    })
+    return `<li><p>${group}</p><ul>\n${items.join('\n')}\n</ul></li>`
+  })
+  return `<nav class="guide-nav" aria-label="Guide">\n<ul>\n${groups.join('\n')}\n</ul>\n</nav>`
+}
+
+function pager(pages, current) {
+  const i = GUIDE_PAGES.indexOf(current)
+  const link = (name, rel, text) =>
+    name
+      ? `<a class="pager-${rel}" href="${name}.html" rel="${rel}"><span>${text}</span>${esc(pages.get(name).nav)}</a>`
+      : '<span></span>'
+  return `<nav class="pager" aria-label="Guide pages">\n${link(GUIDE_PAGES[i - 1], 'prev', 'Before')}\n${link(GUIDE_PAGES[i + 1], 'next', 'Next')}\n</nav>`
+}
+
+// A page source starts with one comment that has `key: value` lines.
+function parse(source) {
+  const [, meta, body] = /^<!--\n([\s\S]*?)\n-->\n([\s\S]*)$/.exec(source)
+  const page = { body }
+  for (const line of meta.split('\n')) {
+    const at = line.indexOf(': ')
+    page[line.slice(0, at)] = line.slice(at + 2)
+  }
+  return page
+}
+
+/** All output files of the site build: a map from the path in site/ to the text. */
+export function build(root) {
+  const read = path => readFileSync(join(root, path), 'utf8')
+  const interview = skill => JSON.parse(read(`site/examples/interviews/${skill}.json`))
+  const readme = read('skills/README.md')
+  const history = () => JSON.parse(read('site/examples/quality-history.json'))
+
+  const directives = {
+    interview: (skill, tab = '0') => interviewView(interview(skill), Number(tab)),
+    count: (skill, part) => String(interview(skill)[part].length),
+    commands: skill => commandsView(interview(skill)),
+    config: (...prefixes) => configKeys(readme, prefixes),
+    polish: () =>
+      polishView(
+        interview('polish-loop'),
+        Object.fromEntries(
+          ['pull-request.md', 'round-1.md', 'round-2.md'].map(n => [
+            n,
+            read(`site/examples/pr/${n}`),
+          ]),
+        ),
+        history(),
+      ),
+    history: () => historyView(history()),
+    recomputed: () => RECOMPUTED,
+    datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),
+  }
+  const expand = body =>
+    body.replace(/<!--@([\w-]+)((?: [^ >]+)*)-->/g, (all, name, args) => {
+      if (!directives[name]) throw new Error(`unknown directive: ${all}`)
+      return directives[name](...args.trim().split(' ').filter(Boolean))
+    })
+
+  const home = { ...parse(read('site/_src/pages/index.html')), url: '' }
+  const pages = new Map(
+    GUIDE_PAGES.map(name => [
+      name,
+      {
+        ...parse(read(`site/_src/pages/guide/${name}.html`)),
+        guide: true,
+        url: name === 'index' ? 'guide/' : `guide/${name}.html`,
+      },
+    ]),
+  )
+
+  const out = new Map()
+  out.set(
+    'index.html',
+    `${head(home, '')}
+<body class="home">
+<a class="skip" href="#main">Skip to the content</a>
+${nav('')}
+<main id="main">
+${expand(home.body).trim()}
+</main>
+${footer('')}
+</body>
+</html>
+`,
+  )
+  for (const [name, page] of pages)
+    out.set(
+      `guide/${name}.html`,
+      `${head(page, '../')}
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+${nav('../')}
+<div class="container guide-shell">
+${guideMenu(pages, name)}
+<main id="main" class="doc">
+${expand(page.body).trim()}
+${pager(pages, name)}
+</main>
+</div>
+${footer('../')}
+</body>
+</html>
+`,
+    )
+
+  const all = [home, ...pages.values()]
+  out.set(
+    'sitemap.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${all.map(p => `  <url><loc>${ORIGIN}${p.url}</loc></url>`).join('\n')}
+</urlset>
+`,
+  )
+  out.set(
+    'llms.txt',
+    `# skillsaw
+
+> ${home.description}
+
+skillsaw is a set of skills for AI coding agents, and a CLI, \`@skillsaw/cli\`, that builds
+their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
+does not answer. It is a part of Ember Workbench and has the MIT licence.
+
+Install as a Claude Code plugin: \`claude plugin marketplace add joegaudet/skillsaw\`, then
+\`claude plugin install skillsaw@skillsaw\`. Install for any agent: \`npx @skillsaw/cli install\`.
+
+## Guide
+
+${[...pages.values()].map(p => `- [${p.title}](${ORIGIN}${p.url}): ${p.description}`).join('\n')}
+
+## Links
+
+- [Source](${GITHUB})
+- [npm package](${NPM})
+- [Ember Workbench](${WORKBENCH})
+`,
+  )
+  return out
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  for (const [name, text] of build(root)) {
+    mkdirSync(dirname(join(root, 'site', name)), { recursive: true })
+    writeFileSync(join(root, 'site', name), text)
+  }
+  console.log('build-site: wrote the pages of site/')
+}

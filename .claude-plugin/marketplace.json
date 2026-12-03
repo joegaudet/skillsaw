@@ -1,0 +1,11 @@
+{
+  "name": "skillsaw",
+  "owner": { "name": "Joe Gaudet" },
+  "plugins": [
+    {
+      "name": "skillsaw",
+      "source": "./",
+      "description": "Skills for AI coding, with adaptive interviews and HTML artifacts in the livery of your repo."
+    }
+  ]
+}

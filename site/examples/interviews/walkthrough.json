@@ -1,0 +1,168 @@
+{
+  "skill": "walkthrough",
+  "request": "Make a walkthrough of the Fetch, with retries demo on the Getting started page of the guide.",
+  "found": [
+    {
+      "question": "Which flow does this document show?",
+      "answer": "The example 'Fetch, with retries' on the Getting started page of the Switchyard guide.",
+      "source": "request of the user; docs-app/app/templates/index.gts"
+    },
+    {
+      "question": "Where does the flow start and where does it end?",
+      "answer": "Start: the Getting started page with the state Idle and 'The API is down' selected. End: the state Done with 'user: Ada Lovelace', then Reset to Idle.",
+      "source": "docs-app/app/components/demos/fetch-demo.gts, docs-app/app/machines/fetch.ts"
+    },
+    {
+      "question": "Which command starts the app?",
+      "answer": "`pnpm --filter docs-app exec vite --port 4327 --strictPort`, after `pnpm install`, `pnpm build` and one build of the two design pages. The start script of docs-app fails in a new clone with `switchyard: command not found`.",
+      "source": "docs-app/package.json; interviews.json (subjects.docsApp); a test run in the clone"
+    },
+    {
+      "question": "What is the address of the app?",
+      "answer": "http://localhost:4327/switchyard/guide/. The base path is from the Vite config; the start command sets the port.",
+      "source": "docs-app/vite.config.mjs"
+    },
+    {
+      "question": "Which name, accent colour and logo do the pages of this repo get?",
+      "answer": "Switchyard, indigo #4f46e5, logo docs/logo.svg. `livery show` had exit code 1, so the values were saved with `livery set`.",
+      "source": "earlier interview (accent, answered by the maintainer); README.md (name); docs/site/site.css --brand-indigo (same colour); docs/logo.svg"
+    },
+    {
+      "question": "Owner of the page",
+      "answer": "Joe Gaudet.",
+      "source": "earlier interview"
+    }
+  ],
+  "skipped": [
+    {
+      "question": "Which role or account does the reader use?",
+      "why": "Skip when the app has one role: the guide has no accounts."
+    },
+    {
+      "question": "Which data must be there before the first step?",
+      "why": "Skip when the flow needs no data: the demo has its own pretend API."
+    },
+    {
+      "question": "One file to send, or a folder to commit?",
+      "why": "Skip when the user did not speak of mail, chat or a ticket."
+    },
+    {
+      "question": "How does the capture sign in?",
+      "why": "Skip when the flow needs no account (`--sign-in none`)."
+    },
+    {
+      "question": "Which environment variables hold the name and the password of the test account?",
+      "why": "Skip when sign-in is `none`."
+    },
+    {
+      "question": "How does the seed data get into the app?",
+      "why": "Skip when the flow needs no data."
+    },
+    {
+      "question": "Which viewport and language?",
+      "why": "Skip when the user did not ask for a size or a language."
+    }
+  ],
+  "asked": [
+    {
+      "question": "Who reads the walkthrough of the 'Fetch, with retries' demo in the Switchyard guide?",
+      "header": "Readers",
+      "options": [
+        {
+          "label": "QA and end users (Recommended)",
+          "description": "One capture gives the two documents as tabs: a test script with pass and fail controls, and a help guide.",
+          "recommended": true
+        },
+        {
+          "label": "QA only",
+          "description": "The page has only the test script, with an expected result for each step.",
+          "recommended": false
+        },
+        {
+          "label": "End users only",
+          "description": "The page has only the help guide, in task language with no expected results.",
+          "recommended": false
+        }
+      ],
+      "answer": "QA and end users",
+      "answerWasRecommended": true
+    },
+    {
+      "question": "The Switchyard guide has a layout for narrow screens (860 px or less). Do you want phone screenshots in the walkthrough of the Fetch demo?",
+      "header": "Devices",
+      "options": [
+        {
+          "label": "Desktop only (Recommended)",
+          "description": "One set of screenshots at 1280×800; the capture is faster and the page is smaller.",
+          "recommended": true
+        },
+        {
+          "label": "Desktop and phone",
+          "description": "Each step also has a phone screenshot, which shows the narrow layout of the guide.",
+          "recommended": false
+        }
+      ],
+      "answer": "Desktop only",
+      "answerWasRecommended": true
+    }
+  ],
+  "assumptions": [
+    "Paths of the test script: the main path only. The flow has no PRD and no one-pager. The fetch that fails is a part of the main path.",
+    "Words: the labels of the UI (Fetch, Retry, Reset, 'The API is down', State, retries). The flow has no PRD and no one-pager.",
+    "Folders: `docs/` holds the published site (docs/site) and the generated API reference (docs/api), so the folder question of skillsaw-interviews.md section 7 applies. The maintainer was not asked. The default for a repo whose `docs/` has a different use was used: `skillsaw/walkthroughs`, and `skillsaw/<kind>` for the other page types. The line `skillsaw/` was added to `.prettierignore`, because the repo has `format:check`.",
+    "Sequence of the steps: the steps clear 'The API is down' after the first retry. The text of the guide says to clear it after three retries, but the machine permits no retry after the third (`hasRetriesLeft` in docs-app/app/machines/fetch.ts).",
+    "Profile: the navigation timeout and the start timeout are 180000 ms, not the default 60000 ms. The first load of the Vite dev server took 70 s on this computer (load average more than 100 during the run). The action timeout is the default, 10000 ms.",
+    "Profile: the port 4327 is fixed with `--strictPort`. The default port 5173 of Vite can be in use, and the base URL must be the same each time.",
+    "Viewport, scale and locale: the defaults (1280x800, scale 2, en-US). The user did not ask for other values.",
+    "The build of the two design pages (`design build`) is a precondition that a person runs one time. It is not a part of the start command, because the start command has no shell and cannot join commands.",
+    "Address for end users in 'Before you start': https://joegaudet.com/switchyard/guide/, from the comment in docs-app/vite.config.mjs and README.md. The capture ran on the local dev server only."
+  ],
+  "note": "`skillsaw` in the commands is `node ~/dev/skillsaw/packages/cli/dist/cli.js`, run from the root of the clone. The question about folders (skillsaw-interviews.md section 7) applied but the maintainer was not asked, so it is in `assumptions`, not in `asked`.",
+  "commands": [
+    "git clone --local ~/dev/switchyard <S>/examples/walk/switchyard   (branch feat/design-skill was the checked-out branch)",
+    "pnpm install && pnpm build   (in the clone root, 29 s)",
+    "skillsaw walkthrough profile show   (exit code 1)",
+    "skillsaw livery show   (exit code 1)",
+    "skillsaw docs show",
+    "skillsaw livery set --name Switchyard --accent '#4f46e5' --logo docs/logo.svg",
+    "skillsaw docs set --adr skillsaw/adr --prd skillsaw/prd --one-pager skillsaw/one-pagers --walkthrough skillsaw/walkthroughs --quality skillsaw/quality",
+    "skillsaw walkthrough profile set --base-url http://localhost:4327/switchyard/guide/ --start-command \"pnpm --filter docs-app exec vite --port 4327 --strictPort\" --sign-in none",
+    "(in docs-app) node ../packages/cli/dist/cli.js design build designs/order --out public/designs/order.html && node ../packages/cli/dist/cli.js design build designs/text-editor --out public/designs/text-editor.html",
+    "printf '# Built by skillsaw: generated HTML pages.\\nskillsaw/\\n' >> .prettierignore",
+    "skillsaw walkthrough new fetch-with-retries --title \"Fetch, with retries\" --owner \"Joe Gaudet\" --audience both",
+    "(wrote steps.json)",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start   (exit 1: goto timeout 10000 ms)",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start   (exit 2: start command stopped with exit code 1, the port was not free yet)",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start   (exit 1: goto timeout again)",
+    "skillsaw walkthrough profile set --action-timeout 60000",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start   (exit 0, 79 s, 7 screenshots; the example was at the bottom edge of the screenshots)",
+    "(added a scroll action to step 1)",
+    "pnpm --filter docs-app exec vite --port 4327 --strictPort &   (server started by hand, to save the start time of each run)",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries   (exit 1: goto timeout 60000 ms)",
+    "skillsaw walkthrough profile set --action-timeout 120000",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries   (exit 0, 13 s; the scroll went too far)",
+    "(changed the scroll target of step 1)",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries   (exit 0, 18 s; all 7 screenshots correct)",
+    "skillsaw walkthrough build skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html",
+    "skillsaw walkthrough check skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html   (exit 1: 4 placeholder problems)",
+    "rm skillsaw/walkthroughs/2026-12-02-fetch-with-retries/shots/failed-01-open.png",
+    "(wrote the lead, 'Before you start' and the interview record in index.html)",
+    "skillsaw walkthrough build …/index.html && skillsaw walkthrough check …/index.html   (ok)",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries   (second capture with no change: exit 0, 77 s, same 7 file names)",
+    "skillsaw walkthrough build …/index.html --inline   (copied as inline.html)",
+    "skillsaw walkthrough build …/index.html && skillsaw walkthrough check …/index.html   (ok)",
+    "node <S>/examples/walk/tools/pagetest.mjs <out>   (Playwright library script: tabs, results, exports, lightbox, screenshots)",
+    "(changed straight quotation marks in steps.json to curved ones; no change to actions)",
+    "skillsaw walkthrough build …/index.html --inline; skillsaw walkthrough build …/index.html; skillsaw walkthrough check …/index.html   (ok)",
+    "node <S>/examples/walk/tools/pagetest.mjs <out>   (no errors)",
+    "pkill -f 'walk/switchyard.*vite'; lsof -nP -iTCP:4327 -sTCP:LISTEN   (the port is free)",
+    "--- 2026-12-02, with the fixed CLI: the commands below made the pages of this folder ---",
+    "(changed steps.json to the current schema: `expected` is the screen of the screenshot, `expectedAfter` is the result of the `after` actions, `settle` is `animations` on the five steps that come after a change of state; removed the scroll action of step 1)",
+    "skillsaw walkthrough profile set --navigation-timeout 180000 --action-timeout 10000 --start-timeout 180000",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start   (exit 0; the port was free after it)",
+    "skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start   (directly after the first one: exit 0; the same 7 files, byte for byte)",
+    "skillsaw walkthrough build …/index.html --inline   (copied as inline.html)",
+    "skillsaw walkthrough build …/index.html; skillsaw walkthrough check …/index.html   (ok)",
+    "lsof -nP -iTCP:4327 -sTCP:LISTEN   (the port is free)"
+  ]
+}

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prd · skillsaw guide</title>
+<meta name="description" content="The prd skill writes the low-level requirements of a feature from the approved one-pager, with acceptance criteria, diagrams and work items. See a real interview and the real page.">
+<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/prd.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="prd · skillsaw guide">
+<meta property="og:description" content="The prd skill writes the low-level requirements of a feature from the approved one-pager, with acceptance criteria, diagrams and work items. See a real interview and the real page.">
+<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/prd.html">
+<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="feature-one-pager.html">feature-one-pager</a></li>
+<li><a href="design-review.html">design-review</a></li>
+<li><a href="prd.html" aria-current="page">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Plan</p>
+<h1><code>prd</code></h1>
+<p class="lead">The low-level specification of one feature: the behaviour, the requirements, the data and the work items.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#learned">What we learned</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A plan says what to build. It does not say when the work is complete. Without written
+  requirements, the agent decides the details while it writes code, and a reviewer cannot tell
+  a defect from a choice. This skill writes each requirement with an acceptance criterion that
+  a test can check. It cites the code of today as <code>path:line</code>, so a reader can see
+  what changes.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it after the one-pager is approved, or when you ask for a product spec or a requirements
+  document. It has two variants: Standard, for a change to a thing that exists, and Greenfield,
+  for a new product with no code to describe.
+</p>
+<ol>
+  <li><strong>Find the one-pager.</strong> An approved one-pager is the first source. If it is not approved, the agent tells you and recommends that you wait.</li>
+  <li><strong>Read.</strong> The code that the feature touches, the config, and prior art from other products.</li>
+  <li><strong>Interview.</strong> With an approved one-pager, few questions remain. With no one-pager, a PRD is a large task: 11 to 20 questions.</li>
+  <li><strong>Make the page.</strong> <code>prd new</code> writes a small page and links it with the one-pager, in the two directions.</li>
+  <li><strong>Write the page.</strong> The current state, the proposed state, FR and NFR requirements with Given / When / Then criteria, decisions, diagrams and work items.</li>
+  <li><strong>Build and check.</strong> <code>check</code> finds a placeholder, a diagram element with no explanation, and a cited path that is not in the repo.</li>
+  <li><strong>Offer a design review.</strong> When a decision card has two or more real options, the agent offers a <a href="design-review.html">design review</a>. It starts one only with your yes. The card then shows "In review" and a link.</li>
+  <li><strong>Wait for the review.</strong> The PRD stays a Draft while a linked review is not applied. <code>prd check</code> refuses the status In review or later until then. After the close, the agent moves the chosen option on each card, with your approval.</li>
+  <li><strong>Work items.</strong> After approval, the agent can make the issues in your tracker. It asks first.</li>
+</ol>
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  The one-pager answered most questions, so the agent found 16 answers and asked 2. The
+  one-pager was In review and not approved. The task told the agent to continue, so the PRD
+  stays a Draft.
+</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>write the PRD</p></div>
+
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-prd-tab-0" aria-controls="iv-prd-panel-0" aria-selected="false">Found <span class="count">16</span></button>
+<button type="button" role="tab" id="iv-prd-tab-1" aria-controls="iv-prd-panel-1" aria-selected="false">Skipped <span class="count">3</span></button>
+<button type="button" role="tab" id="iv-prd-tab-2" aria-controls="iv-prd-panel-2" aria-selected="true">Asked <span class="count">2</span></button>
+<button type="button" role="tab" id="iv-prd-tab-3" aria-controls="iv-prd-panel-3" aria-selected="false">Assumptions <span class="count">8</span></button>
+</div>
+<div role="tabpanel" id="iv-prd-panel-0" aria-labelledby="iv-prd-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">There is no approved one-pager for this feature. Do you want one first?</p><p class="f-a">A one-pager for the feature exists, with the status In review. It is not approved.</p><p class="f-src"><span>Source</span> skillsaw/one-pagers/2026-12-02-coverage-command/index.html</p></li>
+<li><p class="f-q">Is this a change to a thing that exists, or a new thing?</p><p class="f-a">Standard. <code>coverage()</code> and the CLI exist; the feature adds a command and a file writer to them.</p><p class="f-src"><span>Source</span> packages/test/src/index.ts:142, packages/cli/src/index.ts:153-166</p></li>
+<li><p class="f-q">Who owns the PRD and approves it?</p><p class="f-a">Joe Gaudet, the owner of the one-pager.</p><p class="f-src"><span>Source</span> earlier interview</p></li>
+<li><p class="f-q">Which customers is this for?</p><p class="f-a">Developers who test machines with <code>@switchyard-ts/test</code>.</p><p class="f-src"><span>Source</span> earlier interview (one-pager section 1)</p></li>
+<li><p class="f-q">Which persons in the company must review this, or get a change from it?</p><p class="f-a">None. The project has one maintainer and no company teams.</p><p class="f-src"><span>Source</span> git log (one author), no CODEOWNERS file</p></li>
+<li><p class="f-q">What does a reader expect that this PRD does not do?</p><p class="f-a">The 'Not in scope' answer of the one-pager.</p><p class="f-src"><span>Source</span> earlier interview</p></li>
+<li><p class="f-q">Which scenario is most important, and which error case must work?</p><p class="f-a">Main: run the tests, run <code>switchyard coverage</code>, read the transitions that no test took. Error cases from the code: no report file, and a report whose transitions do not agree with the class of today.</p><p class="f-src"><span>Source</span> earlier interview (UI detail answer), packages/test/src/index.ts:148-155</p></li>
+<li><p class="f-q">Where does the new logic go in the code?</p><p class="f-a">The writer goes in <code>packages/test/src/index.ts</code> next to <code>coverage()</code>; the command goes in <code>packages/cli/src/index.ts</code> with its logic in a new <code>packages/cli/src/coverage/</code> folder, as <code>design/</code> does. How the data goes from the test run to the CLI is an architecture decision: the <code>adr</code> skill records it.</p><p class="f-src"><span>Source</span> packages/cli/src/index.ts, packages/cli/src/design/</p></li>
+<li><p class="f-q">Which data does the feature add or change, and does old data need a backfill?</p><p class="f-a">One new JSON report file. No model, no table, no backfill.</p><p class="f-src"><span>Source</span> earlier interview (one-pager section 6)</p></li>
+<li><p class="f-q">Which screens change, and what shows them in the PRD?</p><p class="f-a">The three <code>ui/</code> mock-ups of the one-pager.</p><p class="f-src"><span>Source</span> earlier interview</p></li>
+<li><p class="f-q">Which product or UX standard is the best example for this job?</p><p class="f-a">nyc (raw files, then a report command that merges), @xstate/test version 4 (<code>testModel.testCoverage()</code> in the test process) and WCAG 2.2 criterion 1.4.1.</p><p class="f-src"><span>Source</span> https://github.com/istanbuljs/nyc, https://xstate.js.org/docs/packages/xstate-test/, https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html</p></li>
+<li><p class="f-q">Is there a walkthrough of the flow?</p><p class="f-a">Not yet. The feature is not built, and <code>docs/walkthroughs/</code> does not exist. The link stays empty while the PRD is a draft.</p><p class="f-src"><span>Source</span> repo (no docs/walkthroughs folder)</p></li>
+<li><p class="f-q">How does the feature go to users, and how do we go back?</p><p class="f-a">The release steps of the one-pager: each slice is a changeset and an npm release by tag.</p><p class="f-src"><span>Source</span> earlier interview, CONTRIBUTING.md 'Releasing'</p></li>
+<li><p class="f-q">What is not known and needs research, and what do we want but not commit to?</p><p class="f-a">One spike: how a page gives data to testem in <code>testem ci</code> (FW-1). Two stretch goals: the <code>--min</code> gate (FW-2) and tracking with no call (FW-3). QUnit browser runs are in scope after the scope answer.</p><p class="f-src"><span>Source</span> earlier interview</p></li>
+<li><p class="f-q">Which decisions in this plan had a second good answer?</p><p class="f-a">DEC-1 surface, DEC-2 runners, DEC-3 transport (it gets the ADR), DEC-4 count of files, DEC-5 if the command loads the machine module.</p><p class="f-src"><span>Source</span> SWITCHYARD_PLAN.md:241-243, packages/test/src/index.ts</p></li>
+<li><p class="f-q">Which risk is the largest, and what decreases it?</p><p class="f-a">The 'Top risk' answer of the one-pager.</p><p class="f-src"><span>Source</span> earlier interview</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-prd-panel-1" aria-labelledby="iv-prd-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Which endpoints change, and who can call them?</p><p class="f-why">Skip when the feature has no API: it is a CLI command and a library function.</p></li>
+<li><p class="f-q">Which teams do the work, and what is the unit of the estimates?</p><p class="f-why">Skip when the repo has one team: one maintainer.</p></li>
+<li><p class="f-q">For each regime in the config: does it apply to this change?</p><p class="f-why">Skip when the answer about sensitive data decides each regime: no sensitive data, and <code>prd.regimes</code> is empty, so the PRD has no compliance section.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-prd-panel-2" aria-labelledby="iv-prd-tab-2" tabindex="0">
+<p class="iv-lead">The maintainer saw these questions. The first option is the recommended one.</p>
+<article class="q">
+<p class="q-head"><span class="chip">Metric</span> <span class="q-n">Question 1 of 2</span></p>
+<p class="q-text">Which result shows, with a number, that the <code>switchyard coverage</code> command of switchyard works?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Same counts</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>For each machine in the test suite of switchyard, the command prints the same state and transition counts as <code>coverage().report()</code> in the test process: 100% agreement, and a test can prove it.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Used in the gate</strong></p><p>The gate of switchyard runs the command on its own packages and the guide machines, and the count of machines with a report is the number.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>No number is known</strong></p><p>The PRD records the metric as an open question and the goals stay in words.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Limit</span> <span class="q-n">Question 2 of 2</span></p>
+<p class="q-text">Which limit must the <code>switchyard coverage</code> feature of switchyard keep?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Test time</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>The writer adds 5% or less to the time of <code>pnpm test</code>, measured on the test suite of switchyard; a slow recorder makes people turn it off.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Command time</strong></p><p><code>switchyard coverage</code> finishes in 2 seconds or less for 50 machine classes, measured in a CLI test with fixtures.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>No new dependency</strong></p><p><code>@switchyard-ts/test</code> and <code>@switchyard-ts/core</code> get no new runtime dependency; the limit is a count of 0 in each package.json.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>No limit is known</strong></p><p>The PRD has one NFR with an open question, and the limit is decided before approval.</p></div></li>
+</ul>
+
+</article>
+</div>
+<div role="tabpanel" id="iv-prd-panel-3" aria-labelledby="iv-prd-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>The one-pager has the status In review, not Approved. The skill says: tell the user, recommend approval, and the user can tell the agent to continue. The task of this run told the agent to continue. The PRD stays a Draft.</li>
+<li>Which personal or sensitive data does the feature touch? None (the recommended option). <code>prd.regimes</code> is empty by default, so the PRD has no compliance section: its security section says that the feature touches no personal data. Nobody asked the maintainer.</li>
+<li>Prior art: nyc, @xstate/test (version 4) and WCAG 2.2 criterion 1.4.1, from a web search by the agent on 2026-12-02.</li>
+<li>The walkthrough link is empty: the feature is not built. This is permitted only while the status is Draft.</li>
+<li>The names <code>toJSON</code>, <code>writeCoverage</code>, <code>CoverageData</code>, <code>switchyardCoverage</code>, <code>SWITCHYARD_COVERAGE_DIR</code>, the file name pattern, the 5 MB limit and the <code>--clean</code> option are proposals of the agent.</li>
+<li>The error case &quot;no report files&quot; (FR-7) is a choice of the agent from the code.</li>
+<li>DEC-4 (one file for each process) and DEC-5 (the command does not load the machine module) are choices of the agent from the code.</li>
+<li>Estimates are points, and the team is &quot;Maintainer&quot;.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The PRD has 6 diagrams with a Current / Proposed control, and it shows three mock-ups of the
+  one-pager in frames. It links the <a href="adr.html">ADR</a> of its decision DEC-3.
+  Its decision DEC-4 shows "In review": it links the open <a href="design-review.html">design review</a>,
+  so the PRD stays a Draft.
+</p>
+<p>
+  The page is 159 kB. It loads the diagram library from one shared file,
+  <code>_assets/mermaid.min.js</code>. Each mock-up frame opens in the state that its title names.
+</p>
+<figure class="frame">
+  <figcaption><span>The PRD, live</span><span><a href="../examples/skillsaw/prd/2026-12-02-coverage-command/index.html">Open the full page</a> · <a href="../examples/skillsaw/prd/index.html">The index of the PRDs</a></span></figcaption>
+  <iframe src="../examples/skillsaw/prd/2026-12-02-coverage-command/index.html" title="The PRD of the switchyard coverage command" loading="lazy"></iframe>
+</figure>
+<div class="shots">
+  <figure><img src="../images/prd-light.png" alt="The PRD in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/prd-dark.png" alt="The PRD in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/prd-phone.png" alt="The PRD on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+
+<h2 id="commands">The commands</h2>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli prd new coverage-command --title &quot;Switchyard Coverage Command&quot; --owner &quot;Joe Gaudet&quot; --one-pager skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli prd build skillsaw/prd/2026-12-02-coverage-command/index.html
+<span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli prd check skillsaw/prd/2026-12-02-coverage-command/index.html
+<span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli prd build skillsaw/prd/2026-12-02-coverage-command/index.html
+<span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli prd check skillsaw/prd/2026-12-02-coverage-command/index.html</code></pre>
+
+<h2 id="learned">What we learned from this run</h2>
+<p>The run took 13 minutes of agent time. <code>check</code> passed the first time. The run also found these problems:</p>
+<ul class="learned">
+  <li class="fixed">
+    <b>Fixed: a built page was 3.7 MB, and the agent could not read it to edit it.</b>
+    <code>prd new</code> built the page at once, with the diagram library in it. Now
+    <code>new</code> writes a small page, <code>build</code> fills it, and the library is one
+    shared file in <code>_assets/</code>. The page above is the result: 159 kB.
+  </li>
+  <li class="fixed">
+    <b>Fixed: a PRD could not go to In review before the feature was built.</b>
+    <code>check</code> wanted a walkthrough link, and a walkthrough needs real screenshots of
+    the built feature. The link can now be empty in each status before Shipped.
+  </li>
+  <li class="fixed">
+    <b>Fixed: an open-source library got three compliance rows.</b>
+    With no config, the PRD used HIPAA, CCPA and GDPR as defaults. Now a repo has no compliance
+    regime unless <code>prd.regimes</code> names it, and the page above has no compliance section.
+  </li>
+  <li class="fixed">
+    <b>Fixed: a mock-up in the PRD always opened in its start state.</b>
+    One frame showed an empty terminal. A frame can now name its state in the URL, for example
+    <code>ui/text-report.html#step=first</code>. The API section also knew only HTTP endpoints:
+    a card can now be a library function or a CLI command.
+  </li>
+</ul>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>docs.prd</code></td><td><code>docs/prd</code></td><td>The folder of the PRD pages.</td><td>CLI</td></tr>
+<tr><td><code>prd.audiences</code></td><td><code>[]</code></td><td>The customer groups. With a list, <code>#customers</code> needs <code>data-customers</code>.</td><td>CLI: <code>src/prd/check-base.ts</code></td></tr>
+<tr><td><code>prd.regimes</code></td><td><code>[]</code></td><td>The compliance regimes of the repo, for example <code>[&quot;HIPAA&quot;, &quot;GDPR&quot;]</code>: one row each in <code>#compliance</code>. With no regime, a PRD has no compliance section.</td><td>CLI: <code>src/prd/check-base.ts</code>, <code>src/prd/new.ts</code></td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="design-review.html" rel="prev"><span>Before</span>design-review</a>
+<a class="pager-next" href="adr.html" rel="next"><span>Next</span>adr</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

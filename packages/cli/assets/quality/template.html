@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+  <header>
+    <div class="overline">Code quality report</div>
+    <h1>__TITLE__</h1>
+    <p class="lead">__LEAD__</p>
+    <dl class="meta">
+      <div><dt>Status</dt><dd data-meta="status" data-status="__STATE__"><span class="tag">__STATUS__</span></dd></div>
+      <div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
+      <div><dt>Branch</dt><dd data-meta="branch"><code>__BRANCH__</code></dd></div>
+      <div><dt>Base</dt><dd data-meta="base"><code>__BASE__</code></dd></div>
+      <div><dt>Date</dt><dd data-meta="date">__DATE__</dd></div>
+    </dl>
+  </header>
+
+  <section id="summary">
+    <h2>Health</h2>
+    <div id="q-score" class="wide"></div>
+    <div id="q-deductions"></div>
+    __NOT_MEASURED__
+  </section>
+
+  <section id="matrix">
+    <h2>Metrics by file</h2>
+    <p>Each cell shows the value at the base, then the value now. A dot shows the direction of a metric: green is better, red is worse, yellow is no change. Size has no dot.</p>
+    <div class="table-wrap"><table id="q-matrix"></table></div>
+  </section>
+
+  <section id="findings">
+    <h2>Findings</h2>
+    <div class="q-filters wide" id="q-filters"></div>
+    <div id="q-findings" class="wide"></div>
+    __COMMANDS__
+  </section>
+
+  <section id="trend">
+    <h2>History of the branch</h2>
+    <p>The health of each run of this report on this branch.</p>
+    <figure id="q-trend"></figure>
+  </section>
+
+  <section id="coupling">
+    <h2>Coupling of the changed modules</h2>
+    <p>An arrow goes from a module to a module that it imports. Select a module to see its numbers.</p>
+    <figure id="q-graph"></figure>
+    <div id="q-node" class="wide" aria-live="polite"></div>
+  </section>
+
+  <section id="glossary">
+    <h2>Glossary</h2>
+    __GLOSSARY__
+  </section>
+
+  <section id="interview">
+    <h2>Interview record</h2>
+    __INTERVIEW__
+  </section>
+
+  <section id="changelog">
+    <h2>Changelog</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+      <tbody>
+__CHANGELOG__
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">Made by <code>skillsaw quality report</code>. The numbers come from lizard, the linter of each language and a dependency tool. This report is advice. It is not a gate.</p>
+</main>
+</div>
+
+<script type="application/json" id="quality-data">__DATA__</script>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</html>

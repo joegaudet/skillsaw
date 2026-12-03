@@ -1,0 +1,91 @@
+{
+  "skill": "polish-loop",
+  "request": "Called by the pr skill: rounds=2 level=medium comments=yes base=origin/main.",
+  "found": [
+    {
+      "question": "Which review level do you want for each round?",
+      "answer": "medium.",
+      "source": "The caller (pr) gives it; the maintainer chose it in the polish-once interview."
+    },
+    {
+      "question": "What is the round limit?",
+      "answer": "2.",
+      "source": "The caller (pr) gives it; the maintainer chose it."
+    },
+    {
+      "question": "Do you want a commit and a comment after each round?",
+      "answer": "yes. Case (b): each round makes one commit, writes round-<n>.md and prints it; no push.",
+      "source": "The caller (pr) gives it."
+    },
+    {
+      "question": "Which base do you want for the diff?",
+      "answer": "origin/main (28deb79).",
+      "source": "The caller (pr) gives it."
+    }
+  ],
+  "skipped": [
+    {
+      "question": "All four questions of the bank",
+      "why": "When a caller (pr) gives the arguments, ask nothing."
+    }
+  ],
+  "asked": [
+    {
+      "question": "What is the round limit for the polish loop on the switchyard design-skill change?",
+      "options": [
+        {
+          "label": "5",
+          "description": "It is sufficient for most changes, and the loop stops earlier when a round changes nothing or the score stops going up.",
+          "recommended": true
+        },
+        {
+          "label": "2",
+          "description": "A low budget: each round reads 52 files, so two rounds keep the cost of the example low.",
+          "recommended": false
+        },
+        {
+          "label": "8",
+          "description": "For a large diff such as this one, when you want the best chance of a stable result.",
+          "recommended": false
+        }
+      ],
+      "answer": "2"
+    }
+  ],
+  "assumptions": [
+    "The round limit question was asked in the read-first phase of the chain, before the pr skill called the loop. In this run the loop itself asked nothing.",
+    "The loop baseline was measured two times. The first measurement ran while the unit tests ran: eslint gave no readable output (CQ-SIMP and CQ-BRANCH not measured, 21 broken limits) and the measurement included temporary test folders. The second, with a quiet tree, gave 63 and 33 broken limits, the same as the review."
+  ],
+  "commands": [
+    "git diff --shortstat origin/main...HEAD && git status --short   # the scope check of polish-once, one time",
+    "skillsaw quality measure --json --base origin/main   # baseline: score.after 64",
+    "polish-once round 1   # commit debe71e, score 64 to 69",
+    "polish-once round 2   # commit 38a5b0f, score 69 to 74; stop: LIMIT (round 2 of 2)"
+  ],
+  "result": {
+    "outcome": "LIMIT",
+    "rounds": [
+      {
+        "round": 1,
+        "findings": 27,
+        "important": 19,
+        "nit": 8,
+        "fixed": 11,
+        "scoreBefore": 64,
+        "scoreAfter": 69,
+        "commit": "debe71e"
+      },
+      {
+        "round": 2,
+        "findings": 24,
+        "important": 15,
+        "nit": 9,
+        "fixed": 10,
+        "scoreBefore": 69,
+        "scoreAfter": 74,
+        "commit": "38a5b0f"
+      }
+    ],
+    "nextStep": "Add a browser test for the page script of a design, then run the loop again for packages/cli/src/design/player.ts."
+  }
+}

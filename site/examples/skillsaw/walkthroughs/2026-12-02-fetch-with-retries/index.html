@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetch, with retries</title>
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+c3dpdGNoeWFyZDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNGY0NmU1OyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzMTJlODE7IH0KICAgIC5kIHsgY29sb3I6ICMxNzE1M2Y7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTMyIDM4QzMyIDI3IDIwIDI4IDIwIDE3IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNS4yNSIgZmlsbD0idXJsKCNmKSIvPjwvZz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQ5LjUiIHI9IjUuMjUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogICAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjE2IiByPSI1LjI1IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0OS41IiByPSI1LjI1IiBmaWxsPSJ1cmwoI2YpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTYiIHI9IjUuMjUiIGZpbGw9InVybCgjZikiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuMiAxNmEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaTTM0LjIgNDkuNWEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPg=="><style>
+:root{--accent:#4f46e5;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:color-mix(in oklab, #4f46e5 62%, #fff)}}
+:root[data-theme="dark"]{--accent:color-mix(in oklab, #4f46e5 62%, #fff)}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* Styles of a walkthrough page. `skillsaw walkthrough build` inlines this file after base.css.
+   It uses the tokens of base.css only. */
+.wt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface-2);margin:var(--space-4) 0}
+.wt-bar label{font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:var(--space-2)}
+.wt-bar .filter{padding:6px 10px;width:160px}
+.wt-count{font-size:14px;color:var(--text);margin-right:auto;font-variant-numeric:tabular-nums}
+.wt-buttons{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.wt-buttons button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:8px 12px;cursor:pointer}
+.wt-buttons button:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.wt-step{margin:var(--space-6) 0;scroll-margin-top:var(--space-6)}
+.wt-step h3{margin-top:0}
+.wt-step h4:first-child{margin-top:0}
+.wt-test .wt-step{border:1px solid var(--line-strong);border-left-width:4px;border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface)}
+.wt-test .wt-step[data-result="pass"]{border-left-color:var(--ok)}
+.wt-test .wt-step[data-result="fail"]{border-left-color:var(--bad)}
+.wt-test .wt-step[data-result="blocked"]{border-left-color:var(--warn)}
+.wt-help .wt-step{padding-top:var(--space-6);border-top:1px solid var(--line)}
+.wt-help .wt-step:first-child{border-top:0;padding-top:0}
+.wt-help .wt-step>p,.wt-help .wt-step>.callout{max-width:740px}
+/* The test script is one column in the sequence of the capture: Do this, You see with the
+   screenshot, Then. The screenshot has the full width of the column, so its text is legible. */
+.wt-test .wt-step h4{margin:var(--space-4) 0 var(--space-2)}
+.wt-test .wt-step ol{padding-left:var(--space-6);margin:0}
+.wt-test .wt-figure{margin-top:var(--space-3)}
+.wt-expected-after{margin-top:var(--space-2)}
+.wt-mask{letter-spacing:.12em;color:var(--muted)}
+
+.wt-figure{margin:0}
+.wt-help .wt-figure{margin-top:var(--space-4)}
+.wt-shot{display:block;width:100%;padding:0;border:1px solid var(--line-strong);border-radius:var(--radius-md);overflow:hidden;background:var(--surface-2);cursor:zoom-in}
+.wt-shot:hover{border-color:var(--accent-line)}
+.wt-shot img{display:block;width:100%}
+/* Dark theme: the screenshot stays as captured. It is evidence of what the app shows, so the page
+   does not invert it or make it darker. A stronger border divides the light image from the dark page. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wt-shot{border-color:var(--muted)}}
+:root[data-theme="dark"] .wt-shot{border-color:var(--muted)}
+.wt-missing{margin:0;padding:var(--space-8) var(--space-4);text-align:center;font-size:14px;color:var(--muted);border:1px dashed var(--line-strong);border-radius:var(--radius-md);background:var(--surface-2)}
+
+.wt-result{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--line)}
+.wt-result label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;line-height:1;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);color:var(--text);cursor:pointer}
+.wt-result input[type="radio"]{margin:0;accent-color:currentColor}
+.wt-result label:has(input[value="pass"]:checked){background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.wt-result label:has(input[value="fail"]:checked){background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.wt-result label:has(input[value="blocked"]:checked){background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.wt-result label:has(input:focus-visible){box-shadow:var(--focus-ring)}
+.wt-result .filter{flex:1 1 180px;min-width:0;padding:6px 10px}
+
+.wt-lightbox{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;cursor:zoom-out;overflow:visible}
+.wt-lightbox::backdrop{background:rgba(0,0,0,.82)}
+.wt-lightbox img{display:block;max-width:96vw;max-height:94vh;border-radius:var(--radius-md);box-shadow:var(--shadow-pop)}
+
+/* The Video tab. The player keeps the 16:9 frame of the video at each width. */
+.wt-player{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--radius-md);margin-top:var(--space-4)}
+.wt-video-missing{margin:var(--space-4) 0 0;padding:var(--space-6) var(--space-4);border:1px dashed var(--line-strong);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text)}
+.wt-video-meta{font-size:14px;color:var(--muted);margin:var(--space-2) 0 var(--space-4)}
+.wt-chapters{padding-left:var(--space-6)}
+.wt-chapters li.on button{color:var(--accent-ink);font-weight:600}
+.wt-chapters button,.wt-transcript button{display:flex;gap:var(--space-2);font:inherit;color:var(--text);background:none;border:0;padding:4px 0;text-align:left;cursor:pointer}
+.wt-chapters button:hover,.wt-transcript button:hover{color:var(--accent-strong);text-decoration:underline}
+.wt-transcript p{margin:0}
+.wt-time{flex:0 0 3.2em;font-variant-numeric:tabular-nums;color:var(--muted)}
+.wt-play{margin-top:var(--space-3);font:500 13px/1 var(--font-sans);color:var(--accent-ink);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:var(--radius-pill);padding:8px 12px;cursor:pointer}
+.wt-play:hover{color:var(--accent-strong)}
+
+@media print{
+  .wt-buttons,.wt-lightbox,.wt-play{display:none}
+  .wt-step{break-inside:avoid}
+  .wt-shot{cursor:auto}
+  .wt-result label:not(:has(input:checked)){opacity:.45}
+}
+</style><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+<header>
+<div class="overline">Walkthrough</div>
+<h1>Fetch, with retries</h1>
+<p class="lead">This document shows the example “Fetch, with retries” on the Getting started page of the switchyard guide. You start a fetch that fails, try again, repair the API, and try again until the example shows the user. Then you reset the example.</p>
+<dl class="meta">
+<div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+<div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+<div><dt>Captured</dt><dd data-meta="date">2026-12-02</dd></div>
+</dl>
+</header>
+
+<section id="before">
+<h2>Before you start</h2>
+<ul>
+<li>You need no account. The guide has no sign-in.</li>
+<li>You need no data. The example has its own pretend API, which gives an answer after approximately 1 second.</li>
+<li>Use a desktop browser. The screenshots are 1280 pixels wide.</li>
+<li>Published guide: open <code>https://joegaudet.com/switchyard/guide/</code>.</li>
+<li>Local guide, for a test of a change: from the repo root, run <code>pnpm install</code> and <code>pnpm build</code>. Then run <code>pnpm --filter docs-app exec vite --port 4327 --strictPort</code> and open <code>http://localhost:4327/switchyard/guide/</code>. This dev server does not load the site stylesheet <code>site.css</code>, so the colours of the buttons are not the same as in the screenshots.</li>
+<li>Load the page again before a second run. This puts the “The API is down” checkbox back to its initial condition.</li>
+</ul>
+</section>
+
+<section id="steps">
+<h2>Steps</h2>
+<!-- `skillsaw walkthrough build` writes the steps between these markers, from steps.json and shots/. Do not edit between them. -->
+<!-- walkthrough:steps -->
+<div class="wt wide" data-walkthrough="2026-12-02-fetch-with-retries">
+<div class="tabs" data-group="doc"><button data-tab="test" type="button">Test script</button>
+<button data-tab="help" type="button">Help guide</button>
+<button data-tab="video" type="button">Video</button></div>
+<div class="wt-test tab-panel" data-group="doc" data-tab="test">
+<div class="wt-bar">
+<label>Tester <input type="text" class="filter" data-wt="tester" autocomplete="name"></label>
+<span class="wt-count" data-wt="count" aria-live="polite"></span>
+<span class="wt-buttons">
+<button type="button" data-wt="json">Export JSON</button>
+<button type="button" data-wt="text">Export text</button>
+<button type="button" data-wt="print">Print</button>
+<button type="button" data-wt="clear">Clear results</button>
+</span></div>
+<article class="wt-step" id="test-open" data-step="open">
+<h3><span class="id">1</span><span class="wt-title">Open the example</span></h3>
+<h4>Do this</h4>
+<ol><li>Go to <code>http://localhost:4327/switchyard/guide/</code>.</li><li>Make sure that the text &quot;State: Idle · retries: 0&quot; shows.</li></ol>
+<h4>You see</h4>
+<div class="wt-expected"><p>The example &quot;Fetch, with retries&quot; shows &quot;State: Idle · retries: 0&quot;. The &quot;The API is down&quot; checkbox is selected. The Fetch button is enabled. The Retry and Reset buttons are disabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 1: Open the example larger"><picture><img src="shots/01-open.png" alt="Screenshot of step 1: Open the example" loading="lazy"></picture></button></figure>
+<div class="wt-result" role="group" aria-label="Result of step 1">
+<label><input type="radio" name="r-open" value="pass"> Pass</label><label><input type="radio" name="r-open" value="fail"> Fail</label><label><input type="radio" name="r-open" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-open" placeholder="Note" aria-label="Note for step 1">
+</div>
+</article>
+<article class="wt-step" id="test-fetch" data-step="fetch">
+<h3><span class="id">2</span><span class="wt-title">Start the fetch</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Idle · retries: 0&quot;. The Fetch button is enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 2: Start the fetch larger"><picture><img src="shots/02-fetch.png" alt="Screenshot of step 2: Start the fetch" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Fetch&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Loading immediately, and all three buttons are disabled. After approximately 1 second, the state changes to Failed. The line shows &quot;State: Failed · retries: 0&quot;.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 2">
+<label><input type="radio" name="r-fetch" value="pass"> Pass</label><label><input type="radio" name="r-fetch" value="fail"> Fail</label><label><input type="radio" name="r-fetch" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-fetch" placeholder="Note" aria-label="Note for step 2">
+</div>
+</article>
+<article class="wt-step" id="test-retry-fails" data-step="retry-fails">
+<h3><span class="id">3</span><span class="wt-title">Try again while the API is down</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Failed · retries: 0&quot;. The Fetch button is disabled. The Retry and Reset buttons are enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 3: Try again while the API is down larger"><picture><img src="shots/03-retry-fails.png" alt="Screenshot of step 3: Try again while the API is down" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Retry&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Loading, then to Failed after approximately 1 second. The count increases by one: the line shows &quot;State: Failed · retries: 1&quot;. The Fetch button stays disabled. The Retry and Reset buttons are enabled.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 3">
+<label><input type="radio" name="r-retry-fails" value="pass"> Pass</label><label><input type="radio" name="r-retry-fails" value="fail"> Fail</label><label><input type="radio" name="r-retry-fails" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-retry-fails" placeholder="Note" aria-label="Note for step 3">
+</div>
+</article>
+<article class="wt-step" id="test-api-up" data-step="api-up">
+<h3><span class="id">4</span><span class="wt-title">Repair the API</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Failed · retries: 1&quot;. The &quot;The API is down&quot; checkbox is selected. The Retry and Reset buttons are enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 4: Repair the API larger"><picture><img src="shots/04-api-up.png" alt="Screenshot of step 4: Repair the API" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Clear the &quot;The API is down&quot; option.</li></ol>
+<div class="wt-expected-after"><p>The &quot;The API is down&quot; checkbox is clear. The state does not change: the line shows &quot;State: Failed · retries: 1&quot;. The Retry button stays enabled.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 4">
+<label><input type="radio" name="r-api-up" value="pass"> Pass</label><label><input type="radio" name="r-api-up" value="fail"> Fail</label><label><input type="radio" name="r-api-up" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-api-up" placeholder="Note" aria-label="Note for step 4">
+</div>
+</article>
+<article class="wt-step" id="test-retry-succeeds" data-step="retry-succeeds">
+<h3><span class="id">5</span><span class="wt-title">Try again with the API in operation</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The &quot;The API is down&quot; checkbox is clear. The line shows &quot;State: Failed · retries: 1&quot;. The Retry button is enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 5: Try again with the API in operation larger"><picture><img src="shots/05-retry-succeeds.png" alt="Screenshot of step 5: Try again with the API in operation" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Retry&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Loading, then to Done after approximately 1 second. The line shows &quot;State: Done · user: Ada Lovelace · retries: 2&quot;. The Fetch and Retry buttons are disabled. The Reset button is enabled.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 5">
+<label><input type="radio" name="r-retry-succeeds" value="pass"> Pass</label><label><input type="radio" name="r-retry-succeeds" value="fail"> Fail</label><label><input type="radio" name="r-retry-succeeds" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-retry-succeeds" placeholder="Note" aria-label="Note for step 5">
+</div>
+</article>
+<article class="wt-step" id="test-reset" data-step="reset">
+<h3><span class="id">6</span><span class="wt-title">Reset the example</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Done · user: Ada Lovelace · retries: 2&quot;. The Fetch and Retry buttons are disabled. The Reset button is enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 6: Reset the example larger"><picture><img src="shots/06-reset.png" alt="Screenshot of step 6: Reset the example" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Reset&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Idle immediately. The user name goes away and the count goes back to zero: the line shows &quot;State: Idle · retries: 0&quot;.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 6">
+<label><input type="radio" name="r-reset" value="pass"> Pass</label><label><input type="radio" name="r-reset" value="fail"> Fail</label><label><input type="radio" name="r-reset" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-reset" placeholder="Note" aria-label="Note for step 6">
+</div>
+</article>
+<article class="wt-step" id="test-idle-again" data-step="idle-again">
+<h3><span class="id">7</span><span class="wt-title">See the example at the start</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Idle · retries: 0&quot;. The Fetch button is enabled. The Retry and Reset buttons are disabled. The &quot;The API is down&quot; checkbox stays clear.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 7: See the example at the start larger"><picture><img src="shots/07-idle-again.png" alt="Screenshot of step 7: See the example at the start" loading="lazy"></picture></button></figure>
+<div class="wt-result" role="group" aria-label="Result of step 7">
+<label><input type="radio" name="r-idle-again" value="pass"> Pass</label><label><input type="radio" name="r-idle-again" value="fail"> Fail</label><label><input type="radio" name="r-idle-again" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-idle-again" placeholder="Note" aria-label="Note for step 7">
+</div>
+</article>
+</div>
+<div class="wt-help tab-panel" data-group="doc" data-tab="help">
+<article class="wt-step" id="help-open" data-step="open">
+<h3><span class="id">1</span><span class="wt-title">Open the example</span></h3>
+<p>Open the Getting started page of the switchyard guide. Find the example &quot;Fetch, with retries&quot;.</p><p>Make sure that the &quot;The API is down&quot; checkbox is selected. While it is selected, each fetch fails. This lets you see how the example recovers from an error.</p>
+<div class="callout"><p><strong>Tip:</strong> The chart below the buttons shows the same state as the State line. Look at the two while you do the steps.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 1: Open the example larger"><picture><img src="shots/01-open.png" alt="Screenshot of step 1: Open the example" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="open">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-fetch" data-step="fetch">
+<h3><span class="id">2</span><span class="wt-title">Start the fetch</span></h3>
+<p>Select Fetch. The example asks the API for a user.</p><p>The state shows Loading for approximately 1 second. Then it shows Failed, because the API is down.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 2: Start the fetch larger"><picture><img src="shots/02-fetch.png" alt="Screenshot of step 2: Start the fetch" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="fetch">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-retry-fails" data-step="retry-fails">
+<h3><span class="id">3</span><span class="wt-title">Try again while the API is down</span></h3>
+<p>The fetch failed. Select Retry to try again.</p><p>The API is down, so the fetch fails again. The retries number shows how many times you tried again.</p>
+<div class="callout"><p><strong>Tip:</strong> You do not start from the beginning. Retry continues the fetch that failed.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 3: Try again while the API is down larger"><picture><img src="shots/03-retry-fails.png" alt="Screenshot of step 3: Try again while the API is down" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="retry-fails">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-api-up" data-step="api-up">
+<h3><span class="id">4</span><span class="wt-title">Repair the API</span></h3>
+<div class="callout warn"><p><strong>Warning:</strong> Clear the checkbox before your third retry. The example permits three retries only. After the third retry, the Retry button is not available, and Reset is the only button that you can use.</p></div>
+<p>Clear the &quot;The API is down&quot; checkbox. The API can now give an answer.</p><p>Nothing else changes until you try again.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 4: Repair the API larger"><picture><img src="shots/04-api-up.png" alt="Screenshot of step 4: Repair the API" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="api-up">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-retry-succeeds" data-step="retry-succeeds">
+<h3><span class="id">5</span><span class="wt-title">Try again with the API in operation</span></h3>
+<p>Select Retry. After approximately 1 second, the state shows Done and the example shows the user that the API gave: Ada Lovelace.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 5: Try again with the API in operation larger"><picture><img src="shots/05-retry-succeeds.png" alt="Screenshot of step 5: Try again with the API in operation" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="retry-succeeds">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-reset" data-step="reset">
+<h3><span class="id">6</span><span class="wt-title">Reset the example</span></h3>
+<p>The fetch is complete. Select Reset to start again.</p>
+<div class="callout"><p><strong>Tip:</strong> You can also select Reset when the state is Failed, for example after three retries.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 6: Reset the example larger"><picture><img src="shots/06-reset.png" alt="Screenshot of step 6: Reset the example" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="reset">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-idle-again" data-step="idle-again">
+<h3><span class="id">7</span><span class="wt-title">See the example at the start</span></h3>
+<p>The example is at the start again, and you can select Fetch.</p><p>The &quot;The API is down&quot; checkbox stays clear, so the next fetch gives the user at the first try. Select the checkbox again if you want to see an error.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 7: See the example at the start larger"><picture><img src="shots/07-idle-again.png" alt="Screenshot of step 7: See the example at the start" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="idle-again">Play this step in the video</button>
+</article>
+</div>
+<div class="wt-video tab-panel" data-group="doc" data-tab="video">
+<video class="wt-player" src="video/walkthrough.mp4" poster="video/poster.png" preload="none" controls playsinline>
+<track kind="captions" label="Captions" src="data:text/vtt;base64,V0VCVlRUCgoxCjAwOjAwOjAwLjQwMCAtLT4gMDA6MDA6MDQuMTE1ClRoaXMgdmlkZW8gc2hvd3MgdGhlIEZldGNoLCB3aXRoIHJldHJpZXMgZXhhbXBsZSBvZiB0aGUgc3dpdGNoeWFyZCBndWlkZS4KCjIKMDA6MDA6MDQuMTE1IC0tPiAwMDowMDowNi41MDcKQSBmZXRjaCBmYWlscywgYW5kIHRoZW4gUmV0cnkgbWFrZXMgaXQgc3VjY2VlZC4KCjMKMDA6MDA6MDcuODIzIC0tPiAwMDowMDoxMC4zMTMKT3BlbiB0aGUgR2V0dGluZyBzdGFydGVkIHBhZ2Ugb2YgdGhlIGd1aWRlLgoKNAowMDowMDoxMC4zMTMgLS0+IDAwOjAwOjEyLjQ1NQpGaW5kIHRoZSBleGFtcGxlIEZldGNoLCB3aXRoIHJldHJpZXMuCgo1CjAwOjAwOjEyLjQ1NSAtLT4gMDA6MDA6MTMuNDk4ClRoZSBzdGF0ZSBpcyBJZGxlLgoKNgowMDowMDoxMy40OTggLS0+IDAwOjAwOjE3LjA4OApUaGUgY2hlY2tib3ggVGhlIEFQSSBpcyBkb3duIGlzIHNlbGVjdGVkLCBzbyBlYWNoIGZldGNoIGZhaWxzLgoKNwowMDowMDoxNy44NzYgLS0+IDAwOjAwOjE4LjU4MwpTZWxlY3QgRmV0Y2guCgo4CjAwOjAwOjE4LjU4MyAtLT4gMDA6MDA6MjEuNjgyClRoZSBzdGF0ZSB3aWxsIHNob3cgTG9hZGluZyBmb3IgYXBwcm94aW1hdGVseSBvbmUgc2Vjb25kLgoKOQowMDowMDoyMS42ODIgLS0+IDAwOjAwOjI0LjQwMQpUaGVuIGl0IHdpbGwgc2hvdyBGYWlsZWQsIGJlY2F1c2UgdGhlIEFQSSBpcyBkb3duLgoKMTAKMDA6MDA6MjcuMjY4IC0tPiAwMDowMDoyOS42MDgKVGhlIGZldGNoIGZhaWxzLCBiZWNhdXNlIHRoZSBBUEkgaXMgZG93bi4KCjExCjAwOjAwOjI5LjYwOCAtLT4gMDA6MDA6MzEuNTQ4Ck5vdyB5b3UgY2FuIHNlbGVjdCBSZXRyeSBvciBSZXNldC4KCjEyCjAwOjAwOjMxLjU0OCAtLT4gMDA6MDA6MzIuMjkwClNlbGVjdCBSZXRyeS4KCjEzCjAwOjAwOjMyLjI5MCAtLT4gMDA6MDA6MzUuOTk5ClRoZSByZXRyaWVzIG51bWJlciB3aWxsIGdvIHRvIG9uZSwgYW5kIHRoZSBmZXRjaCB3aWxsIGZhaWwgYWdhaW4uCgoxNAowMDowMDozOC44OTAgLS0+IDAwOjAwOjQwLjM3NgpUaGUgcmV0cmllcyBudW1iZXIgaXMgb25lLgoKMTUKMDA6MDA6NDAuMzc2IC0tPiAwMDowMDo0Mi4zNzcKQ2xlYXIgdGhlIGNoZWNrYm94IFRoZSBBUEkgaXMgZG93bi4KCjE2CjAwOjAwOjQyLjM3NyAtLT4gMDA6MDA6NDMuNjkxClRoZSBBUEkgY2FuIG5vdyBhbnN3ZXIuCgoxNwowMDowMDo0My42OTEgLS0+IDAwOjAwOjQ2LjMyMApUaGUgc3RhdGUgZG9lcyBub3QgY2hhbmdlIHVudGlsIHlvdSB0cnkgYWdhaW4uCgoxOAowMDowMDo0OC4yMTMgLS0+IDAwOjAwOjQ5LjQyMwpUaGUgY2hlY2tib3ggaXMgY2xlYXIuCgoxOQowMDowMDo0OS40MjMgLS0+IDAwOjAwOjUwLjQ2OApTZWxlY3QgUmV0cnkgYWdhaW4uCgoyMAowMDowMDo1MC40NjggLS0+IDAwOjAwOjU1LjE0NApBZnRlciBhcHByb3hpbWF0ZWx5IG9uZSBzZWNvbmQsIHRoZSBzdGF0ZSB3aWxsIHNob3cgRG9uZSwgd2l0aCB0aGUgdXNlciBBZGEgTG92ZWxhY2UuCgoyMQowMDowMDo1Ny44NjUgLS0+IDAwOjAwOjU4LjkzMgpUaGUgZmV0Y2ggc3VjY2VlZHMuCgoyMgowMDowMDo1OC45MzIgLS0+IDAwOjAxOjAxLjE4MApUaGUgZXhhbXBsZSBzaG93cyB0aGUgdXNlciBBZGEgTG92ZWxhY2UuCgoyMwowMDowMTowMS4xODAgLS0+IDAwOjAxOjAyLjc1MwpTZWxlY3QgUmVzZXQgdG8gc3RhcnQgYWdhaW4uCgoyNAowMDowMTowNC42NjUgLS0+IDAwOjAxOjA3LjgzMwpUaGUgc3RhdGUgaXMgSWRsZSBhZ2FpbiwgYW5kIHRoZSByZXRyaWVzIG51bWJlciBpcyB6ZXJvLgoKMjUKMDA6MDE6MDcuODMzIC0tPiAwMDowMToxMS43OTQKVGhlIGNoZWNrYm94IHN0YXlzIGNsZWFyLCBzbyB0aGUgbmV4dCBmZXRjaCBzdWNjZWVkcyBhdCB0aGUgZmlyc3QgdHJ5LgoKMjYKMDA6MDE6MTMuMzk3IC0tPiAwMDowMToxNS42MDEKVGhlIGZldGNoIGZhaWxlZCB3aGlsZSB0aGUgQVBJIHdhcyBkb3duLgoKMjcKMDA6MDE6MTUuNjAxIC0tPiAwMDowMToxNy42MzkKUmV0cnkgY29udGludWVkIGl0LCBhbmQgaXQgc3VjY2VlZGVkLgoKMjgKMDA6MDE6MTcuNjM5IC0tPiAwMDowMToxOS42NzgKQWZ0ZXIgUmVzZXQsIHRoZSBzdGF0ZSBpcyBJZGxlIGFnYWluLgo=" default>
+</video>
+<p class="wt-video-missing" hidden>The video file video/walkthrough.mp4 is not on this computer: git does not keep it. Run <code>npx @skillsaw/cli walkthrough capture &lt;folder of this page&gt; --video</code>, then the build.</p>
+<p class="wt-video-meta">1:20. Narration by the piper engine (en_US-ryan-medium). <a href="video/walkthrough.mp4" download>Download the video</a> · <a href="video/captions.vtt" download>Download the captions</a></p>
+<h3>Chapters</h3>
+<ol class="wt-chapters"><li data-step="open"><button type="button" data-at="7.107"><span class="wt-time">0:07</span> Open the example</button></li><li data-step="fetch"><button type="button" data-at="17.689"><span class="wt-time">0:17</span> Start the fetch</button></li><li data-step="retry-fails"><button type="button" data-at="26.207"><span class="wt-time">0:26</span> Try again while the API is down</button></li><li data-step="api-up"><button type="button" data-at="37.78"><span class="wt-time">0:37</span> Repair the API</button></li><li data-step="retry-succeeds"><button type="button" data-at="48.087"><span class="wt-time">0:48</span> Try again with the API in operation</button></li><li data-step="reset"><button type="button" data-at="56.902"><span class="wt-time">0:56</span> Reset the example</button></li><li data-step="idle-again"><button type="button" data-at="64.529"><span class="wt-time">1:04</span> See the example at the start</button></li></ol>
+<h3>Transcript</h3>
+<div class="wt-transcript"><p><button type="button" data-at="0.4"><span class="wt-time">0:00</span> This video shows the Fetch, with retries example of the switchyard guide.</button></p>
+<p><button type="button" data-at="4.115"><span class="wt-time">0:04</span> A fetch fails, and then Retry makes it succeed.</button></p>
+<p><button type="button" data-at="7.823"><span class="wt-time">0:07</span> Open the Getting started page of the guide.</button></p>
+<p><button type="button" data-at="10.313"><span class="wt-time">0:10</span> Find the example Fetch, with retries.</button></p>
+<p><button type="button" data-at="12.455"><span class="wt-time">0:12</span> The state is Idle.</button></p>
+<p><button type="button" data-at="13.498"><span class="wt-time">0:13</span> The checkbox The API is down is selected, so each fetch fails.</button></p>
+<p><button type="button" data-at="17.876"><span class="wt-time">0:17</span> Select Fetch.</button></p>
+<p><button type="button" data-at="18.583"><span class="wt-time">0:18</span> The state will show Loading for approximately one second.</button></p>
+<p><button type="button" data-at="21.682"><span class="wt-time">0:21</span> Then it will show Failed, because the API is down.</button></p>
+<p><button type="button" data-at="27.268"><span class="wt-time">0:27</span> The fetch fails, because the API is down.</button></p>
+<p><button type="button" data-at="29.608"><span class="wt-time">0:29</span> Now you can select Retry or Reset.</button></p>
+<p><button type="button" data-at="31.548"><span class="wt-time">0:31</span> Select Retry.</button></p>
+<p><button type="button" data-at="32.29"><span class="wt-time">0:32</span> The retries number will go to one, and the fetch will fail again.</button></p>
+<p><button type="button" data-at="38.89"><span class="wt-time">0:38</span> The retries number is one.</button></p>
+<p><button type="button" data-at="40.376"><span class="wt-time">0:40</span> Clear the checkbox The API is down.</button></p>
+<p><button type="button" data-at="42.377"><span class="wt-time">0:42</span> The API can now answer.</button></p>
+<p><button type="button" data-at="43.691"><span class="wt-time">0:43</span> The state does not change until you try again.</button></p>
+<p><button type="button" data-at="48.213"><span class="wt-time">0:48</span> The checkbox is clear.</button></p>
+<p><button type="button" data-at="49.423"><span class="wt-time">0:49</span> Select Retry again.</button></p>
+<p><button type="button" data-at="50.468"><span class="wt-time">0:50</span> After approximately one second, the state will show Done, with the user Ada Lovelace.</button></p>
+<p><button type="button" data-at="57.865"><span class="wt-time">0:57</span> The fetch succeeds.</button></p>
+<p><button type="button" data-at="58.932"><span class="wt-time">0:58</span> The example shows the user Ada Lovelace.</button></p>
+<p><button type="button" data-at="61.18"><span class="wt-time">1:01</span> Select Reset to start again.</button></p>
+<p><button type="button" data-at="64.665"><span class="wt-time">1:04</span> The state is Idle again, and the retries number is zero.</button></p>
+<p><button type="button" data-at="67.833"><span class="wt-time">1:07</span> The checkbox stays clear, so the next fetch succeeds at the first try.</button></p>
+<p><button type="button" data-at="73.397"><span class="wt-time">1:13</span> The fetch failed while the API was down.</button></p>
+<p><button type="button" data-at="75.601"><span class="wt-time">1:15</span> Retry continued it, and it succeeded.</button></p>
+<p><button type="button" data-at="77.639"><span class="wt-time">1:17</span> After Reset, the state is Idle again.</button></p></div>
+</div>
+</div>
+<!-- /walkthrough:steps -->
+</section>
+
+<section id="interview">
+<h2>Interview record</h2>
+<p>The questions for this document, the answers, and each assumption that had no question.</p>
+<div class="table-wrap"><table class="interview">
+<thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Which flow does this document show?</td><td>The example “Fetch, with retries” on the Getting started page of the guide.</td><td>User</td></tr>
+<tr><td>Who reads it?</td><td>QA and end users. The page has a test script and a help guide as tabs.</td><td>User</td></tr>
+<tr><td>Desktop only, or phone width too?</td><td>Desktop only: one set of screenshots at 1280×800.</td><td>User</td></tr>
+<tr><td>Where does the flow start and where does it end?</td><td>Start: the Getting started page, with the state Idle and “The API is down” selected. End: the state Done with the user Ada Lovelace, then Reset to Idle.</td><td>Code: docs-app/app/components/demos/fetch-demo.gts and docs-app/app/machines/fetch.ts</td></tr>
+<tr><td>Which role or account does the reader use?</td><td>None. The guide has no accounts.</td><td>Code: the guide has no sign-in</td></tr>
+<tr><td>Which data must be there before the first step?</td><td>None. The example has its own pretend API.</td><td>Code: docs-app/app/machines/fetch.ts</td></tr>
+<tr><td>Which paths does the test script cover?</td><td>The main path only. The fetch that fails is a part of the main path.</td><td>Assumption: the flow has no PRD and no one-pager</td></tr>
+<tr><td>Which words do the users use for the things in this flow?</td><td>The labels of the UI: Fetch, Retry, Reset, “The API is down”, State, retries.</td><td>Assumption: the flow has no PRD and no one-pager</td></tr>
+<tr><td>One file to send, or a folder to commit?</td><td>A folder in the repo.</td><td>User: the request does not name mail, chat or a ticket</td></tr>
+<tr><td>Which command starts the app?</td><td>pnpm --filter docs-app exec vite --port 4327 --strictPort, after pnpm install, pnpm build and one build of the design pages. The start script of docs-app does not run in a new clone (switchyard: command not found).</td><td>Code: docs-app/package.json, and a test run</td></tr>
+<tr><td>What is the address of the app?</td><td>http://localhost:4327/switchyard/guide/. The base path is from the Vite config. The port is fixed in the start command.</td><td>Code: docs-app/vite.config.mjs</td></tr>
+<tr><td>How does the capture sign in?</td><td>It does not sign in (sign-in: none).</td><td>Code: the guide has no sign-in</td></tr>
+<tr><td>Which viewport and language?</td><td>1280×800 at scale 2 in en-US, the defaults.</td><td>Assumption: the user did not ask for a size or a language</td></tr>
+<tr><td>Which name, accent colour and logo do the pages of this repo get?</td><td>switchyard, indigo #4f46e5, and the logo docs/logo.svg. The name is in lower case, as the project writes it.</td><td>User (accent, in an earlier interview). Code: README.md, docs/site/site.css, docs/logo.svg</td></tr>
+<tr><td>In which folders do you want the skillsaw pages?</td><td>skillsaw/walkthroughs (and skillsaw/ for the other page types). This is the default when docs/ has a different use: the folder docs/ holds the published site (docs/site) and the generated API reference (docs/api).</td><td>Assumption: the default, the user was not asked</td></tr>
+<tr><td>When do the steps clear “The API is down”?</td><td>The steps clear “The API is down” before the second retry. The text of the guide says to clear it after three retries, but the example permits no retry after the third.</td><td>Assumption, from docs-app/app/machines/fetch.ts (hasRetriesLeft)</td></tr>
+<tr><td>How much time does the capture permit for one page load?</td><td>The profile permits 180 seconds for one page load (the navigation timeout). The first load of the local guide can be slow. One action has the default limit of 10 seconds.</td><td>Assumption, from a test run</td></tr>
+<tr><td>Do you also want a narrated video of the flow?</td><td>Yes, a video with a voice, from the same capture.</td><td>User: the request says “narrated video”</td></tr>
+<tr><td>Who watches the video?</td><td>The readers of the help guide.</td><td>Assumption: the recommended option. The owner was not asked this question.</td></tr>
+<tr><td>How much does the voice say at each step?</td><td>standard: the action and what the user sees.</td><td>User</td></tr>
+<tr><td>In which language does the voice speak?</td><td>English (en-US), the language of the UI.</td><td>User</td></tr>
+<tr><td>Which speech engine makes the voice?</td><td>Piper, on this computer. No text leaves the computer.</td><td>User</td></tr>
+<tr><td>May the CLI send the narration text to a cloud engine?</td><td>Not asked: the engine is local.</td><td>Assumption: the question does not apply</td></tr>
+<tr><td>Which voice do you like?</td><td>en_US-ryan-medium. No voice samples were made, because the owner named the voice.</td><td>User</td></tr>
+<tr><td>Does the voice say the product name correctly?</td><td>Not confirmed. The agent cannot listen. The phonemes that Piper uses for “switchyard” are /swˈɪtʃjɑːɹd/ (“switch yard”), which seem correct. No pronunciation entry was added. The owner must listen to the title card and confirm.</td><td>Assumption: not verified by ear</td></tr>
+<tr><td>Which visual aids does the video show?</td><td>All: the pointer, the highlight, the zoom and the step bar.</td><td>User</td></tr>
+<tr><td>Does the video have a title card and an end card?</td><td>Yes.</td><td>User</td></tr>
+<tr><td>How fast is the video?</td><td>Normal: a pause of 0.6 seconds after each step.</td><td>User</td></tr>
+<tr><td>When does the voice tell the result of a step?</td><td>The voice speaks the action, and then the result in the future tense (“The state will show Failed”). The click occurs only after the narration ends, so the result shows at the start of the next step. Two steps start on the Loading screen, so their first sentence says what occurs (“The fetch fails”), not a result that is not on the screen yet.</td><td>Assumption, from reference/video.md (“The times in the video”) and the frames of the video</td></tr>
+<tr><td>Which server gives the screens of the capture?</td><td>The Vite dev server of docs-app, with one addition. The page links the stylesheet ../site.css, and the dev server does not serve it (HTTP 404), so the capture stopped. A config file that is only in the clone, docs-app/vite.walkthrough.mjs, serves docs/site/site.css at /switchyard/site.css, as the published site does. The screenshots now have the site styles, so the buttons are indigo, not blue. The plain dev server of “Before you start” shows the guide without site.css.</td><td>Assumption, from a test run. The owner must decide how the repo serves site.css in development.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="changelog">
+<h2>Changelog</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Made the first draft.</td></tr>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Captured again with the current CLI. Each step now says what its screenshot shows, and what shows after its action.</td></tr>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Added a narrated video (Piper, en_US-ryan-medium), with an intro, an outro and a narration for each step. Captured again with site.css: the screenshots now show the styles of the published guide.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<p class="foot">The screenshots come from <code>steps.json</code> in this folder. After a change of the app, run the capture again.</p>
+</main>
+</div>
+<!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">switchyard\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #4f46e5; }\n    .b { stop-color: #312e81; }\n    .d { color: #17153f; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #818cf8; }\n      .b { stop-color: #4338ca; }\n      .d { color: #25226b; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#e0e7ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cg opacity=\"0.45\">\u003cpath d=\"M32 38C32 27 20 28 20 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003ccircle cx=\"20\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\u003c/g>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"currentColor\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"currentColor\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"url(#f)\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M46.2 16a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0ZM34.2 49.5a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0Z\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">switchyard\u003c/span>","name":"switchyard"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// The runtime of a walkthrough page. `skillsaw walkthrough build` inlines this file.
+// It opens a screenshot in a lightbox, and it keeps the results of the test script in the
+// browser (localStorage) so that the tester can export them or print them.
+(() => {
+  const wt = document.querySelector('[data-walkthrough]');
+  if (!wt) return;
+
+  // ---------- lightbox ----------
+  const box = document.createElement('dialog');
+  box.className = 'wt-lightbox';
+  document.body.append(box);
+  box.addEventListener('click', () => box.close());
+  wt.addEventListener('click', (e) => {
+    const shot = e.target.closest('.wt-shot');
+    if (!shot || !box.showModal) return;
+    const img = shot.querySelector('img');
+    // The image is made here, with its source: an image with no source is a broken image.
+    const big = document.createElement('img');
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    box.replaceChildren(big);
+    box.showModal();
+  });
+
+  // ---------- video ----------
+  // The player has preload="none": it loads the MP4 only when the user plays it. Git does not keep
+  // the MP4, so when it is not there, the note with the command replaces the player.
+  const player = wt.querySelector('.wt-player');
+  const videoTab = wt.querySelector('.tabs button[data-tab="video"]');
+  if (player) {
+    const panel = wt.querySelector('.wt-video');
+    const chapters = [...panel.querySelectorAll('.wt-chapters li')];
+    player.addEventListener('error', () => {
+      player.hidden = true;
+      panel.querySelector('.wt-video-missing').hidden = false;
+    });
+    const play = (at) => {
+      player.currentTime = at;
+      const started = player.play();
+      if (started) started.catch(() => {});
+    };
+    panel.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-at]');
+      if (b) play(Number(b.dataset.at));
+    });
+    // The chapter of the current time is marked.
+    player.addEventListener('timeupdate', () => {
+      const now = player.currentTime;
+      let on = -1;
+      chapters.forEach((li, i) => { if (Number(li.querySelector('button').dataset.at) <= now + 0.05) on = i; });
+      chapters.forEach((li, i) => li.classList.toggle('on', i === on));
+    });
+    // "Play this step in the video" on a step of the help guide.
+    wt.addEventListener('click', (e) => {
+      const b = e.target.closest('.wt-play');
+      if (!b) return;
+      if (videoTab) videoTab.click();
+      const li = chapters.find((c) => c.dataset.step === b.dataset.step);
+      if (li) play(Number(li.querySelector('button').dataset.at));
+      panel.scrollIntoView({ block: 'start' });
+    });
+  }
+
+  // ---------- results of the test script ----------
+  const test = wt.querySelector('.wt-test');
+  if (!test) return;
+  const KEY = 'skillsaw-walkthrough:' + wt.dataset.walkthrough;
+  let state = { tester: '', steps: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && typeof saved.steps === 'object' && saved.steps) state = { tester: String(saved.tester || ''), steps: saved.steps };
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  const part = (name) => test.querySelector(`[data-wt="${name}"]`);
+  const steps = [...test.querySelectorAll('.wt-step')];
+  const entry = (id) => (state.steps[id] ||= { result: '', note: '' });
+
+  function show() {
+    const count = { pass: 0, fail: 0, blocked: 0 };
+    for (const el of steps) {
+      const { result, note } = entry(el.dataset.step);
+      el.dataset.result = result;
+      el.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = r.value === result; });
+      const field = el.querySelector('input[type="text"]');
+      if (field.value !== note) field.value = note;
+      if (result in count) count[result]++;
+    }
+    const done = count.pass + count.fail + count.blocked;
+    part('count').textContent = `${done} of ${steps.length} steps done: ${count.pass} pass, ${count.fail} fail, ${count.blocked} blocked`;
+    return count;
+  }
+
+  test.addEventListener('input', (e) => {
+    const el = e.target.closest('.wt-step');
+    if (e.target === part('tester')) state.tester = e.target.value;
+    else if (!el) return;
+    else if (e.target.type === 'radio') entry(el.dataset.step).result = e.target.value;
+    else entry(el.dataset.step).note = e.target.value;
+    save();
+    show();
+  });
+
+  const text = (el, sel) => (el.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
+  function results() {
+    const count = show();
+    return {
+      walkthrough: wt.dataset.walkthrough,
+      title: document.title,
+      tester: state.tester,
+      exported: new Date().toISOString(),
+      summary: { ...count, open: steps.length - count.pass - count.fail - count.blocked },
+      steps: steps.map((el, i) => ({
+        n: i + 1,
+        id: el.dataset.step,
+        title: text(el, '.wt-title'),
+        expected: text(el, '.wt-expected'),
+        result: entry(el.dataset.step).result || 'open',
+        note: entry(el.dataset.step).note,
+      })),
+    };
+  }
+
+  function download(name, type, body) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type }));
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function asText(r) {
+    const s = r.summary;
+    return [
+      r.title,
+      `Tester: ${r.tester || '-'}`,
+      `Date: ${r.exported}`,
+      `Result: ${s.pass} pass, ${s.fail} fail, ${s.blocked} blocked, ${s.open} open`,
+      '',
+      ...r.steps.map((x) => `${x.n}. [${x.result.toUpperCase()}] ${x.title}${x.note ? `\n   Note: ${x.note}` : ''}`),
+      '',
+    ].join('\n');
+  }
+
+  const name = () => `${wt.dataset.walkthrough}-results`;
+  part('json').addEventListener('click', () => download(name() + '.json', 'application/json', JSON.stringify(results(), null, 2) + '\n'));
+  part('text').addEventListener('click', () => download(name() + '.txt', 'text/plain', asText(results())));
+  part('print').addEventListener('click', () => window.print());
+  part('clear').addEventListener('click', () => {
+    if (!window.confirm('Remove the result and the note of each step?')) return;
+    state = { tester: state.tester, steps: {} };
+    save();
+    show();
+  });
+
+  part('tester').value = state.tester;
+  show();
+})();
+</script><!-- /skillsaw:script -->
+</body>
+</html>

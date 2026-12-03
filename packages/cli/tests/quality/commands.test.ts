@@ -1,0 +1,142 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { UsageError } from '../../src/core/command'
+import { hintsCommand } from '../../src/commands/hints'
+import { qualityCommand } from '../../src/commands/quality'
+import { fakeRun, pyRepo } from './helpers'
+
+async function run(argv: string[], root = pyRepo(), present?: string[]) {
+  const out: string[] = []
+  const err: string[] = []
+  const io = { cwd: root, out: (l: string) => out.push(l), err: (l: string) => err.push(l) }
+  const code = await qualityCommand(fakeRun(root, present)).run(argv, io)
+  return { code, out: out.join('\n'), err: err.join('\n'), root }
+}
+
+describe('quality doctor', () => {
+  it('lists the tools of the languages in the repo: present, or missing with the install command', async () => {
+    const r = await run(['doctor'], undefined, ['lizard'])
+    expect(r.code).toBe(0)
+    expect(r.out).toMatch(/Python/)
+    expect(r.out).toMatch(/lizard\s+present/)
+    expect(r.out).toMatch(/ruff\s+missing\s+.*no Python installer is present/)
+    expect(r.out).not.toMatch(/rubocop/)
+  })
+  it('gives the install command of the first Python installer that is present', async () => {
+    const hint = async (present: string[]) =>
+      /ruff\s+missing.*Install: (.*)$/m.exec((await run(['doctor'], undefined, present)).out)![1]
+    expect(await hint(['pipx', 'uv', 'python3'])).toBe('pipx install ruff')
+    expect(await hint(['uv', 'python3'])).toBe('uv tool install ruff')
+    expect(await hint(['python3'])).toBe('python3 -m venv .venv && .venv/bin/pip install ruff')
+    expect(await hint([])).toMatch(/^no Python installer is present \(pipx, uv or python3\)/)
+  })
+})
+
+describe('quality measure', () => {
+  it('prints a table', async () => {
+    const r = await run(['measure', '--base', 'main'])
+    expect(r.code).toBe(0)
+    expect(r.out).toContain('Health: 100 → 46 (DOWN)')
+  })
+  it('prints the normalised JSON with --json', async () => {
+    const r = await run(['measure', '--base', 'main', '--json'])
+    expect(JSON.parse(r.out)).toMatchObject({ schema: 1, score: { after: 46, direction: 'DOWN' } })
+  })
+})
+
+describe('quality report', () => {
+  // Git runs for real here, and other work on the machine can make it slow.
+  it('writes the page and prints the summary', { timeout: 30_000 }, async () => {
+    const root = pyRepo()
+    writeFileSync(join(root, 'review.json'), JSON.stringify({ findings: [] }))
+    const r = await run(['report', '--base', 'main', '--findings', 'review.json'], root)
+    expect(r.code).toBe(0)
+    expect(r.out).toContain('Health: 100 → 46 (DOWN)')
+    const path = /Report: (\S+)/.exec(r.out)![1]!
+    expect(existsSync(join(root, path))).toBe(true)
+    expect(existsSync(join(root, 'docs/quality/index.html'))).toBe(true)
+    expect(
+      JSON.parse(readFileSync(join(root, '.skillsaw/quality-history.json'), 'utf8')).runs,
+    ).toHaveLength(1)
+    const check = await run(['check', path], root)
+    expect(check.code).toBe(0)
+    expect(check.out).toBe(`${path}: ok`)
+  })
+})
+
+describe('quality report --no-save', () => {
+  it('prints the summary and writes no page, no index and no history point', async () => {
+    const r = await run(['report', '--base', 'main', '--no-save'])
+    expect(r.code).toBe(0)
+    expect(r.out).toContain('Health: 100 → 46 (DOWN)')
+    expect(r.out).toContain('Findings: 3 Important, 0 Nit, 0 Good')
+    expect(r.out).toContain('Report: not saved (--no-save)')
+    expect(existsSync(join(r.root, 'docs'))).toBe(false)
+    expect(existsSync(join(r.root, '.skillsaw'))).toBe(false)
+  })
+})
+
+describe('quality check', () => {
+  it('exits 1 with one line for each problem', async () => {
+    const root = pyRepo()
+    writeFileSync(join(root, 'bad.html'), '<h1>x</h1>')
+    const r = await run(['check', 'bad.html'], root)
+    expect(r.code).toBe(1)
+    // The form of each `check`: the count, then one indented line for each problem.
+    const [first, ...rest] = r.out.split('\n')
+    expect(rest.length).toBeGreaterThan(1)
+    expect(first).toBe(`bad.html: ${rest.length} problems`)
+    expect(rest.every(line => line.startsWith('  - '))).toBe(true)
+    expect(r.err).toBe('')
+  })
+})
+
+describe('quality', () => {
+  it('refuses an action that it does not know', async () => {
+    await expect(run(['nope'])).rejects.toThrow(UsageError)
+  })
+})
+
+describe('hints command', () => {
+  const io = (root: string, out: string[]) => ({
+    cwd: root,
+    out: (l: string) => out.push(l),
+    err: () => {},
+  })
+
+  it('prints the hints and exits 0', async () => {
+    const root = pyRepo()
+    const out: string[] = []
+    expect(await hintsCommand(fakeRun(root)).run(['sample.py'], io(root, out))).toBe(0)
+    expect(out.join('\n')).toContain('sample.py:8 CQ-CC')
+  })
+
+  it('exits 0 with no file, and when the runner throws', async () => {
+    const root = pyRepo()
+    const out: string[] = []
+    expect(await hintsCommand(fakeRun(root)).run([], io(root, out))).toBe(0)
+    expect(
+      await hintsCommand(() => {
+        throw new Error('boom')
+      }).run(['sample.py'], io(root, out)),
+    ).toBe(0)
+    expect(out).toEqual([])
+  })
+
+  it('in hook mode, reads the event from the given input', async () => {
+    const root = pyRepo()
+    const out: string[] = []
+    const event = JSON.stringify({ tool_input: { file_path: join(root, 'sample.py') } })
+    const withInput = { ...io(root, out), stdin: () => event }
+    expect(await hintsCommand(fakeRun(root)).run(['--hook'], withInput)).toBe(0)
+    expect(JSON.parse(out.join('')).hookSpecificOutput.additionalContext).toContain('CQ-CC')
+  })
+
+  it('in hook mode with no input reader, prints nothing and exits 0', async () => {
+    const root = pyRepo()
+    const out: string[] = []
+    expect(await hintsCommand(fakeRun(root)).run(['--hook'], io(root, out))).toBe(0)
+    expect(out).toEqual([])
+  })
+})

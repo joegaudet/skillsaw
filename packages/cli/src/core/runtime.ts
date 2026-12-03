@@ -1,0 +1,68 @@
+import { readFileSync } from 'node:fs'
+import { UsageError } from './command'
+import { loadConfig } from './config'
+import { faviconUri, liveryCss, logoMarkup } from './livery'
+import { assetDir } from './paths'
+
+const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
+const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
+
+/**
+ * Makes JS safe inside `<script>`. Each hit is in a string or regex literal, where `\x3C` is `<`.
+ * Throws where that change gives a different value: after a backslash, or with `String.raw`.
+ */
+export function inlineJs(source: string): string {
+  const hit = /<(?=\/?script|!--)/gi
+  if (/\\<(?=\/?script|!--)/i.test(source) || (source.includes('String.raw') && hit.test(source))) {
+    throw new UsageError(
+      'JS has `<script` or `<!--` after a backslash or with String.raw; escape it by hand',
+    )
+  }
+  return source.replace(/<(?=\/?script|!--)/gi, '\\x3C')
+}
+
+/** JSON that is safe inside a `<script>` element. */
+export function inlineJson(value: unknown): string {
+  // U+2028 and U+2029 end a line in older JS engines, so they become escapes too.
+  const separators = new RegExp(`[${String.fromCharCode(0x2028, 0x2029)}]`, 'g')
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(separators, c => '\\u' + c.charCodeAt(0).toString(16))
+}
+
+export interface BuildOptions {
+  /** The host repo. Its `.skillsaw/config.json` gives the livery. */
+  root: string
+  /** Styles of the artifact type, after the base styles. */
+  css?: string[]
+  /** Scripts of the artifact type, after the base script. Each becomes one `<script>`. */
+  js?: string[]
+  /** Scripts that go before the base script, as they are, for example a vendor library with its licence. */
+  vendor?: string[]
+}
+
+/**
+ * Returns the page with its two runtime blocks filled from the current assets and livery.
+ * The page keeps its own content, so a second build gives the same text.
+ */
+export function buildText(
+  text: string,
+  { root, css = [], js = [], vendor = [] }: BuildOptions,
+): string {
+  if (!STYLE.test(text) || !SCRIPT.test(text)) {
+    throw new UsageError('missing <!-- skillsaw:style --> or <!-- skillsaw:script --> markers')
+  }
+  const { livery } = loadConfig(root)
+  const fonts = livery.fontsUrl ? `<link rel="stylesheet" href="${livery.fontsUrl}">` : ''
+  const base = readFileSync(assetDir('runtime', 'base.css'), 'utf8')
+  const style =
+    `<!-- skillsaw:style --><link rel="icon" href="${faviconUri(livery, root)}">${fonts}` +
+    `<style>\n${[liveryCss(livery), base, ...css].join('\n')}</style><!-- /skillsaw:style -->`
+  const data = `window.SKILLSAW=${inlineJson({ brand: logoMarkup(livery, root), name: livery.name })}`
+  const scripts = [data, readFileSync(assetDir('runtime', 'base.js'), 'utf8'), ...js]
+  const script =
+    `<!-- skillsaw:script -->${vendor.join('\n')}` +
+    scripts.map(s => `<script>\n${inlineJs(s)}</script>`).join('\n') +
+    `<!-- /skillsaw:script -->`
+  return text.replace(STYLE, () => style).replace(SCRIPT, () => script)
+}

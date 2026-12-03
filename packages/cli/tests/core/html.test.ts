@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { escapeHtml, parse } from '../../src/core/html'
+
+describe('parse', () => {
+  it('builds a tree with attributes, classes and text', () => {
+    const doc = parse('<section id="a"><h2 class="x y">T &amp; U</h2><p>one<br>two</p></section>')
+    const h2 = doc.findAll('h2', 'y')[0]!
+    expect(h2.text()).toBe('T & U')
+    expect(h2.classes()).toEqual(new Set(['x', 'y']))
+    expect(doc.findAll('section')[0]!.attrs.id).toBe('a')
+    expect(doc.findAll('p')[0]!.text()).toBe('onetwo')
+  })
+
+  it('does not parse the content of script and style, and skips comments', () => {
+    const doc = parse(
+      '<!doctype html><!-- <p>no</p> --><script>if (a < b) { "<p>" }</script><p>yes</p>',
+    )
+    expect(doc.findAll('p').map(p => p.text())).toEqual(['yes'])
+    expect(doc.findAll('script')[0]!.text()).toContain('a < b')
+  })
+
+  it('ends a script at its closing tag in upper case or lower case, and at the end of the text', () => {
+    const doc = parse('<SCRIPT>a</SCRIPT><p>one</p><script>b</Script ><p>two</p><style>c')
+    expect(doc.findAll('script').map(s => s.text())).toEqual(['a', 'b'])
+    expect(doc.findAll('p').map(p => p.text())).toEqual(['one', 'two'])
+    expect(doc.findAll('style')[0]!.text()).toBe('c')
+  })
+
+  it('reads attributes with single quotes, no quotes and no value', () => {
+    const doc = parse(`<input type='text' data-n=3 hidden><a href="x?a=1&amp;b=2">l</a>`)
+    expect(doc.findAll('input')[0]!.attrs).toEqual({ type: 'text', 'data-n': '3', hidden: '' })
+    expect(doc.findAll('a')[0]!.attrs.href).toBe('x?a=1&b=2')
+  })
+
+  it('closes an open element when an ancestor closes', () => {
+    const doc = parse('<ul><li>a<li>b</ul><p>c</p>')
+    expect(doc.findAll('p')[0]!.parent!.tag).toBe('#root')
+  })
+
+  it('finds an element by id', () => {
+    expect(parse('<div><b id="k">v</b></div>').byId('k')!.text()).toBe('v')
+  })
+})
+
+describe('escapeHtml', () => {
+  it('escapes the five special characters', () => {
+    expect(escapeHtml(`<a href="x">'&'</a>`)).toBe(
+      '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;',
+    )
+  })
+})

@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Export dialog mock-up</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#eceae6;color:#181818;display:grid;place-items:center;min-height:100vh}
+  .dialog{width:min(420px,90vw);background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:24px}
+  h1{font-size:18px;margin:0 0 4px}
+  p{margin:0 0 16px;color:#5b5b5b}
+  .bar{height:8px;border-radius:9999px;background:#eceae6;overflow:hidden}
+  .bar i{display:block;width:62%;height:100%;background:#0ea5e9}
+  .row{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:#5b5b5b}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+  button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #dcdad5;background:#fff}
+  button[disabled]{opacity:.5}
+  button.primary{background:#181818;color:#fff;border-color:#181818}
+</style>
+<div class="dialog" role="dialog" aria-label="Export notebook">
+  <h1>Export "Field notes 2026"</h1>
+  <p>The export continues if you close this dialog. A notification tells you when the file is ready.</p>
+  <div class="bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div class="row"><span>Page 124 of 200</span><span>62%</span></div>
+  <div class="actions"><button>Close</button><button class="primary" disabled>Download PDF</button></div>
+</div>

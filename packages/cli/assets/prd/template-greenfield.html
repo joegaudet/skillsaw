@@ -1,0 +1,341 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="prd:version" content="1">
+<meta name="prd:kind" content="greenfield">
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Product requirements</div>
+  <h1>{{TITLE}}</h1>
+  <p class="lead">{{One or two sentences: what changes, for whom, and why now.}}</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">{{OWNER}}</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>{{DATE}}</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>{{DATE}}</time></dd></div>
+    <div><dt>One-pager</dt><dd data-meta="one-pager">{{ONE_PAGER}}</dd></div>
+    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>{{The full PRD in one paragraph: the problem, the change, the number of requirements, and the part with the most risk.}}</p>
+</section>
+
+<section id="glossary">
+  <h2>Glossary</h2>
+  <dl class="glossary">
+    <div><dt>{{A term that a reviewer can read in two ways, or that this PRD uses with a narrow meaning}}</dt><dd>{{Its meaning here, in one sentence. Name the model, field or screen that it refers to.}}</dd></div>
+  </dl>
+</section>
+
+<section id="problem">
+  <h2>Problem and context</h2>
+  <p>{{What is wrong today, for whom, with evidence: support requests, numbers from monitors, what users said. Link the feature one-pager and other documents.}}</p>
+</section>
+
+<section id="goals">
+  <h2>Goals and non-goals</h2>
+  <h3 id="goals-in">Goals</h3>
+  <ul><li>{{A result, with a number where you can measure it.}}</li></ul>
+  <h3 id="goals-out">Non-goals</h3>
+  <ul><li>{{A thing that a reader can expect, but that this PRD does not do.}}</li></ul>
+</section>
+
+<section id="customers">
+  <h2>Customers</h2>
+  <ul class="customers">
+    <li>{{One item for each group of customers that this is for, with the change for that group. If .skillsaw/config.json has prd.audiences, add data-customers to this list: "all", or names from that list.}}</li>
+  </ul>
+</section>
+
+<section id="stakeholders">
+  <h2>Internal stakeholders</h2>
+  <p>{{The names and roles of the persons who must review this or who get a change from it (support, sales, legal), or None.}}</p>
+</section>
+
+<section id="users">
+  <h2>Users and scenarios</h2>
+  <p>{{Who uses this, by role, and the two or three scenarios that are important. A flowchart of the use cases is good here.}}</p>
+</section>
+
+<section id="landscape">
+  <h2>Landscape and constraints</h2>
+  <p>{{There is no code for this today. Describe what is near it: the systems that it connects to, prior art in the market, and the hard limits (compliance, data location, dates, budget).}}</p>
+  <p>{{Cite each connection point as code.path, as the line below does. Delete the line if the work connects to nothing.}}</p>
+  <p>Connects to: <code class="path">src/example.ts:1</code></p>
+  <figure class="uml" id="fig-context" data-title="{{Where it fits}}">
+    <script type="text/x-mermaid">
+      flowchart LR
+        U([{{User}}]) --> N[{{New product}}]:::added
+        N --> E[{{Existing system}}]
+    </script>
+    <script type="application/json" class="uml-details">
+      {"U": {"title": "{{User}}", "summary": "{{One line.}}", "body": "{{Who they are and the job that they must do.}}"},
+       "N": {"title": "{{New product}}", "summary": "{{One line.}}", "body": "{{What it is, in one paragraph.}}", "reqs": ["FR-1"]},
+       "E": {"title": "{{Existing system}}", "summary": "{{One line.}}", "body": "{{What it gives and what must not change.}}", "paths": ["src/example.ts:1"]}}
+    </script>
+  </figure>
+</section>
+
+<section id="proposed">
+  <h2>Proposed design</h2>
+  <p>{{The design: components, flows and data, with one diagram for each question that a reviewer will ask. Each diagram has one state. Each element of each diagram has an explanation in uml-details.}}</p>
+  <figure class="uml" id="fig-flow" data-title="{{Main flow}}">
+    <script type="text/x-mermaid">
+      sequenceDiagram
+        participant U as {{User}}
+        participant N as {{New product}}
+        U->>N: {{Request}}
+        N-->>U: {{Response}}
+    </script>
+    <script type="application/json" class="uml-details">
+      {"U": {"title": "{{User}}", "summary": "{{One line.}}", "body": "{{Their side of the flow.}}"},
+       "N": {"title": "{{New product}}", "summary": "{{One line.}}", "body": "{{What it does in this flow.}}", "reqs": ["FR-1"]},
+       "1": {"title": "{{Request}}", "summary": "{{One line.}}", "body": "{{What goes out, and why.}}", "reqs": ["FR-1"]},
+       "2": {"title": "{{Response}}", "summary": "{{One line.}}", "body": "{{What comes back.}}"}}
+    </script>
+  </figure>
+</section>
+
+<section id="ui">
+  <h2>User interface and prior art</h2>
+  <p>{{Which screens the product has, and how people get to them. Each screen state shows a screenshot (img with alt text) or a mock-up page of the repo in an iframe, for example a ui/*.html page of the feature one-pager. If no screen changes, replace the figures and the walkthrough link with one p.no-ui line that says why.}}</p>
+  <a class="walkthrough" href="">Walkthrough <span>{{The flow that it shows, in a few words.}}</span></a>
+  <figure class="screen" id="ui-main" data-title="{{Screen name}}" data-reqs="FR-1" data-where="{{Where the screen is and how people get to it: tab, page, menu or link, and who sees it}}">
+    <span class="screen-title">{{Screen name}}</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><iframe src="{{../../one-pagers/DIR/ui/main.html: the mock-up page of the screen after the change, or use an img}}" title="{{What the mock-up shows}}" loading="lazy"></iframe></div>
+    </div>
+    <ol class="pins"><li>{{One item for each thing that changes on the screen: what it is and why it changes.}}</li></ol>
+  </figure>
+  <h3 id="ui-prior">Prior art</h3>
+  <p>{{How other products, or a known UX standard, do this job, and what this PRD takes from them.}}</p>
+  <div class="priors">
+    <article class="prior" data-kind="competitor">
+      <h3>{{A product that does the same job, or a UX standard with its rule}}</h3>
+      <p class="prior-where">{{Where in that product: the screen or the feature}}</p>
+      <div class="prior-shot"><img src="{{screens/prior-product.png: a sketch of their pattern in neutral style, with no logo}}" alt="{{What the sketch shows}}"></div>
+      <p>{{What it does for this job.}}</p>
+      <p><b>Take:</b> {{What to copy.}}</p>
+      <p><b>Avoid:</b> {{What not to copy, and why.}}</p>
+      <p><a class="source" href="https://{{link to the documentation of the product, or to the standard}}">Source</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+  <p>A functional requirement is <code>FR-n</code>. A non-functional requirement is <code>NFR-n</code>. Each has Given/When/Then acceptance criteria, which become the first tests.</p>
+  <article class="req" id="FR-1">
+    <h3><span class="req-id">FR-1</span>{{Short name of the requirement}}</h3>
+    <p>{{The behaviour: what the system does.}}</p>
+    <ul class="ac">
+      <li><b>Given</b> {{context}}<br><b>When</b> {{action}}<br><b>Then</b> {{result that you can see}}<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-1">
+    <h3><span class="req-id">NFR-1</span>{{A limit for performance, scale, accessibility or cost}}</h3>
+    <p>{{The limit and how you measure it.}}</p>
+    <ul class="ac">
+      <li><b>Given</b> {{context}}<br><b>When</b> {{action}}<br><b>Then</b> {{result that you can measure}}<br></li>
+    </ul>
+  </article>
+</section>
+
+<section id="data-api">
+  <h2>Data model and API changes</h2>
+  <div class="data-model">
+    <h3 id="data-model">Data model</h3>
+    <p>{{What the data model gets, in one sentence. A click on an entity shows why it is there.}}</p>
+    <figure class="uml" id="fig-model" data-title="Data model">
+      <script type="text/x-mermaid">
+        erDiagram
+          OWNER ||--o{ NEW_ENTITY : has
+          NEW_ENTITY { int id string state }
+      </script>
+      <script type="application/json" class="uml-details">
+        {"OWNER": {"title": "{{Owner model}}", "summary": "{{Exists today; how the new data connects to it}}", "body": "{{What it is, and that it does not change}}", "existing": true},
+         "NEW_ENTITY": {"title": "{{Model name}} (new)", "summary": "{{One line}}", "body": "{{Its fields, its scope, and who reads and writes it}}", "why": "{{Why it must exist: the problem that nothing existing can solve}}", "reqs": ["FR-1"]}}
+      </script>
+    </figure>
+    <p>{{Migrations and backfills, access scope, search indexes, and the effect on exports and imports.}}</p>
+  </div>
+  <div class="api">
+    <h3 id="api">API</h3>
+    <p>{{What the API gets, in one sentence. Open an endpoint for its semantics and its request and response.}}</p>
+    <details class="endpoint" id="api-1" data-change="added" data-reqs="FR-1">
+      <summary><span class="method">POST</span><code class="route">/api/{{path}}/</code><span class="purpose">{{What it does, in a few words}}</span></summary>
+      <div class="semantics"><p>{{Who calls it and when, what it changes, permissions, errors and status codes, idempotency.}}</p></div>
+      <div class="exchange">
+        <div><div class="overline">Request</div><pre class="request"><code>{{Example request body or query}}</code></pre></div>
+        <div><div class="overline">Response</div><pre class="response"><code>{{Example response. For a changed endpoint, mark new lines with ins and removed lines with del.}}</code></pre></div>
+      </div>
+    </details>
+    <p>{{The backend classes behind the endpoints, and the work that they do. A click on a class shows why.}}</p>
+    <figure class="uml" id="fig-backend" data-layer="backend" data-title="Backend classes">
+      <script type="text/x-mermaid">
+        classDiagram
+          class ExistingHandler {
+            +list(request)
+            +new_action(request)
+          }
+          class NewService {
+            +do_work(model) Result
+          }
+          ExistingHandler --> NewService
+      </script>
+      <script type="application/json" class="uml-details">
+        {"ExistingHandler": {"title": "{{Existing handler}}", "summary": "{{Gets new_action}}", "body": "{{What the action does, and its permissions}}", "existing": true},
+         "NewService": {"title": "{{Service}} (new)", "summary": "{{One line}}", "body": "{{The work that it does: calls to other systems, jobs, files}}", "why": "{{Why this logic needs its own class}}"}}
+      </script>
+    </figure>
+  </div>
+  <div class="frontend">
+    <h3 id="frontend">Frontend</h3>
+    <p>{{What the frontend gets, in one sentence. A click on a class shows why it is there or why it changes.}}</p>
+    <figure class="uml" id="fig-frontend" data-layer="frontend" data-title="Frontend classes">
+      <script type="text/x-mermaid">
+        classDiagram
+          class ExistingComponent {
+            +args
+            +onNewAction()
+          }
+          class NewStore {
+            +load(model)
+          }
+          ExistingComponent --> NewStore
+      </script>
+      <script type="application/json" class="uml-details">
+        {"ExistingComponent": {"title": "{{Existing component}}", "summary": "{{Gets onNewAction}}", "body": "{{What changes}}", "existing": true},
+         "NewStore": {"title": "{{Store}} (new)", "summary": "{{One line}}", "body": "{{The state that it owns and the API that it calls}}", "why": "{{Why this needs its own class}}"}}
+      </script>
+    </figure>
+  </div>
+</section>
+
+<section id="security">
+  <h2>Security and permissions</h2>
+  <p>{{Access scope, who can see or change what, user input that goes to exports or search, and new data flows to other parties.}}</p>
+</section>
+
+<section id="compliance">
+  <h2>Privacy and compliance</h2>
+  <p>{{The personal or sensitive data that this touches, where it is stored and processed, and who gets it.}}</p>
+  <div class="table-wrap"><table class="regimes">
+    <thead><tr><th>Regime</th><th>Applies</th><th>Why, and what this PRD does about it</th></tr></thead>
+    <tbody>
+{{REGIMES}}
+    </tbody>
+  </table></div>
+</section>
+
+<section id="observability">
+  <h2>Observability and success metrics</h2>
+  <p>{{How you know that it works: log lines, monitors, product metrics and their targets.}}</p>
+</section>
+
+<section id="rollout">
+  <h2>Rollout and migration</h2>
+  <p>{{The feature flag, the backfill, the sequence of deploys, and the plan to go back. A gantt chart or a flowchart is good here.}}</p>
+</section>
+
+<section id="work-items">
+  <h2>Work items</h2>
+  <p>Proposed issues for the tracker. One item or more covers each requirement. The chart below comes from the cards. Click an item for its scope.</p>
+  <figure class="work-graph" id="fig-work-items" data-title="Work item dependencies"></figure>
+  <article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="3" data-team="{{Backend}}" data-issue="">
+    <h3><span class="work-id">WI-1</span>{{Issue title, as the tracker will show it}}</h3>
+    <p>{{Scope: what is true when this item is closed, with the tests that prove it.}}</p>
+  </article>
+  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="FR-1" data-estimate="2" data-team="{{Frontend}}" data-issue="">
+    <h3><span class="work-id">WI-2</span>{{Issue title}}</h3>
+    <p>{{Scope.}}</p>
+  </article>
+</section>
+
+<section id="future-work">
+  <h2>Future work and research</h2>
+  <p>{{Spikes and stretch goals: research with a time limit that decides what to build next, and work that this PRD does not commit to. If there is none, say so in one sentence.}}</p>
+  <article class="future" id="FW-1" data-kind="spike" data-timebox="5d">
+    <h3><span class="future-id">FW-1</span>{{The question that the spike answers}}</h3>
+    <p>{{What it tries, on which data, and how you measure the result.}}</p>
+    <p class="decides"><b>Decides:</b> {{The decision at its end, and who makes it.}}</p>
+  </article>
+</section>
+
+<section id="alternatives">
+  <h2>Alternatives considered</h2>
+  <p>{{One line: the decisions in this PRD that had real alternatives. Product decisions first, then technical decisions.}}</p>
+  <h3>Product decisions</h3>
+  <article class="decision" id="DEC-1" data-kind="product" data-reqs="">
+    <h3><span class="decision-id">DEC-1</span>{{The question, for example "Build, buy or use a partner?"}}</h3>
+    <p>{{Why this was a choice: the limit or the conflict that made more than one answer good.}}</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>{{Chosen option}}</td><td>{{Effort, money or risk}}</td><td>{{Why it is best.}} <a href="#requirements">{{Where the PRD uses it}}</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: {{not to build it, and what users do then}}</td><td>{{The cost of no change}}</td><td>{{Why it is not chosen}}</td></tr>
+        <tr><td>{{Another option}}</td><td>{{Its cost}}</td><td>{{Why it is not chosen}}</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> {{The signal that opens this decision again}}</p>
+  </article>
+  <h3>Technical decisions</h3>
+  <article class="decision" id="DEC-2" data-kind="technical" data-reqs="">
+    <h3><span class="decision-id">DEC-2</span>{{The question, for example "Where does the job run?"}}</h3>
+    <p>{{Why this was a choice.}}</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>{{Chosen option}}</td><td>{{Its cost}}</td><td>{{Why it is best.}} <a href="#data-api">{{Where the PRD uses it}}</a></td></tr>
+        <tr><td>{{Another option}}</td><td>{{Its cost}}</td><td>{{Why it is not chosen}}</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> {{The signal that opens this decision again}}</p>
+  </article>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+    <tbody><tr><td>{{Risk}}</td><td>{{Low, medium or high}}</td><td>{{Low, medium or high}}</td><td>{{Mitigation}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="open-questions">
+  <h2>Open questions</h2>
+  <ul><li>{{The question, who answers it, and the date.}}</li></ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>{{A question from the interview}}</td><td>{{The answer}}</td><td>{{User, Code (with the path), the name of a document, or Assumption}}</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">{{DATE}}</td><td>{{OWNER}}</td><td>First draft.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>prd</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->

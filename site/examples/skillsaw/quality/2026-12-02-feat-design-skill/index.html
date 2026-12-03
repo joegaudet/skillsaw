@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Code quality: feat/design-skill</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+c3dpdGNoeWFyZDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNGY0NmU1OyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzMTJlODE7IH0KICAgIC5kIHsgY29sb3I6ICMxNzE1M2Y7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTMyIDM4QzMyIDI3IDIwIDI4IDIwIDE3IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNS4yNSIgZmlsbD0idXJsKCNmKSIvPjwvZz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQ5LjUiIHI9IjUuMjUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogICAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjE2IiByPSI1LjI1IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0OS41IiByPSI1LjI1IiBmaWxsPSJ1cmwoI2YpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTYiIHI9IjUuMjUiIGZpbGw9InVybCgjZikiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuMiAxNmEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaTTM0LjIgNDkuNWEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPg=="><style>
+:root{--accent:#4f46e5;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:color-mix(in oklab, #4f46e5 62%, #fff)}}
+:root[data-theme="dark"]{--accent:color-mix(in oklab, #4f46e5 62%, #fff)}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* The quality report. Colour comes from the tokens of base.css only: the accent and its tints
+   for the brand, and --ok, --warn and --bad for the direction (better, no change, worse). */
+.q-up{background:var(--ok-bg);color:var(--ok)}
+.q-down{background:var(--bad-bg);color:var(--bad)}
+.q-same{background:var(--warn-bg);color:var(--warn)}
+.q-new{background:var(--accent-soft);color:var(--accent-ink)}
+.q-pill{display:inline-block;font:600 12px/1.5 var(--font-sans);letter-spacing:.04em;padding:1px 10px;border-radius:var(--radius-pill);white-space:nowrap}
+.q-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.q-dot.q-up{background:var(--ok)}.q-dot.q-down{background:var(--bad)}.q-dot.q-same{background:var(--warn)}
+.q-na{color:var(--muted)}
+
+.q-score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-4) var(--space-8);align-items:center;margin:var(--space-4) 0 var(--space-6)}
+@media (max-width:640px){.q-score{grid-template-columns:minmax(0,1fr)}}
+.q-num{font:700 72px/1 var(--font-sans);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.q-num small{font:500 16px/1 var(--font-sans);color:var(--muted);letter-spacing:0;margin-left:var(--space-2)}
+.q-score .q-pill{font-size:14px;padding:3px 14px;margin-top:var(--space-2)}
+.q-score p{margin:0 0 var(--space-2)}
+.q-meter{display:block;width:100%;height:36px}
+.q-meter .track{fill:var(--line)}
+.q-meter .fill{fill:var(--accent)}
+.q-meter .was{stroke:var(--muted);stroke-width:2;stroke-dasharray:3 3}
+.q-meter .goal{stroke:var(--ink);stroke-width:1.5}
+svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
+
+#q-matrix th.col{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#q-matrix th.row{white-space:normal;min-width:190px;color:var(--text);background:var(--surface);border-bottom:1px solid var(--line);font-weight:500}
+#q-matrix th.row a{text-decoration:none}
+#q-matrix tr:last-child th.row{border-bottom:0}
+#q-matrix td{white-space:nowrap;font-variant-numeric:tabular-nums}
+#q-matrix td.all,#q-matrix th.all{background:var(--accent-soft)}
+.q-test{font:500 11px/1.4 var(--font-sans);color:var(--muted);display:block;text-transform:uppercase;letter-spacing:.06em}
+
+.q-filters{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:var(--space-4) 0}
+.q-filters button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer}
+.q-filters button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink);font-weight:600}
+.q-filters .filter{margin-left:auto}
+.q-card{border-left-width:4px;margin-bottom:var(--space-3)}
+.q-card[data-level="Important"]{border-left-color:var(--bad)}
+.q-card[data-level="Nit"]{border-left-color:var(--warn)}
+.q-card[data-level="Good"]{border-left-color:var(--ok)}
+.q-card[data-level="Accepted"]{border-left-color:var(--line-strong)}
+.q-card header{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3)}
+.q-card header code{background:none;padding:0;min-width:0;overflow-wrap:anywhere}
+.q-nowrap{white-space:nowrap}
+.q-card .q-measured{margin-left:auto;font:500 13px/1.5 var(--font-mono);color:var(--muted)}
+.q-card p{margin-bottom:var(--space-2)}
+.q-card .q-label{font:600 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:var(--space-2)}
+.q-excerpt{margin:0 0 var(--space-3);padding:var(--space-2) 0}
+.q-excerpt span{display:block;padding:0 var(--space-4);white-space:pre}
+.q-excerpt span::before{content:attr(data-n);display:inline-block;width:4ch;margin-right:var(--space-3);text-align:right;color:var(--muted)}
+.q-excerpt span.hl{background:var(--warn-bg)}
+.q-empty{color:var(--muted);padding:var(--space-6) 0}
+
+#q-trend svg,#q-graph svg{display:block;width:100%;height:auto;max-width:860px}
+.q-axis{stroke:var(--line-strong);stroke-width:1}
+.q-grid{stroke:var(--line);stroke-width:1}
+.q-goal{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.q-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.q-point{stroke:var(--surface);stroke-width:2}
+.q-point.q-up{fill:var(--ok)}.q-point.q-down{fill:var(--bad)}.q-point.q-same{fill:var(--warn)}.q-point.q-new{fill:var(--accent)}
+
+.q-edge{fill:none;stroke:var(--line-strong);stroke-width:1.5}
+.q-head{fill:var(--line-strong)}
+.q-edge.added{stroke:var(--accent);stroke-width:2.5}.q-head.added{fill:var(--accent)}
+.q-edge.removed{stroke:var(--muted);stroke-dasharray:5 4}.q-head.removed{fill:var(--muted)}
+.q-node{cursor:pointer}
+.q-node circle{fill:var(--surface);stroke:var(--line-strong);stroke-width:2}
+.q-node.changed circle{fill:var(--accent-soft);stroke:var(--accent)}
+.q-node text{fill:var(--text);font-size:12px}
+.q-node.changed text{fill:var(--ink);font-weight:600}
+.q-node:focus{outline:none}
+.q-node:focus-visible circle,.q-node.on circle{stroke-width:4}
+#q-graph svg.picked .q-edge:not(.on),#q-graph svg.picked .q-head:not(.on),#q-graph svg.picked .q-node:not(.on):not(.near){opacity:.3}
+.q-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6);font-size:13px;color:var(--muted)}
+#q-graph .q-legend svg{width:34px;height:10px;max-width:none;display:inline-block;vertical-align:middle;margin-right:6px}
+.q-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--space-3)}
+.q-facts div{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
+.q-facts dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.q-facts dd{margin:2px 0 0;color:var(--ink);font-variant-numeric:tabular-nums}
+@media print{.q-filters{display:none}}
+</style><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+  <header>
+    <div class="overline">Code quality report</div>
+    <h1>Code quality: feat/design-skill</h1>
+    <p class="lead">Health 63 → 64 (UP). 24 Important, 15 Nit, 5 Good findings. Measured against origin/main at 28deb795d.</p>
+    <dl class="meta">
+      <div><dt>Status</dt><dd data-meta="status" data-status="up"><span class="tag">UP · 64</span></dd></div>
+      <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+      <div><dt>Branch</dt><dd data-meta="branch"><code>feat/design-skill</code></dd></div>
+      <div><dt>Base</dt><dd data-meta="base"><code>origin/main (28deb795d)</code></dd></div>
+      <div><dt>Date</dt><dd data-meta="date">2026-12-02</dd></div>
+    </dl>
+  </header>
+
+  <section id="summary">
+    <h2>Health</h2>
+    <div id="q-score" class="wide"></div>
+    <div id="q-deductions"></div>
+    <div class="callout warn"><p><strong>Not measured.</strong> A metric with no tool shows as n/a. It is not a failure.</p><ul><li><strong>TypeScript and JavaScript:</strong> CQ-COUP. depcruise is absent. Install: <code>npm install --save-dev dependency-cruiser</code></li><li><strong>No tool reads this file type:</strong> <code>docs-app/app/templates/design.gts</code>, <code>docs-app/app/templates/interop.gts</code></li></ul></div>
+  </section>
+
+  <section id="matrix">
+    <h2>Metrics by file</h2>
+    <p>Each cell shows the value at the base, then the value now. A dot shows the direction of a metric: green is better, red is worse, yellow is no change. Size has no dot.</p>
+    <div class="table-wrap"><table id="q-matrix"></table></div>
+  </section>
+
+  <section id="findings">
+    <h2>Findings</h2>
+    <div class="q-filters wide" id="q-filters"></div>
+    <div id="q-findings" class="wide"></div>
+    <h3>Commands of the review</h3><ul><li><code>skillsaw quality doctor</code>: lizard and depcruise missing, eslint present. After `pip install lizard` in a virtualenv: only depcruise missing.</li><li><code>skillsaw quality measure --base origin/main</code>: Health 63 to 64 (UP). 24 source files, 29 limits broken, 2 files with no tool, CQ-COUP not measured.</li><li><code>git diff origin/main...HEAD</code>: 52 files, 7467 lines added, 79 removed. The reviewer read each TypeScript source file in full.</li><li><code>node packages/cli/dist/cli.js design check &lt;a design whose design.ts throws&gt;</code>: A stack trace, not a message. This is a finding for the code review pass, not a quality metric.</li></ul>
+  </section>
+
+  <section id="trend">
+    <h2>History of the branch</h2>
+    <p>The health of each run of this report on this branch.</p>
+    <figure id="q-trend"></figure>
+  </section>
+
+  <section id="coupling">
+    <h2>Coupling of the changed modules</h2>
+    <p>An arrow goes from a module to a module that it imports. Select a module to see its numbers.</p>
+    <figure id="q-graph"></figure>
+    <div id="q-node" class="wide" aria-live="polite"></div>
+  </section>
+
+  <section id="glossary">
+    <h2>Glossary</h2>
+    <p><strong>Direction.</strong> <span class="q-pill q-up">▲ UP</span> the health went up by 1 or more. <span class="q-pill q-down">▼ DOWN</span> it went down by 1 or more. <span class="q-pill q-same">■ No change</span> it is the same. <span class="q-pill q-new">● NEW</span> new code: there is no health at the base to compare with.</p><p><strong>The health before and after.</strong> The health before is the mean of each function, at the base, of the product files that the change touches. The health after is the mean of each function, now, of the same files and of the new files. So one base and one set of changed files always give the same health before.</p><p><strong>A score of 0.</strong> A function at two times its limit and a function at ten times its limit have the same score: 0. A split of a very large function into functions that are still above a limit thus moves the health only a little. The length of a file is not in the health: CQ-LOC reports it.</p><p><strong>The ratchet.</strong> A threshold applies to new or changed code only. A finding is a limit that the change broke or made worse.</p><p><strong>Levels.</strong> Important: the change breaks a limit or a rule. Nit: a small step down, or a finding of a linter rule from skillsaw that the config of the repo does not have. Good: a step up.</p><p><strong>Accepted.</strong> The team keeps the code as it is, and gives the reason. An accepted finding is not open, but its code stays in the health.</p><div class="table-wrap"><table><thead><tr><th>ID</th><th>Metric</th><th>Threshold</th><th>Measured by</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="id" id="g-CQ-HEALTH">CQ-HEALTH</span></td><td>Health</td><td>does not go down; 80 or more is healthy</td><td>skillsaw, from the lizard values</td><td>A score from 0 to 100. Each function metric scores 100 at half of its limit, 50 at its limit and 0 at two times its limit or more. A function has the score of its worst metric. A file is the mean of its functions, weighted by code lines. The length of a file is not in the score: CQ-LOC reports it. The score before is the mean of each function, at the base, of the product files that the change touches. The score after is the mean of each function, now, of the same files and of the new files. Test files are not in the score.</td></tr>
+<tr><td><span class="id" id="g-CQ-CC">CQ-CC</span></td><td>Cyclomatic complexity of a function</td><td>≤ 10</td><td>lizard (CCN)</td><td>The number of paths through a function. Each branch, loop and boolean operator adds one.</td></tr>
+<tr><td><span class="id" id="g-CQ-FLOC">CQ-FLOC</span></td><td>Code lines of a function</td><td>≤ 50</td><td>lizard (NLOC)</td><td>The lines of a function, with no blank lines and no comment lines.</td></tr>
+<tr><td><span class="id" id="g-CQ-PARAM">CQ-PARAM</span></td><td>Parameters of a function</td><td>≤ 5</td><td>lizard (PARAM)</td><td>The number of parameters of a function.</td></tr>
+<tr><td><span class="id" id="g-CQ-NEST">CQ-NEST</span></td><td>Nested control structures of a function</td><td>≤ 5</td><td>lizard -ENS (NS)</td><td>The deepest stack of control structures in a function, as lizard counts it. In a language with braces, each <code>else if</code> adds one level.</td></tr>
+<tr><td><span class="id" id="g-CQ-BRANCH">CQ-BRANCH</span></td><td>Branches, returns and statements of a function</td><td>0 new findings, with the defaults of the linter</td><td>the linter of the language</td><td>The findings of the linter rules that count branches, returns, statements or perceived complexity, on changed lines.</td></tr>
+<tr><td><span class="id" id="g-CQ-SIMP">CQ-SIMP</span></td><td>Simplification smells</td><td>0 new findings</td><td>the linter of the language</td><td>The findings of the linter rules for code that has a simpler form, on changed lines. Examples: an <code>else</code> after a <code>return</code>, an <code>if</code> that is alone in an <code>else</code>. skillsaw applies its own list of rules on top of the config of the repo. A finding of a rule that the config of the repo does not enable is a Nit.</td></tr>
+<tr><td><span class="id" id="g-CQ-LOC">CQ-LOC</span></td><td>Code lines of a file</td><td>a file does not grow past 400</td><td>lizard (file NLOC)</td><td>The lines of a file, with no blank lines and no comment lines.</td></tr>
+<tr><td><span class="id" id="g-CQ-COUP">CQ-COUP</span></td><td>Coupling: Ce, Ca and instability</td><td>instability goes up by no more than 0.05 on a module with 10 or more importers</td><td>the dependency tool of the language</td><td>Ce is the number of project modules that a module imports. Ca is the number of project modules that import it. Instability is Ce/(Ca+Ce): 0 is stable, 1 is unstable. A module with many importers must stay stable.</td></tr>
+<tr><td><span class="id" id="g-CQ-LCOM4">CQ-LCOM4</span></td><td>Cohesion of a class</td><td>a class does one job</td><td>review</td><td>A class is cohesive when its methods use the same fields. Groups of methods that share no field are a sign of two classes in one.</td></tr>
+<tr><td><span class="id" id="g-SM-RULE">SM-RULE</span></td><td>State machine rule</td><td>0 new breaks</td><td>review, with rules/state-machines.md</td><td>A status field or a set of dependent flags is an explicit machine. Code does not set the field with no event.</td></tr>
+<tr><td><span class="id" id="g-CQ-ENUM">CQ-ENUM</span></td><td>String comparison where an enum is necessary</td><td>0 new</td><td>review, with rules/enum-comparisons.md</td><td>Code compares a domain value with a string literal and not with an enum member.</td></tr>
+<tr><td><span class="id" id="g-CQ-N1">CQ-N1</span></td><td>Query count of one request</td><td>no growth with the row count</td><td>review, and a query count assertion in the tests</td><td>A loop that runs one query for each row (N+1).</td></tr>
+<tr><td><span class="id" id="g-CQ-COV">CQ-COV</span></td><td>Tests for the changed behavior</td><td>each change of behavior has a test</td><td>review of the diff</td><td>A change of behavior with no test that fails without it.</td></tr>
+</tbody></table></div><h3>Thresholds of this report</h3><div class="table-wrap"><table><thead><tr><th>Language</th><th>CQ-CC</th><th>CQ-FLOC</th><th>CQ-PARAM</th><th>CQ-NEST</th><th>CQ-LOC</th></tr></thead><tbody>
+<tr><td>TypeScript and JavaScript</td><td>10</td><td>50</td><td>4</td><td>5</td><td>400</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="interview">
+    <h2>Interview record</h2>
+    <div class="table-wrap"><table><thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead><tbody>
+<tr><td>Which role do you want: plan, code or review?</td><td>Review. The request was &quot;Review the quality of this branch against main&quot;.</td><td>Assumption</td></tr>
+<tr><td>Which base do you want for the comparison?</td><td>origin/main (28deb79). The request names main, and the CLI found the same base.</td><td>Assumption</td></tr>
+<tr><td>Which thresholds does the team want different from the defaults?</td><td>The defaults. The repo had no .skillsaw/config.json, and eslint.config.js has no complexity limits. Skipped: the role is Review.</td><td>Assumption</td></tr>
+<tr><td><code>quality doctor</code> shows missing tools. Which do you want to install?</td><td>lizard only.</td><td>User</td></tr>
+<tr><td>Does the change go through a state machine or a domain value?</td><td>Yes. The diff adds two Machine classes and code that compares state types, so the review read the full diff for SM-RULE and CQ-ENUM.</td><td>Assumption</td></tr>
+<tr><td>Do you want the report in the repo?</td><td>Yes, in the repo. The agent does not commit it without a request.</td><td>User</td></tr>
+<tr><td>Which name, accent colour and logo do the pages of this repo get?</td><td>Switchyard (README.md), indigo #4f46e5 (<code>--brand-indigo</code> in docs/site/site.css:5, the answer of the maintainer in an earlier interview), and the logo docs/logo.svg.</td><td>User</td></tr>
+<tr><td>In which folders do you want the skillsaw pages?</td><td>The default folders in docs/ (docs/quality for this report). The site workflow publishes only docs/site and docs/api, so the site does not publish these folders.</td><td>Assumption</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="changelog">
+    <h2>Changelog</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+      <tbody>
+<tr><td>2026-12-02</td><td>Joe Gaudet</td><td>Measured <code>6929affae</code>: health 64.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">Made by <code>skillsaw quality report</code>. The numbers come from lizard, the linter of each language and a dependency tool. This report is advice. It is not a gate.</p>
+</main>
+</div>
+
+<script type="application/json" id="quality-data">{"schema":1,"m":{"schema":1,"branch":"feat/design-skill","base":"origin/main","baseSha":"28deb795d","head":"6929affae","score":{"before":63,"after":64,"delta":1,"direction":"UP"},"files":[{"path":"docs-app/app/router.ts","language":"typescript","test":false,"added":false,"direction":"SAME","health":{"before":98,"after":98},"base":{"loc":44,"functions":6,"cc":4,"floc":4,"param":2,"nest":3,"ce":null,"ca":null,"instability":null},"head":{"loc":45,"functions":6,"cc":4,"floc":4,"param":2,"nest":3,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"docs-app/designs/order/design.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":95},"base":null,"head":{"loc":327,"functions":6,"cc":6,"floc":11,"param":1,"nest":1,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":4}},{"path":"docs-app/designs/order/machine.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":100},"base":null,"head":{"loc":186,"functions":39,"cc":3,"floc":4,"param":1,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"docs-app/designs/text-editor/design.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":86},"base":null,"head":{"loc":416,"functions":16,"cc":7,"floc":28,"param":3,"nest":4,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":1}},{"path":"docs-app/designs/text-editor/machine.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":100},"base":null,"head":{"loc":235,"functions":40,"cc":2,"floc":5,"param":2,"nest":2,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"eslint.config.js","language":"typescript","test":false,"added":false,"direction":"SAME","health":{"before":null,"after":null},"base":{"loc":91,"functions":0,"cc":0,"floc":0,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"head":{"loc":93,"functions":0,"cc":0,"floc":0,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/assets/design/template/design.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":100},"base":null,"head":{"loc":63,"functions":3,"cc":2,"floc":1,"param":1,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/assets/design/template/machine.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":100},"base":null,"head":{"loc":34,"functions":6,"cc":1,"floc":4,"param":1,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/bundle.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":90},"base":null,"head":{"loc":46,"functions":2,"cc":6,"floc":29,"param":2,"nest":3,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/design.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":100},"base":null,"head":{"loc":66,"functions":2,"cc":2,"floc":3,"param":1,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/design/analyze.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":31},"base":null,"head":{"loc":575,"functions":62,"cc":115,"floc":232,"param":4,"nest":12,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":1,"CQ-SIMP":2}},{"path":"packages/cli/src/design/commands.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":50},"base":null,"head":{"loc":73,"functions":3,"cc":12,"floc":33,"param":3,"nest":4,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/design/design-module.d.ts","language":"typescript","test":false,"added":true,"direction":"SAME","health":{"before":null,"after":null},"base":null,"head":{"loc":4,"functions":0,"cc":0,"floc":0,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/design/page.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":89},"base":null,"head":{"loc":93,"functions":11,"cc":5,"floc":36,"param":3,"nest":2,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/design/paths.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":100},"base":null,"head":{"loc":13,"functions":2,"cc":2,"floc":5,"param":1,"nest":1,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/design/player.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":79},"base":null,"head":{"loc":657,"functions":97,"cc":19,"floc":39,"param":3,"nest":7,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/src/index.ts","language":"typescript","test":false,"added":false,"direction":"DOWN","health":{"before":57,"after":43},"base":{"loc":204,"functions":11,"cc":15,"floc":46,"param":3,"nest":4,"ce":null,"ca":null,"instability":null},"head":{"loc":208,"functions":10,"cc":21,"floc":67,"param":3,"nest":4,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/tests/design.test.ts","language":"typescript","test":true,"added":true,"direction":"NEW","health":{"before":null,"after":99},"base":null,"head":{"loc":345,"functions":51,"cc":2,"floc":27,"param":3,"nest":1,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/cli/tsup.config.ts","language":"typescript","test":false,"added":false,"direction":"SAME","health":{"before":null,"after":null},"base":{"loc":10,"functions":0,"cc":0,"floc":0,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"head":{"loc":17,"functions":0,"cc":0,"floc":0,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/interop/src/index.ts","language":"typescript","test":false,"added":false,"direction":"SAME","health":{"before":null,"after":null},"base":{"loc":12,"functions":0,"cc":0,"floc":0,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"head":{"loc":20,"functions":0,"cc":0,"floc":0,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/interop/src/orm.ts","language":"typescript","test":false,"added":true,"direction":"NEW","health":{"before":null,"after":65},"base":null,"head":{"loc":225,"functions":29,"cc":11,"floc":69,"param":3,"nest":2,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/interop/tests/orm.test.ts","language":"typescript","test":true,"added":true,"direction":"NEW","health":{"before":null,"after":100},"base":null,"head":{"loc":309,"functions":56,"cc":3,"floc":23,"param":2,"nest":1,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/skills/src/index.ts","language":"typescript","test":false,"added":false,"direction":"SAME","health":{"before":100,"after":100},"base":{"loc":15,"functions":4,"cc":4,"floc":6,"param":2,"nest":1,"ce":null,"ca":null,"instability":null},"head":{"loc":15,"functions":4,"cc":4,"floc":6,"param":2,"nest":1,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}},{"path":"packages/skills/tests/install.test.ts","language":"typescript","test":true,"added":false,"direction":"SAME","health":{"before":100,"after":100},"base":{"loc":19,"functions":3,"cc":1,"floc":7,"param":0,"nest":0,"ce":null,"ca":null,"instability":null},"head":{"loc":57,"functions":12,"cc":2,"floc":21,"param":1,"nest":1,"ce":null,"ca":null,"instability":null},"lint":{"CQ-BRANCH":0,"CQ-SIMP":0}}],"overall":{"base":{"loc":395,"functions":24,"cc":15,"floc":46,"param":3,"nest":4,"ce":null,"ca":null,"instability":null},"head":{"loc":4122,"functions":457,"cc":115,"floc":232,"param":4,"nest":12,"ce":null,"ca":null,"instability":null}},"violations":[{"id":"CQ-SIMP","file":"docs-app/designs/order/design.ts","line":76,"measured":"no-nested-ternary","detail":"Do not nest ternary expressions. (4 findings of this rule in one statement)","skillsawRule":true},{"id":"CQ-SIMP","file":"docs-app/designs/order/design.ts","line":88,"measured":"no-nested-ternary","detail":"Do not nest ternary expressions.","skillsawRule":true},{"id":"CQ-SIMP","file":"docs-app/designs/order/design.ts","line":90,"measured":"no-nested-ternary","detail":"Do not nest ternary expressions.","skillsawRule":true},{"id":"CQ-SIMP","file":"docs-app/designs/order/design.ts","line":99,"measured":"no-nested-ternary","detail":"Do not nest ternary expressions.","skillsawRule":true},{"id":"CQ-LOC","file":"docs-app/designs/text-editor/design.ts","line":null,"measured":"416 code lines > 400","detail":"The file grew past 400 code lines."},{"id":"CQ-SIMP","file":"docs-app/designs/text-editor/design.ts","line":118,"measured":"no-nested-ternary","detail":"Do not nest ternary expressions. (2 findings of this rule in one statement)","skillsawRule":true},{"id":"CQ-CC","file":"packages/cli/src/design/analyze.ts","line":136,"name":"visit","measured":"CC 47 > 10","detail":"`visit` has CC 47. The limit is 10."},{"id":"CQ-FLOC","file":"packages/cli/src/design/analyze.ts","line":136,"name":"visit","measured":"code lines 63 > 50","detail":"`visit` has code lines 63. The limit is 50."},{"id":"CQ-NEST","file":"packages/cli/src/design/analyze.ts","line":136,"name":"visit","measured":"nesting 12 > 5","detail":"`visit` has nesting 12. The limit is 5."},{"id":"CQ-CC","file":"packages/cli/src/design/analyze.ts","line":248,"name":"body","measured":"CC 14 > 10","detail":"`body` has CC 14. The limit is 10."},{"id":"CQ-CC","file":"packages/cli/src/design/analyze.ts","line":565,"name":"(anonymous)","measured":"CC 19 > 10","detail":"`(anonymous)` has CC 19. The limit is 10."},{"id":"CQ-CC","file":"packages/cli/src/design/analyze.ts","line":324,"name":"analyzeDesign","measured":"CC 115 > 10","detail":"`analyzeDesign` has CC 115. The limit is 10."},{"id":"CQ-FLOC","file":"packages/cli/src/design/analyze.ts","line":324,"name":"analyzeDesign","measured":"code lines 232 > 50","detail":"`analyzeDesign` has code lines 232. The limit is 50."},{"id":"CQ-NEST","file":"packages/cli/src/design/analyze.ts","line":324,"name":"analyzeDesign","measured":"nesting 7 > 5","detail":"`analyzeDesign` has nesting 7. The limit is 5."},{"id":"CQ-LOC","file":"packages/cli/src/design/analyze.ts","line":null,"measured":"575 code lines > 400","detail":"The file grew past 400 code lines."},{"id":"CQ-SIMP","file":"packages/cli/src/design/analyze.ts","line":213,"measured":"no-nested-ternary","detail":"Do not nest ternary expressions.","skillsawRule":true},{"id":"CQ-SIMP","file":"packages/cli/src/design/analyze.ts","line":277,"measured":"no-nested-ternary","detail":"Do not nest ternary expressions.","skillsawRule":true},{"id":"CQ-BRANCH","file":"packages/cli/src/design/analyze.ts","line":324,"measured":"max-statements","detail":"Async function 'analyzeDesign' has too many statements (111). Maximum allowed is 50.","skillsawRule":true},{"id":"CQ-CC","file":"packages/cli/src/design/commands.ts","line":20,"name":"newDesign","measured":"CC 12 > 10","detail":"`newDesign` has CC 12. The limit is 10."},{"id":"CQ-CC","file":"packages/cli/src/design/player.ts","line":169,"name":"send","measured":"CC 14 > 10","detail":"`send` has CC 14. The limit is 10."},{"id":"CQ-NEST","file":"packages/cli/src/design/player.ts","line":169,"name":"send","measured":"nesting 7 > 5","detail":"`send` has nesting 7. The limit is 5."},{"id":"CQ-CC","file":"packages/cli/src/design/player.ts","line":213,"name":"drawUi","measured":"CC 11 > 10","detail":"`drawUi` has CC 11. The limit is 10."},{"id":"CQ-CC","file":"packages/cli/src/design/player.ts","line":365,"name":"showNote","measured":"CC 19 > 10","detail":"`showNote` has CC 19. The limit is 10."},{"id":"CQ-CC","file":"packages/cli/src/design/player.ts","line":421,"name":"(anonymous)","measured":"CC 11 > 10","detail":"`(anonymous)` has CC 11. The limit is 10."},{"id":"CQ-LOC","file":"packages/cli/src/design/player.ts","line":null,"measured":"657 code lines > 400","detail":"The file grew past 400 code lines."},{"id":"CQ-CC","file":"packages/cli/src/index.ts","line":171,"name":"run","measured":"CC 21 > 10","detail":"`run` has CC 21, up from 15. The limit is 10."},{"id":"CQ-FLOC","file":"packages/cli/src/index.ts","line":171,"name":"run","measured":"code lines 67 > 50","detail":"`run` has code lines 67, up from 46. The limit is 50."},{"id":"CQ-CC","file":"packages/interop/src/orm.ts","line":63,"name":"visit","measured":"CC 11 > 10","detail":"`visit` has CC 11. The limit is 10."},{"id":"CQ-FLOC","file":"packages/interop/src/orm.ts","line":235,"name":"toRowCodec","measured":"code lines 69 > 50","detail":"`toRowCodec` has code lines 69. The limit is 50."}],"deductions":[{"file":"packages/cli/src/design/analyze.ts","name":"visit","line":136,"id":"CQ-CC","value":47,"limit":10,"health":0},{"file":"packages/cli/src/design/analyze.ts","name":"analyzeDesign","line":324,"id":"CQ-CC","value":115,"limit":10,"health":0},{"file":"packages/cli/src/index.ts","name":"run","line":171,"id":"CQ-CC","value":21,"limit":10,"health":0},{"file":"packages/cli/src/design/analyze.ts","name":"(anonymous)","line":565,"id":"CQ-CC","value":19,"limit":10,"health":5},{"file":"packages/cli/src/design/player.ts","name":"showNote","line":365,"id":"CQ-CC","value":19,"limit":10,"health":5}],"notMeasured":[{"language":"typescript","tool":"depcruise","metrics":["CQ-COUP"],"install":"npm install --save-dev dependency-cruiser"}],"warnings":[],"skipped":[".changeset/design-skill.md",".gitignore",".prettierignore",".skillsaw/config.json","README.md","SWITCHYARD_PLAN.md","docs-app/app/styles/guide.css","docs-app/app/templates/design.gts","docs-app/app/templates/interop.gts","docs-app/designs/order/ui.html","docs-app/designs/text-editor/ui.html","docs-app/package.json","docs/site/index.html","docs/site/llms.txt","packages/cli/README.md","packages/cli/assets/design/player.html","packages/cli/assets/design/template/ui.html","packages/cli/package.json","packages/cli/typedoc.json","packages/interop/README.md","packages/interop/package.json","packages/interop/typedoc.json","packages/skills/README.md","packages/skills/assets/rules/switchyard-state-machines.md","packages/skills/assets/skills/switchyard-design/SKILL.md","packages/skills/assets/skills/switchyard-design/reference/bindings.md","packages/skills/assets/skills/switchyard-design/reference/interview.md","pnpm-lock.yaml","tsconfig.tools.json"],"noTool":["docs-app/app/templates/design.gts","docs-app/app/templates/interop.gts"],"coupling":null,"thresholds":{"typescript":{"cc":10,"floc":50,"param":4,"nest":5,"loc":400,"coupDelta":0.05,"coupImporters":10}}},"findings":[{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/analyze.ts","evidence":"Long Method. `analyzeDesign` does nine jobs in one body of 330 lines: the notes, the reasons, the events, the actions, the UI bindings, the header, the SCXML round trip, the targets and the tours. A comment line starts each job, and each job adds to one `problems` list.","line":324,"fix":"Extract Method: make one function for each job that gets the design and the graph and returns its problems, and keep `analyzeDesign` as the list of calls.","measured":"CC 115 > 10","source":"review","excerpt":{"start":322,"lines":[" * missing file or a type error throws a {@link DesignError}."," */","export async function analyzeDesign(","  dir: string,","  { legacy = false, typecheck = true }: AnalyzeOptions = {},","): Promise\u003cAnalysis> {"]}},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/analyze.ts","evidence":"Long Method. `visit` in `readDocs` reads a state value, a `@region`, an `@always`, a `@transition` and an emit in one function with 12 nested levels. A new decorator adds one more level.","line":136,"fix":"Extract Method: move the state value read and the decorator read to two functions, and use guard clauses.","measured":"CC 47 > 10","source":"review","excerpt":{"start":134,"lines":["  }","","  const visit = (node: TS.Node): void => {","    if (ts.isClassDeclaration(node) && node.name) {","      const name = node.name.text","      classDoc.set(name, jsdoc(node))"]}},{"id":"CQ-FLOC","level":"Important","file":"packages/cli/src/index.ts","evidence":"`run` was at CC 15 and 46 lines on the base. The change puts the `design` branch and its error handler in the same body, which gives CC 21 and 67 lines.","line":171,"fix":"Extract Method: move the `design` branch to a `runDesign` function.","measured":"code lines 67 > 50","source":"review","excerpt":{"start":169,"lines":["","/** The CLI, testable: returns the exit code and writes to `out`. */","export async function run(argv: string[], out: { write(s: string): void }): Promise\u003cnumber> {","  let parsed","  try {","    parsed = parseArgs({"]}},{"id":"CQ-ENUM","level":"Important","file":"packages/cli/src/design/player.ts","evidence":"The page script declares `GraphState` again with `type: string`, and line 75 compares `data.graph.root.type === 'parallel'`. The compiler does not check that literal: a typo gives `false` and the page shows one region. The `Data` interface (lines 31 to 40) is also a second copy of the `Analysis` type that `page.ts` writes into the page.","line":19,"fix":"Remove the three interfaces and type the page data from `Analysis` with a type-only import, so that `type` is the `StateType` union.","source":"review","excerpt":{"start":17,"lines":["  id: string","  key: string","  type: string","  entry: string[]","  exit: string[]","  children: GraphState[]"]}},{"id":"CQ-ENUM","level":"Important","file":"docs-app/designs/order/design.ts","evidence":"`const steps = ['pending', 'picking', 'shipped', 'delivered']` repeats the values of the `Fulfilment` state class. If a value changes in `machine.ts`, `steps.indexOf(machine.fulfilment.value)` gives -1 with no error, and the timeline shows no step as done. This file is the example that the guide shows.","line":94,"fix":"Make the list from the members: `[Fulfilment.Pending, Fulfilment.Picking, Fulfilment.Shipped, Fulfilment.Delivered].map(s => s.value)`.","source":"review","excerpt":{"start":92,"lines":["  // The timeline: mark each step before the active one as done.","  draw: ({ machine, root }) => {","    const steps = ['pending', 'picking', 'shipped', 'delivered']","    const at = steps.indexOf(machine.fulfilment.value)","    for (const el of root.querySelectorAll\u003cHTMLElement>('[data-step]')) {","      const i = steps.indexOf(el.dataset.step!)"]}},{"id":"CQ-ENUM","level":"Important","file":"packages/cli/src/design/analyze.ts","evidence":"The status of a design is a fixed set (`Draft`, `In review`, `Approved`). The set is in two places: the union type in `packages/cli/src/design.ts:94` and the list `['Draft', 'In review', 'Approved']` here. A fourth status needs the two edits, and the compiler does not connect them. The rule `enum-comparisons.md` makes this Important.","line":485,"fix":"Export one `DESIGN_STATUSES` tuple from `design.ts`, make the type from it, and use it in the check.","source":"review","excerpt":{"start":483,"lines":["        `changelog row ${JSON.stringify(row)} needs a YYYY-MM-DD date, an author and a change`,","      )","  if (d.status && !['Draft', 'In review', 'Approved'].includes(d.status))","    problems.push(`status \"${d.status}\" must be Draft, In review or Approved`)","","  // ---------------------------------------------------------------- SCXML, from the graph"]}},{"id":"CQ-COV","level":"Important","file":"packages/cli/src/design/player.ts","evidence":"No test runs the page script. `design.test.ts` builds a page and reads its text, but it does not load the page. `send`, `drawUi`, the tour buttons and the log (657 code lines) can break with a green test run.","line":169,"fix":"Add one browser test that opens the page of the order design, sends `placeOrder` from the console and reads the \"State now\" panel.","source":"review","excerpt":{"start":167,"lines":["","/** Sends one event, records what it did, and draws everything again. */","function send(ev: string, args?: unknown[], origin = 'console'): void {","  const spec = specs[ev]","  if (!spec) return","  const a = argsOf(ev, args)"]}},{"id":"CQ-SIMP","level":"Important","file":"docs-app/designs/order/design.ts","evidence":"Switch Statements. The `Balance` text is a ternary chain with five levels over the payment state. The reader must find which states get `Nothing charged`, and the linter gives one finding for each level (lines 76 to 84).","line":76,"fix":"Extract Method: a `balance(machine)` function with one `if` and one `return` for each state.","measured":"no-nested-ternary","source":"review","excerpt":{"start":74,"lines":["  watch: {","    Balance: m =>","      m.payment.isAuthorized","        ? `${TOTAL} on hold`","        : m.payment.isCaptured","          ? `${TOTAL} paid`"]}},{"id":"CQ-FLOC","level":"Important","file":"packages/cli/src/design/analyze.ts","line":136,"name":"visit","evidence":"`visit` has code lines 63. The limit is 50.","measured":"code lines 63 > 50","fix":"Extract the steps of the function into functions with clear names.","source":"tool","excerpt":{"start":134,"lines":["  }","","  const visit = (node: TS.Node): void => {","    if (ts.isClassDeclaration(node) && node.name) {","      const name = node.name.text","      classDoc.set(name, jsdoc(node))"]}},{"id":"CQ-NEST","level":"Important","file":"packages/cli/src/design/analyze.ts","line":136,"name":"visit","evidence":"`visit` has nesting 12. The limit is 5.","measured":"nesting 12 > 5","fix":"Return early, or extract the inner block into a function.","source":"tool","excerpt":{"start":134,"lines":["  }","","  const visit = (node: TS.Node): void => {","    if (ts.isClassDeclaration(node) && node.name) {","      const name = node.name.text","      classDoc.set(name, jsdoc(node))"]}},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/analyze.ts","line":248,"name":"body","evidence":"`body` has CC 14. The limit is 10.","measured":"CC 14 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":246,"lines":["    from.set(t.source, [...(from.get(t.source) ?? []), t])","  }","  const body = (s: GraphState, n: number) => {","    if (s.invoke.length)","      throw new Error(`${s.id}: delayed transitions and invokes have no SCXML form here`)","    const logs = (names: string[], depth: number) =>"]}},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/analyze.ts","line":565,"name":"(anonymous)","evidence":"`(anonymous)` has CC 19. The limit is 10.","measured":"CC 19 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":563,"lines":["      render: () => {},","    }","    tour.steps.forEach((step, i) => {","      const at = `step ${i + 1}`","      emitted = []","      Object.assign(input, step.input ?? {})"]}},{"id":"CQ-FLOC","level":"Important","file":"packages/cli/src/design/analyze.ts","line":324,"name":"analyzeDesign","evidence":"`analyzeDesign` has code lines 232. The limit is 50.","measured":"code lines 232 > 50","fix":"Extract the steps of the function into functions with clear names.","source":"tool","excerpt":{"start":322,"lines":[" * missing file or a type error throws a {@link DesignError}."," */","export async function analyzeDesign(","  dir: string,","  { legacy = false, typecheck = true }: AnalyzeOptions = {},","): Promise\u003cAnalysis> {"]}},{"id":"CQ-NEST","level":"Important","file":"packages/cli/src/design/analyze.ts","line":324,"name":"analyzeDesign","evidence":"`analyzeDesign` has nesting 7. The limit is 5.","measured":"nesting 7 > 5","fix":"Return early, or extract the inner block into a function.","source":"tool","excerpt":{"start":322,"lines":[" * missing file or a type error throws a {@link DesignError}."," */","export async function analyzeDesign(","  dir: string,","  { legacy = false, typecheck = true }: AnalyzeOptions = {},","): Promise\u003cAnalysis> {"]}},{"id":"CQ-LOC","level":"Important","file":"packages/cli/src/design/analyze.ts","evidence":"The file grew past 400 code lines.","measured":"575 code lines > 400","fix":"Move one responsibility of the file into a new module.","source":"tool"},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/commands.ts","line":20,"name":"newDesign","evidence":"`newDesign` has CC 12. The limit is 10.","measured":"CC 12 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":18,"lines":["","/** Starts a design from the template. */","export function newDesign(dir: string, flags: DesignFlags): string {","  const { title, owner } = flags","  const cls = flags.class","  if (!title || !cls || !owner)"]}},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/player.ts","line":169,"name":"send","evidence":"`send` has CC 14. The limit is 10.","measured":"CC 14 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":167,"lines":["","/** Sends one event, records what it did, and draws everything again. */","function send(ev: string, args?: unknown[], origin = 'console'): void {","  const spec = specs[ev]","  if (!spec) return","  const a = argsOf(ev, args)"]}},{"id":"CQ-NEST","level":"Important","file":"packages/cli/src/design/player.ts","line":169,"name":"send","evidence":"`send` has nesting 7. The limit is 5.","measured":"nesting 7 > 5","fix":"Return early, or extract the inner block into a function.","source":"tool","excerpt":{"start":167,"lines":["","/** Sends one event, records what it did, and draws everything again. */","function send(ev: string, args?: unknown[], origin = 'console'): void {","  const spec = specs[ev]","  if (!spec) return","  const a = argsOf(ev, args)"]}},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/player.ts","line":213,"name":"drawUi","evidence":"`drawUi` has CC 11. The limit is 10.","measured":"CC 11 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":211,"lines":["// ------------------------------------------------------------------ the rendered UI","/** Shows, hides and fills the ui.html elements from the machine's state. */","function drawUi(on: Set\u003cstring>): void {","  const any = (list: string) =>","    list","      .split(/[\\s|]+/)"]}},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/player.ts","line":365,"name":"showNote","evidence":"`showNote` has CC 19. The limit is 10.","measured":"CC 19 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":363,"lines":["// ------------------------------------------------------------------ the note on a state","let noted: string | undefined","function showNote(path: string): void {","  noted = path","  const n = data.notes[noteKey(path)]","  for (const g of qa\u003cSVGGElement>('.sy-noted', svg)) g.classList.remove('sy-noted')"]}},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/design/player.ts","line":421,"name":"(anonymous)","evidence":"`(anonymous)` has CC 11. The limit is 10.","measured":"CC 11 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":419,"lines":["function drawXml(): void {","  const stack: string[] = []","  const html = data.scxml.split('\\n').map(line => {","    let attrs = ''","    const open = line.match(/\u003c(state|parallel|final|history) id=\"([^\"]*)\"/)","    if (open) {"]}},{"id":"CQ-LOC","level":"Important","file":"packages/cli/src/design/player.ts","evidence":"The file grew past 400 code lines.","measured":"657 code lines > 400","fix":"Move one responsibility of the file into a new module.","source":"tool"},{"id":"CQ-CC","level":"Important","file":"packages/cli/src/index.ts","line":171,"name":"run","evidence":"`run` has CC 21, up from 15. The limit is 10.","measured":"CC 21 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":169,"lines":["","/** The CLI, testable: returns the exit code and writes to `out`. */","export async function run(argv: string[], out: { write(s: string): void }): Promise\u003cnumber> {","  let parsed","  try {","    parsed = parseArgs({"]}},{"id":"CQ-CC","level":"Important","file":"packages/interop/src/orm.ts","line":63,"name":"visit","evidence":"`visit` has CC 11. The limit is 10.","measured":"CC 11 > 10","fix":"Extract a function, or replace the branches with a guard clause or a table.","source":"tool","excerpt":{"start":61,"lines":["  const column = (key: string, root: StateConfig, prefix: string): Column => {","    const values: string[] = []","    const visit = (cfg: StateConfig, path: string) => {","      const id = prefix && path ? `${prefix}.${path}` : prefix || path","      if (cfg.type === 'history')","        throw new Error("]}},{"id":"CQ-LOC","level":"Nit","file":"docs-app/designs/text-editor/design.ts","evidence":"The file has 416 code lines, and the limit is 400. About 250 of them are the steps of five walkthroughs, which are data and not logic. The metric and the purpose of the file do not agree here.","fix":"Keep the file. If it grows more, move the tours to a `tours.ts` file next to it.","source":"review"},{"id":"CQ-FLOC","level":"Nit","file":"packages/interop/src/orm.ts","evidence":"`toRowCodec` has 12 lines of logic. The other lines are one template string with the source text that it generates, and lizard counts each line of the template.","line":235,"fix":"Keep the function. The length is the generated text, and a split of the template makes it harder to read.","measured":"code lines 69 > 50","source":"review","excerpt":{"start":233,"lines":[" * store them. The generated `fromRow` throws for a row value that is not a state."," */","export function toRowCodec(input: MachineClass | MachineConfig, options: RowCodecOptions = {}) {","  const { name, regions, columns } = tableOf(input, options.name)","  // Each column: the state path of each row value.","  const paths = columns.map(c => {"]}},{"id":"Duplicate Code","level":"Nit","file":"packages/cli/src/design/analyze.ts","evidence":"The change adds three `esc` functions for HTML text: here, in `page.ts:15` and in `player.ts:63`. Two of them do not escape `'`, and one does.","line":226,"fix":"Keep one `esc` that escapes the five characters in `design.ts`, which the three files import already.","source":"review","excerpt":{"start":224,"lines":["}","","const esc = (s: string) =>","  s.replace(/[&\u003c>\"]/g, c => ({ '&': '&amp;', '\u003c': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]!)","const comment = (s: string) => `\u003c!-- ${s.replace(/--+/g, '–').replace(/\\s+/g, ' ').trim()} -->`",""]}},{"id":"Duplicate Code","level":"Nit","file":"packages/cli/src/design/commands.ts","evidence":"`problems.map(p => `- ${p}`).join('\\n')` makes the error text of a design with problems here and in `page.ts:110`.","line":63,"fix":"Extract Method: one `problemsError(problems)` function in `analyze.ts`.","source":"review","excerpt":{"start":61,"lines":["  if (sub === 'check') {","    const result = await analyzeDesign(dir, { legacy })","    if (result.problems.length) throw new DesignError(result.problems.map(p => `- ${p}`).join('\\n'))","    const tours = result.tours.length","    return `${dir}: no problems, ${result.checks} checks pass in ${tours} tour${tours === 1 ? '' : 's'}\\n`","  }"]}},{"id":"Speculative Generality","level":"Nit","file":"packages/cli/src/design/player.ts","evidence":"The close button of a note sets `noted = undefined` and then calls `showNote('\\u0000')`, which sets `noted` again to a path that no state has. The first assignment has no effect, and each later draw calls `showNote` for that path.","line":638,"fix":"Add a `closeNote()` function that clears the panel and sets `noted` to `undefined`.","source":"review","excerpt":{"start":636,"lines":["  if (t.closest('[data-close-note]')) {","    noted = undefined","    return showNote('\\u0000')","  }","  const tabBtn = t.closest\u003cHTMLElement>('[data-tab]')","  if (tabBtn) return showTab(tabBtn.dataset.tab!)"]}},{"id":"Duplicate Code","level":"Nit","file":"packages/cli/src/design/analyze.ts","evidence":"A tour step with no `args` for an event whose `args` is a function gets a failure, and then the check calls that function with `root: undefined`. One cause can give two failures, or a step that passes with values that the page does not use.","line":570,"fix":"Do not send the event of that step in the check: `return` after the failure.","source":"review","excerpt":{"start":568,"lines":["      Object.assign(input, step.input ?? {})","      // The check has no page: `args` that read the page give other values there, or throw.","      if (step.send && !step.args && isFunction(specs[step.send]?.args))","        failures.push(","          `${at} sends ${step.send}, whose args read the page: give the step its own args`,","        )"]}},{"id":"CQ-COV","level":"Nit","file":"packages/cli/src/design/page.ts","evidence":"`STATUS_KEY` goes into the page with no escape. It is safe only because `analyzeDesign` refuses each status that is not in the list. `page` is an exported function and does not make that check itself.","line":70,"fix":"Escape the value with `esc`, as each other value of the page.","source":"review","excerpt":{"start":68,"lines":["    NAME: esc(result.name),","    SUMMARY: esc(result.summary),","    STATUS_KEY: result.status.toLowerCase().replace(/ /g, '-'),","    STATUS: esc(result.status),","    OWNER: esc(result.owner),","    CREATED: esc(log[0]!.date),"]}},{"id":"CQ-HEALTH","level":"Nit","file":"docs-app/app/templates/design.gts","evidence":"No tool measured `docs-app/app/templates/design.gts` and `docs-app/app/templates/interop.gts`. The review of the two files is by reading only. They have a template and no function, so no limit of the function metrics applies.","fix":"No change is necessary.","source":"review"},{"id":"CQ-SIMP","level":"Nit","file":"docs-app/designs/order/design.ts","line":88,"evidence":"Do not nest ternary expressions. Rule from skillsaw, not from the repo config.","measured":"no-nested-ternary","fix":"Use the simpler form that the linter message gives.","source":"tool","excerpt":{"start":86,"lines":["                : 'Nothing charged',","    'Can cancel': m =>","      m.canCancel ? 'yes' : m.order.isPlaced ? 'no: the parcel left the warehouse' : 'no',","    'Can refund': (m, input) =>","      m.canRefund ? 'yes' : input.isStaff ? 'no: no money to return' : 'no: staff only',","  },"]}},{"id":"CQ-SIMP","level":"Nit","file":"docs-app/designs/order/design.ts","line":90,"evidence":"Do not nest ternary expressions. Rule from skillsaw, not from the repo config.","measured":"no-nested-ternary","fix":"Use the simpler form that the linter message gives.","source":"tool","excerpt":{"start":88,"lines":["      m.canCancel ? 'yes' : m.order.isPlaced ? 'no: the parcel left the warehouse' : 'no',","    'Can refund': (m, input) =>","      m.canRefund ? 'yes' : input.isStaff ? 'no: no money to return' : 'no: staff only',","  },","  // The timeline: mark each step before the active one as done.","  draw: ({ machine, root }) => {"]}},{"id":"CQ-SIMP","level":"Nit","file":"docs-app/designs/order/design.ts","line":99,"evidence":"Do not nest ternary expressions. Rule from skillsaw, not from the repo config.","measured":"no-nested-ternary","fix":"Use the simpler form that the linter message gives.","source":"tool","excerpt":{"start":97,"lines":["      const i = steps.indexOf(el.dataset.step!)","      // A returned parcel was delivered first, so each step is done.","      el.dataset.mark = machine.fulfilment.isReturned || i \u003c at ? 'done' : i === at ? 'now' : ''","    }","  },","  tours: ["]}},{"id":"CQ-SIMP","level":"Nit","file":"docs-app/designs/text-editor/design.ts","line":118,"evidence":"Do not nest ternary expressions. (2 findings of this rule in one statement) Rule from skillsaw, not from the repo config.","measured":"no-nested-ternary","fix":"Use the simpler form that the linter message gives.","source":"tool","excerpt":{"start":116,"lines":["    'Link address': m => m.linkUrl || 'none',","    'Save status': m =>","      m.save.isClean","        ? 'All changes are saved'","        : m.save.isDirty","          ? 'Changes are not saved'"]}},{"id":"CQ-SIMP","level":"Nit","file":"packages/cli/src/design/analyze.ts","line":213,"evidence":"Do not nest ternary expressions. Rule from skillsaw, not from the repo config.","measured":"no-nested-ternary","fix":"Use the simpler form that the linter message gives.","source":"tool","excerpt":{"start":211,"lines":["    if (cls && parts.length === 1) doc = classDoc.get(cls)","    for (const part of parts.slice(cls ? 1 : 0)) {","      const hit: [string | undefined, string | undefined] | undefined = cls","        ? values.get(cls)?.get(part)","        : byValue(part).length === 1","          ? byValue(part)[0]"]}},{"id":"CQ-SIMP","level":"Nit","file":"packages/cli/src/design/analyze.ts","line":277,"evidence":"Do not nest ternary expressions. Rule from skillsaw, not from the repo config.","measured":"no-nested-ternary","fix":"Use the simpler form that the linter message gives.","source":"tool","excerpt":{"start":275,"lines":["      return","    }","    const tag = s.type === 'parallel' ? 'parallel' : s.type === 'final' ? 'final' : 'state'","    const init = s.type === 'compound' && s.initial ? ` initial=\"${esc(s.initial)}\"` : ''","    lines.push(`${pad(n)}\u003c${tag} id=\"${esc(s.id || 'root')}\"${init}>`)","    body(s, n + 1)"]}},{"id":"CQ-BRANCH","level":"Nit","file":"packages/cli/src/design/analyze.ts","line":324,"evidence":"Async function 'analyzeDesign' has too many statements (111). Maximum allowed is 50. Rule from skillsaw, not from the repo config.","measured":"max-statements","fix":"Split the function at its decisions.","source":"tool","excerpt":{"start":322,"lines":[" * missing file or a type error throws a {@link DesignError}."," */","export async function analyzeDesign(","  dir: string,","  { legacy = false, typecheck = true }: AnalyzeOptions = {},","): Promise\u003cAnalysis> {"]}},{"id":"SM-RULE","level":"Good","file":"docs-app/designs/order/machine.ts","evidence":"The order is an explicit `Machine` with three regions. A region that follows a different region uses `@always` with a guard (lines 247 to 282), so no caller assigns a state, and each guard is a getter with a name.","line":94,"source":"review","excerpt":{"start":92,"lines":[" * confirm step before a cancel or a refund is UI state. It is not in the machine."," */","export class OrderMachine extends Machine\u003c{","  order: OrderStatus","  payment: Payment","  fulfilment: Fulfilment"]}},{"id":"SM-RULE","level":"Good","file":"docs-app/app/templates/design.gts","evidence":"The server example locks the row with `.for('update')` in a transaction, restores the machine with `fromRow`, sends the event and writes `toRow(order)`. This is the procedure of `switchyard-state-machines.md` for a database row.","line":70,"source":"review","excerpt":{"start":68,"lines":["","await db.transaction(async tx =&gt; &lbrace;","  const [row] = await tx.select().from(orders).where(eq(orders.id, id)).for('update')","  const order = fromRow(new OrderMachine(), row)","  order.paymentAuthorized()","  await tx.update(orders).set(toRow(order)).where(eq(orders.id, id))"]}},{"id":"CQ-ENUM","level":"Good","file":"docs-app/designs/text-editor/machine.ts","evidence":"The guards read the state with `@is()` predicates (`this.mode.isEditing`, `this.popover.isClosed`). The two machine files have no comparison with a string literal.","line":139,"source":"review","excerpt":{"start":137,"lines":["  }","","  /** The editor is in the editing mode. */","  get isEditing(): boolean {","    return this.mode.isEditing","  }"]}},{"id":"CQ-COV","level":"Good","file":"packages/cli/tests/design.test.ts","evidence":"Each rule of `design check` has one test with a design that breaks only that rule (27 tests), and `orm.test.ts` runs the generated row codec against a real machine.","line":124,"source":"review","excerpt":{"start":122,"lines":["})","","describe('design check', () => {","  it('prints each problem and exits 1', async () => {","    edit('ui.html', 'data-send=\"submit\"', 'data-send=\"sumbit\"')","    const r = await cli('design', 'check', dir)"]}},{"id":"Large Class","level":"Good","file":"packages/cli/src/bundle.ts","evidence":"The change moves the esbuild import out of `loadMachines` into `importModule`, and the design commands use the same function. `index.ts` has one job less.","line":28,"source":"review","excerpt":{"start":26,"lines":["","/** Compiles and imports a TypeScript module; returns its exports. */","export async function importModule(","  file: string,","  { legacy = false, watch, alias = {} }: ImportOptions = {},","): Promise\u003cRecord\u003cstring, unknown>> {"]}}],"history":[{"id":"2026-12-02-feat-design-skill","time":"2026-12-02T17:32:57.037Z","date":"2026-12-02","branch":"feat/design-skill","head":"6929affae","base":"origin/main","score":64,"direction":"UP","important":24,"nit":15,"good":5,"accepted":0,"author":"Joe Gaudet"}],"healthy":80}</script>
+<!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">switchyard\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #4f46e5; }\n    .b { stop-color: #312e81; }\n    .d { color: #17153f; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #818cf8; }\n      .b { stop-color: #4338ca; }\n      .d { color: #25226b; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#e0e7ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cg opacity=\"0.45\">\u003cpath d=\"M32 38C32 27 20 28 20 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003ccircle cx=\"20\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\u003c/g>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"currentColor\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"currentColor\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M32 50V38C32 27 44 28 44 17\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003ccircle cx=\"32\" cy=\"49.5\" r=\"5.25\" fill=\"url(#f)\"/>\n      \u003ccircle cx=\"44\" cy=\"16\" r=\"5.25\" fill=\"url(#f)\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M46.2 16a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0ZM34.2 49.5a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0Z\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Switchyard\u003c/span>","name":"Switchyard"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// The quality report. `skillsaw quality report` inlines this file after the base runtime.
+// It draws the score, the matrix, the finding cards, the trend chart and the coupling graph from
+// the JSON in #quality-data. All text goes in with textContent, and the charts are inline SVG.
+(() => {
+  const source = document.getElementById('quality-data');
+  if (!source) return;
+  const data = JSON.parse(source.textContent);
+  const m = data.m;
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs, ...kids) {
+    const node = tag === 'svg' || attrs?.svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'svg' || v === undefined || v === null) continue;
+      if (k === 'text') node.textContent = v;
+      else node.setAttribute(k, v);
+    }
+    node.append(...kids.filter((kid) => kid !== null && kid !== undefined));
+    return node;
+  }
+  const s = (tag, attrs, ...kids) => el(tag, { ...attrs, svg: true }, ...kids);
+  const $ = (id) => document.getElementById(id);
+  const CLS = { UP: 'q-up', DOWN: 'q-down', SAME: 'q-same', NEW: 'q-new' };
+  const WORD = { UP: '▲ UP', DOWN: '▼ DOWN', SAME: '■ No change', NEW: '● NEW' };
+  const pill = (dir) => el('span', { class: `q-pill ${CLS[dir]}`, text: WORD[dir] });
+  // The shortest end of each path that no other path has, with 4 parts at most.
+  const short = (paths) => paths.map((p) => {
+    const parts = p.split('/');
+    for (let n = 1; n < 4; n++) {
+      const tail = parts.slice(-n).join('/');
+      if (paths.filter((q) => q === tail || q.endsWith('/' + tail)).length === 1) return tail;
+    }
+    return parts.slice(-4).join('/');
+  });
+  const where = (f) => (f.line ? `${f.file}:${f.line}` : f.file);
+  // The file name and the line stay together: a narrow page breaks the path, not `name.ts:145`.
+  const whereEl = (f) => {
+    const at = f.file.lastIndexOf('/') + 1;
+    return el('code', {}, f.file.slice(0, at), el('span', { class: 'q-nowrap', text: where(f).slice(at) }));
+  };
+  const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
+  // Text with a code element for each part in backticks.
+  const rich = (text) => String(text).split('`').map((part, i) => (i % 2 ? el('code', { text: part }) : part));
+  const when = (r) => new Date(r.time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+  // ---------- score ----------
+  function score() {
+    const sc = m.score;
+    const box = $('q-score');
+    if (sc.after === null) {
+      box.append(el('p', { class: 'q-empty', text: 'No function was measured, so there is no score. See "Not measured".' }));
+      return;
+    }
+    const x = (v) => 8 + (v / 100) * 584;
+    const meter = s('svg', { class: 'q-meter', viewBox: '0 0 600 36', role: 'img', 'aria-label': `Health ${sc.after} of 100` },
+      s('rect', { class: 'track', x: 8, y: 6, width: 584, height: 10, rx: 5 }),
+      s('rect', { class: 'fill', x: 8, y: 6, width: Math.max(4, x(sc.after) - 8), height: 10, rx: 5 }),
+      sc.before !== null && sc.before !== sc.after ? s('line', { class: 'was', x1: x(sc.before), x2: x(sc.before), y1: 1, y2: 21 }) : null,
+      s('line', { class: 'goal', x1: x(data.healthy), x2: x(data.healthy), y1: 2, y2: 20 }),
+      s('text', { x: x(data.healthy), y: 33, 'text-anchor': 'middle', text: `healthy: ${data.healthy}` }),
+      s('text', { x: 8, y: 33, text: '0' }),
+      s('text', { x: 592, y: 33, 'text-anchor': 'end', text: '100' }));
+    // The history has this run as its last point. The point before it is the last run.
+    const scored = data.history.filter((r) => r.score !== null);
+    const last = scored.length > 1 ? scored[scored.length - 2] : null;
+    const accepted = data.findings.filter((f) => f.status === 'accepted').length;
+    const delta = sc.delta === null ? 'New code only: there is no score at the base.' : sc.delta === 0 ? `No change from the base (${sc.before}).` : `${sc.delta > 0 ? '+' : '−'}${Math.abs(sc.delta)} from the base (${sc.before}). The dashed line is the base.`;
+    box.className = 'q-score wide';
+    box.append(
+      el('div', {}, el('div', { class: 'q-num' }, String(sc.after), el('small', { text: '/ 100' })), pill(sc.direction)),
+      el('div', {}, el('p', { text: delta }),
+        last ? el('p', { text: `${signed(sc.after - last.score)} from the last run of this branch (${last.score}).` }) : null, meter,
+        el('p', { text: `${m.violations.length} ${m.violations.length === 1 ? 'limit' : 'limits'} broken by the changed code. ${m.files.length} ${m.files.length === 1 ? 'file' : 'files'} measured.${accepted ? ` ${accepted} accepted ${accepted === 1 ? 'finding' : 'findings'}.` : ''}` })));
+    if (m.deductions.length) {
+      $('q-deductions').append(
+        el('h3', { text: 'Where the points go' }),
+        el('ol', {}, ...m.deductions.map((d) => el('li', {},
+          el('code', { text: d.name }), ' in ', el('code', { text: `${d.file}:${d.line}` }), `: ${d.id} is ${d.value}, the limit is ${d.limit}. Score ${d.health}.`))));
+    }
+  }
+
+  // ---------- matrix ----------
+  const LOWER = 1, HIGHER = -1;
+  const ROWS = [
+    { id: 'CQ-CC', label: 'Highest complexity', key: 'cc', better: LOWER },
+    { id: 'CQ-FLOC', label: 'Longest function', key: 'floc', better: LOWER },
+    { id: 'CQ-PARAM', label: 'Most parameters', key: 'param', better: LOWER },
+    { id: 'CQ-NEST', label: 'Deepest nesting', key: 'nest', better: LOWER },
+    { id: 'CQ-LOC', label: 'Code lines', key: 'loc' },
+    { id: '', label: 'Functions', key: 'functions' },
+    { id: 'CQ-BRANCH', label: 'New linter findings', lint: 'CQ-BRANCH' },
+    { id: 'CQ-SIMP', label: 'New linter findings', lint: 'CQ-SIMP' },
+    { id: 'CQ-COUP', label: 'Ce: imports out', key: 'ce' },
+    { id: 'CQ-COUP', label: 'Ca: imports in', key: 'ca' },
+    { id: 'CQ-COUP', label: 'Instability', key: 'instability', better: LOWER },
+  ];
+  function pairCell(before, after, better, cls) {
+    const td = el('td', { class: cls });
+    if (after === null || after === undefined) {
+      td.append(el('span', { class: 'q-na', title: 'Not measured', text: 'n/a' }));
+      return td;
+    }
+    if (better && before !== null && before !== undefined) {
+      const sign = Math.sign(after - before) * better;
+      td.append(el('span', { class: `q-dot ${sign > 0 ? 'q-down' : sign < 0 ? 'q-up' : 'q-same'}`, title: sign > 0 ? 'Worse' : sign < 0 ? 'Better' : 'No change' }));
+    }
+    td.append(before === null || before === undefined || before === after ? String(after) : `${before} → ${after}`);
+    return td;
+  }
+  function matrix() {
+    const table = $('q-matrix');
+    if (!m.files.length) {
+      table.replaceWith(el('p', { class: 'q-empty', text: 'No changed file of a language that skillsaw measures.' }));
+      return;
+    }
+    const names = short(m.files.map((f) => f.path));
+    table.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Metric' }), el('th', { class: 'all', text: 'Overall' }),
+      ...m.files.map((f, i) => el('th', { class: 'col', title: f.path }, names[i], f.test ? el('span', { class: 'q-test', text: 'test' }) : null, f.added ? el('span', { class: 'q-test', text: 'new' }) : null)))));
+    const body = el('tbody');
+    const head = (id, label) => el('th', { class: 'row', scope: 'row' }, id ? el('a', { class: 'id', href: `#g-${id}`, text: id }) : null, label);
+    body.append(
+      el('tr', {}, head('', 'Direction'), el('td', { class: 'all' }, pill(m.score.direction)), ...m.files.map((f) => el('td', {}, pill(f.direction)))),
+      el('tr', {}, head('CQ-HEALTH', 'Health'), pairCell(m.score.before, m.score.after, HIGHER, 'all'), ...m.files.map((f) => pairCell(f.health.before, f.health.after, HIGHER))));
+    for (const row of ROWS) {
+      if (row.lint) {
+        const counts = m.files.map((f) => (f.lint && row.lint in f.lint ? f.lint[row.lint] : null));
+        const known = counts.filter((c) => c !== null);
+        body.append(el('tr', {}, head(row.id, row.label),
+          pairCell(null, known.length ? known.reduce((a, b) => a + b, 0) : null, 0, 'all'), ...counts.map((c) => pairCell(null, c, 0))));
+      } else {
+        body.append(el('tr', {}, head(row.id, row.label),
+          pairCell(m.overall.base?.[row.key], m.overall.head[row.key], row.better, 'all'),
+          ...m.files.map((f) => pairCell(f.base?.[row.key], f.head[row.key], row.better))));
+      }
+    }
+    table.append(body);
+  }
+
+  // ---------- findings ----------
+  function findings() {
+    const list = $('q-findings');
+    const bar = $('q-filters');
+    const all = data.findings;
+    if (!all.length) {
+      list.append(el('p', { class: 'q-empty', text: 'No finding. The changed code breaks no limit, and the review found nothing.' }));
+      return;
+    }
+    const off = new Set();
+    // An accepted finding is not open: it has its own filter, and it is not in the count of its level.
+    const group = (f) => (f.status === 'accepted' ? 'Accepted' : f.level);
+    const levels = ['Important', 'Nit', 'Good', 'Accepted'].filter((l) => l !== 'Accepted' || all.some((f) => f.status));
+    const TAG = { Important: 'q-down', Nit: 'q-same', Good: 'q-up' };
+    const files = [...new Set(all.map((f) => f.file))].sort();
+    const select = el('select', { class: 'filter', 'aria-label': 'Filter by file' }, el('option', { value: '', text: `All files (${files.length})` }), ...files.map((f) => el('option', { value: f, text: f })));
+    const cards = all.map((f) => {
+      const lines = f.excerpt?.lines || [];
+      const card = el('article', { class: 'card q-card', 'data-level': group(f), 'data-file': f.file },
+        el('header', {},
+          f.status ? el('span', { class: 'q-pill q-new', text: `Accepted (${f.level})` }) : el('span', { class: `q-pill ${TAG[f.level]}`, text: f.level }),
+          el('span', { class: 'id', text: f.id }),
+          whereEl(f),
+          f.measured ? el('span', { class: 'q-measured', text: f.measured }) : null),
+        lines.length ? el('pre', { class: 'q-excerpt' }, el('code', {}, ...lines.map((text, i) => el('span', { 'data-n': f.excerpt.start + i, class: f.excerpt.start + i === f.line ? 'hl' : undefined, text: text || ' ' })))) : null,
+        el('p', {}, el('span', { class: 'q-label', text: f.level === 'Good' ? 'What is good' : 'Reason' }), ...rich(f.evidence)),
+        f.fix && !f.status ? el('p', {}, el('span', { class: 'q-label', text: 'Fix' }), ...rich(f.fix)) : null,
+        f.status ? el('p', {}, el('span', { class: 'q-label', text: `Accepted by ${f.by}` }), ...rich(f.reason)) : null,
+        el('p', { class: 'q-na' }, f.source === 'tool' ? 'Found by a tool.' : 'Found in the review.'));
+      return { f, card };
+    });
+    const empty = el('p', { class: 'q-empty', text: 'No finding matches the filters.', hidden: '' });
+    const apply = () => {
+      let shown = 0;
+      for (const { f, card } of cards) {
+        card.hidden = off.has(group(f)) || (select.value !== '' && select.value !== f.file);
+        if (!card.hidden) shown++;
+      }
+      empty.hidden = shown > 0;
+    };
+    for (const level of levels) {
+      const count = all.filter((f) => group(f) === level).length;
+      const button = el('button', { type: 'button', 'aria-pressed': 'true', text: `${level} (${count})` });
+      button.addEventListener('click', () => {
+        off.has(level) ? off.delete(level) : off.add(level);
+        button.setAttribute('aria-pressed', String(!off.has(level)));
+        apply();
+      });
+      bar.append(button);
+    }
+    select.addEventListener('change', apply);
+    bar.append(select);
+    list.append(...cards.map((c) => c.card), empty);
+  }
+
+  // ---------- trend ----------
+  function trend() {
+    const fig = $('q-trend');
+    const runs = data.history.filter((r) => r.score !== null);
+    if (!runs.length) {
+      fig.append(el('p', { class: 'q-empty', text: 'No run of this branch has a score.' }));
+      return;
+    }
+    const W = 720, H = 240, L = 36, R = 16, T = 12, B = 34;
+    const x = (i) => (runs.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (runs.length - 1));
+    const y = (v) => T + ((100 - v) * (H - T - B)) / 100;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Health of ${runs.length} ${runs.length === 1 ? 'run' : 'runs'}: ${runs.map((r) => r.score).join(', ')}` });
+    for (const v of [0, 25, 50, 75, 100]) {
+      svg.append(s('line', { class: v ? 'q-grid' : 'q-axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }), s('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', text: String(v) }));
+    }
+    svg.append(s('line', { class: 'q-goal', x1: L, x2: W - R, y1: y(data.healthy), y2: y(data.healthy) }), s('text', { x: W - R, y: y(data.healthy) - 5, 'text-anchor': 'end', text: 'healthy' }));
+    if (runs.length > 1) svg.append(s('polyline', { class: 'q-line', points: runs.map((r, i) => `${x(i)},${y(r.score)}`).join(' ') }));
+    const step = Math.ceil(runs.length / 8);
+    const oneDay = runs.every((r) => r.date === runs[0].date);
+    // The colour of a point is its own change from the run before it, so a line that goes up is green.
+    const own = (i) => (i === 0 ? 'q-new' : runs[i].score > runs[i - 1].score ? 'q-up' : runs[i].score < runs[i - 1].score ? 'q-down' : 'q-same');
+    runs.forEach((r, i) => {
+      svg.append(s('circle', { class: `q-point ${own(i)}`, cx: x(i), cy: y(r.score), r: 5 }, s('title', { text: `${when(r)}: ${r.score}${i ? `, ${signed(r.score - runs[i - 1].score)} from the run before` : ''} (${r.direction} from the base), ${r.important} Important, ${r.nit} Nit` })));
+      if (i % step === 0 || i === runs.length - 1) svg.append(s('text', { x: x(i), y: H - 12, 'text-anchor': runs.length === 1 ? 'middle' : i === 0 ? 'start' : i === runs.length - 1 ? 'end' : 'middle', text: oneDay ? new Date(r.time).toLocaleTimeString(undefined, { timeStyle: 'short' }) : r.date.slice(5) }));
+    });
+    fig.append(svg, el('figcaption', { text: runs.length === 1 ? 'One run. The trend starts with the next run of this report.' : 'Each point is one run. The colour of a point is its change from the run before it: green is up, red is down, yellow is no change. Hold the pointer on a point for its numbers.' }));
+    fig.append(el('div', { class: 'table-wrap' }, el('table', {},
+      el('thead', {}, el('tr', {}, ...['Run', 'Commit', 'Health', 'From the base', 'Important', 'Nit'].map((t) => el('th', { text: t })))),
+      el('tbody', {}, ...runs.slice(-10).reverse().map((r) => el('tr', {},
+        el('td', {}, r.id ? el('a', { href: `../${r.id}/index.html`, text: when(r) }) : when(r)), el('td', {}, el('code', { text: r.head })), el('td', { class: 'num', text: String(r.score) }),
+        el('td', {}, pill(r.direction)), el('td', { class: 'num', text: String(r.important) }), el('td', { class: 'num', text: String(r.nit) })))))));
+  }
+
+  // ---------- coupling graph ----------
+  function graph() {
+    const fig = $('q-graph');
+    const c = m.coupling;
+    if (!c || !c.nodes.length) {
+      fig.append(el('p', { class: 'q-empty', text: c ? 'The changed modules have no import in the project and no importer.' : 'The coupling was not measured for this change. See "Not measured".' }));
+      return;
+    }
+    const MAX = 14;
+    // The modules with the most imports come first, so the limit of each column cuts the lone ones.
+    const degree = (n) => c.edges.filter((e) => e.from === n.id || e.to === n.id).length;
+    const changed = c.nodes.filter((n) => n.changed).sort((a, b) => degree(b) - degree(a));
+    const others = c.nodes.filter((n) => !n.changed);
+    const imports = (n) => c.edges.some((e) => e.from === n.id && changed.some((x) => x.id === e.to));
+    const cols = [others.filter(imports), changed, others.filter((n) => !imports(n))];
+    const more = cols.map((col) => Math.max(0, col.length - MAX));
+    cols.forEach((col, i) => { cols[i] = col.slice(0, MAX); });
+    const rows = Math.max(...cols.map((col) => col.length), 1);
+    const W = 860, GAP = 46, T = 34, H = T + rows * GAP + 26, X = [250, 430, 610], RAD = 9;
+    const pos = new Map();
+    cols.forEach((col, ci) => col.forEach((n, i) => pos.set(n.id, { x: X[ci], y: T + GAP / 2 + i * GAP + ((rows - col.length) * GAP) / 2, col: ci })));
+    const names = short(c.nodes.map((n) => n.id));
+    const name = new Map(c.nodes.map((n, i) => [n.id, names[i]]));
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Coupling graph of the changed modules' });
+    ['Imports a changed module', 'Changed', 'Imported by a changed module'].forEach((t, i) => svg.append(s('text', { x: X[i], y: 14, 'text-anchor': 'middle', text: t })));
+    const lines = [];
+    for (const e of c.edges) {
+      const a = pos.get(e.from), b = pos.get(e.to);
+      if (!a || !b) continue;
+      const same = a.col === b.col;
+      const dir = same ? -1 : Math.sign(b.x - a.x);
+      const x1 = a.x + (same ? RAD : dir * RAD), x2 = b.x - dir * (RAD + 7);
+      const bend = same ? 70 + Math.abs(b.y - a.y) / 4 : Math.abs(x2 - x1) / 2;
+      const path = s('path', { class: `q-edge ${e.state}`, d: `M${x1},${a.y} C${x1 + (same ? bend : dir * bend)},${a.y} ${x2 - dir * bend},${b.y} ${x2},${b.y}` }, s('title', { text: `${e.from} imports ${e.to} (${e.state})` }));
+      const tip = s('polygon', { class: `q-head ${e.state}`, points: `${x2 + dir * 7},${b.y} ${x2},${b.y - 4} ${x2},${b.y + 4}` });
+      svg.append(path, tip);
+      lines.push({ e, parts: [path, tip] });
+    }
+    const groups = new Map();
+    const fact = (label, p, lower) => {
+      const dd = el('dd');
+      if (p.after === null) dd.append(el('span', { class: 'q-na', text: p.before === null ? 'n/a' : `${p.before} → removed` }));
+      else {
+        if (lower && p.before !== null) dd.append(el('span', { class: `q-dot ${p.after > p.before ? 'q-down' : p.after < p.before ? 'q-up' : 'q-same'}` }));
+        dd.append(p.before === null || p.before === p.after ? String(p.after) : `${p.before} → ${p.after}`);
+      }
+      return el('div', {}, el('dt', { text: label }), dd);
+    };
+    const pick = (n) => {
+      svg.classList.add('picked');
+      const near = new Set([n.id]);
+      for (const { e, parts } of lines) {
+        const on = e.from === n.id || e.to === n.id;
+        parts.forEach((p) => p.classList.toggle('on', on));
+        if (on) near.add(e.from).add(e.to);
+      }
+      groups.forEach((g, id) => { g.classList.toggle('on', id === n.id); g.classList.toggle('near', near.has(id)); g.setAttribute('aria-pressed', String(id === n.id)); });
+      $('q-node').replaceChildren(
+        el('h3', {}, el('code', { text: n.id }), n.changed ? ' (changed)' : ''),
+        el('dl', { class: 'q-facts' }, fact('Ce: imports out', n.ce), fact('Ca: imports in', n.ca), fact('Instability', n.instability, true)));
+    };
+    for (const n of cols.flat()) {
+      const p = pos.get(n.id);
+      const label = p.col === 0 ? { x: p.x - 16, anchor: 'end' } : p.col === 2 ? { x: p.x + 16, anchor: 'start' } : { x: p.x, anchor: 'middle', dy: -15 };
+      const g = s('g', { class: `q-node${n.changed ? ' changed' : ''}`, tabindex: 0, role: 'button', 'aria-pressed': 'false', 'aria-label': `${n.id}: ${n.ce.after ?? 0} imports out, ${n.ca.after ?? 0} imports in` },
+        s('circle', { cx: p.x, cy: p.y, r: RAD }),
+        s('text', { x: label.x, y: p.y + (label.dy ?? 4), 'text-anchor': label.anchor, text: name.get(n.id) }),
+        s('title', { text: n.id }));
+      g.addEventListener('click', () => pick(n));
+      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(n); } });
+      groups.set(n.id, g);
+      svg.append(g);
+    }
+    more.forEach((count, i) => { if (count) svg.append(s('text', { x: X[i], y: H - 8, 'text-anchor': 'middle', text: `and ${count} more` })); });
+    const key = (cls, text) => el('span', {}, s('svg', { viewBox: '0 0 34 10' }, s('path', { class: `q-edge ${cls}`, d: 'M1,5 L33,5' })), text);
+    fig.append(svg, el('figcaption', { class: 'q-legend' }, key('added', 'New import'), key('kept', 'Import with no change'), key('removed', 'Removed import')));
+    if (changed[0]) pick(changed[0]);
+  }
+
+  for (const part of [score, matrix, findings, trend, graph]) part();
+})();
+</script><!-- /skillsaw:script -->
+</html>

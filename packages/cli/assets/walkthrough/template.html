@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+<header>
+<div class="overline">Walkthrough</div>
+<h1>__TITLE__</h1>
+<p class="lead" data-todo>Write one or two sentences: the flow that this document shows, and the result of the flow.</p>
+<dl class="meta">
+<div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+<div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
+<div><dt>Captured</dt><dd data-meta="date">__DATE__</dd></div>
+</dl>
+</header>
+
+<section id="before">
+<h2>Before you start</h2>
+<ul data-todo>
+<li>Write the account or the role that the reader needs.</li>
+<li>Write the data that must be there, and where the app is.</li>
+</ul>
+</section>
+
+<section id="steps">
+<h2>Steps</h2>
+<!-- `skillsaw walkthrough build` writes the steps between these markers, from steps.json and shots/. Do not edit between them. -->
+<!-- walkthrough:steps --><!-- /walkthrough:steps -->
+</section>
+
+<section id="interview">
+<h2>Interview record</h2>
+<p>Each question for this document with its answer and its source. A fact from the code or a document, and an assumption, are rows too.</p>
+<div class="table-wrap"><table class="interview">
+<thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+<tbody>
+<tr data-todo><td>Write the question.</td><td>Write the answer.</td><td>User, Code, the name of a document, or Assumption</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="changelog">
+<h2>Changelog</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>__DATE__</td><td>__OWNER__</td><td>Made the first draft.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<p class="foot">The screenshots come from <code>steps.json</code> in this folder. After a change of the app, run the capture again.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

@@ -1,0 +1,160 @@
+{
+  "skill": "pr",
+  "request": "Open a pull request for this branch. (Arguments from the answers: polish=loop order=pr-first level=medium comments=yes rounds=2)",
+  "case": "(b): gh is present (2.97.0), but the remote origin is a local bare repo (<S>/examples/origin.git), not a GitHub host. No pull request opens. The text goes to .skillsaw/polish/feat-design-skill/pull-request.md.",
+  "found": [
+    {
+      "question": "Which review level do you want?",
+      "answer": "medium.",
+      "source": "The answer of the polish-once interview (asked one time for the chain)."
+    },
+    {
+      "question": "Do you want a comment for each round?",
+      "answer": "yes. In case (b), each comment goes to .skillsaw/polish/feat-design-skill/round-<n>.md and to the reply.",
+      "source": "The task brief of the maintainer."
+    },
+    {
+      "question": "What is the round limit of the loop?",
+      "answer": "2.",
+      "source": "The answer of the polish-loop interview."
+    },
+    {
+      "question": "Which base branch do you want?",
+      "answer": "main (origin/main, 28deb79). Only one base is possible: git symbolic-ref gives origin/main, and the branch starts there.",
+      "source": "git symbolic-ref --short refs/remotes/origin/HEAD, git log origin/main..HEAD"
+    },
+    {
+      "question": "The description template",
+      "answer": ".github/pull_request_template.md (\"What and why\", \"Checks\"). The skill fills it.",
+      "source": ".github/pull_request_template.md"
+    },
+    {
+      "question": "The title",
+      "answer": "\"feat: design a machine as one interactive page\" (46 characters), in the conventional commit style of the last ten commits.",
+      "source": "git log --oneline -10"
+    }
+  ],
+  "skipped": [
+    {
+      "question": "Do you want a draft pull request?",
+      "why": "Skip when the case is (b): no pull request can open."
+    },
+    {
+      "question": "The title pattern needs a value that the branch and the commits do not give (for example {ticket}). What is it?",
+      "why": "Skip when pr.titlePattern is absent: .skillsaw/config.json has no pr section."
+    },
+    {
+      "question": "Which base branch do you want?",
+      "why": "Skip when only one base is possible."
+    }
+  ],
+  "asked": [
+    {
+      "question": "How much polish do you want before or after the pull request of the switchyard design-skill change?",
+      "options": [
+        {
+          "label": "loop",
+          "description": "The four passes repeat until the diff is stable; it gives the best result and one record for each round.",
+          "recommended": true
+        },
+        {
+          "label": "once",
+          "description": "One round of the four passes; it is faster on a diff of 52 files.",
+          "recommended": false
+        },
+        {
+          "label": "none",
+          "description": "The pull request text is written with no polish and no round comments.",
+          "recommended": false
+        }
+      ],
+      "answer": "loop"
+    },
+    {
+      "question": "For the switchyard design-skill change: do you want to open the pull request first, or polish first?",
+      "options": [
+        {
+          "label": "pr-first",
+          "description": "The pull request opens, then each polish round is one commit and one comment that the reviewers can see.",
+          "recommended": true
+        },
+        {
+          "label": "polish-first",
+          "description": "The polish runs with no commit, then the pull request opens with the final code and one comment that has all rounds.",
+          "recommended": false
+        }
+      ],
+      "answer": "pr-first"
+    },
+    {
+      "question": "Which review level do you want for the polish of the switchyard design-skill change (52 files, 7467 added lines)?",
+      "options": [
+        {
+          "label": "medium",
+          "description": "The passes read each changed file in full and fix Critical and Important findings.",
+          "recommended": true
+        },
+        {
+          "label": "low",
+          "description": "The passes read only the changed lines and fix Critical findings; it is the fastest for a diff of this size.",
+          "recommended": false
+        },
+        {
+          "label": "high",
+          "description": "The passes also read the callers and the tests, and fix Nit findings too; it costs the most.",
+          "recommended": false
+        }
+      ],
+      "answer": "medium"
+    },
+    {
+      "question": "What is the round limit for the polish loop on the switchyard design-skill change?",
+      "options": [
+        {
+          "label": "5",
+          "description": "It is sufficient for most changes, and the loop stops earlier when a round changes nothing or the score stops going up.",
+          "recommended": true
+        },
+        {
+          "label": "2",
+          "description": "A low budget: each round reads 52 files, so two rounds keep the cost of the example low.",
+          "recommended": false
+        },
+        {
+          "label": "8",
+          "description": "For a large diff such as this one, when you want the best chance of a stable result.",
+          "recommended": false
+        }
+      ],
+      "answer": "2"
+    }
+  ],
+  "assumptions": [
+    "The question \"The remote is not a GitHub host. Do you want to push the branch to it?\" applies now (case (b), a remote that is not GitHub), and the maintainer was never asked. The recommended option is \"no\": the commits stay local and nothing is pushed.",
+    "The question bank now says: skip the order question in case (b) and use polish-first. The maintainer answered pr-first before that text changed. The run uses pr-first as an argument: pull-request.md was written first, and each round made one commit and one round file.",
+    "Step 3 (Confirm) has no user in this run. The brief of the maintainer gives each value, so the agent continued with no wait.",
+    "draft=yes is the default. It has no effect in case (b).",
+    "Step 4 committed the files that the code-quality review left in the tree (.skillsaw/config.json, the report, the history file, .prettierignore), because the maintainer answered \"Yes, in the repo\" for the report. The folder .skillsaw/polish/ is not staged.",
+    "The built-in /simplify, /code-review and /security-review commands were not used for the passes: /simplify starts four agents, and this run is one agent on a machine with a very high load. The passes followed the methods of polish-once/reference/passes.md."
+  ],
+  "commands": [
+    "git status --short",
+    "git branch --show-current",
+    "git symbolic-ref --short refs/remotes/origin/HEAD",
+    "git log origin/main..HEAD --oneline",
+    "git diff --shortstat origin/main...HEAD",
+    "gh --version",
+    "git remote get-url origin",
+    "git log --oneline -10 origin/main",
+    "cat .github/pull_request_template.md",
+    "pnpm format:check   # passed",
+    "pnpm lint   # passed",
+    "pnpm typecheck   # passed",
+    "pnpm test   # 332 passed, 4 failed by timeout under load",
+    "git add .prettierignore .skillsaw/config.json .skillsaw/quality-history.json docs/quality/index.html docs/quality/2026-12-02-feat-design-skill/index.html",
+    "git commit   # 328b483 chore: add the skillsaw config and the quality report of the review",
+    "write .skillsaw/polish/feat-design-skill/pull-request.md   # step 5, case (b)",
+    "polish-loop level=medium rounds=2 base=origin/main comments=yes   # step 6",
+    "edit .skillsaw/polish/feat-design-skill/pull-request.md   # the Polish section, after step 6"
+  ]
+}

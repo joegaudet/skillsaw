@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rules · skillsaw guide</title>
+<meta name="description" content="The four rules that ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines, enum comparisons, and the interview method that each skill uses.">
+<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/rules.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="The rules · skillsaw guide">
+<meta property="og:description" content="The four rules that ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines, enum comparisons, and the interview method that each skill uses.">
+<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/rules.html">
+<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="feature-one-pager.html">feature-one-pager</a></li>
+<li><a href="design-review.html">design-review</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html" aria-current="page">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">More</p>
+<h1>The rules</h1>
+<p class="lead">
+  A rule is a Markdown file that the agent reads when it plans, writes and reviews. The skills
+  name each rule by its file name.
+</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#where">Where the files are</a></li>
+  <li><a href="#ste">Simplified Technical English</a></li>
+  <li><a href="#state-machines">State machines</a></li>
+  <li><a href="#enums">Enum comparisons</a></li>
+  <li><a href="#interviews">Interviews</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why rules ship with the skills</h2>
+<p>
+  A metric finds a long function. It does not find a design problem, such as a status field
+  that five functions assign. A person finds such a problem in a review, if the person has
+  time. A rule tells the agent what to look for, how to recognise it, and what to write.
+  The same rule applies in a plan, in the code and in a review. When a rule and a metric do not
+  agree, the rule wins.
+</p>
+
+<h2 id="where">Where the files are</h2>
+<ul>
+  <li><code>.claude/rules/</code> after <code>npx @skillsaw/cli install</code>, for Claude Code.</li>
+  <li><code>.agents/rules/</code> after the same command, for other agents.</li>
+  <li><code>rules/</code> of the skillsaw plugin, when you use the Claude Code plugin.</li>
+</ul>
+<p>The files in your repo are yours. You can change each rule, and the skills then use your text.</p>
+
+<h2 id="ste">Simplified Technical English</h2>
+<p><code>simplified-technical-english.md</code></p>
+<p>
+  The agent writes all text for people in ASD-STE100: comments, commit messages, pull request
+  text, documents and the pages of the skills. Many readers of a codebase do not have English
+  as a first language, and many read through a translation tool. STE text is clear to them.
+</p>
+<ul>
+  <li>Use a word with one meaning only: "show", not "display"; "make sure", not "ensure".</li>
+  <li>Use the active voice and the simple tenses. Use the imperative for an instruction.</li>
+  <li>Write one topic in each sentence: 20 words or fewer for an instruction, 25 for a description.</li>
+  <li>Do not use a phrasal verb, or the <code>-ing</code> form of a verb as a noun.</li>
+</ul>
+<p>Code, commands, error messages and the UI text of a product are not in scope. This guide obeys the rule too.</p>
+
+<h2 id="state-machines">State machines</h2>
+<p><code>state-machines.md</code></p>
+<p>
+  An implicit state machine is code that has states and permitted changes, but no one place
+  that says which changes are valid. A status field that many functions assign is one. Three
+  booleans where only some combinations are possible is one. Such code permits states that
+  must not exist, and a line-by-line review does not find them.
+</p>
+<p>
+  The rule tells the agent how to recognise the smell and what to do: write the states as an
+  enum, write one definition with each permitted transition, and change the state only with an
+  event. It has a table with one library for each language. It also says when not to make a
+  machine: when the values are independent.
+</p>
+<p>
+  For TypeScript and JavaScript, the full rule is <code>switchyard-state-machines.md</code>,
+  from the <a href="switchyard.html">Switchyard</a> project.
+</p>
+
+<h2 id="enums">Enum comparisons</h2>
+<p><code>enum-comparisons.md</code></p>
+<p>
+  A comparison with a string literal, such as <code>status == "failed"</code>, is an enum that
+  the code does not declare. A wrong letter in the string is not an error. A rename does not
+  find each use. Nothing tells you which values exist. The rule tells the agent to declare the
+  enum and to compare its members.
+</p>
+<p class="callout">
+  A rule can be more strict than you think is necessary. In the example review, the status of
+  a design was a TypeScript union, which the compiler checks. The rule made it an Important
+  finding. The agent kept the level, because "the rule wins", and said the real cost in the
+  evidence: the list of values was in two places. You can change the rule in your repo.
+</p>
+
+<h2 id="interviews">Interviews</h2>
+<p><code>skillsaw-interviews.md</code></p>
+<p>
+  This rule is the method that each skill uses for its interview. The
+  <a href="index.html#interviews">start page</a> gives the method. The rule also has two
+  procedures that run one time for each repo:
+</p>
+<ul>
+  <li><strong>The livery.</strong> Find the name, the accent colour and the logo in the repo. Ask only for a value that is not there, or that has two candidates.</li>
+  <li><strong>The folders.</strong> Look at <code>docs/</code> before the first page. If it has a different use, ask where the pages go.</li>
+</ul>
+<p>The first real runs changed this rule more than each other file. Each skill page of this guide says what changed.</p>
+
+<h2 id="config">Config keys</h2>
+<p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>rules.libraries.&lt;language&gt;.stateMachine</code></td><td>The table in <code>state-machines.md</code></td><td>The state machine library of one language.</td><td>Agent: the rule <code>state-machines.md</code></td></tr>
+<tr><td><code>rules.libraries.&lt;language&gt;.enum</code></td><td>The table in <code>enum-comparisons.md</code></td><td>The enum library or feature of one language.</td><td>Agent: the rule <code>enum-comparisons.md</code></td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="walkthrough.html" rel="prev"><span>Before</span>walkthrough</a>
+<a class="pager-next" href="switchyard.html" rel="next"><span>Next</span>Switchyard skills</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

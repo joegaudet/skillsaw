@@ -1,0 +1,244 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { UsageError } from '../../src/core/command'
+import { parse } from '../../src/core/html'
+import { measure } from '../../src/quality/measure'
+import { checkReport, readFindings, writeReport } from '../../src/quality/report'
+import { fakeRun, pyRepo, write } from './helpers'
+
+const FINDINGS = {
+  owner: 'Review Bot',
+  findings: [
+    {
+      id: 'CQ-ENUM',
+      level: 'Important',
+      file: 'sample.py',
+      line: 22,
+      evidence: '`if out == "":` </script><b>',
+      fix: 'Use an enum.',
+    },
+    {
+      id: 'CQ-CC',
+      level: 'Nit',
+      file: 'sample.py',
+      line: 8,
+      measured: 'CC 12 > 10',
+      evidence: 'Five arms.',
+      fix: 'Extract.',
+    },
+    { id: 'Long Method', level: 'Good', file: 'helper.py', evidence: 'Small.' },
+  ],
+  commands: [{ command: 'skillsaw quality measure', result: '3 limits broken' }],
+  interview: [
+    { question: 'Which role?', answer: 'Review' },
+    { question: 'Which base?', answer: 'main', assumed: true },
+    { question: 'Which limit?', answer: '10', source: 'Code: `.skillsaw/config.json:4`' },
+    { question: 'Which rules?', answer: 'The team rules', source: 'CONTRIBUTING.md' },
+  ],
+}
+
+function report(
+  findings: object | null = FINDINGS,
+  root = pyRepo(),
+  now = new Date('2026-12-02T10:00:00Z'),
+) {
+  const m = measure(root, { base: 'main', run: fakeRun(root) })
+  let file: string | undefined
+  if (findings) {
+    file = join(root, 'review.json')
+    writeFileSync(file, JSON.stringify(findings))
+  }
+  return {
+    root,
+    m,
+    ...writeReport(root, m, file ? readFindings(file) : undefined, { now, owner: 'Dev' }),
+  }
+}
+
+const data = (path: string) =>
+  JSON.parse(parse(readFileSync(path, 'utf8')).byId('quality-data')!.text()) as Record<string, any>
+
+describe('readFindings', () => {
+  const read = (value: unknown) => {
+    const root = pyRepo()
+    write(root, 'f.json', typeof value === 'string' ? value : JSON.stringify(value))
+    return readFindings(join(root, 'f.json'))
+  }
+  it('reads a correct file', () => {
+    expect(read(FINDINGS).findings).toHaveLength(3)
+    expect(read({ findings: [] })).toMatchObject({ findings: [], commands: [], interview: [] })
+  })
+  it('accepts the example of the skill', () => {
+    const example = join(
+      import.meta.dirname,
+      '../../../../skills/code-quality/reference/findings.example.json',
+    )
+    expect(readFindings(example)).toMatchObject({
+      owner: 'Quality reviewer',
+      findings: { length: 4 },
+      interview: { length: 3 },
+    })
+  })
+  it('refuses a level that it does not know', () => {
+    expect(() =>
+      read({ findings: [{ id: 'X', level: 'Blocker', file: 'a.py', evidence: 'e', fix: 'f' }] }),
+    ).toThrow(/level/)
+  })
+  it('refuses a finding with no evidence, and a step down with no fix', () => {
+    expect(() => read({ findings: [{ id: 'X', level: 'Nit', file: 'a.py', fix: 'f' }] })).toThrow(
+      /evidence/,
+    )
+    expect(() =>
+      read({ findings: [{ id: 'X', level: 'Nit', file: 'a.py', evidence: 'e' }] }),
+    ).toThrow(/fix/)
+  })
+  it('refuses a file path outside the repo', () => {
+    expect(() =>
+      read({ findings: [{ id: 'X', level: 'Good', file: '../../etc/passwd', evidence: 'e' }] }),
+    ).toThrow(UsageError)
+  })
+  it('refuses text that is not JSON, and a missing file', () => {
+    expect(() => read('{')).toThrow(UsageError)
+    expect(() => readFindings('/no/such/file.json')).toThrow(UsageError)
+  })
+})
+
+describe('writeReport', () => {
+  const r = report()
+
+  it('writes the page into the quality folder, with the date and the branch', () => {
+    expect(r.path).toBe(join(r.root, 'docs/quality/2026-12-02-feature-tangle/index.html'))
+    expect(existsSync(r.path)).toBe(true)
+  })
+
+  it('obeys the header contract, so the index lists it', () => {
+    const index = readFileSync(join(r.root, 'docs/quality/index.html'), 'utf8')
+    expect(index).toContain('"id":"2026-12-02-feature-tangle"')
+    expect(index).toContain('"state":"down"')
+    expect(index).toContain('"author":"Review Bot"')
+  })
+
+  it('passes its own check', () => {
+    expect(checkReport(r.path)).toEqual([])
+  })
+
+  it('joins the findings of the review with the limits that the tools found', () => {
+    const findings = data(r.path).findings as {
+      id: string
+      level: string
+      line?: number
+      source: string
+    }[]
+    expect(findings.map(f => `${f.level} ${f.id} ${f.source}`)).toEqual([
+      'Important CQ-ENUM review',
+      'Important CQ-PARAM tool',
+      'Important CQ-SIMP tool',
+      'Nit CQ-CC review',
+      'Good Long Method review',
+    ])
+  })
+
+  it('adds a code excerpt to a finding that has a line', () => {
+    const f = data(r.path).findings[0]
+    expect(f.excerpt.lines.join('\n')).toContain('if out == "":')
+    expect(f.excerpt.start).toBe(20)
+  })
+
+  it('does not let the text of a finding close the data script', () => {
+    expect(readFileSync(r.path, 'utf8')).not.toContain('</script><b>')
+  })
+
+  it('records the interview, with the assumptions marked', () => {
+    const html = readFileSync(r.path, 'utf8')
+    expect(html).toContain('Which role?')
+    expect(html).toMatch(/Which role\?<\/td><td>[^<]*<\/td><td>User</)
+    expect(html).toMatch(/Which base\?<\/td><td>[^<]*<\/td><td>Assumption</)
+    expect(html).not.toMatch(/Asked|Assumed, not asked/)
+  })
+
+  it('shows the source of each interview row, as the other page kinds do', () => {
+    const html = readFileSync(r.path, 'utf8')
+    expect(html).toContain('<td>Code: <code>.skillsaw/config.json:4</code></td>')
+    expect(html).toMatch(/Which rules\?<\/td><td>[^<]*<\/td><td>CONTRIBUTING\.md</)
+    expect(html).toContain('<table class="interview">')
+    const read = readFindings(join(r.root, 'review.json')).interview
+    // The old `assumed: true` form reads as the source Assumption. No source: the user said it.
+    expect(read.map(q => q.source)).toEqual([
+      'User',
+      'Assumption',
+      'Code: `.skillsaw/config.json:4`',
+      'CONTRIBUTING.md',
+    ])
+  })
+
+  it('prints a short summary', () => {
+    expect(r.summary).toEqual([
+      'Health: 100 → 46 (DOWN)',
+      'Findings: 3 Important, 1 Nit, 1 Good',
+      'Sources: 2 from the measurement, 3 from the review (the review replaced 1 of the 3 broken limits)',
+      'Not measured: nothing',
+      'Report: docs/quality/2026-12-02-feature-tangle/index.html',
+    ])
+  })
+
+  it('appends each run to the history file, and shows the runs of the branch as the trend', () => {
+    const again = report(FINDINGS, r.root, new Date('2026-12-02T11:00:00Z'))
+    const history = JSON.parse(readFileSync(join(r.root, '.skillsaw/quality-history.json'), 'utf8'))
+    expect(history.runs).toHaveLength(2)
+    expect(history.runs[0]).toMatchObject({
+      branch: 'feature/tangle',
+      score: 46,
+      direction: 'DOWN',
+      important: 3,
+      nit: 1,
+    })
+    expect(data(again.path).history).toHaveLength(2)
+    expect(readFileSync(again.path, 'utf8').match(/<tr><td>2026-12-02<\/td>/g)).toHaveLength(2)
+  })
+
+  it('does not let a Good finding hide a broken limit with the same id, file and line', () => {
+    const good = { id: 'CQ-CC', level: 'Good', file: 'sample.py', line: 8, evidence: 'Clear arms.' }
+    const page = report({ findings: [good] })
+    const shown = (data(page.path).findings as Record<string, any>[]).map(
+      f => `${f.level} ${f.id} ${f.source}`,
+    )
+    expect(shown).toContain('Important CQ-CC tool')
+    expect(shown).toContain('Good CQ-CC review')
+    expect(page.summary[2]).toBe('Sources: 3 from the measurement, 1 from the review')
+    // The team can keep the limit: the measured finding then shows as accepted, and it stays in the report.
+    const kept = {
+      id: 'CQ-CC',
+      file: 'sample.py',
+      line: 8,
+      reason: 'One arm for each token.',
+      by: 'Ana',
+    }
+    const accepted = report({ findings: [good], accepted: [kept] })
+    const cc = (data(accepted.path).findings as Record<string, any>[]).filter(f => f.id === 'CQ-CC')
+    expect(cc.map(f => `${f.level} ${f.source} ${f.status ?? 'open'}`).sort()).toEqual([
+      'Good review open',
+      'Important tool accepted',
+    ])
+  })
+
+  it('works with no findings file', () => {
+    const plain = report(null)
+    expect(checkReport(plain.path)).toEqual([])
+    expect(plain.summary[1]).toBe('Findings: 3 Important, 0 Nit, 0 Good')
+  })
+})
+
+describe('checkReport', () => {
+  it('gives one line for each problem', () => {
+    const r = report()
+    const text = readFileSync(r.path, 'utf8')
+    writeFileSync(r.path, text.replace('id="trend"', 'id="x"').replace(/<h1>[\s\S]*?<\/h1>/, ''))
+    const problems = checkReport(r.path)
+    expect(problems.some(p => p.includes('trend'))).toBe(true)
+    expect(problems.some(p => p.includes('h1'))).toBe(true)
+  })
+  it('refuses a file that is absent', () => {
+    expect(() => checkReport('/no/such.html')).toThrow(UsageError)
+  })
+})

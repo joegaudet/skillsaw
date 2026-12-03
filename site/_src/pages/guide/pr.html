@@ -1,0 +1,103 @@
+<!--
+title: pr
+nav: pr
+description: The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one comment with the findings and the remediation of each. See a real run.
+-->
+<p class="eyebrow">Review</p>
+<h1><code>pr</code></h1>
+<p class="lead">A pull request with its review record: one commit and one comment for each polish round.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#learned">What we learned</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  An agent can open a pull request in one command. The reviewer then gets a large diff with a
+  description that lists files. If the agent polished the code first, the reviewer cannot see
+  what it found or what it changed. This skill opens the pull request first, then polishes in
+  the open. A reader of the pull request sees each round: the findings, the fixes, and what is
+  not fixed.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it when you want to create, open or ship a pull request. Do not use it to review a pull
+  request that exists. The skill has no rules for branch names or issue trackers: a team puts
+  its own rules in the config.
+</p>
+<ol>
+  <li><strong>Read the state.</strong> The branch, the base, the commits and the diff. The agent finds the case: GitHub or not.</li>
+  <li><strong>Interview.</strong> How much polish, the order, the level and the round limit. A value in the config answers its question.</li>
+  <li><strong>Confirm.</strong> The agent tells you what it will open, with real values, and waits. A pull request is public to the team.</li>
+  <li><strong>Commit and push the work.</strong> It stages each path by name.</li>
+  <li><strong>Open the pull request.</strong> As a draft by default. The title uses your pattern, or the style of the last commits.</li>
+  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one comment.</li>
+  <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
+</ol>
+<h3>With no GitHub</h3>
+<p>
+  If <code>gh</code> is absent, or the remote is not a GitHub host, no pull request opens. The
+  skill writes the title and the description to
+  <code>.skillsaw/polish/&lt;branch&gt;/pull-request.md</code>, and each round writes
+  <code>round-&lt;n&gt;.md</code>. You post the text. The skill does not push to a remote that
+  is not GitHub unless you ask.
+</p>
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  This run is the case with no GitHub: the remote of the scratch clone was a local bare repo.
+  <strong>No pull request opened.</strong> The four answers are from the maintainer.
+</p>
+<!--@interview pr 2-->
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The agent wrote the pull request text and two round comments to files. Select a tab to read
+  each one. The "Polish" part of the pull request text was added after the loop.
+</p>
+<!--@polish-->
+
+<h2 id="commands">The commands</h2>
+<!--@commands pr-->
+
+<h2 id="learned">What we learned from this run</h2>
+<ul class="learned">
+  <li>
+    <b>The files are sufficient when there is no GitHub.</b>
+    The run needed no GitHub host and no push. Each round made one local commit
+    (<code>debe71e</code>, <code>38a5b0f</code>) and one file. This guide does not show a pull
+    request on GitHub, because the run made none.
+  </li>
+  <li>
+    <b>A test failure is not always a defect of the change.</b>
+    The first full test run had 4 failures. Each one was a time limit in a different package,
+    while the machine had a very high load. The same suite passed later: 339 of 339 in 18
+    seconds. The agent recorded the two results in the round comment.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the order question and the case with no GitHub did not agree.</b>
+    The question bank said to skip the order question in that case and to polish first. The
+    maintainer had answered "pr-first" before, and the run worked well: each round kept its
+    own commit. The question bank now says that the two orders work in that case.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the scores in the text were from a base score with a defect.</b>
+    The first text said "63 to 68 to 74". The scores were computed again after the fix: 64, 69
+    and 74. Each file has a note line at its end that says so.
+  </li>
+  <li>
+    <b>One confirmation had no user.</b>
+    Step 3 waits for your answer before a pull request opens. In this run the brief of the
+    maintainer gave each value, so the agent continued. The record says so as an assumption.
+  </li>
+</ul>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
+<!--@config pr. polish.-->

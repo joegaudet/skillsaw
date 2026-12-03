@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+import { readFileSync, realpathSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { UsageError, type Command, type IO } from './core/command'
+import { repoRoot } from './core/repo'
+import { command as adr } from './commands/adr'
+import { command as docs } from './commands/docs'
+import { command as hints } from './commands/hints'
+import { command as index } from './commands/index-cmd'
+import { command as install } from './commands/install'
+import { command as livery } from './commands/livery'
+import { command as onePager } from './commands/one-pager'
+import { command as prd } from './commands/prd'
+import { command as quality } from './commands/quality'
+import { command as review } from './commands/review'
+import { command as walkthrough } from './commands/walkthrough'
+
+export const COMMANDS: Command[] = [
+  install,
+  livery,
+  docs,
+  index,
+  adr,
+  prd,
+  onePager,
+  quality,
+  hints,
+  walkthrough,
+  review,
+]
+
+function help(io: IO): number {
+  io.out('skillsaw <command> [arguments]\n')
+  const width = Math.max(...COMMANDS.map(c => c.name.length))
+  for (const c of COMMANDS) io.out(`  ${c.name.padEnd(width)}  ${c.summary}`)
+  io.out('\nRun `skillsaw <command> --help` for the arguments of one command.')
+  return 0
+}
+
+const wantsHelp = (argv: string[]) => argv.includes('--help') || argv.includes('-h')
+
+/** Runs the CLI. Returns the exit code: 0 for success, 1 for a failed check, 2 for a usage error. */
+export async function main(argv: string[], io: IO): Promise<number> {
+  const [name, ...rest] = argv
+  if (!name || name === 'help' || name === '--help' || name === '-h') return help(io)
+  const found = COMMANDS.find(c => c.name === name)
+  if (!found) {
+    io.err(`error: skillsaw has no command "${name}". Run \`skillsaw help\`.`)
+    return 2
+  }
+  if (wantsHelp(rest)) {
+    io.out(found.usage ?? found.summary)
+    return 0
+  }
+  try {
+    return await found.run(rest, io)
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e
+    io.err(`error: ${e.message}`)
+    return 2
+  }
+}
+
+const invoked = process.argv[1]
+  ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false
+if (invoked) {
+  // Commands work on the repo that contains the current folder.
+  const io: IO = {
+    cwd: repoRoot(process.cwd()),
+    out: l => console.log(l),
+    err: l => console.error(l),
+    stdin: () => readFileSync(0, 'utf8'),
+  }
+  main(process.argv.slice(2), io).then(
+    code => process.exit(code),
+    e => {
+      console.error(e)
+      process.exit(70)
+    },
+  )
+}

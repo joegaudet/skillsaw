@@ -1,0 +1,133 @@
+{
+  "skill": "code-quality",
+  "request": "Review the quality of this branch against main.",
+  "found": [
+    {
+      "question": "Which role do you want: plan, code or review?",
+      "answer": "Review.",
+      "source": "The request names the role (\"Review the quality of this branch\")."
+    },
+    {
+      "question": "Which base do you want for the comparison?",
+      "answer": "origin/main (28deb79). The head is feat/design-skill at 6929aff.",
+      "source": "The request (\"against main\"), `git rev-parse origin/main`, and the base that `quality measure` found."
+    },
+    {
+      "question": "Does the change go through a state machine or a domain value?",
+      "answer": "Yes. The diff adds two Machine classes (docs-app/designs/order/machine.ts, docs-app/designs/text-editor/machine.ts), a status field of a design, and comparisons of state types with string literals. The review read the full diff for SM-RULE and CQ-ENUM.",
+      "source": "git diff origin/main...HEAD"
+    },
+    {
+      "question": "Which name, accent colour and logo do the pages of this repo get? (the name and the logo)",
+      "answer": "Name: Switchyard. Logo: docs/logo.svg (the same file as docs/site/logo.svg).",
+      "source": "README.md title, docs/logo.svg. `livery show` gave exit code 1, so the procedure of skillsaw-interviews.md section 6 ran."
+    }
+  ],
+  "skipped": [
+    {
+      "question": "Which thresholds does the team want different from the defaults?",
+      "why": "Skip when the role is Review of one change. The repo had no .skillsaw/config.json; the defaults apply."
+    },
+    {
+      "question": "A changed function breaks a threshold. What do you want to do with it?",
+      "why": "Skip when the role is Review."
+    },
+    {
+      "question": "Who is the owner of the report?",
+      "why": "Always skip, unless the user asks for a name on the report. The owner is the git user (Joe Gaudet)."
+    }
+  ],
+  "asked": [
+    {
+      "question": "`skillsaw quality doctor` shows that lizard and dependency-cruiser are missing for switchyard. Which tools do you want to install for the quality review of the design-skill change?",
+      "options": [
+        {
+          "label": "lizard only",
+          "description": "lizard gives the health score and all function metrics; without it, `quality measure` shows 'not measured' for each of the 24 files of this change.",
+          "recommended": true
+        },
+        {
+          "label": "All missing tools",
+          "description": "lizard and dependency-cruiser: the report then also has the coupling graph; dependency-cruiser becomes a dev dependency of the repo.",
+          "recommended": false
+        },
+        {
+          "label": "None",
+          "description": "Nothing is installed; the report has only the eslint findings and the findings of the reviewer, with no health score.",
+          "recommended": false
+        }
+      ],
+      "answer": "lizard only"
+    },
+    {
+      "question": "Do you want the skillsaw quality report of the design-skill change in the switchyard repo?",
+      "options": [
+        {
+          "label": "Yes, in the repo",
+          "description": "`docs/quality/` and `.skillsaw/quality-history.json` are ready to commit, so the trend of the branch works; the agent does not commit them.",
+          "recommended": true
+        },
+        {
+          "label": "Keep them local",
+          "description": "The agent adds the quality folder and the history file to `.gitignore`, and the report stays on this machine.",
+          "recommended": false
+        },
+        {
+          "label": "Summary only",
+          "description": "The agent prints the summary and keeps no page.",
+          "recommended": false
+        }
+      ],
+      "answer": "Yes, in the repo"
+    },
+    {
+      "question": "The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?",
+      "options": [
+        {
+          "label": "Indigo #4f46e5",
+          "description": "It is `--brand-indigo`, the primary colour of the Switchyard site (docs/site/site.css:5), so the pages agree with the site.",
+          "recommended": true
+        },
+        {
+          "label": "Amber #f59e0b",
+          "description": "It is `--brand-amber`, the second brand colour of the site; it gives less contrast for links and tags.",
+          "recommended": false
+        },
+        {
+          "label": "Slate #475569",
+          "description": "It is the default of skillsaw; the pages then do not look like Switchyard.",
+          "recommended": false
+        }
+      ],
+      "answer": "Indigo #4f46e5",
+      "note": "Asked one time, in the feature-one-pager interview of the planning chain. This clone had no livery, so the code-quality skill did the livery procedure and used that answer."
+    }
+  ],
+  "assumptions": [
+    "Folders (skillsaw-interviews.md section 7): docs/ of switchyard has a different use (docs/site is the published site, docs/api is generated). The maintainer was not asked the folder question. The recommended option applies: a folder that the site does not publish. The workflow .github/workflows/pages.yml publishes only docs/site and docs/api, so the default folders (docs/quality and the four others) are such folders. The agent wrote them with `skillsaw docs set`.",
+    "Format check (section 7, step 6): the repo has a Prettier gate (`pnpm format:check`). The agent added the five artifact folders to .prettierignore.",
+    "lizard: `quality doctor` gave the install command `pipx install lizard`. This machine has no pipx. The agent made a virtualenv outside the clone (python3 -m venv, then pip install lizard) and put its bin folder first on PATH.",
+    "The answer \"Yes, in the repo\" lets the report, the index and .skillsaw/quality-history.json stay in the tree as files that are not ignored. The code-quality skill itself made no commit; the pr skill committed them in its step 4.",
+    "Each run writes a new folder: 2026-12-02-feat-design-skill for the review, then 2026-12-02-feat-design-skill-02 and -03 for the two polish rounds. The output also has them as review/, round-1/ and round-2/."
+  ],
+  "commands": [
+    "skillsaw quality doctor   # before the install: lizard and depcruise missing",
+    "python3 -m venv <S>/examples/venv && <S>/examples/venv/bin/pip install -q lizard",
+    "export PATH=<S>/examples/venv/bin:$PATH",
+    "skillsaw quality doctor   # lizard present, depcruise missing",
+    "git status --short && git branch --show-current",
+    "git diff --stat origin/main...HEAD",
+    "skillsaw quality measure --base origin/main",
+    "skillsaw quality measure --base origin/main --json",
+    "skillsaw livery show   # exit code 1: no livery",
+    "skillsaw livery set --name \"Switchyard\" --accent '#4f46e5' --logo docs/logo.svg",
+    "skillsaw docs show",
+    "skillsaw docs set --adr docs/adr --prd docs/prd --one-pager docs/one-pagers --walkthrough docs/walkthroughs --quality docs/quality",
+    "git diff origin/main...HEAD   # read in full for each TypeScript source file; the tests, ui.html, player.html, the Markdown files and pnpm-lock.yaml were skimmed",
+    "node packages/cli/dist/cli.js design new|check <a probe design>   # to make sure that two findings are real; the probe folder was removed",
+    "printf ... >> .prettierignore   # the five artifact folders",
+    "skillsaw quality report --base origin/main --findings <S>/examples/tmp/review-findings.json",
+    "skillsaw quality check docs/quality/2026-12-02-feat-design-skill/index.html   # correct",
+    "node <S>/examples/tmp/shots.mjs <report> <index> <out>/screens review   # headless Chromium: no console errors, filters used"
+  ]
+}

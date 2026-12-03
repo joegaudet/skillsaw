@@ -1,0 +1,146 @@
+<p align="center"><img src="assets/brand/skillsaw.svg" width="96" height="96" alt=""></p>
+
+# skillsaw
+
+Skills for AI coding agents. Each skill starts with an interview that adapts to your repo, and
+most skills make an interactive HTML page in the livery of your repo: your name, logo and colour.
+
+skillsaw is part of [Ember Workbench](https://joegaudet.com/ember-workbench/), but it works in
+any repo and with any agent that can read a `SKILL.md` file.
+
+- **Site and guide:** https://joegaudet.com/skillsaw/
+- **Guide, with a real interview and a real artifact for each skill:** https://joegaudet.com/skillsaw/guide/
+
+## Why
+
+An agent writes code fast. The slow parts are the parts around the code: the plan that people
+agree on, the record of why a decision was made, the review, and the proof that the feature
+works. Teams skip those parts, or the agent writes them as a wall of text that no person reads.
+
+skillsaw gives the agent a method for each of those parts:
+
+- **It asks before it writes.** Each skill reads the repo first, then asks only what the repo
+  does not answer. A small task gets 0 to 3 questions. A large task gets up to 20.
+- **It makes pages that people read.** A plan, a decision or a report is one HTML page with
+  tabs, diagrams, filters and clickable mock-ups, in your livery, and with an index.
+- **It measures, with tools you know.** The quality numbers come from open tools such as
+  lizard, ESLint and ruff. skillsaw joins their output; it does not replace them.
+- **It works in each agent.** No skill needs a tool that only one agent has.
+
+## The skills
+
+| Skill                             | What it does                                                                                                                                           | Artifact                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `code-quality`                    | A quality method for plan, code and review work in 8 languages, with metric IDs and thresholds for changed code only.                                  | A report: health score with direction, metric and file matrix, findings, history trend, coupling graph.                         |
+| `feature-one-pager`               | The high-level plan of one feature. It works as a planning mode: the agent writes the plan, not product code.                                          | A one-pager with clickable UI mock-ups, release steps and rollback.                                                             |
+| `prd`                             | The low-level requirements, written from the approved one-pager.                                                                                       | A PRD with requirements, acceptance criteria, diagrams and work items.                                                          |
+| `adr`                             | One architecture decision: drivers, options, a matrix, the decision and its consequences.                                                              | An ADR, numbered from 0001.                                                                                                     |
+| `design-review`                   | Several reviewers compare the alternatives of a plan, step by step, and give a verdict and a note. The results go into the PRD, and an ADR cites them. | A review page that works on claude.ai (sign-in, saved answers, owner progress) and from a file, with a summary after the close. |
+| `walkthrough`                     | A test script for QA, a help guide for users, or both, from real screenshots.                                                                          | A walkthrough page with the screenshots.                                                                                        |
+| `polish-once`                     | One round on the current diff: simplify, code quality, code review, security review. It fixes each actionable finding.                                 | A round record, and a PR comment if you want one.                                                                               |
+| `polish-loop`                     | Runs `polish-once` until a round changes nothing, the score stops going up, or the round limit.                                                        | One record for each round.                                                                                                      |
+| `pr`                              | Opens a pull request, then polishes it. Each round can post one comment with the findings and the remediation of each.                                 | The pull request and its comments.                                                                                              |
+| `switchyard`, `switchyard-design` | Write and design Switchyard state machines. Copied from `@switchyard-ts/skills`.                                                                       | A machine and its design page.                                                                                                  |
+
+Each ADR, PRD, one-pager, walkthrough, design review and report page gets a row in the index page of its
+folder. The CLI writes the index again each time it builds a page.
+
+- **Folders.** The pages are in `docs/<kind>`. When `docs/` of your repo has a different use,
+  they are in `skillsaw/<kind>` at the repo root. `docs set` writes the folders.
+- **Small pages.** A PRD or ADR page loads Mermaid from the `_assets/` folder of its kind.
+  `build --inline` also writes one portable file with all in it.
+- **Links.** An ADR can link one PRD and one of its decision cards: `adr new --prd <dir>
+--decision DEC-n`.
+- **Compliance.** A PRD has a compliance section only when `prd.regimes` of the config names a
+  regime. The default is none.
+- **Quality reports.** Each run writes a new folder, `<date>-<branch-slug>`, then `-02`, `-03`.
+  The health before is the score of the changed files at the base, so one base always gives the
+  same number. `quality report --no-save` writes no page. A finding that the team keeps goes in
+  the `accepted` list, with its reason.
+- **One interview record.** Each page records its interview in the same table: question,
+  answer and source (User, Code, the name of a document, or Assumption).
+- **Walkthroughs.** `walkthrough.navigationTimeout` is the time limit of one page load of a
+  capture. The default is 60 seconds. Before each screenshot, the capture waits for the
+  stylesheets of the page and until no animation runs (`walkthrough.settle`).
+  `walkthrough build --inline` also writes `index.inline.html`, one file with the screenshots
+  in it.
+- **Walkthrough videos.** `walkthrough capture --video` also records a narrated MP4 (1920×1080,
+  H.264 and AAC) with captions and chapters, and the page gets a **Video** tab. The voice is
+  local by default (Piper, else the system voice); a cloud voice needs consent in the repo. The
+  CLI needs `ffmpeg` on PATH and never installs a program. `walkthrough doctor` shows what is
+  missing.
+
+The rules that ship with the skills: `state-machines`, `enum-comparisons`,
+`simplified-technical-english` (ASD-STE100, so that text is clear to all readers) and
+`skillsaw-interviews`.
+
+## Install
+
+### Claude Code plugin
+
+```sh
+claude plugin marketplace add joegaudet/skillsaw
+claude plugin install skillsaw@skillsaw
+```
+
+The plugin gives the skills, the optional subagents and the structure hints hook. A skill is
+then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`.
+
+### Any agent, with npm
+
+```sh
+npx @skillsaw/cli install
+```
+
+This copies the skills and rules into your repo, so that your team can read and change them:
+
+- `.claude/skills`, `.claude/rules` and `.claude/agents` for Claude Code;
+- `.agents/skills` and `.agents/rules`, with a block in `AGENTS.md`, for other agents.
+
+Run the command again to get a newer version.
+
+## Livery
+
+The artifacts take their look from `.skillsaw/config.json` in your repo. A skill asks for the
+livery one time, if the repo has none. You can also set it:
+
+```sh
+npx @skillsaw/cli livery set --name "Acme" --accent "#0ea5e9" --logo assets/logo.svg
+```
+
+One accent colour is sufficient. The pages make each tint from it, for light and dark.
+
+## The CLI
+
+```sh
+npx @skillsaw/cli help
+```
+
+| Command                                        | Use                                                                                                                                                      |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `install`                                      | Copy the skills and rules into a repo.                                                                                                                   |
+| `livery show`, `livery set`                    | Show or set the livery.                                                                                                                                  |
+| `docs show`, `docs set`                        | Show or set the folder of each artifact type.                                                                                                            |
+| `adr`, `prd`, `one-pager`, `walkthrough`       | `new`, `build` and `check` a page of that type. `walkthrough capture` makes the screenshots.                                                             |
+| `review`                                       | `new` (from PRD decision cards and one-pager screens), `build`, `check`, `status`, `close`, `round`, `merge`, `summary` and `invite` of a design review. |
+| `quality doctor`, `measure`, `report`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
+| `hints`                                        | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |
+| `index`                                        | Write the index page of an artifact type.                                                                                                                |
+
+The skills call these commands. You do not usually run them by hand.
+
+## Develop
+
+```sh
+pnpm install
+pnpm build
+pnpm typecheck
+pnpm test
+```
+
+`CLAUDE.md` gives the layout of the repo and the contract of an artifact. The Switchyard skills
+are a copy: change them in the switchyard repo, then run `pnpm sync:switchyard`.
+
+## Licence
+
+MIT

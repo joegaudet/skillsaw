@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "id": "2026-12-02-feat-design-skill",
+      "time": "2026-12-02T17:32:57.037Z",
+      "date": "2026-12-02",
+      "branch": "feat/design-skill",
+      "head": "6929affae",
+      "base": "origin/main",
+      "score": 64,
+      "direction": "UP",
+      "important": 24,
+      "nit": 15,
+      "good": 5,
+      "accepted": 0,
+      "author": "Joe Gaudet"
+    },
+    {
+      "id": "2026-12-02-feat-design-skill-02",
+      "time": "2026-12-02T17:35:00.245Z",
+      "date": "2026-12-02",
+      "branch": "feat/design-skill",
+      "head": "debe71e80",
+      "base": "origin/main",
+      "score": 69,
+      "direction": "UP",
+      "important": 25,
+      "nit": 14,
+      "good": 9,
+      "accepted": 6,
+      "author": "Joe Gaudet"
+    },
+    {
+      "id": "2026-12-02-feat-design-skill-03",
+      "time": "2026-12-02T17:35:16.714Z",
+      "date": "2026-12-02",
+      "branch": "feat/design-skill",
+      "head": "38a5b0fe4",
+      "base": "origin/main",
+      "score": 74,
+      "direction": "UP",
+      "important": 5,
+      "nit": 12,
+      "good": 9,
+      "accepted": 16,
+      "author": "Joe Gaudet"
+    }
+  ]
+}

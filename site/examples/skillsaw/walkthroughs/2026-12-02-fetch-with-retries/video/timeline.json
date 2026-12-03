@@ -1,0 +1,186 @@
+{
+  "file": "walkthrough.mp4",
+  "captions": "captions.vtt",
+  "engine": "piper",
+  "voice": "en_US-ryan-medium",
+  "seconds": 80.278,
+  "chapters": [
+    {
+      "id": "open",
+      "title": "Open the example",
+      "at": 7.107
+    },
+    {
+      "id": "fetch",
+      "title": "Start the fetch",
+      "at": 17.689
+    },
+    {
+      "id": "retry-fails",
+      "title": "Try again while the API is down",
+      "at": 26.207
+    },
+    {
+      "id": "api-up",
+      "title": "Repair the API",
+      "at": 37.78
+    },
+    {
+      "id": "retry-succeeds",
+      "title": "Try again with the API in operation",
+      "at": 48.087
+    },
+    {
+      "id": "reset",
+      "title": "Reset the example",
+      "at": 56.902
+    },
+    {
+      "id": "idle-again",
+      "title": "See the example at the start",
+      "at": 64.529
+    }
+  ],
+  "cues": [
+    {
+      "start": 0.4,
+      "end": 4.115,
+      "text": "This video shows the Fetch, with retries example of the switchyard guide."
+    },
+    {
+      "start": 4.115,
+      "end": 6.507,
+      "text": "A fetch fails, and then Retry makes it succeed."
+    },
+    {
+      "start": 7.823,
+      "end": 10.313,
+      "text": "Open the Getting started page of the guide."
+    },
+    {
+      "start": 10.313,
+      "end": 12.455,
+      "text": "Find the example Fetch, with retries."
+    },
+    {
+      "start": 12.455,
+      "end": 13.498,
+      "text": "The state is Idle."
+    },
+    {
+      "start": 13.498,
+      "end": 17.088,
+      "text": "The checkbox The API is down is selected, so each fetch fails."
+    },
+    {
+      "start": 17.876,
+      "end": 18.583,
+      "text": "Select Fetch."
+    },
+    {
+      "start": 18.583,
+      "end": 21.682,
+      "text": "The state will show Loading for approximately one second."
+    },
+    {
+      "start": 21.682,
+      "end": 24.401,
+      "text": "Then it will show Failed, because the API is down."
+    },
+    {
+      "start": 27.268,
+      "end": 29.608,
+      "text": "The fetch fails, because the API is down."
+    },
+    {
+      "start": 29.608,
+      "end": 31.548,
+      "text": "Now you can select Retry or Reset."
+    },
+    {
+      "start": 31.548,
+      "end": 32.29,
+      "text": "Select Retry."
+    },
+    {
+      "start": 32.29,
+      "end": 35.999,
+      "text": "The retries number will go to one, and the fetch will fail again."
+    },
+    {
+      "start": 38.89,
+      "end": 40.376,
+      "text": "The retries number is one."
+    },
+    {
+      "start": 40.376,
+      "end": 42.377,
+      "text": "Clear the checkbox The API is down."
+    },
+    {
+      "start": 42.377,
+      "end": 43.691,
+      "text": "The API can now answer."
+    },
+    {
+      "start": 43.691,
+      "end": 46.32,
+      "text": "The state does not change until you try again."
+    },
+    {
+      "start": 48.213,
+      "end": 49.423,
+      "text": "The checkbox is clear."
+    },
+    {
+      "start": 49.423,
+      "end": 50.468,
+      "text": "Select Retry again."
+    },
+    {
+      "start": 50.468,
+      "end": 55.144,
+      "text": "After approximately one second, the state will show Done, with the user Ada Lovelace."
+    },
+    {
+      "start": 57.865,
+      "end": 58.932,
+      "text": "The fetch succeeds."
+    },
+    {
+      "start": 58.932,
+      "end": 61.18,
+      "text": "The example shows the user Ada Lovelace."
+    },
+    {
+      "start": 61.18,
+      "end": 62.753,
+      "text": "Select Reset to start again."
+    },
+    {
+      "start": 64.665,
+      "end": 67.833,
+      "text": "The state is Idle again, and the retries number is zero."
+    },
+    {
+      "start": 67.833,
+      "end": 71.794,
+      "text": "The checkbox stays clear, so the next fetch succeeds at the first try."
+    },
+    {
+      "start": 73.397,
+      "end": 75.601,
+      "text": "The fetch failed while the API was down."
+    },
+    {
+      "start": 75.601,
+      "end": 77.639,
+      "text": "Retry continued it, and it succeeded."
+    },
+    {
+      "start": 77.639,
+      "end": 79.678,
+      "text": "After Reset, the state is Idle again."
+    }
+  ]
+}

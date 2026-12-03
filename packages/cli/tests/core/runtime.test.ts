@@ -1,0 +1,43 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { buildText, inlineJs } from '../../src/core/runtime'
+
+const root = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+const page = (body = '<h1>T</h1>') =>
+  `<!doctype html><title>T</title><!-- skillsaw:style --><!-- /skillsaw:style -->${body}<!-- skillsaw:script --><!-- /skillsaw:script -->`
+
+describe('buildText', () => {
+  it('puts the livery, the base styles and the base script into the markers', () => {
+    const out = buildText(page(), { root })
+    expect(out).toMatch(
+      /<!-- skillsaw:style -->.*<style>.*--accent:.*<\/style>.*<!-- \/skillsaw:style -->/s,
+    )
+    expect(out).toMatch(
+      /<!-- skillsaw:script -->.*<script>.*<\/script>.*<!-- \/skillsaw:script -->/s,
+    )
+    expect(out).toContain('<h1>T</h1>')
+  })
+
+  it('gives the same text when it runs two times', () => {
+    const once = buildText(page(), { root })
+    expect(buildText(once, { root })).toBe(once)
+  })
+
+  it('adds the styles and scripts of the kind after the base', () => {
+    const out = buildText(page(), { root, css: ['.k{color:red}'], js: ['window.K=1'] })
+    expect(out.indexOf('.k{color:red}')).toBeGreaterThan(out.indexOf('--accent:'))
+    expect(out).toContain('window.K=1')
+  })
+
+  it('throws when a marker is missing', () => {
+    expect(() => buildText('<h1>T</h1>', { root })).toThrow(/skillsaw:style/)
+  })
+})
+
+describe('inlineJs', () => {
+  it('makes a script end tag in a string safe', () => {
+    expect(inlineJs('const a = "</script>"')).toBe('const a = "\\x3C/script>"')
+  })
+})

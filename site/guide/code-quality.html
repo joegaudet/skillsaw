@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-quality · skillsaw guide</title>
+<meta name="description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only, runs open tools such as lizard and ESLint, and builds an interactive quality report. See a real review.">
+<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/code-quality.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="code-quality · skillsaw guide">
+<meta property="og:description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only, runs open tools such as lizard and ESLint, and builds an interactive quality report. See a real review.">
+<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/code-quality.html">
+<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="feature-one-pager.html">feature-one-pager</a></li>
+<li><a href="design-review.html">design-review</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html" aria-current="page">code-quality</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Review</p>
+<h1><code>code-quality</code></h1>
+<p class="lead">A quality method for plan, code and review work, with numbers from open tools and a report.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#limits">Limits</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#learned">What we learned</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  "Review this code" gives an opinion. The opinion changes from one run to the next, and it
+  talks about old code that the change did not touch. A team cannot track an opinion. This
+  skill gives each metric an ID and a threshold, and it applies them to new and changed code
+  only. The numbers come from tools that you can run without skillsaw.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>Use it when you plan, write or review code, and before a pull request. It has three roles:</p>
+<ul>
+  <li><strong>Plan.</strong> The agent uses the rules and the limits while it designs a change.</li>
+  <li><strong>Code.</strong> The agent keeps new code in the limits while it writes.</li>
+  <li><strong>Review.</strong> The agent measures the change, reads the diff, and builds the report. It does not change source files in this role.</li>
+</ul>
+<p>The Review role, step by step:</p>
+<ol>
+  <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured".</li>
+  <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files, and joins their output.</li>
+  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see: an implicit state machine, a string comparison where an enum is necessary, a query in a loop, a change of behaviour with no test.</li>
+  <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
+  <li><strong>Build the report.</strong> <code>quality report</code> writes the page, adds one point to the history, and writes the index.</li>
+</ol>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The metrics">
+  <table>
+    <thead><tr><th>ID</th><th>Metric</th><th>Default limit</th><th>Measured by</th></tr></thead>
+    <tbody>
+      <tr><td><code>CQ-HEALTH</code></td><td>Health of the change, 0 to 100</td><td>Does not go down</td><td>skillsaw, from the lizard values</td></tr>
+      <tr><td><code>CQ-CC</code></td><td>Cyclomatic complexity of a function</td><td>10</td><td>lizard</td></tr>
+      <tr><td><code>CQ-FLOC</code></td><td>Code lines of a function</td><td>50</td><td>lizard</td></tr>
+      <tr><td><code>CQ-PARAM</code></td><td>Parameters of a function</td><td>5</td><td>lizard</td></tr>
+      <tr><td><code>CQ-NEST</code></td><td>Nested control structures</td><td>5</td><td>lizard</td></tr>
+      <tr><td><code>CQ-LOC</code></td><td>Code lines of a file</td><td>A file does not grow past 400</td><td>lizard</td></tr>
+      <tr><td><code>CQ-BRANCH</code>, <code>CQ-SIMP</code></td><td>Branches and simplification smells</td><td>0 new findings</td><td>The linter of the language</td></tr>
+      <tr><td><code>CQ-COUP</code></td><td>Coupling of a module</td><td>Instability goes up by 0.05 or less</td><td>The dependency tool of the language</td></tr>
+      <tr><td><code>SM-RULE</code>, <code>CQ-ENUM</code>, <code>CQ-N1</code>, <code>CQ-COV</code>, <code>CQ-LCOM4</code></td><td>State machines, enums, query counts, tests, cohesion</td><td>0 new</td><td>The agent, by review</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Some languages have other defaults. For example, a Ruby function has a limit of 25 code lines, and Go has a complexity limit of 15.</p>
+
+<h3 id="hints">Hints after each edit</h3>
+<p>
+  <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent just
+  changed: a function above a limit, a file that grows too long. The Claude Code plugin runs it
+  as a hook after an edit. A hint is advice. It never stops the agent.
+</p>
+
+<h2 id="limits">The limits of the measurement</h2>
+<ul>
+  <li>The thresholds cover 8 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
+  <li>The linter step is verified against a real tool run for TypeScript and JavaScript (ESLint), Python (ruff), Ruby (RuboCop) and Rust (Clippy).</li>
+  <li>The linter step is not verified against a real tool run for Go (staticcheck), Java (PMD), Kotlin (detekt) and C#.</li>
+  <li>Coupling is measured for TypeScript and JavaScript, Python and Go only. For the other languages the agent reviews the imports by hand.</li>
+  <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers from lizard. The agent reviews them by reading only, and the report says so.</li>
+  <li>The health score is a formula. A function at two times its limit and a function at ten times its limit have the same score: 0.</li>
+</ul>
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  The request named the role and the base, so the agent asked only about the missing tools and
+  about where to keep the report. The third question is the livery question: it was asked one
+  time, in the planning chain.
+</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>Review the quality of this branch against main.</p></div>
+
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-code-quality-tab-0" aria-controls="iv-code-quality-panel-0" aria-selected="false">Found <span class="count">4</span></button>
+<button type="button" role="tab" id="iv-code-quality-tab-1" aria-controls="iv-code-quality-panel-1" aria-selected="false">Skipped <span class="count">3</span></button>
+<button type="button" role="tab" id="iv-code-quality-tab-2" aria-controls="iv-code-quality-panel-2" aria-selected="true">Asked <span class="count">3</span></button>
+<button type="button" role="tab" id="iv-code-quality-tab-3" aria-controls="iv-code-quality-panel-3" aria-selected="false">Assumptions <span class="count">5</span></button>
+</div>
+<div role="tabpanel" id="iv-code-quality-panel-0" aria-labelledby="iv-code-quality-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Which role do you want: plan, code or review?</p><p class="f-a">Review.</p><p class="f-src"><span>Source</span> The request names the role (&quot;Review the quality of this branch&quot;).</p></li>
+<li><p class="f-q">Which base do you want for the comparison?</p><p class="f-a">origin/main (28deb79). The head is feat/design-skill at 6929aff.</p><p class="f-src"><span>Source</span> The request (&quot;against main&quot;), <code>git rev-parse origin/main</code>, and the base that <code>quality measure</code> found.</p></li>
+<li><p class="f-q">Does the change go through a state machine or a domain value?</p><p class="f-a">Yes. The diff adds two Machine classes (docs-app/designs/order/machine.ts, docs-app/designs/text-editor/machine.ts), a status field of a design, and comparisons of state types with string literals. The review read the full diff for SM-RULE and CQ-ENUM.</p><p class="f-src"><span>Source</span> git diff origin/main...HEAD</p></li>
+<li><p class="f-q">Which name, accent colour and logo do the pages of this repo get? (the name and the logo)</p><p class="f-a">Name: Switchyard. Logo: docs/logo.svg (the same file as docs/site/logo.svg).</p><p class="f-src"><span>Source</span> README.md title, docs/logo.svg. <code>livery show</code> gave exit code 1, so the procedure of skillsaw-interviews.md section 6 ran.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-code-quality-panel-1" aria-labelledby="iv-code-quality-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Which thresholds does the team want different from the defaults?</p><p class="f-why">Skip when the role is Review of one change. The repo had no .skillsaw/config.json; the defaults apply.</p></li>
+<li><p class="f-q">A changed function breaks a threshold. What do you want to do with it?</p><p class="f-why">Skip when the role is Review.</p></li>
+<li><p class="f-q">Who is the owner of the report?</p><p class="f-why">Always skip, unless the user asks for a name on the report. The owner is the git user (Joe Gaudet).</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-code-quality-panel-2" aria-labelledby="iv-code-quality-tab-2" tabindex="0">
+<p class="iv-lead">The maintainer saw these questions. The first option is the recommended one.</p>
+<article class="q">
+<p class="q-head"><span class="q-n">Question 1 of 3</span></p>
+<p class="q-text"><code>skillsaw quality doctor</code> shows that lizard and dependency-cruiser are missing for switchyard. Which tools do you want to install for the quality review of the design-skill change?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>lizard only</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>lizard gives the health score and all function metrics; without it, <code>quality measure</code> shows 'not measured' for each of the 24 files of this change.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>All missing tools</strong></p><p>lizard and dependency-cruiser: the report then also has the coupling graph; dependency-cruiser becomes a dev dependency of the repo.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>None</strong></p><p>Nothing is installed; the report has only the eslint findings and the findings of the reviewer, with no health score.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="q-n">Question 2 of 3</span></p>
+<p class="q-text">Do you want the skillsaw quality report of the design-skill change in the switchyard repo?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Yes, in the repo</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p><code>docs/quality/</code> and <code>.skillsaw/quality-history.json</code> are ready to commit, so the trend of the branch works; the agent does not commit them.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Keep them local</strong></p><p>The agent adds the quality folder and the history file to <code>.gitignore</code>, and the report stays on this machine.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Summary only</strong></p><p>The agent prints the summary and keeps no page.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="q-n">Question 3 of 3</span></p>
+<p class="q-text">The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Indigo #4f46e5</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>It is <code>--brand-indigo</code>, the primary colour of the Switchyard site (docs/site/site.css:5), so the pages agree with the site.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Amber #f59e0b</strong></p><p>It is <code>--brand-amber</code>, the second brand colour of the site; it gives less contrast for links and tags.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Slate #475569</strong></p><p>It is the default of skillsaw; the pages then do not look like Switchyard.</p></div></li>
+</ul>
+<p class="q-note"><strong>Note.</strong> Asked one time, in the feature-one-pager interview of the planning chain. This clone had no livery, so the code-quality skill did the livery procedure and used that answer.</p>
+</article>
+</div>
+<div role="tabpanel" id="iv-code-quality-panel-3" aria-labelledby="iv-code-quality-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>Folders (skillsaw-interviews.md section 7): docs/ of switchyard has a different use (docs/site is the published site, docs/api is generated). The maintainer was not asked the folder question. The recommended option applies: a folder that the site does not publish. The workflow .github/workflows/pages.yml publishes only docs/site and docs/api, so the default folders (docs/quality and the four others) are such folders. The agent wrote them with <code>skillsaw docs set</code>.</li>
+<li>Format check (section 7, step 6): the repo has a Prettier gate (<code>pnpm format:check</code>). The agent added the five artifact folders to .prettierignore.</li>
+<li>lizard: <code>quality doctor</code> gave the install command <code>pipx install lizard</code>. This machine has no pipx. The agent made a virtualenv outside the clone (python3 -m venv, then pip install lizard) and put its bin folder first on PATH.</li>
+<li>The answer &quot;Yes, in the repo&quot; lets the report, the index and .skillsaw/quality-history.json stay in the tree as files that are not ignored. The code-quality skill itself made no commit; the pr skill committed them in its step 4.</li>
+<li>Each run writes a new folder: 2026-12-02-feat-design-skill for the review, then 2026-12-02-feat-design-skill-02 and -03 for the two polish rounds. The output also has them as review/, round-1/ and round-2/.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The change is the branch <code>feat/design-skill</code> of switchyard: 52 files and 7,467 added
+  lines. There are three reports, one for each point: the review, and the two
+  <a href="polish-loop.html">polish rounds</a>. Each report has its own folder, and the history
+  table of a report links the other two. Use the filters by level and by file in the findings.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Point</th><th>Head</th><th>Health</th><th>Direction</th><th>Important</th><th>Nit</th><th>Good</th><th>Accepted</th></tr></thead>
+<tbody>
+<tr><td>Review</td><td><code>6929aff</code></td><td>64</td><td>UP</td><td>24</td><td>15</td><td>5</td><td>0</td></tr>
+<tr><td>After round 1</td><td><code>debe71e</code></td><td>69</td><td>UP</td><td>25</td><td>14</td><td>9</td><td>6</td></tr>
+<tr><td>After round 2</td><td><code>38a5b0f</code></td><td>74</td><td>UP</td><td>5</td><td>12</td><td>9</td><td>16</td></tr>
+</tbody>
+</table></div>
+<p>
+  The broken limits were 29 at the review, 37 after round 1 and 26 after round 2. The
+  <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html">report of round 1</a>
+  is a page too.
+</p>
+<p class="callout">
+<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74,
+and the direction of the report changed from DOWN to UP between two runs with the same base.
+This was a defect in the base score: the set of functions for the score before changed with
+each head, so the base was 70, 70 and 48. After the fix, the base score is 63 at each point,
+and the scores are 64, 69 and 74. The findings and the fixes are from the first rounds.
+</p>
+<figure class="frame">
+  <figcaption><span>The report of the review, live</span><span><a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill/index.html">Open the full page</a> · <a href="../examples/skillsaw/quality/index.html">The index</a></span></figcaption>
+  <iframe src="../examples/skillsaw/quality/2026-12-02-feat-design-skill/index.html" title="The quality report of the review: health 63 to 64" loading="lazy"></iframe>
+</figure>
+<figure class="frame">
+  <figcaption><span>The report after polish round 2, live</span><span><a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">Open the full page</a> · <a href="../examples/skillsaw/quality/index.html">The index</a></span></figcaption>
+  <iframe src="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html" title="The quality report after polish round 2: health 63 to 74" loading="lazy"></iframe>
+</figure>
+<div class="shots">
+  <figure><img src="../images/quality-light.png" alt="The quality report in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/quality-dark.png" alt="The quality report in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/quality-phone.png" alt="The quality report on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+
+<h2 id="commands">The commands</h2>
+<p>dependency-cruiser was missing and the maintainer chose "lizard only", so the coupling metric shows as "not measured" in this run.</p>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>skillsaw quality doctor<span class="c">   # before the install: lizard and depcruise missing</span>
+<span class="p" aria-hidden="true">$ </span>python3 -m venv &lt;S&gt;/examples/venv &amp;&amp; &lt;S&gt;/examples/venv/bin/pip install -q lizard
+<span class="p" aria-hidden="true">$ </span>export PATH=&lt;S&gt;/examples/venv/bin:$PATH
+<span class="p" aria-hidden="true">$ </span>skillsaw quality doctor<span class="c">   # lizard present, depcruise missing</span>
+<span class="p" aria-hidden="true">$ </span>git status --short &amp;&amp; git branch --show-current
+<span class="p" aria-hidden="true">$ </span>git diff --stat origin/main...HEAD
+<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --base origin/main
+<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --base origin/main --json
+<span class="p" aria-hidden="true">$ </span>skillsaw livery show<span class="c">   # exit code 1: no livery</span>
+<span class="p" aria-hidden="true">$ </span>skillsaw livery set --name &quot;Switchyard&quot; --accent '#4f46e5' --logo docs/logo.svg
+<span class="p" aria-hidden="true">$ </span>skillsaw docs show
+<span class="p" aria-hidden="true">$ </span>skillsaw docs set --adr docs/adr --prd docs/prd --one-pager docs/one-pagers --walkthrough docs/walkthroughs --quality docs/quality
+<span class="p" aria-hidden="true">$ </span>git diff origin/main...HEAD<span class="c">   # read in full for each TypeScript source file; the tests, ui.html, player.html, the Markdown files and pnpm-lock.yaml were skimmed</span>
+<span class="p" aria-hidden="true">$ </span>node packages/cli/dist/cli.js design new|check &lt;a probe design&gt;<span class="c">   # to make sure that two findings are real; the probe folder was removed</span>
+<span class="p" aria-hidden="true">$ </span>printf ... &gt;&gt; .prettierignore<span class="c">   # the five artifact folders</span>
+<span class="p" aria-hidden="true">$ </span>skillsaw quality report --base origin/main --findings &lt;S&gt;/examples/tmp/review-findings.json
+<span class="p" aria-hidden="true">$ </span>skillsaw quality check docs/quality/2026-12-02-feat-design-skill/index.html<span class="c">   # correct</span>
+<span class="p" aria-hidden="true">$ </span>node &lt;S&gt;/examples/tmp/shots.mjs &lt;report&gt; &lt;index&gt; &lt;out&gt;/screens review<span class="c">   # headless Chromium: no console errors, filters used</span></code></pre>
+<p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
+
+<h2 id="learned">What we learned from this run</h2>
+<p>The review took 20 minutes of agent time. Most of that was the read of 4,600 lines of TypeScript. The quality runs found 23 problems.</p>
+<ul class="learned">
+  <li class="fixed">
+    <b>Fixed: the score before was not stable for one base commit.</b>
+    It was 70 in two runs and 48 in the third, so the direction went from DOWN to UP with no
+    change of the base. The score before is now the mean of each function, at the base, of the
+    files that the change touches. The score after is the mean of each function, now, of the
+    same files and of the new files. One base and one set of files always give the same number.
+  </li>
+  <li class="fixed">
+    <b>Fixed: there was no way to accept a broken limit.</b>
+    Each broken limit was an Important finding, and the polish skill had to give a reason again
+    in each round. The findings file can now have an <code>accepted</code> list, with a reason
+    for each item. The report after round 2 shows 16 accepted findings.
+  </li>
+  <li class="fixed">
+    <b>Fixed: a linter rule that the repo does not use made Important findings.</b>
+    11 of the first 33 broken limits were nested ternaries, from a rule that the ESLint config
+    of switchyard does not have. Such a finding is now a Nit, with the mark "rule from
+    skillsaw". This applies to ESLint only.
+  </li>
+  <li class="fixed">
+    <b>Fixed: two reports of one day had one folder, and the health of a file had its length in it.</b>
+    The second report replaced the first page. Each run now writes a new folder:
+    <code>-02</code>, <code>-03</code>. The health of a file is now the mean of its functions
+    only, and CQ-LOC reports the length.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the install hint did not fit the machine.</b>
+    <code>quality doctor</code> said <code>pipx install lizard</code>, and the machine had no
+    pipx. The command now gives the hint for what is present: pipx, then uv, then a virtual
+    environment.
+  </li>
+</ul>
+<p>
+  Still open: the linter step for Go, Java, Kotlin and C# is not verified against a real tool
+  run, and a finding of the level Good can replace a measured limit in the report.
+</p>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to the report.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>docs.quality</code></td><td><code>docs/quality</code></td><td>The folder of the quality reports.</td><td>CLI</td></tr>
+<tr><td><code>quality.base</code></td><td>The base of the pull request, then <code>origin/main</code>, <code>origin/master</code>, <code>main</code>, <code>master</code></td><td>The git ref that <code>quality measure</code> and <code>quality report</code> compare with. <code>--base</code> wins.</td><td>CLI: <code>src/quality/measure.ts</code></td></tr>
+<tr><td><code>quality.thresholds.&lt;key&gt;</code></td><td><code>cc</code> 10, <code>floc</code> 50, <code>param</code> 5, <code>nest</code> 5, <code>loc</code> 400, <code>coupDelta</code> 0.05, <code>coupImporters</code> 10, with other defaults for some languages</td><td>A threshold for all languages.</td><td>CLI: <code>src/quality/spec.ts</code>, for <code>quality</code> and <code>hints</code></td></tr>
+<tr><td><code>quality.thresholds.&lt;language&gt;.&lt;key&gt;</code></td><td>None</td><td>A threshold for one language: <code>typescript</code>, <code>python</code>, <code>ruby</code>, <code>go</code>, <code>java</code>, <code>kotlin</code>, <code>csharp</code>, <code>rust</code>.</td><td>CLI: <code>src/quality/spec.ts</code></td></tr>
+<tr><td><code>rules.libraries.&lt;language&gt;.stateMachine</code></td><td>The table in <code>state-machines.md</code></td><td>The state machine library of one language.</td><td>Agent: the rule <code>state-machines.md</code></td></tr>
+<tr><td><code>rules.libraries.&lt;language&gt;.enum</code></td><td>The table in <code>enum-comparisons.md</code></td><td>The enum library or feature of one language.</td><td>Agent: the rule <code>enum-comparisons.md</code></td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="adr.html" rel="prev"><span>Before</span>adr</a>
+<a class="pager-next" href="polish-once.html" rel="next"><span>Next</span>polish-once</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

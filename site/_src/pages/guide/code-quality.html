@@ -1,0 +1,160 @@
+<!--
+title: code-quality
+nav: code-quality
+description: The code-quality skill gives metrics with IDs and thresholds for changed code only, runs open tools such as lizard and ESLint, and builds an interactive quality report. See a real review.
+-->
+<p class="eyebrow">Review</p>
+<h1><code>code-quality</code></h1>
+<p class="lead">A quality method for plan, code and review work, with numbers from open tools and a report.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#limits">Limits</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#learned">What we learned</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  "Review this code" gives an opinion. The opinion changes from one run to the next, and it
+  talks about old code that the change did not touch. A team cannot track an opinion. This
+  skill gives each metric an ID and a threshold, and it applies them to new and changed code
+  only. The numbers come from tools that you can run without skillsaw.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>Use it when you plan, write or review code, and before a pull request. It has three roles:</p>
+<ul>
+  <li><strong>Plan.</strong> The agent uses the rules and the limits while it designs a change.</li>
+  <li><strong>Code.</strong> The agent keeps new code in the limits while it writes.</li>
+  <li><strong>Review.</strong> The agent measures the change, reads the diff, and builds the report. It does not change source files in this role.</li>
+</ul>
+<p>The Review role, step by step:</p>
+<ol>
+  <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured".</li>
+  <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files, and joins their output.</li>
+  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see: an implicit state machine, a string comparison where an enum is necessary, a query in a loop, a change of behaviour with no test.</li>
+  <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
+  <li><strong>Build the report.</strong> <code>quality report</code> writes the page, adds one point to the history, and writes the index.</li>
+</ol>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The metrics">
+  <table>
+    <thead><tr><th>ID</th><th>Metric</th><th>Default limit</th><th>Measured by</th></tr></thead>
+    <tbody>
+      <tr><td><code>CQ-HEALTH</code></td><td>Health of the change, 0 to 100</td><td>Does not go down</td><td>skillsaw, from the lizard values</td></tr>
+      <tr><td><code>CQ-CC</code></td><td>Cyclomatic complexity of a function</td><td>10</td><td>lizard</td></tr>
+      <tr><td><code>CQ-FLOC</code></td><td>Code lines of a function</td><td>50</td><td>lizard</td></tr>
+      <tr><td><code>CQ-PARAM</code></td><td>Parameters of a function</td><td>5</td><td>lizard</td></tr>
+      <tr><td><code>CQ-NEST</code></td><td>Nested control structures</td><td>5</td><td>lizard</td></tr>
+      <tr><td><code>CQ-LOC</code></td><td>Code lines of a file</td><td>A file does not grow past 400</td><td>lizard</td></tr>
+      <tr><td><code>CQ-BRANCH</code>, <code>CQ-SIMP</code></td><td>Branches and simplification smells</td><td>0 new findings</td><td>The linter of the language</td></tr>
+      <tr><td><code>CQ-COUP</code></td><td>Coupling of a module</td><td>Instability goes up by 0.05 or less</td><td>The dependency tool of the language</td></tr>
+      <tr><td><code>SM-RULE</code>, <code>CQ-ENUM</code>, <code>CQ-N1</code>, <code>CQ-COV</code>, <code>CQ-LCOM4</code></td><td>State machines, enums, query counts, tests, cohesion</td><td>0 new</td><td>The agent, by review</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Some languages have other defaults. For example, a Ruby function has a limit of 25 code lines, and Go has a complexity limit of 15.</p>
+
+<h3 id="hints">Hints after each edit</h3>
+<p>
+  <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent just
+  changed: a function above a limit, a file that grows too long. The Claude Code plugin runs it
+  as a hook after an edit. A hint is advice. It never stops the agent.
+</p>
+
+<h2 id="limits">The limits of the measurement</h2>
+<ul>
+  <li>The thresholds cover 8 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
+  <li>The linter step is verified against a real tool run for TypeScript and JavaScript (ESLint), Python (ruff), Ruby (RuboCop) and Rust (Clippy).</li>
+  <li>The linter step is not verified against a real tool run for Go (staticcheck), Java (PMD), Kotlin (detekt) and C#.</li>
+  <li>Coupling is measured for TypeScript and JavaScript, Python and Go only. For the other languages the agent reviews the imports by hand.</li>
+  <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers from lizard. The agent reviews them by reading only, and the report says so.</li>
+  <li>The health score is a formula. A function at two times its limit and a function at ten times its limit have the same score: 0.</li>
+</ul>
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  The request named the role and the base, so the agent asked only about the missing tools and
+  about where to keep the report. The third question is the livery question: it was asked one
+  time, in the planning chain.
+</p>
+<!--@interview code-quality 2-->
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The change is the branch <code>feat/design-skill</code> of switchyard: 52 files and 7,467 added
+  lines. There are three reports, one for each point: the review, and the two
+  <a href="polish-loop.html">polish rounds</a>. Each report has its own folder, and the history
+  table of a report links the other two. Use the filters by level and by file in the findings.
+</p>
+<!--@history-->
+<p>
+  The broken limits were 29 at the review, 37 after round 1 and 26 after round 2. The
+  <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html">report of round 1</a>
+  is a page too.
+</p>
+<!--@recomputed-->
+<figure class="frame">
+  <figcaption><span>The report of the review, live</span><span><a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill/index.html">Open the full page</a> · <a href="../examples/skillsaw/quality/index.html">The index</a></span></figcaption>
+  <iframe src="../examples/skillsaw/quality/2026-12-02-feat-design-skill/index.html" title="The quality report of the review: health 63 to 64" loading="lazy"></iframe>
+</figure>
+<figure class="frame">
+  <figcaption><span>The report after polish round 2, live</span><span><a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">Open the full page</a> · <a href="../examples/skillsaw/quality/index.html">The index</a></span></figcaption>
+  <iframe src="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html" title="The quality report after polish round 2: health 63 to 74" loading="lazy"></iframe>
+</figure>
+<div class="shots">
+  <figure><img src="../images/quality-light.png" alt="The quality report in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/quality-dark.png" alt="The quality report in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/quality-phone.png" alt="The quality report on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+
+<h2 id="commands">The commands</h2>
+<p>dependency-cruiser was missing and the maintainer chose "lizard only", so the coupling metric shows as "not measured" in this run.</p>
+<!--@commands code-quality-->
+
+<h2 id="learned">What we learned from this run</h2>
+<p>The review took 20 minutes of agent time. Most of that was the read of 4,600 lines of TypeScript. The quality runs found 23 problems.</p>
+<ul class="learned">
+  <li class="fixed">
+    <b>Fixed: the score before was not stable for one base commit.</b>
+    It was 70 in two runs and 48 in the third, so the direction went from DOWN to UP with no
+    change of the base. The score before is now the mean of each function, at the base, of the
+    files that the change touches. The score after is the mean of each function, now, of the
+    same files and of the new files. One base and one set of files always give the same number.
+  </li>
+  <li class="fixed">
+    <b>Fixed: there was no way to accept a broken limit.</b>
+    Each broken limit was an Important finding, and the polish skill had to give a reason again
+    in each round. The findings file can now have an <code>accepted</code> list, with a reason
+    for each item. The report after round 2 shows 16 accepted findings.
+  </li>
+  <li class="fixed">
+    <b>Fixed: a linter rule that the repo does not use made Important findings.</b>
+    11 of the first 33 broken limits were nested ternaries, from a rule that the ESLint config
+    of switchyard does not have. Such a finding is now a Nit, with the mark "rule from
+    skillsaw". This applies to ESLint only.
+  </li>
+  <li class="fixed">
+    <b>Fixed: two reports of one day had one folder, and the health of a file had its length in it.</b>
+    The second report replaced the first page. Each run now writes a new folder:
+    <code>-02</code>, <code>-03</code>. The health of a file is now the mean of its functions
+    only, and CQ-LOC reports the length.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the install hint did not fit the machine.</b>
+    <code>quality doctor</code> said <code>pipx install lizard</code>, and the machine had no
+    pipx. The command now gives the hint for what is present: pipx, then uv, then a virtual
+    environment.
+  </li>
+</ul>
+<p>
+  Still open: the linter step for Go, Java, Kotlin and C# is not verified against a real tool
+  run, and a finding of the level Good can replace a measured limit in the report.
+</p>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to the report.</p>
+<!--@config quality. docs.quality rules.libraries-->

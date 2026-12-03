@@ -1,0 +1,146 @@
+// The parts of the report page that the CLI writes as HTML: the glossary, the notes and the records.
+import { escapeHtml } from '../core/html'
+import { inlineJson } from '../core/runtime'
+import type { Measurement } from './measure'
+import { metricText, type Spec } from './spec'
+import type { Findings, HistoryRun } from './report-types'
+
+const e = escapeHtml
+/** Text with `code` spans for the parts in backticks. */
+const rich = (s: string) => e(s).replace(/`([^`]+)`/g, '<code>$1</code>')
+const tableHtml = (head: string[], rows: string[][], cls = '') =>
+  `<div class="table-wrap"><table${cls && ` class="${cls}"`}><thead><tr>${head.map(h => `<th>${e(h)}</th>`).join('')}</tr></thead><tbody>\n${rows
+    .map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`)
+    .join('\n')}\n</tbody></table></div>`
+
+export function glossary(spec: Spec, m: Measurement): string {
+  const values = { ...spec.defaults, healthy: spec.healthy }
+  const metrics = tableHtml(
+    ['ID', 'Metric', 'Threshold', 'Measured by', 'Meaning'],
+    spec.metrics.map(x => [
+      `<span class="id" id="g-${e(x.id)}">${e(x.id)}</span>`,
+      e(x.name),
+      e(metricText(x.threshold, values)),
+      e(x.measuredBy),
+      rich(x.description),
+    ]),
+  )
+  const langs = Object.entries(m.thresholds)
+  const limits = langs.length
+    ? `<h3>Thresholds of this report</h3>` +
+      tableHtml(
+        ['Language', 'CQ-CC', 'CQ-FLOC', 'CQ-PARAM', 'CQ-NEST', 'CQ-LOC'],
+        langs.map(([id, t]) => [
+          e(spec.languages[id]?.name ?? id),
+          ...[t.cc, t.floc, t.param, t.nest, t.loc].map(n => String(n)),
+        ]),
+      )
+    : ''
+  return (
+    `<p><strong>Direction.</strong> <span class="q-pill q-up">▲ UP</span> the health went up by 1 or more. ` +
+    `<span class="q-pill q-down">▼ DOWN</span> it went down by 1 or more. <span class="q-pill q-same">■ No change</span> it is the same. ` +
+    `<span class="q-pill q-new">● NEW</span> new code: there is no health at the base to compare with.</p>` +
+    `<p><strong>The health before and after.</strong> The health before is the mean of each function, at the base, of the product files that the change touches. ` +
+    `The health after is the mean of each function, now, of the same files and of the new files. ` +
+    `So one base and one set of changed files always give the same health before.</p>` +
+    `<p><strong>A score of 0.</strong> A function at two times its limit and a function at ten times its limit have the same score: 0. ` +
+    `A split of a very large function into functions that are still above a limit thus moves the health only a little. The length of a file is not in the health: CQ-LOC reports it.</p>` +
+    `<p><strong>The ratchet.</strong> A threshold applies to new or changed code only. A finding is a limit that the change broke or made worse.</p>` +
+    `<p><strong>Levels.</strong> Important: the change breaks a limit or a rule. Nit: a small step down, or a finding of a linter rule from skillsaw that the config of the repo does not have. Good: a step up.</p>` +
+    `<p><strong>Accepted.</strong> The team keeps the code as it is, and gives the reason. An accepted finding is not open, but its code stays in the health.</p>` +
+    metrics +
+    limits
+  )
+}
+
+function notMeasured(spec: Spec, m: Measurement): string {
+  const notes = [...new Set(m.files.map(f => f.language))].flatMap(id => {
+    const lang = spec.languages[id]!
+    return lang.couplingNote
+      ? [`<li><strong>${e(lang.name)}:</strong> CQ-COUP. ${e(lang.couplingNote)}</li>`]
+      : []
+  })
+  const rows = m.notMeasured.map(
+    n =>
+      `<li><strong>${e(spec.languages[n.language]?.name ?? n.language)}:</strong> ${e(n.metrics.join(', '))}. ${n.why ? `${e(n.why)}.` : `${e(n.tool)} is absent. Install: <code>${e(n.install ?? '')}</code>`}</li>`,
+  )
+  const noTool = m.noTool.length
+    ? [
+        `<li><strong>No tool reads this file type:</strong> ${m.noTool.map(f => `<code>${e(f)}</code>`).join(', ')}</li>`,
+      ]
+    : []
+  const warnings = m.warnings.length
+    ? `<div class="callout warn"><p><strong>Warnings.</strong> The numbers of this report are possibly not correct.</p><ul>${m.warnings.map(w => `<li>${e(w)}</li>`).join('')}</ul></div>`
+    : ''
+  if (!rows.length && !notes.length && !noTool.length) return warnings
+  return `${warnings}<div class="callout warn"><p><strong>Not measured.</strong> A metric with no tool shows as n/a. It is not a failure.</p><ul>${[...rows, ...notes, ...noTool].join('')}</ul></div>`
+}
+
+const commandsHtml = (review: Findings | undefined) =>
+  review?.commands.length
+    ? `<h3>Commands of the review</h3><ul>${review.commands.map(c => `<li><code>${e(c.command)}</code>: ${e(c.result)}</li>`).join('')}</ul>`
+    : ''
+
+const interviewHtml = (interview: Findings['interview']) =>
+  interview.length
+    ? tableHtml(
+        ['Question', 'Answer', 'Source'],
+        interview.map(q => [rich(q.question), rich(q.answer), rich(q.source)]),
+        // The class of the interview record in each page kind: the base styles stack its rows on a phone.
+        'interview',
+      )
+    : '<p>No interview record. The report used the default for each choice: the base that the CLI found and the thresholds of <code>.skillsaw/config.json</code>.</p>'
+
+const changelogHtml = (runs: HistoryRun[]) =>
+  runs
+    .map(
+      r =>
+        // A short row: the index shows the newest one in a narrow cell, and the lead has the counts.
+        `<tr><td>${e(r.date)}</td><td>${e(r.author)}</td><td>Measured <code>${e(r.head)}</code>: ${e(r.score === null ? 'no score' : `health ${r.score}`)}.</td></tr>`,
+    )
+    .join('\n')
+
+/** What the template tokens of a report page become. */
+export interface PageData {
+  spec: Spec
+  m: Measurement
+  review: Findings | undefined
+  findings: unknown[]
+  runs: HistoryRun[]
+  owner: string
+  date: string
+  counts: string
+  health: string
+}
+
+export function pageFill(d: PageData): Record<string, string> {
+  const { m, review } = d
+  return {
+    TITLE: e(`Code quality: ${m.branch}`),
+    LEAD: e(
+      `${d.health.replace(':', '')}. ${d.counts} findings. Measured against ${m.base} at ${m.baseSha}.`,
+    ),
+    STATE: { UP: 'up', DOWN: 'down', SAME: 'warn', NEW: 'warn' }[m.score.direction],
+    STATUS: e(
+      m.score.after === null
+        ? 'Not measured'
+        : `${{ UP: 'UP', DOWN: 'DOWN', SAME: 'No change', NEW: 'New code' }[m.score.direction]} · ${m.score.after}`,
+    ),
+    OWNER: e(d.owner),
+    BRANCH: e(m.branch),
+    BASE: e(`${m.base} (${m.baseSha})`),
+    DATE: d.date,
+    NOT_MEASURED: notMeasured(d.spec, m),
+    COMMANDS: commandsHtml(review),
+    GLOSSARY: glossary(d.spec, m),
+    INTERVIEW: interviewHtml(review?.interview ?? []),
+    CHANGELOG: changelogHtml(d.runs),
+    DATA: inlineJson({
+      schema: 1,
+      m,
+      findings: d.findings,
+      history: d.runs,
+      healthy: d.spec.healthy,
+    }),
+  }
+}

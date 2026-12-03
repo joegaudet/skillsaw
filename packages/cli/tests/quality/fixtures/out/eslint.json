@@ -1,0 +1,51 @@
+[
+  {
+    "filePath": "sample.js",
+    "messages": [
+      {
+        "ruleId": "no-else-return",
+        "severity": 1,
+        "message": "Unnecessary 'else' after 'return'.",
+        "line": 4,
+        "column": 10,
+        "messageId": "unexpected",
+        "endLine": 8,
+        "endColumn": 4,
+        "fix": {
+          "range": [7, 129],
+          "text": "function pick(a, b) {\n  if (a) {\n    return 1\n  } \n    if (b) {\n      return 2\n    }\n  \n  return b ? true : false\n}"
+        }
+      },
+      {
+        "ruleId": "no-lonely-if",
+        "severity": 1,
+        "message": "Unexpected if as the only statement in an else block.",
+        "line": 5,
+        "column": 5,
+        "messageId": "unexpectedLonelyIf",
+        "endLine": 7,
+        "endColumn": 6,
+        "fix": { "range": [62, 101], "text": "if (b) {\n      return 2\n    }" }
+      },
+      {
+        "ruleId": "no-unneeded-ternary",
+        "severity": 1,
+        "message": "Unnecessary use of boolean literals in conditional expression.",
+        "line": 9,
+        "column": 10,
+        "messageId": "unnecessaryConditionalExpression",
+        "endLine": 9,
+        "endColumn": 26,
+        "fix": { "range": [111, 127], "text": "!!b" }
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 3,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 3,
+    "source": "export function pick(a, b) {\n  if (a) {\n    return 1\n  } else {\n    if (b) {\n      return 2\n    }\n  }\n  return b ? true : false\n}\n",
+    "usedDeprecatedRules": []
+  }
+]

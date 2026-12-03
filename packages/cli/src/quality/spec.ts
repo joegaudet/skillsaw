@@ -1,0 +1,176 @@
+import { readFileSync } from 'node:fs'
+import { extname } from 'node:path'
+import { UsageError } from '../core/command'
+import { assetDir } from '../core/paths'
+
+/** The limits of one language. `assets/quality/metrics.json` gives the defaults. */
+export interface Thresholds {
+  cc: number
+  floc: number
+  param: number
+  nest: number
+  loc: number
+  coupDelta: number
+  coupImporters: number
+}
+
+export interface Metric {
+  id: string
+  /** The key in `Thresholds`, for a metric that lizard measures. */
+  key?: keyof Thresholds
+  name: string
+  /** The limit as text, with `{cc}` for a number from `Thresholds`. */
+  threshold: string
+  measuredBy: string
+  description: string
+  fix?: string
+}
+
+export interface Tool {
+  /** The commands to try, in order. A name with `/` is a path in the repo. */
+  bin: string[]
+  check: string[]
+  install: string
+  /** The name of the Python package. `installHint` then gives a command for the installer that is present. */
+  pip?: string
+  url: string
+}
+
+export interface Language {
+  name: string
+  ext: string[]
+  thresholds: Partial<Thresholds>
+  linter: {
+    tool: string
+    /** `files`: the tool gets the changed files. `project`: the tool reads the project. */
+    scope: 'files' | 'project'
+    /** Joins the files into one argument with this separator. */
+    join?: string
+    format: string
+    args: string[]
+    /** Metric ID to the rule names. A name matches each rule that starts with it. */
+    rules: Record<string, string[]>
+    /** The command that prints the rules that the config of the repo enables, for one file. */
+    config?: { format: string; args: string[] }
+  }
+  coupling?: { tool: string; format: string; args: string[] }
+  couplingNote?: string
+}
+
+export interface Spec {
+  defaults: Thresholds
+  healthy: number
+  metrics: Metric[]
+  tools: Record<string, Tool>
+  languages: Record<string, Language>
+}
+
+/** Reads `assets/quality/metrics.json`: the one source of the metric IDs, the thresholds and the tools. */
+export function loadSpec(): Spec {
+  return JSON.parse(readFileSync(assetDir('quality', 'metrics.json'), 'utf8')) as Spec
+}
+
+/** The language of a file, from its extension. */
+export function languageOf(spec: Spec, path: string): string | undefined {
+  const ext = extname(path).toLowerCase()
+  return Object.keys(spec.languages).find(id => spec.languages[id]!.ext.includes(ext))
+}
+
+// A broad list: a changed file with one of these extensions is source code. A language of
+// `metrics.json` measures some of them. The others show as "not measured".
+const CODE_EXT = new Set(
+  (
+    '.ts .tsx .mts .cts .js .jsx .mjs .cjs .gts .gjs .vue .svelte .astro .py .rb .erb .go .java .kt .kts ' +
+    '.cs .fs .vb .rs .swift .m .mm .c .h .cc .cpp .hpp .php .scala .groovy .ex .exs .erl .dart .lua ' +
+    '.sh .bash .zsh .pl .r .jl .hs .clj .cljs .elm .zig .nim .sql'
+  ).split(' '),
+)
+
+/** True for a source file that no language of the spec measures, for example `.gts` or `.vue`. */
+export function hasNoTool(spec: Spec, path: string): boolean {
+  return CODE_EXT.has(extname(path).toLowerCase()) && !languageOf(spec, path)
+}
+
+const TEST =
+  /(^|\/)(tests?|specs?|__tests__|cypress|e2e)\/|(^|\/)test_[^/]*$|[._-](test|spec)\.[^/.]+$|_test\.[^/.]+$|Tests?\.(java|kt|cs)$/
+
+/** True for a test file. A test file is measured, but it is not in the score and breaks no limit. */
+export function isTest(path: string): boolean {
+  return TEST.test(path)
+}
+
+function putThreshold(
+  spec: Spec,
+  out: Thresholds,
+  [key, value]: [string, unknown],
+  where: string,
+): void {
+  if (!Object.hasOwn(spec.defaults, key)) {
+    throw new UsageError(
+      `.skillsaw/config.json: ${where}${key} is not a threshold. Use: ${Object.keys(spec.defaults).join(', ')}`,
+    )
+  }
+  if (typeof value !== 'number' || !(value > 0)) {
+    throw new UsageError(`.skillsaw/config.json: ${where}${key} must be a number more than 0`)
+  }
+  out[key as keyof Thresholds] = value
+}
+
+/**
+ * The thresholds of a language: the defaults, then the values of the language, then the values of
+ * the team. `quality` is the `quality` section of `.skillsaw/config.json`. In its `thresholds`, a
+ * number applies to all languages, and an object with the name of a language applies to that one.
+ */
+export function thresholdsFor(spec: Spec, language: string, quality: unknown): Thresholds {
+  const out = { ...spec.defaults, ...spec.languages[language]?.thresholds }
+  const team = ((quality ?? {}) as { thresholds?: Record<string, unknown> }).thresholds ?? {}
+  for (const entry of Object.entries(team)) {
+    if (isScalar(entry[1])) putThreshold(spec, out, entry, 'quality.thresholds.')
+  }
+  for (const [key, value] of Object.entries(team)) {
+    if (isScalar(value)) continue
+    if (!spec.languages[key])
+      throw new UsageError(`.skillsaw/config.json: quality.thresholds.${key} is not a language`)
+    if (key === language) putLanguageThresholds(spec, out, key, value as object)
+  }
+  return out
+}
+
+const isScalar = (v: unknown) => typeof v !== 'object' || v === null
+
+function putLanguageThresholds(
+  spec: Spec,
+  out: Thresholds,
+  language: string,
+  values: object,
+): void {
+  for (const entry of Object.entries(values))
+    putThreshold(spec, out, entry, `quality.thresholds.${language}.`)
+}
+
+/** Fills `{cc}` and the other names in a threshold text. */
+export function metricText(text: string, values: Record<string, number>): string {
+  return text.replace(/\{(\w+)\}/g, (all, key: string) => String(values[key] ?? all))
+}
+
+/** The metric table and the language table for `skills/code-quality/SKILL.md`, as Markdown. A test keeps them equal. */
+export function skillTables(spec: Spec): string {
+  const values = { ...spec.defaults, healthy: spec.healthy }
+  const metrics = spec.metrics.map(
+    m => `| ${m.id} | ${m.name} | ${metricText(m.threshold, values)} | ${m.measuredBy} |`,
+  )
+  const languages = Object.entries(spec.languages).map(([id, l]) => {
+    const t = { ...spec.defaults, ...l.thresholds }
+    const rules = Object.keys(l.linter.rules).join(', ')
+    return `| ${l.name} (\`${id}\`) | ${t.cc} | ${t.floc} | ${t.param} | ${t.nest} | ${t.loc} | ${l.linter.tool}: ${rules} | ${l.coupling?.tool ?? 'not measured'} |`
+  })
+  return [
+    '| ID | Metric | Threshold | Measured by |',
+    '|----|--------|-----------|-------------|',
+    ...metrics,
+    '',
+    '| Language | CQ-CC | CQ-FLOC | CQ-PARAM | CQ-NEST | CQ-LOC | Linter | CQ-COUP |',
+    '|----------|-------|---------|----------|---------|--------|--------|---------|',
+    ...languages,
+  ].join('\n')
+}

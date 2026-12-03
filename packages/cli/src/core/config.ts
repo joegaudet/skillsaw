@@ -1,0 +1,166 @@
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { isAbsolute, join, normalize } from 'node:path'
+import { UsageError } from './command'
+import { KINDS, type Kind } from './kinds'
+
+/** The look of each artifact: the name, logo, signal colour and fonts of the host repo. */
+export interface Livery {
+  /** The project name. It shows in the brand bar when there is no logo, and next to the logo. */
+  name: string
+  /** Path of an SVG or PNG logo, relative to the repo root. Empty for none. */
+  logo: string
+  /** The signal colour on a light page, as #rrggbb. */
+  accent: string
+  /** The signal colour on a dark page. Empty: the build makes it from `accent`. */
+  accentDark: string
+  fontSans: string
+  fontSerif: string
+  fontMono: string
+  /** A stylesheet URL for web fonts (https only). Empty for system fonts. */
+  fontsUrl: string
+}
+
+export const DEFAULT_LIVERY: Livery = {
+  name: '',
+  logo: '',
+  accent: '#475569',
+  accentDark: '',
+  fontSans: '-apple-system, "Segoe UI", system-ui, sans-serif',
+  fontSerif: '"Iowan Old Style", Georgia, serif',
+  fontMono: 'ui-monospace, "SF Mono", Menlo, monospace',
+  fontsUrl: '',
+}
+
+export interface Config {
+  /** True when `.skillsaw/config.json` is there. */
+  exists: boolean
+  livery: Livery
+  /** The folder of each artifact type, relative to the repo root. */
+  docs: Record<Kind, string>
+  /**
+   * Where each folder comes from: the `docs` key of the kind (`config`), the folder of the other
+   * kinds in the `docs` section (`parent`), or the default `docs/<kind>` (`default`).
+   */
+  docsSource: Record<Kind, DocsSource>
+  /** The file as it is, for the sections that one command owns (`quality`, `walkthrough`, `polish`). */
+  raw: Record<string, unknown>
+}
+
+export type DocsSource = 'config' | 'parent' | 'default'
+
+export const CONFIG_PATH = '.skillsaw/config.json'
+const HEX = /^#[0-9a-fA-F]{6}$/
+const FONT = /^[\w\s"',.-]+$/
+
+function fail(key: string, why: string): never {
+  throw new UsageError(`${CONFIG_PATH}: ${key} ${why}`)
+}
+
+function checkLivery(l: Livery): Livery {
+  if (!HEX.test(l.accent)) fail('livery.accent', 'must be a colour such as #e11d48')
+  if (l.accentDark && !HEX.test(l.accentDark))
+    fail('livery.accentDark', 'must be a colour such as #fb7185')
+  for (const key of ['fontSans', 'fontSerif', 'fontMono'] as const) {
+    if (!FONT.test(l[key])) fail(`livery.${key}`, 'must be a list of font names')
+  }
+  if (l.fontsUrl && !/^https:\/\/[\w.-]+\/[\w\-./?=&:;,+@%~]*$/.test(l.fontsUrl)) {
+    fail('livery.fontsUrl', 'must be an https URL')
+  }
+  if (l.logo) checkInside('livery.logo', l.logo)
+  return l
+}
+
+function checkInside(key: string, path: string): string {
+  const clean = normalize(path)
+  if (isAbsolute(clean) || clean.startsWith('..')) fail(key, 'must be a path inside the repo')
+  return clean
+}
+
+function readRaw(root: string): Record<string, unknown> | undefined {
+  const file = join(root, CONFIG_PATH)
+  if (!existsSync(file)) return undefined
+  try {
+    const value: unknown = JSON.parse(readFileSync(file, 'utf8'))
+    if (typeof value !== 'object' || value === null || Array.isArray(value))
+      throw new Error('not an object')
+    return value as Record<string, unknown>
+  } catch (e) {
+    throw new UsageError(`${CONFIG_PATH} is not valid JSON: ${(e as Error).message}`)
+  }
+}
+
+const strings = (value: unknown): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries((value ?? {}) as Record<string, unknown>).filter(
+      (e): e is [string, string] => typeof e[1] === 'string',
+    ),
+  )
+
+/** The folder that holds all the given folders, or '' when they have none in common below the root. */
+function commonParent(dirs: string[]): string {
+  const parents = dirs.map(d => d.split(/[\\/]/).slice(0, -1))
+  const first = parents[0] ?? []
+  let n = 0
+  while (n < first.length && parents.every(p => p[n] === first[n])) n++
+  return first.slice(0, n).join('/')
+}
+
+/**
+ * The folder of each kind. A kind with no key in a `docs` section goes next to the other folders
+ * (`skillsaw/adr` gives `skillsaw/design-reviews`), not into `docs/`, which can have another use.
+ */
+function docsFolders(given: Record<string, string>): Pick<Config, 'docs' | 'docsSource'> {
+  const kinds = Object.keys(KINDS) as Kind[]
+  const set = kinds.filter(k => given[k]).map(k => checkInside(`docs.${k}`, given[k]!))
+  const parent = commonParent(set)
+  const pick = (k: Kind): [string, DocsSource] => {
+    if (given[k]) return [checkInside(`docs.${k}`, given[k]), 'config']
+    const name = KINDS[k].dir.split('/').at(-1)!
+    return parent ? [`${parent}/${name}`, 'parent'] : [KINDS[k].dir, 'default']
+  }
+  const picked = kinds.map(k => [k, pick(k)] as const)
+  return {
+    docs: Object.fromEntries(picked.map(([k, v]) => [k, v[0]])) as Record<Kind, string>,
+    docsSource: Object.fromEntries(picked.map(([k, v]) => [k, v[1]])) as Record<Kind, DocsSource>,
+  }
+}
+
+/** Reads `.skillsaw/config.json` of the repo at `root`, with a default for each key that is absent. */
+export function loadConfig(root: string): Config {
+  const raw = readRaw(root)
+  const livery = checkLivery({ ...DEFAULT_LIVERY, ...strings(raw?.livery) })
+  return { exists: raw !== undefined, livery, ...docsFolders(strings(raw?.docs)), raw: raw ?? {} }
+}
+
+/** The folder of an artifact type, relative to the repo root. */
+export function docsDir(config: Config, kind: Kind): string {
+  return config.docs[kind]
+}
+
+const isObject = (v: unknown): v is object => typeof v === 'object' && v !== null
+
+/** One level of the merge: two objects merge, and any other `value` replaces `old`. */
+const mergeValue = (old: unknown, value: unknown) =>
+  isObject(value) && !Array.isArray(value) && isObject(old) ? { ...old, ...value } : value
+
+/**
+ * Merges `patch` into `.skillsaw/config.json`, one level deep, and keeps all other keys.
+ * It checks the result before it writes.
+ */
+export function saveConfig(root: string, patch: Record<string, unknown>): void {
+  const raw = readRaw(root) ?? {}
+  for (const [key, value] of Object.entries(patch)) {
+    raw[key] = mergeValue(raw[key], value)
+  }
+  const file = join(root, CONFIG_PATH)
+  mkdirSync(join(root, '.skillsaw'), { recursive: true })
+  const before = existsSync(file) ? readFileSync(file, 'utf8') : undefined
+  writeFileSync(file, JSON.stringify(raw, null, 2) + '\n')
+  try {
+    loadConfig(root)
+  } catch (e) {
+    if (before === undefined) rmSync(file)
+    else writeFileSync(file, before)
+    throw e
+  }
+}

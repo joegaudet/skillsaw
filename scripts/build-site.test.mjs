@@ -1,0 +1,179 @@
+// Tests for the site build: the generated parts of the pages, and that site/ is up to date.
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { describe, it } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import { build, configKeys, dataUri, inline, interviewView, markdown } from './build-site.mjs'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+describe('inline', () => {
+  it('escapes HTML and makes code from backticks', () => {
+    assert.equal(inline('a `b<c>` & <d>'), 'a <code>b&lt;c&gt;</code> &amp; &lt;d&gt;')
+  })
+})
+
+describe('markdown', () => {
+  it('renders a heading, a paragraph, a task list and a table', () => {
+    const html = markdown(
+      [
+        '### Round 1',
+        '',
+        'One line',
+        'and the next.',
+        '',
+        '- [x] done `cmd`',
+        '- [ ] open,',
+        '      second line',
+        '',
+        '| # | Finding |',
+        '|---|---------|',
+        '| 1 | A **bold** `x` |',
+      ].join('\n'),
+    )
+    assert.match(html, /<h4>Round 1<\/h4>/)
+    assert.match(html, /<p>One line and the next\.<\/p>/)
+    assert.match(html, /<li class="task done">done <code>cmd<\/code><\/li>/)
+    assert.match(html, /<li class="task">open, second line<\/li>/)
+    assert.match(html, /<th>Finding<\/th>/)
+    assert.match(html, /<td>A <strong>bold<\/strong> <code>x<\/code><\/td>/)
+  })
+})
+
+describe('interviewView', () => {
+  const view = interviewView({
+    skill: 'x',
+    request: 'Plan `it`',
+    found: [{ question: 'Who?', answer: 'Developers.', source: 'README.md:37' }],
+    skipped: [{ question: 'A flag?', why: 'No flag system.' }],
+    asked: [
+      {
+        header: 'Scope',
+        question: 'What is out?',
+        options: [
+          { label: 'A', description: 'First.', recommended: true },
+          { label: 'B (Recommended)', description: 'Second.', recommended: false },
+        ],
+        answer: 'All runners',
+        freeText: true,
+        effect: 'The next question changed.',
+      },
+      {
+        question: 'Which one?',
+        options: [
+          { label: 'A', description: 'First.', recommended: true },
+          { label: 'B', description: 'Second.', recommended: false },
+        ],
+        answer: 'B',
+        recommendedAsShown: 'B',
+        note: 'Asked later.',
+      },
+    ],
+    assumptions: ['No date.'],
+  })
+
+  it('shows the request, the counts and each part', () => {
+    assert.match(view, /Plan <code>it<\/code>/)
+    assert.match(view, /Found <span class="count">1<\/span>/)
+    assert.match(view, /README\.md:37/)
+    assert.match(view, /No flag system\./)
+    assert.match(view, /No date\./)
+  })
+
+  it('shows a free-text answer as text, with its effect', () => {
+    assert.match(view, /class="opt other is-chosen"[\s\S]*All runners/)
+    assert.match(view, /The next question changed\./)
+  })
+
+  it('marks the option that was recommended when the user saw the question', () => {
+    const second = view.slice(view.indexOf('Which one?'))
+    assert.match(second, /<li class="opt"[^>]*>[\s\S]*?<strong>A<\/strong>/)
+    assert.match(second, /<li class="opt is-rec is-chosen"[^>]*>[\s\S]*?<strong>B<\/strong>/)
+    assert.match(second, /Asked later\./)
+  })
+})
+
+describe('interviewView, with no recorded options', () => {
+  const view = interviewView({
+    skill: 'y',
+    request: 'R',
+    found: [],
+    skipped: [],
+    asked: [{ question: 'Approve?', answer: 'Approve as is' }],
+    assumptions: [],
+  })
+
+  it('shows the answer as chosen and says that the options are not recorded', () => {
+    assert.match(view, /class="opt is-chosen"[\s\S]*Approve as is/)
+    assert.match(view, /options of this question are not recorded/)
+    assert.doesNotMatch(view, /The maintainer typed this answer/)
+    assert.doesNotMatch(view, /The first option is the recommended one/)
+    assert.match(view, /The run did not record their options/)
+  })
+})
+
+describe('dataUri', () => {
+  it('gives a base64 data URI with the media type of the file', () => {
+    assert.equal(dataUri('a.vtt', Buffer.from('WEBVTT')), 'data:text/vtt;base64,V0VCVlRU')
+  })
+})
+
+describe('configKeys', () => {
+  it('gives the rows of the keys that start with a prefix', () => {
+    const readme = [
+      '## Config keys',
+      '',
+      '| Key | Default | Meaning | Who reads it |',
+      '|-----|---------|---------|--------------|',
+      '| `docs.prd` | `docs/prd` | The folder. | CLI |',
+      '| `prd.regimes` | `[]` | The regimes. | CLI |',
+      '| `pr.base` | main | The base. | Agent |',
+      '',
+      'Text after the table.',
+    ].join('\n')
+    const html = configKeys(readme, ['prd.', 'docs.prd'])
+    assert.match(html, /docs\.prd/)
+    assert.match(html, /prd\.regimes/)
+    assert.doesNotMatch(html, /pr\.base/)
+  })
+})
+
+describe('build', () => {
+  const first = build(root)
+
+  it('gives the same bytes when it runs two times', () => {
+    assert.deepEqual([...build(root)], [...first])
+  })
+
+  it('makes the marketing page, one guide page for each skill, and the site files', () => {
+    for (const name of [
+      'index.html',
+      'guide/index.html',
+      'guide/code-quality.html',
+      'guide/feature-one-pager.html',
+      'guide/design-review.html',
+      'guide/prd.html',
+      'guide/adr.html',
+      'guide/walkthrough.html',
+      'guide/polish-once.html',
+      'guide/polish-loop.html',
+      'guide/pr.html',
+      'guide/rules.html',
+      'guide/switchyard.html',
+      'sitemap.xml',
+      'llms.txt',
+    ])
+      assert.ok(first.has(name), name)
+    assert.doesNotMatch([...first.values()].join(''), /<!--@/, 'each directive is replaced')
+  })
+
+  it('finds the committed site up to date: run `pnpm site` if this fails', () => {
+    for (const [name, text] of first) {
+      const file = join(root, 'site', name)
+      assert.ok(existsSync(file), `site/${name} is missing`)
+      assert.ok(readFileSync(file, 'utf8') === text, `site/${name} is not up to date`)
+    }
+  })
+})

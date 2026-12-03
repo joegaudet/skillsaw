@@ -1,0 +1,31 @@
+# skillsaw
+
+> skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
+
+skillsaw is a set of skills for AI coding agents, and a CLI, `@skillsaw/cli`, that builds
+their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
+does not answer. It is a part of Ember Workbench and has the MIT licence.
+
+Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skillsaw`, then
+`claude plugin install skillsaw@skillsaw`. Install for any agent: `npx @skillsaw/cli install`.
+
+## Guide
+
+- [Start here](https://joegaudet.com/skillsaw/guide/): Install skillsaw as a Claude Code plugin or with npm, set the livery of your pages, and learn how the interviews work, where the pages go and how the skills make a chain.
+- [feature-one-pager](https://joegaudet.com/skillsaw/guide/feature-one-pager.html): The feature-one-pager skill plans one feature as an interactive page with clickable mock-ups, release steps and rollback. See a real interview and the real page.
+- [design-review](https://joegaudet.com/skillsaw/guide/design-review.html): The design-review skill collects the verdicts and notes of several reviewers on the alternatives of a plan, on one page. See a real review that is open now, its interview and what we learned.
+- [prd](https://joegaudet.com/skillsaw/guide/prd.html): The prd skill writes the low-level requirements of a feature from the approved one-pager, with acceptance criteria, diagrams and work items. See a real interview and the real page.
+- [adr](https://joegaudet.com/skillsaw/guide/adr.html): The adr skill records one architecture decision as an interactive page: drivers, options, a matrix, the decision and its consequences. See a real interview and the real page.
+- [code-quality](https://joegaudet.com/skillsaw/guide/code-quality.html): The code-quality skill gives metrics with IDs and thresholds for changed code only, runs open tools such as lizard and ESLint, and builds an interactive quality report. See a real review.
+- [polish-once](https://joegaudet.com/skillsaw/guide/polish-once.html): The polish-once skill runs one polish round on the current diff: simplify, code quality, code review and security review. It fixes each finding that the level includes. See a real round.
+- [polish-loop](https://joegaudet.com/skillsaw/guide/polish-loop.html): The polish-loop skill repeats polish-once until a round changes nothing, the quality score does not increase, or the loop is at its round limit. See a real loop: 64, then 69, then 74.
+- [pr](https://joegaudet.com/skillsaw/guide/pr.html): The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one comment with the findings and the remediation of each. See a real run.
+- [walkthrough](https://joegaudet.com/skillsaw/guide/walkthrough.html): The walkthrough skill makes a test script for QA, a help guide for users and, as an option, a narrated video, from one real capture of a flow of a web app. See a real interview, the real page and the real video.
+- [The rules](https://joegaudet.com/skillsaw/guide/rules.html): The four rules that ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines, enum comparisons, and the interview method that each skill uses.
+- [The Switchyard skills](https://joegaudet.com/skillsaw/guide/switchyard.html): skillsaw ships two skills from the Switchyard project: switchyard, to write state machines as classes, and switchyard-design, to design a machine as one interactive page.
+
+## Links
+
+- [Source](https://github.com/joegaudet/skillsaw)
+- [npm package](https://www.npmjs.com/package/@skillsaw/cli)
+- [Ember Workbench](https://joegaudet.com/ember-workbench/)

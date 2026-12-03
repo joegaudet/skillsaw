@@ -1,0 +1,55 @@
+{
+  "owner": "Quality reviewer",
+  "findings": [
+    {
+      "id": "SM-RULE",
+      "level": "Important",
+      "file": "src/uploads/retry.ts",
+      "line": 57,
+      "evidence": "`upload.status = 'retrying'` at lines 57 and 88. Each caller selects the next status, so `failed` → `retrying` → `failed` can loop with no limit.",
+      "fix": "Add an upload machine with a `retry` transition from `failed` to `retrying`, with a guard for the attempts that remain."
+    },
+    {
+      "id": "CQ-ENUM",
+      "level": "Important",
+      "file": "src/uploads/retry.ts",
+      "line": 61,
+      "evidence": "`if (upload.status === 'failed')` compares a status with a string literal.",
+      "fix": "Compare with `UploadStatus.Failed`."
+    },
+    {
+      "id": "CQ-CC",
+      "level": "Nit",
+      "file": "src/uploads/retry.ts",
+      "line": 40,
+      "measured": "CC 14 > 10",
+      "evidence": "Four branches over the status, and two over the file type.",
+      "fix": "The machine removes the status branches. Extract `storageKeyFor(upload)` for the others."
+    },
+    {
+      "id": "Primitive Obsession",
+      "level": "Good",
+      "file": "src/invites/step.ts",
+      "line": 1,
+      "evidence": "The steps are an enum, not strings."
+    }
+  ],
+  "accepted": [
+    {
+      "id": "CQ-FLOC",
+      "file": "src/uploads/transitions.ts",
+      "name": "uploadMachine",
+      "reason": "The function is the transition table of the upload machine. `state-machines.md` permits a long table.",
+      "by": "Ana Diaz"
+    }
+  ],
+  "commands": [
+    { "command": "npx @skillsaw/cli quality measure --json", "result": "1 limit broken (CQ-CC)" },
+    { "command": "npm test", "result": "214 tests passed" }
+  ],
+  "interview": [
+    { "question": "Which role do you want: plan, code or review?", "answer": "Review. The request was \"review my branch\".", "source": "Assumption" },
+    { "question": "Which base do you want for the comparison?", "answer": "origin/main, the base of the pull request.", "source": "Code: `gh pr view`" },
+    { "question": "Do you want the report in the repo?", "answer": "Yes, commit the report and the history file.", "source": "User" }
+  ]
+}

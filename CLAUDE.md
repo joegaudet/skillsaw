@@ -1,0 +1,143 @@
+# skillsaw
+
+Skills for AI coding agents, with a CLI that builds their HTML artifacts. Part of Ember Workbench.
+
+## Layout
+
+| Path                          | Contents                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `skills/<name>/`              | One skill: `SKILL.md`, `reference/interview.md`, other reference files. The source of truth.               |
+| `rules/*.md`                  | Rules that ship with the skills.                                                                           |
+| `agents/*.md`                 | Optional Claude Code subagents. A skill must work without them.                                            |
+| `hooks/`                      | Optional Claude Code hooks. A skill must work without them.                                                |
+| `packages/cli/`               | `@skillsaw/cli`: the installer and the artifact builders. TypeScript, no runtime dependencies if possible. |
+| `packages/cli/assets/<area>/` | Static assets of one area: templates, CSS, JS.                                                             |
+| `site/`                       | The marketing site and the guide.                                                                          |
+| `scripts/`                    | Repo maintenance scripts.                                                                                  |
+
+`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `agents/` and `hooks/`.
+Do not edit it.
+
+## Gates
+
+Run these in `packages/cli/`. All must pass before work is complete.
+
+```sh
+pnpm test         # vitest
+pnpm typecheck    # tsc, src and tests
+pnpm build        # tsup and declarations
+```
+
+Write the test first, see it fail, then write the code.
+
+## Skills work in all agents
+
+- A skill must not need a tool that only one agent has. Name a Claude Code tool only as
+  "if the agent has it", with a text fallback.
+- A skill calls the CLI as `npx @skillsaw/cli <command>`.
+- Each skill has an interview. `rules/skillsaw-interviews.md` gives the method. The question
+  bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
+  Question, Options, Skip when, Changes.
+- A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
+  this repo obeys that rule too.
+- Nothing in this repo names a private company or product, or contains content from one.
+  Examples use an invented product or an open-source repo.
+
+## The artifact contract
+
+An artifact is one HTML page in each folder of the host repo: `<docs folder>/<id>/index.html`.
+The HTML is the source of truth. The agent edits it, then the CLI builds and checks it.
+
+- A page has its styles and its scripts in it, with these exceptions. A PRD or ADR page loads
+  Mermaid from the shared vendor folder of its kind, `<docs folder>/_assets/` (`mermaid.min.js`
+  and `mermaid.LICENSE.txt`), so the page stays small for an agent and for git. A walkthrough has
+  `steps.json` and `shots/` next to its page. A one-pager has its mock-ups in `ui/`. A design
+  review has `review.json` (the source), `stages/` (copies of its mock-ups and images), `responses/` and
+  `responses.json` next to its page.
+- `adr build --inline` and `prd build --inline` also write `index.inline.html`: one portable
+  file with Mermaid in it. `walkthrough build --inline` also writes `index.inline.html`: one
+  file with the screenshots in it. `index.html` stays the source, `check` does not read the
+  copy, and the copy is not for a commit (`.gitignore`).
+- `skillsaw <kind> new …` copies `assets/<kind>/template.html`. `one-pager new` and
+  `walkthrough new` build the page. `prd new` and `adr new` leave the runtime blocks empty, so
+  the first file that the agent edits is small; `build` fills them.
+- `prd build` and `adr build` write the Mermaid asset when it is missing or is of a different
+  Mermaid version. `check` fails when it is missing. The index page does not list `_assets`.
+- `skillsaw <kind> build <file>` fills the two runtime blocks, `<!-- skillsaw:style -->` and
+  `<!-- skillsaw:script -->`, with the livery, the base assets and the assets of the kind
+  (`buildText` in `src/core/runtime.ts`).
+- `skillsaw <kind> check <file>` validates the markup contract of the kind. Each kind prints
+  the same form (`printCheck` in `src/core/check.ts`): `<path>: ok`, or `<path>: N problems`
+  and one indented line for each problem, with exit code 1.
+- Each `new` and `build` also runs `updateIndex(root, kind)`, so the index is always current.
+  `index all` writes the index only of a kind that has a page or an index.
+- The header of each page has an `h1`, a `p.lead`, `dd[data-meta="status"][data-status]` with a
+  `span.tag`, and `dd[data-meta="owner"]`. A `section#changelog` has rows of date, author and
+  change. `pageRow` in `src/core/index-page.ts` reads these for the index.
+- The interview record is the same in each page that has one: a table in `section#interview` with rows of
+  question, answer and source (User, Code, the name of a document, Review, or Assumption).
+- A page uses the classes and CSS variables of `assets/runtime/base.css`. Colour comes from
+  `--accent` and its tints only, so the livery of the host repo themes the page.
+- Folders: `docs/adr/NNNN-slug`, `docs/prd/YYYY-MM-DD-slug`, `docs/one-pagers/YYYY-MM-DD-slug`,
+  `docs/walkthroughs/YYYY-MM-DD-slug`, `docs/quality/YYYY-MM-DD-branch-slug`,
+  `docs/design-reviews/YYYY-MM-DD-slug`. `docs show` prints
+  the six folders and `docs set` writes them into `.skillsaw/config.json`. When `docs/` of the
+  host repo has a different use, the skills use `skillsaw/<kind>` at the repo root. A kind with
+  no key in a `docs` section goes into the common parent folder of the other kinds, not into
+  `docs/`; `docs show` tells the source of each folder on stderr.
+- `adr new --prd <dir> --decision DEC-n` also writes the ADR link (`p.adr`) on that decision
+  card of the PRD.
+- A design review is the one kind whose page is output only: `review build` writes `index.html`
+  from `review.json` and `responses.json`. The pure logic (verdicts, rounds, summary, split) is
+  `src/design-review/core.ts`, with no import; `scripts/review-core.mjs` writes its browser copy
+  `assets/design-review/core.js` in `pnpm build`, and a test fails when the copy is old.
+- The chain: `review new --from-prd <dir> --decisions DEC-n` writes `p.review` on the card, and
+  `--from-one-pager <dir>` writes `dd[data-meta="review"]` on the one-pager. `prd check` refuses
+  the status In review or later while a linked review is not `applied`, and an "In review" line
+  on a card whose review has no step for that card. `review remove-step` removes a step and its
+  link. An ADR cites a closed review in its Related cell, by hand.
+- A design review page shows the repo links (evidence, PRD, one-pager) through `repoUrl` of
+  `review.json`, or as path text: a relative link does not open on claude.ai.
+- `prd.regimes` is empty by default. With no regime, a PRD has no compliance section.
+- `walkthrough.navigationTimeout` (default 60000 ms) is the time limit of one page load in a
+  capture. `walkthrough.actionTimeout` is the time limit of one action.
+- A capture waits before each screenshot: for the `load` event, the fonts and each stylesheet
+  (a stylesheet that does not load fails the step), then for the `settle` of the step.
+  `walkthrough.settle` (default `animations`) is the `settle` of a step that has none; 0 is no
+  wait.
+- `walkthrough capture --video` records the same run (`src/walkthrough/video/`). A walkthrough
+  has a video only when `steps.json` has a `video` section. The screenshots of a capture with
+  `--video` are byte-identical to the screenshots of a capture without it: the pointer, the
+  zoom and the bar come from ffmpeg, not from the page. The audio of each text comes first; the
+  capture holds each step until its narration ends. `video/timeline.json` is committed; the MP4,
+  `video/poster.png`, the VTT copy and `video/cache/` are not.
+- The speech engines, ffmpeg and each HTTP call are behind `Deps` (`src/walkthrough/video/run.ts`),
+  so a unit test uses fakes. A program runs with an argument list and no shell. A cloud engine
+  needs `walkthrough.video.cloudConsent`; a key comes from its environment variable only. The CLI
+  never installs a program, and downloads a Piper voice only with `walkthrough voice install`.
+
+## The quality report
+
+- `quality report` writes a new folder for each run: `<date>-<branch-slug>`, then `-02`, `-03`
+  for the next reports of that day and branch. On a detached HEAD the folder is
+  `<date>-<sha7>`. It also writes the index and one point in
+  `.skillsaw/quality-history.json`. `--no-save` prints the summary only.
+- A history point has `commitTime`, the commit date of the measured head, and `time`, when the
+  report was built. The trend shows the points in the order of the commits.
+- A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
+  when its level is Important or Nit. A Good finding never hides a broken limit.
+- The health score has two populations. The score before is the mean of each function, at the
+  base, of the product files that the change touches. The score after is the mean of each
+  function, now, of the same files and of the new files. One base and one set of changed files
+  thus always give the same score before. The length of a file is not in the score.
+- The findings file can have an `accepted` list: the findings that the team keeps, each with a
+  reason. `--accepted <file>` gives the list from a different file.
+- The interview record of the report uses the same source words as the other pages. Each
+  `interview` row of the findings file has a `source`; the old `assumed: true` reads as
+  Assumption.
+
+## A CLI command
+
+One file in `src/commands/<name>.ts` exports `command: Command` (`src/core/command.ts`).
+Throw `UsageError` for an error of the user. Logic goes in `src/<area>/`, with tests in
+`tests/<area>/`. Use `io.cwd` as the repo root; do not call `process.cwd()`.

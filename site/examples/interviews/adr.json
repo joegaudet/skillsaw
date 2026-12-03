@@ -1,0 +1,146 @@
+{
+  "skill": "adr",
+  "request": "record the architecture decision on how coverage data gets from a test run to the CLI",
+  "found": [
+    {
+      "question": "Is this ADR for a PRD?",
+      "answer": "Yes: the PRD of the `switchyard coverage` feature, from the planning chain. `adr new` gets `--prd`.",
+      "source": "task brief, earlier interview"
+    },
+    {
+      "question": "What makes the decision necessary now?",
+      "answer": "The plan deferred the command because it 'needs reports serialized from test runs'. `coverage()` keeps its data in two `Set` objects in the test process and writes no file.",
+      "source": "SWITCHYARD_PLAN.md:241-243, packages/test/src/index.ts:155-156"
+    },
+    {
+      "question": "Which properties must the decision have?",
+      "answer": "D-1 works in each runner (3 of 3 cases). D-2 no change to tests (0 new lines). D-3 no new code in core (0 lines). D-4 correct counts with parallel workers.",
+      "source": "vitest.config.ts, test-app/package.json:15, packages/core/src/machine.ts:523"
+    },
+    {
+      "question": "Which options do we compare?",
+      "answer": "OPT-1 explicit write call in the tests. OPT-2 a Vitest setup file and reporter with automatic tracking. OPT-3 the CLI runs the test command and sets an environment variable. Today: no file at all (the report is in memory).",
+      "source": "packages/test/src/index.ts:142-205, packages/cli/src/index.ts"
+    },
+    {
+      "question": "What becomes harder, slower or more expensive?",
+      "answer": "The costs that the agent found for each option (for example: OPT-2 adds a process-wide hook to core and supports Vitest only; OPT-1 needs a call in each test file). Recorded as an assumption that the user can correct.",
+      "source": "code (assumption)"
+    },
+    {
+      "question": "How does the team confirm that the code obeys the decision?",
+      "answer": "A test: a CLI test in `packages/cli/tests/` runs a fixture test run and reads the report, as the repo does for each phase (TDD, fixtures in `packages/cli/tests/fixtures`).",
+      "source": "PHASES.md:8-10, CLAUDE.md, packages/cli/tests/"
+    }
+  ],
+  "skipped": [
+    {
+      "question": "Is this an architecture decision or a product decision?",
+      "why": "Skip when a PRD links the decision as a technical one: DEC-3 of the PRD."
+    },
+    {
+      "question": "Who decides?",
+      "why": "Skip when the user is the only maintainer."
+    },
+    {
+      "question": "Does this ADR replace an older one?",
+      "why": "Skip when no ADR is near the decision: this is the first ADR of the repo."
+    }
+  ],
+  "asked": [
+    {
+      "header": "Top driver",
+      "question": "For the switchyard decision on how coverage data goes from a test run to `switchyard coverage`: which property is most important when two properties disagree?",
+      "options": [
+        {
+          "label": "No change to tests",
+          "description": "Tests that exist need no new call; the plan deferred the command because the report step was missing, so the step must cost the user nothing.",
+          "recommended": true
+        },
+        {
+          "label": "Works in each runner",
+          "description": "The same method works for Vitest, QUnit in a browser and other runners; it costs an explicit call in the tests.",
+          "recommended": false
+        },
+        {
+          "label": "No new code in core",
+          "description": "`@switchyard-ts/core` gets no process-wide tracking hook; all new code stays in the test package and the CLI.",
+          "recommended": false
+        },
+        {
+          "label": "No order",
+          "description": "All properties have the same weight, and the decision text says what each option gives away.",
+          "recommended": false
+        }
+      ],
+      "answer": "Works in each runner",
+      "note": "The maintainer saw this question after the scope answer \"Should support all test runners\": \"Works in each runner\" was then the first and recommended option. The options here are the ones of the read-first phase.",
+      "recommendedAsShown": "Works in each runner"
+    },
+    {
+      "header": "Decision",
+      "question": "Which option does switchyard choose to get coverage data from a test run to `switchyard coverage`?",
+      "options": [
+        {
+          "label": "Vitest setup and reporter",
+          "description": "A setup file tracks each machine automatically and a reporter merges the workers into one file; best on 'no change to tests', but it supports Vitest only and adds a hook to core.",
+          "recommended": true
+        },
+        {
+          "label": "Explicit write call",
+          "description": "The test code calls a write function after the run; it works in each Node runner and adds nothing to core, but each test file needs the call.",
+          "recommended": false
+        },
+        {
+          "label": "The CLI runs the tests",
+          "description": "`switchyard coverage -- <test command>` sets a variable and merges the files of each process; no reporter is necessary, but core or the test package must write a file when a process stops.",
+          "recommended": false
+        }
+      ],
+      "answer": "Explicit write call",
+      "note": "Asked as: the test code calls a write function after the run; in Node it writes a file, in a browser it gives the JSON to the reporter of the runner.",
+      "recommendedAsShown": "Explicit write call"
+    },
+    {
+      "header": "Revisit",
+      "question": "After switchyard publishes the coverage report format, what makes you look at this decision again?",
+      "options": [
+        {
+          "label": "A runner request",
+          "description": "A signal that you can count: the first GitHub issue that asks for coverage from a runner that the chosen option does not support.",
+          "recommended": true
+        },
+        {
+          "label": "A date",
+          "description": "You review the decision at the next minor release of `@switchyard-ts/cli`, with or without a signal.",
+          "recommended": false
+        },
+        {
+          "label": "Not possible to go back",
+          "description": "The report file format is a public contract after the release; the ADR says that only a major version can change it.",
+          "recommended": false
+        }
+      ],
+      "answer": "A runner request"
+    }
+  ],
+  "assumptions": [
+    "The four drivers and their measures are what the agent found in the code and the PRD.",
+    "The costs of each option are what the agent found in the code. Nobody asked the maintainer.",
+    "Confirmation is by tests (the recommended option). Nobody asked the maintainer.",
+    "The status is Proposed. The maintainer chose the option in the interview but did not read the page.",
+    "How testem gives the JSON to its Node side is not known. The spike FW-1 of the PRD finds it."
+  ],
+  "commands": [
+    "npx @skillsaw/cli adr new coverage-data-transport --title \"Coverage Data Goes to the CLI Through an Explicit Write Call\" --owner \"Joe Gaudet\" --prd skillsaw/prd/2026-12-02-coverage-command --decision DEC-3",
+    "npx @skillsaw/cli adr build skillsaw/adr/0001-coverage-data-transport/index.html",
+    "npx @skillsaw/cli adr check skillsaw/adr/0001-coverage-data-transport/index.html",
+    "npx @skillsaw/cli adr build skillsaw/adr/0001-coverage-data-transport/index.html",
+    "npx @skillsaw/cli adr check skillsaw/adr/0001-coverage-data-transport/index.html",
+    "npx @skillsaw/cli prd build skillsaw/prd/2026-12-02-coverage-command/index.html",
+    "npx @skillsaw/cli prd check skillsaw/prd/2026-12-02-coverage-command/index.html",
+    "npx @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command",
+    "npx @skillsaw/cli index all"
+  ]
+}

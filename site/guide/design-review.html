@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>design-review · skillsaw guide</title>
+<meta name="description" content="The design-review skill collects the verdicts and notes of several reviewers on the alternatives of a plan, on one page. See a real review that is open now, its interview and what we learned.">
+<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/design-review.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="design-review · skillsaw guide">
+<meta property="og:description" content="The design-review skill collects the verdicts and notes of several reviewers on the alternatives of a plan, on one page. See a real review that is open now, its interview and what we learned.">
+<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/design-review.html">
+<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="feature-one-pager.html">feature-one-pager</a></li>
+<li><a href="design-review.html" aria-current="page">design-review</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Plan</p>
+<h1><code>design-review</code></h1>
+<p class="lead">Collect input from the team on the alternatives of a plan, on one page, before the PRD decides.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#results">Results</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#learned">What we learned</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A plan often has two good options, and one person chooses. The engineers, the designers and
+  the product owners each see a different cost, but a chat thread loses their reasons. This
+  skill puts each open choice on one page, with the mock-ups or the options side by side, the
+  trade-off of each, and the evidence in the code. Each reviewer chooses and writes a note. The
+  owner then sees the counts and the notes by role, and decides each split.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  The <a href="prd.html"><code>prd</code></a> skill offers a review when a decision card has two
+  or more real options. The <a href="feature-one-pager.html"><code>feature-one-pager</code></a>
+  skill offers one when a screen has two or more mock-ups. You can also ask for a design review
+  or a design vote. There is no review without a yes from the owner.
+</p>
+<ol>
+  <li><strong>Read.</strong> The PRD and the one-pager. A decision card that the owner decided, or that an ADR records, is not an open choice.</li>
+  <li><strong>Interview.</strong> What the review must decide, which choices go in, who reviews, and how the reviewers get the page.</li>
+  <li><strong>Draft.</strong> <code>review new</code> writes <code>review.json</code> and one step for each choice. It writes an "In review" line on each PRD card and a link on the one-pager.</li>
+  <li><strong>Write the steps.</strong> A prompt, a reason and evidence for each step. The reason states the trade-off of each option, never the pick of the PRD.</li>
+  <li><strong>Build, check and approve.</strong> <code>review check</code> prints each problem. The agent shows the owner the list of steps and stops until the owner approves it.</li>
+  <li><strong>Open and publish.</strong> <code>review status open</code> opens round 1. With the Artifact tool of Claude Code, the agent publishes the page on claude.ai. Else the reviewers open the folder.</li>
+  <li><strong>Invite.</strong> <code>review invite</code> gives the text and the link. The agent sends nothing.</li>
+  <li><strong>Close, merge and decide.</strong> The owner closes the review. <code>review merge</code> and <code>review summary</code> give the counts and the splits, and the owner decides each split.</li>
+  <li><strong>Apply.</strong> With the approval of the owner, the agent moves the chosen option on each PRD card. The PRD stays a Draft until the review has the status Applied.</li>
+</ol>
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  The owner asked for a real review of the switchyard coverage plan. Most answers came from the
+  PRD, the one-pager and earlier answers of the owner. The owner answered 2 questions in this
+  run. The run did not record the options of those questions, so the view shows only the answer.
+</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>Run a real design review on switchyard: the coverage page mock-ups or the coverage data decision. The reviewers are engineers, designers and product owners who use Claude Code.</p></div>
+<p class="iv-note"><strong>Note.</strong> This record comes from the <code>interview</code> list of <code>review.json</code>, the notes of the run and the answers of the owner. The <code>interview</code> list in the live <code>review.json</code> is older than the approval of the steps: its last row says &quot;Not asked yet&quot;. The live review was not changed for this page.</p>
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-design-review-tab-0" aria-controls="iv-design-review-panel-0" aria-selected="false">Found <span class="count">6</span></button>
+<button type="button" role="tab" id="iv-design-review-tab-1" aria-controls="iv-design-review-panel-1" aria-selected="false">Skipped <span class="count">1</span></button>
+<button type="button" role="tab" id="iv-design-review-tab-2" aria-controls="iv-design-review-panel-2" aria-selected="true">Asked <span class="count">2</span></button>
+<button type="button" role="tab" id="iv-design-review-tab-3" aria-controls="iv-design-review-panel-3" aria-selected="false">Assumptions <span class="count">4</span></button>
+</div>
+<div role="tabpanel" id="iv-design-review-panel-0" aria-labelledby="iv-design-review-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">What must this review decide, in one sentence?</p><p class="f-a">The format of the text report, the layout of the coverage page, the mark of a part that no test reached, and DEC-4 (the report files of parallel test workers).</p><p class="f-src"><span>Source</span> User: the request and the answers given before this run (<code>review.json</code>)</p></li>
+<li><p class="f-q">Which choices go into the review?</p><p class="f-a">DEC-4, the text report and the coverage page (layout and mark). DEC-1, DEC-2 and DEC-3 are out: the maintainer answered them in the one-pager and ADR interviews, and ADR-0001 records DEC-3.</p><p class="f-src"><span>Source</span> PRD, one-pager and ADR interview records</p></li>
+<li><p class="f-q">Which screens need a second design?</p><p class="f-a">The coverage page had one mock-up. The agent added variant B (the missing parts first) and a grey mark style for variant A. The text report is terminal text, so its two formats are code stages.</p><p class="f-src"><span>Source</span> One-pager</p></li>
+<li><p class="f-q">Who reviews, and in which roles?</p><p class="f-a">Engineers, designers and product owners who use Claude Code. The names come from the claude.ai sign-in.</p><p class="f-src"><span>Source</span> User (answer given before this run)</p></li>
+<li><p class="f-q">How do the reviewers get the review?</p><p class="f-a">A claude.ai link. The owner publishes the page.</p><p class="f-src"><span>Source</span> User (answer given before this run)</p></li>
+<li><p class="f-q">Which livery and which folders does the page get?</p><p class="f-a">The livery of <code>.skillsaw/config.json</code> (#4f46e5 and the logo of the repo). The folders are <code>skillsaw/&lt;kind&gt;</code>, because <code>docs/</code> holds the site. The config had no <code>design-review</code> folder, so the agent ran <code>docs set</code> with all six.</p><p class="f-src"><span>Source</span> Code: <code>.skillsaw/config.json</code></p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-design-review-panel-1" aria-labelledby="iv-design-review-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">What happens when a step changes after the reviewers answered?</p><p class="f-why">Skip when the review is new, with no round.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-design-review-panel-2" aria-labelledby="iv-design-review-tab-2" tabindex="0">
+<p class="iv-lead">The owner answered these questions. The run did not record their options.</p>
+<article class="q">
+<p class="q-head"><span class="chip">Steps</span> <span class="q-n">Question 1 of 2</span></p>
+<p class="q-text">Do you approve this list of steps? (4 compare steps, one scale, one free-text question: about 10 minutes)</p>
+<ul class="opts">
+<li class="opt is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Approve as is</strong> <span class="badge chosen">Chosen</span></p><p>The options of this question are not recorded. This is the answer of the owner.</p></div></li>
+</ul>
+<p class="q-note"><strong>Note.</strong> After this answer, the owner opened the review and published it on claude.ai.</p>
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Reasons</span> <span class="q-n">Question 2 of 2</span></p>
+<p class="q-text">Do the reasons of the steps show the pick of the PRD?</p>
+<ul class="opts">
+<li class="opt is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Neutral, no pick shown</strong> <span class="badge chosen">Chosen</span></p><p>The options of this question are not recorded. This is the answer of the owner.</p></div></li>
+</ul>
+<p class="q-note"><strong>Note.</strong> Each reason states the trade-off of each option. The text of this question is a short form of the question that the owner saw.</p>
+</article>
+</div>
+<div role="tabpanel" id="iv-design-review-panel-3" aria-labelledby="iv-design-review-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>Is there a deadline? No deadline: the owner closes the review. The recommended option for a small team.</li>
+<li>Who sees the answers while the review is open? Each reviewer sees only their own answers. The owner sees who answered and how far. The recommended option.</li>
+<li>Do the verdicts need other words? No: options A to D, or None of these. The recommended option.</li>
+<li>DEC-5 stays out, to keep the review at about 10 minutes. Its option B needs one module path for each machine and does not agree with the goal &quot;Same counts&quot;.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The review has 6 steps and takes about 10 minutes: the text report, the layout of the coverage
+  page, the mark of a missing part, the decision DEC-4 with three options, a scale and a free-text
+  question. It links the <a href="../examples/skillsaw/prd/2026-12-02-coverage-command/index.html#DEC-4">DEC-4 card of the PRD</a>,
+  which shows "In review", and the one-pager, which shows the review in its header.
+</p>
+<p class="callout">
+  <strong>This is a copy of a real review that is open now.</strong> Answers you give here stay
+  in your browser; they do not reach the owner. This copy has no claude.ai runtime, so it runs in
+  its file mode: it keeps your answers in this browser, and "Download my answers" gives them as a
+  file.
+</p>
+<figure class="frame">
+  <figcaption><span>The design review, live copy</span><span><a href="../examples/skillsaw/design-reviews/2026-12-02-coverage-choices/index.html">Open the full page</a> · <a href="../examples/skillsaw/design-reviews/index.html">The index of the design reviews</a></span></figcaption>
+  <iframe src="../examples/skillsaw/design-reviews/2026-12-02-coverage-choices/index.html" title="The design review of the switchyard coverage choices" loading="lazy"></iframe>
+</figure>
+<h3>The intro</h3>
+<div class="shots">
+  <figure><img src="../images/review-intro-light.png" alt="The intro of the review in the light theme at 1280 px: the purpose, the time, how to answer and who sees the answers" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-intro-dark.png" alt="The intro of the review in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-intro-phone.png" alt="The intro of the review on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+<h3>A compare step with two mock-ups</h3>
+<div class="shots">
+  <figure><img src="../images/review-compare-light.png" alt="The step The coverage page: what comes first, with variant A in a frame and the A and B buttons" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-compare-dark.png" alt="The same compare step in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-compare-phone.png" alt="The same compare step on a phone" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+<h3>The options of decision DEC-4</h3>
+<div class="shots">
+  <figure><img src="../images/review-options-light.png" alt="The step How many report files does a test run write, with options A, B and C and the cost of each" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-options-dark.png" alt="The DEC-4 step in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-options-phone.png" alt="The DEC-4 step on a phone" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+<h3>The scale step</h3>
+<div class="shots">
+  <figure><img src="../images/review-scale-light.png" alt="The step How useful is the command, with a scale from Not useful to Very useful" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-scale-dark.png" alt="The scale step in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/review-scale-phone.png" alt="The scale step on a phone" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+<p class="small">The screenshots come from the copy on this site. The page asks for a name before the steps, so the screenshots typed "Guide reader". They give no answer.</p>
+
+<h2 id="results">Results: the review is open</h2>
+<p>
+  The review is open on claude.ai for the colleagues of the owner. This page shows no counts and
+  no notes, because there are none to show yet. When the owner closes the review:
+</p>
+<ol>
+  <li><code>review merge</code> writes the answers of the closed round into <code>responses.json</code>, and the page shows the results.</li>
+  <li><code>review summary</code> gives the counts of each step and marks each split. The owner decides each split, with the notes by role and a recommendation from the agent.</li>
+  <li>With the approval of the owner, the agent moves the chosen option on the DEC-4 card of the PRD, writes the reason, and changes "In review" to "Reviewed in". The screen results go into the one-pager and the PRD screens.</li>
+</ol>
+<p>This guide will show the results after the close.</p>
+
+<h2 id="commands">The commands</h2>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c">(reconstructed from the notes of the run; the review is in the clone of switchyard)</span>
+<span class="p" aria-hidden="true">$ </span>skillsaw docs set …<span class="c">   (all six folders as skillsaw/&lt;kind&gt;; the config had no design-review folder)</span>
+<span class="p" aria-hidden="true">$ </span>skillsaw review new coverage-choices --title &quot;…&quot; --owner &quot;…&quot; --purpose &quot;…&quot; --from-prd skillsaw/prd/2026-12-02-coverage-command --decisions DEC-4,DEC-5 --from-one-pager skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="c">(edited review.json: prompts, reasons, evidence, the second mock-up; DEC-5 taken out)</span>
+<span class="p" aria-hidden="true">$ </span>skillsaw review build skillsaw/design-reviews/2026-12-02-coverage-choices
+<span class="p" aria-hidden="true">$ </span>skillsaw review check skillsaw/design-reviews/2026-12-02-coverage-choices<span class="c">   (ok)</span>
+<span class="c">(the owner approved the list of steps: &quot;Approve as is&quot;)</span>
+<span class="p" aria-hidden="true">$ </span>skillsaw review status skillsaw/design-reviews/2026-12-02-coverage-choices open<span class="c">   (round 1)</span>
+<span class="c">(Artifact tool: published index.html and stages/ with the db, user and downloads capabilities)</span>
+<span class="p" aria-hidden="true">$ </span>skillsaw review invite skillsaw/design-reviews/2026-12-02-coverage-choices --link &lt;artifact link&gt;</code></pre>
+
+<h2 id="learned">What we learned from this run</h2>
+<p>A security review of the page ran before any reviewer saw it. It changed how the page saves answers.</p>
+<ul class="learned">
+  <li class="fixed">
+    <b>Fixed before the release: answers keyed by step id.</b>
+    With one document for each step, a second reviewer who answered the same step would
+    overwrite the answer of the first. Now each reviewer has one document,
+    <code>responses/&lt;user id&gt;</code>, and the db rules let a reviewer write only their own.
+  </li>
+  <li class="fixed">
+    <b>Fixed: identity comes from the platform, not from the answer.</b>
+    A name in the body of an answer can be any name. On claude.ai, the page and
+    <code>review merge</code> take the reviewer from the id of the document, which the sign-in
+    gives. A typed name is kept as <code>name:&lt;name&gt;</code>, so it can never be the same as a user id.
+  </li>
+  <li class="fixed">
+    <b>Fixed: a mock-up runs in a sandbox.</b>
+    Without a sandbox, a mock-up could call the runtime of the page as the viewer. Each stage now
+    shows in a sandboxed frame.
+  </li>
+  <li class="fixed">
+    <b>The page states the real privacy guarantee, not more.</b>
+    On claude.ai: other reviewers cannot see your answers until the review closes, but the owner
+    and the editors of the page can read them. The skill tells the owner to share the page at the
+    Contributor level, not Editor.
+  </li>
+  <li class="fixed">
+    <b>The anchor rule: a reason states the trade-offs, never the pick of the PRD.</b>
+    A reviewer who sees a pick first tends to agree with it. The owner chose neutral reasons.
+    <code>review check</code> now warns when a reason has "recommend" or "the PRD picks".
+  </li>
+  <li class="fixed">
+    <b>Fixed: smaller problems of the first run.</b>
+    The run found 13 problems in the skill and the CLI. Four examples, each with a fix now: the
+    intro had no field for context, the invite named answers that the review did not have, the CLI
+    could not take a step out of a draft, and a missing <code>design-review</code> folder key put
+    the review into the published site folder.
+  </li>
+</ul>
+<p class="small">The live page on claude.ai was built before some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild would change the page that the reviewers see, so it stays as it is until the close.</p>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>docs.design-review</code></td><td><code>docs/design-reviews</code></td><td>The folder of the design reviews.</td><td>CLI</td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="feature-one-pager.html" rel="prev"><span>Before</span>feature-one-pager</a>
+<a class="pager-next" href="prd.html" rel="next"><span>Next</span>prd</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

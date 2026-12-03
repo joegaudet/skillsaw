@@ -1,0 +1,139 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ADR-0001 Export Jobs Run on the Job Queue (Example)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="adr:number" content="0001">
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Architecture decision record · ADR-0001 · Example</div>
+  <h1>Export Jobs Run on the Job Queue (Example)</h1>
+  <p class="lead">A PDF export of a notebook runs as one job on the existing job queue, not in the web request and not in a serverless function. Fernbook is an invented product for this example.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="proposed"><span class="tag">Proposed</span></dd></div>
+    <div><dt>Deciders</dt><dd data-meta="owner">Example Owner</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-11-04</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-11-04</time></dd></div>
+    <div><dt>PRD</dt><dd data-meta="prd"><a href="../../prd/2026-11-03-notebook-export/index.html">Notebook Export Jobs</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+  </dl>
+</header>
+
+<section id="context">
+  <h2>Context</h2>
+  <p>The export renders in the web request (<code class="path">src/export/handler.ts:4</code>). The request has a limit of 30 seconds. The renderer needs approximately 50 seconds for 200 pages (<code class="path">src/export/render.ts:2</code>), so 11% of exports fail.</p>
+  <p>Two places can run long work. The job queue runs in the image of the API and has a retry (<code class="path">src/jobs/queue.ts:3</code>). The image-resize function is serverless and has its own deploy pipeline.</p>
+  <figure class="uml" id="fig-where" data-title="Where the render runs" data-default="proposed">
+    <script type="text/x-mermaid" data-state="current">
+      flowchart LR
+        H[ExportHandler] --> R[Renderer]
+    </script>
+    <script type="text/x-mermaid" data-state="proposed">
+      flowchart LR
+        H[ExportHandler]:::changed --> Q[Job queue] --> W[ExportWorker]:::added --> R[Renderer]
+    </script>
+    <script type="application/json" class="uml-details">
+      {"H": {"title": "ExportHandler", "summary": "Makes a job and returns.", "body": "Today it calls the renderer in the request. After the decision it puts a job on the queue.", "paths": ["src/export/handler.ts:4"]},
+       "Q": {"title": "Job queue", "summary": "Exists today.", "body": "Runs jobs in the image of the API, with 3 retries.", "paths": ["src/jobs/queue.ts:3"]},
+       "W": {"title": "ExportWorker", "summary": "New.", "body": "One job renders one notebook and stores the file."},
+       "R": {"title": "Renderer", "summary": "No change.", "body": "The same library call, from a different process.", "paths": ["src/export/render.ts:2"]}}
+    </script>
+  </figure>
+</section>
+
+<section id="drivers">
+  <h2>Decision drivers</h2>
+  <ol class="drivers">
+    <li id="D-1">An export of 1,000 pages completes. No time limit of less than 10 minutes applies.</li>
+    <li id="D-2">The change ships with the usual deploy of the API, with no new pipeline.</li>
+    <li id="D-3">A failed export tries again with no action from the member.</li>
+    <li id="D-4">A 200-page export completes in 60 seconds.</li>
+  </ol>
+</section>
+
+<section id="options">
+  <h2>Options considered</h2>
+  <article class="option" id="OPT-1">
+    <h3><span class="option-id">OPT-1</span>One job on the existing queue</h3>
+    <p>The handler puts an export job on the queue. A worker renders the notebook.</p>
+    <ul class="pros"><li>No time limit of the request</li><li>The same image, deploy and logs as the API</li><li>The queue has a retry</li></ul>
+    <ul class="cons"><li>Export jobs use worker capacity that other jobs need</li></ul>
+  </article>
+  <article class="option" id="OPT-2">
+    <h3><span class="option-id">OPT-2</span>A serverless function for each export</h3>
+    <p>The handler calls a function that renders the notebook, as the image resize does.</p>
+    <ul class="pros"><li>Each export has its own capacity</li></ul>
+    <ul class="cons"><li>A second deploy pipeline</li><li>The renderer library is larger than the package limit of the function</li></ul>
+  </article>
+  <article class="option" id="OPT-3">
+    <h3><span class="option-id">OPT-3</span>Stay in the request, with a longer limit</h3>
+    <p>Change the limit of the export route from 30 seconds to 10 minutes.</p>
+    <ul class="pros"><li>No new code</li></ul>
+    <ul class="cons"><li>A dropped connection loses the work</li><li>Long requests hold web workers</li></ul>
+  </article>
+  <div class="table-wrap"><table class="matrix">
+    <thead><tr><th>Driver</th><th data-option="OPT-1">OPT-1 Queue</th><th data-option="OPT-2">OPT-2 Function</th><th data-option="OPT-3">OPT-3 Request</th></tr></thead>
+    <tbody>
+      <tr data-driver="D-1"><th>D-1 no limit</th><td data-score="good">No limit</td><td data-score="neutral">15 minutes</td><td data-score="bad">Connection must stay open</td></tr>
+      <tr data-driver="D-2"><th>D-2 deploy</th><td data-score="good">API deploy</td><td data-score="bad">New pipeline</td><td data-score="good">Config only</td></tr>
+      <tr data-driver="D-3"><th>D-3 retry</th><td data-score="good">3 retries</td><td data-score="neutral">Must be written</td><td data-score="bad">None</td></tr>
+      <tr data-driver="D-4"><th>D-4 time</th><td data-score="good">Same as today</td><td data-score="neutral">Cold start adds 5 s</td><td data-score="good">Same as today</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="decision">
+  <h2>Decision</h2>
+  <p class="chosen" data-option="OPT-1">Chosen: OPT-1, one job on the existing queue. It is best on the limit, the deploy and the retry. It gives away the separate capacity of OPT-2, which the export volume of today (65 each day) does not need.</p>
+</section>
+
+<section id="consequences">
+  <h2>Consequences</h2>
+  <ul class="consequences">
+    <li data-kind="good">No export fails because of a request time limit.</li>
+    <li data-kind="good">There is no new runtime to deploy or to monitor.</li>
+    <li data-kind="bad">A large number of exports can make other jobs wait. A separate queue name is the first mitigation.</li>
+    <li data-kind="neutral">The export result is no longer the response of one request. The client must poll a job.</li>
+  </ul>
+</section>
+
+<section id="confirmation">
+  <h2>Confirmation</h2>
+  <ul>
+    <li>A test starts an export of the 200-page fixture and asserts that the request returns in less than 1 second.</li>
+    <li>Review check: new work of more than 10 seconds goes to a job, not into a request handler.</li>
+    <li>Monitor: the wait time of the queue stays below 1 minute.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Which driver is most important?</td><td>D-1: the export must complete.</td><td>User</td></tr>
+      <tr><td>Is a second deploy pipeline acceptable?</td><td>No. The team has no person to own it.</td><td>User</td></tr>
+      <tr><td>What makes the team look at this decision again?</td><td>Export jobs make other jobs wait more than 1 minute.</td><td>User</td></tr>
+      <tr><td>How many exports are there each day?</td><td>Fewer than 500 in the next year.</td><td>PRD</td></tr>
+      <tr><td>Does this ADR replace an older one?</td><td>No. Not asked: no ADR is near the decision.</td><td>Assumption</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-11-04</td><td>Example Owner</td><td>Proposed.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>adr</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->

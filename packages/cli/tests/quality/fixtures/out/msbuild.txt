@@ -1,0 +1,5 @@
+  Determining projects to restore...
+/repo/Sample.cs(40,9): warning IDE0046: 'if' statement can be simplified [/repo/Sample.csproj]
+/repo/Sample.cs(8,19): warning CA1502: 'Tangled' has a cyclomatic complexity of '12'. Rewrite or refactor the code to decrease its complexity below '11'. [/repo/Sample.csproj]
+/repo/Sample.cs(40,9): warning IDE0046: 'if' statement can be simplified [/repo/Sample.csproj]
+  Sample -> /repo/bin/Debug/net8.0/Sample.dll

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /skillsaw/_src/
+
+Sitemap: https://joegaudet.com/skillsaw/sitemap.xml
