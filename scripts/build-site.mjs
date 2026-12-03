@@ -17,7 +17,6 @@ import { fileURLToPath } from 'node:url'
 const ORIGIN = 'https://joegaudet.com/skillsaw/'
 const GITHUB = 'https://github.com/joegaudet/skillsaw'
 const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
-const WORKBENCH = 'https://joegaudet.com/ember-workbench/'
 
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
@@ -374,17 +373,41 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 </div>
 </nav>`
 
-const footer = up => `<footer class="site-footer">
+// The Workbench family: the tools of Ember Workbench, in the order of its catalog. The same
+// list is in the footer of each Workbench site.
+const FAMILY = JSON.parse(readFileSync(new URL('./workbench-family.json', import.meta.url), 'utf8'))
+const SELF = 'skillsaw'
+
+/**
+ * The footer of each page: the licence and the links of the site, then the Workbench family.
+ * Each Workbench site has the same footer, with its own name, links and current tool.
+ */
+export function footer(up) {
+  const wb = FAMILY.workbench.url
+  const tools = FAMILY.tools.map(t => {
+    const here = t.slug === SELF ? ' aria-current="page"' : ''
+    return `<li><a href="${t.url}"${here}><img src="${wb}images/logos/${t.slug}.svg" alt="" width="16" height="16">${esc(t.name)}</a></li>`
+  })
+  return `<footer class="site-footer wb-footer">
 <div class="container">
-<p class="foot-brand"><img src="${up}skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="${WORKBENCH}">Ember Workbench</a>.</span></p>
-<ul>
+<div class="wb-row">
+<p class="wb-brand"><img src="${up}skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="${wb}images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
 <li><a href="${up}guide/index.html">Guide</a></li>
 <li><a href="${GITHUB}">GitHub</a></li>
 <li><a href="${NPM}">npm</a></li>
-<li><a href="${WORKBENCH}">Ember Workbench</a></li>
+<li><a href="${up}llms.txt">llms.txt</a></li>
 </ul>
 </div>
+<div class="wb-family">
+<a href="${wb}"><img src="${wb}images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<ul class="wb-tools">
+${tools.join('\n')}
+</ul>
+</div>
+</div>
 </footer>`
+}
 
 function guideMenu(pages, current) {
   const groups = GUIDE.map(([group, names]) => {
@@ -527,7 +550,7 @@ ${[...pages.values()].map(p => `- [${p.title}](${ORIGIN}${p.url}): ${p.descripti
 
 - [Source](${GITHUB})
 - [npm package](${NPM})
-- [Ember Workbench](${WORKBENCH})
+- [Ember Workbench](${FAMILY.workbench.url})
 `,
   )
   return out

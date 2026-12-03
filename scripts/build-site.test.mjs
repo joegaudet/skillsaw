@@ -5,7 +5,15 @@ import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { build, configKeys, dataUri, inline, interviewView, markdown } from './build-site.mjs'
+import {
+  build,
+  configKeys,
+  dataUri,
+  footer,
+  inline,
+  interviewView,
+  markdown,
+} from './build-site.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -140,6 +148,56 @@ describe('configKeys', () => {
   })
 })
 
+describe('footer', () => {
+  const family = JSON.parse(readFileSync(join(root, 'scripts/workbench-family.json'), 'utf8'))
+  const html = footer('../')
+
+  it('gives the licence and its holder, with the photo of the holder', () => {
+    assert.match(html, /MIT ©/)
+    assert.match(
+      html,
+      /<a class="wb-holder" href="https:\/\/joegaudet\.com\/"><img src="https:\/\/joegaudet\.com\/ember-workbench\/images\/joe\.webp" alt="" width="22" height="22">Joe Gaudet<\/a>/,
+    )
+  })
+
+  it('gives the links of the site in the fixed order', () => {
+    const list = /<ul class="wb-links">([\s\S]*?)<\/ul>/.exec(html)[1]
+    const names = [...list.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(m => m[1])
+    assert.deepEqual(names, ['Guide', 'GitHub', 'npm', 'llms.txt'])
+  })
+
+  it('keeps the Workbench badge that the other Workbench sites test for', () => {
+    assert.match(
+      html,
+      /<a href="https:\/\/joegaudet\.com\/ember-workbench\/"[\s\S]*?Part of Ember Workbench<\/a/,
+    )
+    assert.match(
+      html,
+      /<img\s+src="https:\/\/joegaudet\.com\/ember-workbench\/images\/logo\.svg"\s+alt=""/,
+    )
+  })
+
+  it('lists each Workbench tool once, in the order of the list, with its gem', () => {
+    const list = /<ul class="wb-tools">([\s\S]*?)<\/ul>/.exec(html)[1]
+    const links = [
+      ...list.matchAll(/<a href="([^"]+)"[^>]*><img src="([^"]+)" alt=""[^>]*>([^<]+)<\/a>/g),
+    ]
+    assert.deepEqual(
+      links.map(m => m[3]),
+      family.tools.map(t => t.name),
+    )
+    for (const [i, m] of links.entries()) {
+      assert.equal(m[1], family.tools[i].url)
+      assert.equal(m[2], `${family.workbench.url}images/logos/${family.tools[i].slug}.svg`)
+    }
+  })
+
+  it('marks skillsaw as the current site, and no other tool', () => {
+    assert.equal(html.match(/aria-current=/g).length, 1)
+    assert.match(html, /<a href="https:\/\/joegaudet\.com\/skillsaw\/" aria-current="page">/)
+  })
+})
+
 describe('build', () => {
   const first = build(root)
 
@@ -177,6 +235,16 @@ describe('build', () => {
       const file = join(root, 'site', name)
       assert.ok(existsSync(file), `site/${name} is missing`)
       assert.ok(readFileSync(file, 'utf8') === text, `site/${name} is not up to date`)
+    }
+  })
+
+  it('puts the same footer on the marketing page and on each guide page', () => {
+    const footers = [...first]
+      .filter(([name]) => name.endsWith('.html'))
+      .map(([name, text]) => [name, /<footer[\s\S]*?<\/footer>/.exec(text)?.[0]])
+    for (const [name, html] of footers) {
+      const up = name.includes('/') ? '../' : ''
+      assert.equal(html, footer(up), name)
     }
   })
 })
