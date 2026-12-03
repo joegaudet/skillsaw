@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pr · skillsaw guide</title>
-<meta name="description" content="The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one comment with the findings and the remediation of each. See a real run.">
+<meta name="description" content="The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one review: each finding is a comment on its line, with the remediation as a reply. See a real run.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/pr.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="pr · skillsaw guide">
-<meta property="og:description" content="The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one comment with the findings and the remediation of each. See a real run.">
+<meta property="og:description" content="The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one review: each finding is a comment on its line, with the remediation as a reply. See a real run.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/pr.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -78,7 +78,7 @@
 <main id="main" class="doc">
 <p class="eyebrow">Review</p>
 <h1><code>pr</code></h1>
-<p class="lead">A pull request with its review record: one commit and one comment for each polish round.</p>
+<p class="lead">A pull request with its review record: one commit and one inline review for each polish round.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
@@ -110,7 +110,7 @@
   <li><strong>Confirm.</strong> The agent tells you what it will open, with real values, and waits. A pull request is public to the team.</li>
   <li><strong>Commit and push the work.</strong> It stages each path by name.</li>
   <li><strong>Open the pull request.</strong> As a draft by default. The title uses your pattern, or the style of the last commits.</li>
-  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one comment.</li>
+  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line.</li>
   <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
 </ol>
 <h3>With no GitHub</h3>
