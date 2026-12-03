@@ -16,11 +16,7 @@ This skill writes `.skillsaw/config.json` for the host repo. It does three proce
 question, because an agent can run it. Each skill that makes a page also does the livery
 procedure when the repo has no livery, so this skill is the first time, not the only time.
 
-**Language.** Write all text that this skill makes in ASD-STE100 Simplified Technical English
-(`simplified-technical-english.md`).
-
-**Rules.** This skill names each rule by its file name. Find the file in `.claude/rules/`, then
-`.agents/rules/`, then `${CLAUDE_PLUGIN_ROOT}/rules/` (the skillsaw plugin of Claude Code).
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 | File | Contents |
 |------|----------|

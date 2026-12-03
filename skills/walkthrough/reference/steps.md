@@ -1,8 +1,7 @@
 # The steps file
 
-`steps.json` is in the folder of the walkthrough, next to `index.html`. The team commits it.
-`npx @skillsaw/cli walkthrough capture <dir>` runs it. The CLI checks the file and gives one
-line for each problem.
+`steps.json` is next to `index.html`, and the team commits it. `walkthrough capture <dir>` runs
+it and gives one line for each problem in it.
 
 ## Example
 
@@ -41,112 +40,83 @@ line for each problem.
 
 ## The file
 
-| Key | Value |
-|-----|-------|
-| `audience` | `qa` (test script), `users` (help guide) or `both` (the two as tabs). Necessary. |
-| `phone` | `true`: the capture also makes `shots/phone/` at 390×844, and the page uses it at phone width. Default `false`. |
-| `allowOrigins` | Origins other than the base URL that a `goto` can open, for example `["https://id.example.com"]`. Default: none. |
-| `steps` | The steps, in sequence. One step gives one screenshot. |
-| `video` | Optional. A walkthrough with this object has a narrated video (`capture --video`) and a **Video** tab. `detail`: `brief`, `standard` (the default) or `detailed`: the level that the narration is written to. `language`: the locale of the voice, for example `en-US`; empty: the locale of the profile. `helpUrl`: the published URL of the help guide, `http` or `https`; the end card shows it. Empty: the end card tells the viewer in words that the help guide is in this walkthrough. |
-| `intro` | Video: the full text that the title card shows and the voice speaks: one or two short sentences, about 4 to 6 seconds. The card lasts as long as this audio, plus the pause. The check needs it when the cards are on. |
-| `outro` | Video: the summary that the voice speaks on the end card. The check needs it when the cards are on. |
+- `audience` (necessary): `qa` (test script), `users` (help guide) or `both` (two tabs).
+- `phone`: `true` also makes `shots/phone/` at 390×844. Set it only when the user asked for
+  phone screenshots. Default `false`.
+- `allowOrigins`: other origins that a `goto` can open, for example `["https://id.example.com"]`.
+- `steps`: the steps, in sequence. One step gives one screenshot.
+- `video` (optional): the walkthrough has a video. `detail` is `brief`, `standard` (default) or
+  `detailed`. `language` is the voice locale, for example `en-US` (empty: the profile locale).
+  `helpUrl` is the `http(s)` URL of the published help guide for the end card (empty: the card
+  names the help guide in this walkthrough).
+- `intro`, `outro`: the spoken texts of the title card and the end card (`video.md`). The check
+  needs them when the cards are on.
 
 ## A step
 
-| Key | Value |
-|-----|-------|
-| `id` | Lower-case words with hyphens. Use each id one time. The screenshot is `shots/NN-<id>.png`. Necessary. |
-| `title` | The heading of the step. Necessary. |
-| `actions` | The actions before the screenshot. |
-| `settle` | The wait after `actions` and before the screenshot. `"animations"` (the default): until no CSS animation and no transition runs. A number of milliseconds (10000 at most): a fixed wait. `0`: no wait. |
-| `highlight` | The element to mark on the screenshot: an outline in the accent colour and the number of the step. The capture scrolls it to the centre of the viewport. |
-| `after` | The actions after the screenshot, usually the click on the element of `highlight`. |
-| `expected` | Test script: what the tester sees after `actions`. It is true at the time of the screenshot, so the screenshot shows it. The check needs it for `qa` and `both`. |
-| `expectedAfter` | Test script, optional: what the tester sees after the `after` actions. The screenshot of this step does not show it; usually the screenshot of the next step does. Only for a step that has `after`. |
-| `help` | Help guide: the instruction for the user. An empty line starts a new paragraph. The check needs it for `users` and `both`. |
-| `tip`, `warning` | Help guide: one tip and one warning. The warning shows before the instruction. |
-| `narration` | Video, optional: the text that the voice speaks during the step, written for the ear (`video.md`). Empty: the voice speaks `help`. The CLI refuses a text that looks like a password, a token or a key. The check reports a text with more than 30 seconds of audio (about 75 words). |
+- `id` (necessary): lower-case words with hyphens, each one time. The screenshot is
+  `shots/NN-<id>.png`.
+- `title` (necessary): the heading of the step.
+- `actions`: the actions that prepare the screen.
+- `settle`: the wait before the screenshot. `"animations"` (default) waits until no CSS
+  animation or transition runs, at most `actionTimeout`. A number of ms (10000 at most) is for
+  an effect of a script timer, for example `"settle": 400`. `0` is no wait. The default is
+  `walkthrough.settle` (`profile set --settle animations|MS`).
+- `highlight`: the element to mark with an outline and the step number. The capture scrolls it
+  to the centre.
+- `after`: the actions after the screenshot, usually the click on the `highlight` element. The
+  screenshot then shows the element before the click.
+- `expected` (test script): what the tester sees after `actions`, as the screenshot shows it.
+  Do not put the result of `after` in it. The check needs it for `qa` and `both`.
+- `expectedAfter` (test script, only with `after`): the result of the `after` actions.
+- `help` (help guide): the instruction in the words of the user, with no code names. An empty
+  line starts a paragraph. The check needs it for `users` and `both`.
+- `tip`, `warning` (help guide): add them only when they help the user.
+- `narration` (video): the spoken text (`video.md`). Empty: the voice speaks `help`.
 
-The sequence of one step is: `actions`, the wait for the page, `settle`, the screenshot,
-`after`. The wait for the page is automatic: the `load` event, the fonts and each stylesheet.
-A stylesheet that does not load fails the step, and the message names its URL.
+The sequence of a step is `actions`, the wait for the page (the `load` event, the fonts and each
+stylesheet), `settle`, the screenshot, then `after`. A stylesheet that does not load fails the
+step.
 
-### What the test script shows, and when each text is true
-
-The test script shows a step in the same sequence:
-
-| Part of the page | Comes from | True at this time |
-|------------------|------------|-------------------|
-| **Do this** | `actions` | The tester does these first. A step whose `actions` are only `waitFor` checks shows "No action. Look at the page." |
-| **You see**, with the screenshot | `expected` | After `actions`, before `after`. The text and the screenshot show the same moment. |
-| **Then** | `after`, then `expectedAfter` | The tester does the `after` actions after the comparison with the screenshot. `expectedAfter` is true after them. |
-
-A `goto` shows as the full address: the base URL of the profile with the path. A change of the
-base URL makes the page old, and the check tells you to build again.
-
-The build does not change the text of a step. It writes straight quotation marks (`"Save"`) in
-the instructions that it makes, so use straight marks in your text too.
-
-### Two steps on one screen
-
-Two steps can show the same screen. Use this when the first step is a check of the initial
-condition and the second step is an action: each step has its own `highlight` and its own
-`expected`.
-
-### A short visual effect
-
-If the app marks a change for a short time (a flash, a fade, a moving chart), a `waitFor` can
-return while the effect runs, and two captures give different screenshots. Thus each step
-has a `settle`, and its default is `"animations"`: the capture waits until no CSS animation
-and no transition runs, then for one animation frame. The longest wait is `actionTimeout` of
-the profile. An animation that repeats with no end does not count.
-
-- A number of milliseconds is for an effect that a script makes with a timer:
-  `"settle": 400`.
-- `"settle": 0` turns the wait off for one step.
-- The profile key `walkthrough.settle` is the default for each step that has no `settle`:
-  `"animations"`, a number of milliseconds, or `0`. Set it with
-  `npx @skillsaw/cli walkthrough profile set --settle animations` (or a number).
+Write one step for each thing that the reader must see. Two steps can show one screen: a check
+of the initial condition, then an action, each with its own `highlight` and `expected`. To put
+an element in view with no `highlight`, use a `scroll` action. Use straight quotation marks
+(`"Save"`), as the build does.
 
 ## An element
 
-Give one of these keys. Use the first one in the table that finds the element.
+Give one key. Use the first key in this list that finds the element:
 
-| Key | Finds | Example |
-|-----|-------|---------|
-| `role` (with `name`) | An element by its ARIA role and its accessible name | `{ "role": "button", "name": "Save" }` |
-| `label` | A form field by its label | `{ "label": "Email" }` |
-| `text` | An element by its text | `{ "text": "Order saved" }` |
-| `placeholder` | A field by its placeholder | `{ "placeholder": "Search" }` |
-| `testId` | An element by `data-testid` | `{ "testId": "order-row" }` |
-| `css` | An element by a CSS selector | `{ "css": "#total" }` |
+1. `role` with `name`: `{ "role": "button", "name": "Save" }`
+2. `label`, a form field: `{ "label": "Email" }`
+3. `text`: `{ "text": "Order saved" }`
+4. `placeholder`: `{ "placeholder": "Search" }`
+5. `testId`, for `data-testid`: `{ "testId": "order-row" }`
+6. `css`: `{ "css": "#total" }`
 
-Optional keys: `"exact": true` (the full text, with the same capital letters) and `"nth": 0`
-(which match to use when there are many, from 0).
+Optional keys: `"exact": true` (the full text, with the same case) and `"nth": 0` (which match,
+from 0).
 
 ## An action
 
-An action has one of these keys.
+- `{ "goto": "/path" }`: opens a page below the base URL, with the limit `navigationTimeout`. A
+  full URL must be below the base URL, or its origin must be in `allowOrigins`.
+- `{ "click": element }`, `{ "hover": element }`.
+- `{ "fill": element, "value": "text" }`. For a secret: `"value": { "env": "NAME" }`.
+- `{ "press": "Enter" }`. Add `"on": element` to press it in one element.
+- `{ "select": element, "value": "Option" }`: by the value or the label of the option.
+- `{ "check": element }`, `{ "uncheck": element }`: a checkbox or a radio button.
+- `{ "scroll": element }`: to the centre, clear of a sticky header. `"block": "start"` or
+  `"end"` puts it at the top or the bottom.
+- `{ "waitFor": element }`: waits until the element shows, for example after data loads.
+  `"state"` can be `"visible"` (default), `"hidden"`, `"enabled"` or `"disabled"`.
+- `{ "wait": 500 }`: ms, 10000 at most. Use `waitFor` if you can.
 
-| Action | Does |
-|--------|------|
-| `{ "goto": "/path" }` | Opens a page. Its time limit is `navigationTimeout` of the profile (60 seconds by default), not the limit of the other actions. The path is below the base URL of the profile. A full URL must be below the base URL, or its origin must be in `allowOrigins`. |
-| `{ "click": element }` | Clicks the element. |
-| `{ "fill": element, "value": "text" }` | Enters text into a field. |
-| `{ "fill": element, "value": { "env": "NAME" } }` | Enters the value of an environment variable. Use it for each secret. |
-| `{ "press": "Enter" }` | Presses a key. Add `"on": element` to press it in one element. |
-| `{ "select": element, "value": "Option" }` | Selects an option of a `select`, by its value or its label. |
-| `{ "hover": element }` | Moves the pointer to the element. |
-| `{ "check": element }`, `{ "uncheck": element }` | Selects or clears a checkbox or a radio button. |
-| `{ "scroll": element }` | Scrolls the element to the centre of the viewport, clear of a sticky header. Add `"block": "start"` or `"block": "end"` to put it at the top or the bottom (`"center"` is the default). |
-| `{ "waitFor": element }` | Waits until the element shows. Use it after an action that loads data. Add `"state"` for a different condition: `"visible"` (the default), `"hidden"` (the element is gone, for example a "Saving" message), `"enabled"` or `"disabled"` (a button or a field). |
-| `{ "wait": 500 }` | Waits a number of milliseconds, 10000 at most. Use `waitFor` if you can. |
-
-There is no action that runs code in the page and no action that uploads a file.
+No action runs code in the page or uploads a file.
 
 ## Secrets
 
-The CLI refuses a steps file that has a secret as text: a `fill` of a field with a name such
-as "Password", "Token" or "API key", a value that looks like a key, or a URL with a password
-or a token. Use `{ "env": "NAME" }`. If the field is not a secret (for example a search for
-the word "token"), use a different element key, such as `placeholder` or `css`.
+The CLI refuses a secret as text: a `fill` of a field named like "Password", "Token" or "API
+key", a value that looks like a key, or a URL with a password or a token. Use
+`{ "env": "NAME" }`. If the field is not a secret (a search for the word "token"), find it by
+`placeholder` or `css`.

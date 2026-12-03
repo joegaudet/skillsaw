@@ -38,6 +38,17 @@ rule is more specific and wins on any conflict.
 - Write one instruction in each list item, unless the user must do the actions at the same
   time.
 
+**Brevity**
+
+Write the fewest words that do the job. Cut words, not articles: STE text stays complete.
+
+- Say each fact one time. Point to the file that has it; do not copy it.
+- Do not explain what the reader can see in the code, the command or the table.
+- Use a table, not prose, for options, fields and conditions.
+- Cut each sentence that does not change what the reader does.
+- A skill: `SKILL.md` has 1500 words or fewer, each reference file 1500 or fewer, and the
+  whole skill 5000 or fewer. `scripts/skill-budget.test.mjs` checks this.
+
 **Not in scope**
 
 Quoted text (error messages, log lines, UI copy, user data), code, and commands stay as

@@ -9,11 +9,7 @@ This skill cuts work into a set of tickets and puts them into the tracker in the
 The tracker is the source of truth: this skill makes no page. The body of each ticket obeys the
 `ticket` skill. Read `ticket/SKILL.md` before you write a body.
 
-**Language.** Write all text that this skill makes in ASD-STE100 Simplified Technical English
-(`simplified-technical-english.md`).
-
-**Rules.** This skill names each rule by its file name. Find the file in `.claude/rules/`, then
-`.agents/rules/`, then `${CLAUDE_PLUGIN_ROOT}/rules/` (the skillsaw plugin of Claude Code).
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 | File | Contents |
 |------|----------|
