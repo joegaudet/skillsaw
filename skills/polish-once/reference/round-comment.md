@@ -84,9 +84,8 @@ The CLI checks the record. A bad record exits with code 2 and one message: corre
   `npx @skillsaw/cli polish review --record <file> --pr <number> --post`. It prints the review
   URL. If GitHub refuses an inline comment, the CLI puts that finding in the body only.
 - **Case (b):** run
-  `npx @skillsaw/cli polish review --record <file> --base <base> --out .skillsaw/polish/<branch-slug>/round-<n>.json`
-  (with a pull request, `--pr <number>` in place of `--base`). Write `review.body` of that file
-  to `round-<n>.md`, and print it.
+  `npx @skillsaw/cli polish review --record <file> --base <base> --out .skillsaw/polish/<branch-slug>/round-<n>.json`.
+  Write `review.body` of that file to `round-<n>.md`, and print it.
 
 ## The body
 

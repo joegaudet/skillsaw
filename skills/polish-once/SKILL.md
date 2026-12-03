@@ -163,7 +163,8 @@ If the round changed files:
    tell the user that the commit is local.
 3. Put the short SHA into `commit`.
 
-Then put `git rev-parse HEAD` into `head`. Give the review, also for a round that found
+Then put `git rev-parse HEAD` into `head`. In a loop, add the stop line of `polish-loop` to
+`notes`. Give the review, also for a round that found
 nothing, as "Post it" in `reference/round-comment.md` says. Case (a): `polish review --post`. Case (b):
 `polish review --out`, then `round-<n>.md`; give the user the paths.
 
