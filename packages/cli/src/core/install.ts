@@ -56,7 +56,10 @@ function withBlock(old: string): string {
  * Claude Code reads `.claude/`. Other agents read `.agents/` through a block in `AGENTS.md`.
  * Returns the paths that it writes.
  */
-export function install(repo: string, { dryRun = false }: { dryRun?: boolean } = {}): string[] {
+export function install(
+  repo: string,
+  { dryRun = false, keepAgents = false }: { dryRun?: boolean; keepAgents?: boolean } = {},
+): string[] {
   const payload = payloadDir()
   const written: string[] = []
   for (const [from, to] of TARGETS) {
@@ -67,6 +70,8 @@ export function install(repo: string, { dryRun = false }: { dryRun?: boolean } =
       if (!dryRun) cpSync(file, target)
     }
   }
+  // A local install keeps the AGENTS.md of the team as it is.
+  if (keepAgents) return written
   const agents = join(repo, 'AGENTS.md')
   written.push(agents)
   if (!dryRun)

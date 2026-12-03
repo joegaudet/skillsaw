@@ -1,0 +1,309 @@
+// The pure logic of the knowledge base: the types of tree.json, the parent of each page, the
+// groups, the checks, the feed of changes and the publish order. This file has no import, like
+// the core of a triage run, so a test can use it with no files.
+
+/** One changelog row of a page. */
+export interface Change {
+  date: string
+  author: string
+  change: string
+}
+
+/** What the tree needs from one page. The key is `<kind>/<folder name>`. */
+export interface Page {
+  key: string
+  kind: string
+  title: string
+  /** The status as text ("Draft") and as a state name ("draft"). */
+  status: string
+  state: string
+  owner: string
+  summary: string
+  /** The `created` or `date` header cell, or '' when the page has none. */
+  date: string
+  changes: Change[]
+  /** The keys of the pages that the header cells link. */
+  cites: string[]
+  /** The href of the link in the status cell, when the page has one. */
+  replacedBy?: string
+}
+
+export interface Group {
+  id: string
+  title: string
+  summary?: string
+}
+
+export interface Place {
+  group?: string
+  parent?: string
+  order?: number
+}
+
+export interface Published {
+  url: string
+  hash: string
+}
+
+/** The content of tree.json. */
+export interface TreeFile {
+  title: string
+  owner: string
+  groups: Group[]
+  place: Record<string, Place>
+  /** The claude.ai link of each published page, by key, and of the knowledge base page (`tree`). */
+  published: Record<string, Published>
+}
+
+export interface TreeNode {
+  key: string
+  page: Page
+  children: TreeNode[]
+  /** The keys of the pages that also cite this page, but have a different parent. */
+  also: string[]
+}
+
+/** A group of the tree with its root nodes. The group of the pages with no group has the id ''. */
+export interface GroupNodes extends Group {
+  nodes: TreeNode[]
+}
+
+/** The key of the knowledge base page in `published`. */
+export const TREE_KEY = 'tree'
+export const NOT_PLACED = 'Not placed'
+
+/** The rank of each kind. A parent always has a lower rank than its child, except a manual parent. */
+export const RANK: Record<string, number> = {
+  'one-pager': 0,
+  prd: 1,
+  'design-review': 2,
+  adr: 2,
+  walkthrough: 3,
+  quality: 3,
+  triage: 3,
+}
+
+const NOUNS: Record<string, [string, string]> = {
+  'one-pager': ['one-pager', 'one-pagers'],
+  prd: ['PRD', 'PRDs'],
+  'design-review': ['design review', 'design reviews'],
+  adr: ['ADR', 'ADRs'],
+  walkthrough: ['walkthrough', 'walkthroughs'],
+  quality: ['quality report', 'quality reports'],
+  triage: ['triage run', 'triage runs'],
+}
+
+/** The statuses of a page that another page replaced or that the team does not use. */
+export const OLD_STATES = ['superseded', 'rejected', 'deprecated']
+
+export const CLAUDE_URL = /^https:\/\/claude\.ai\/[^\s"'<>]*$/
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const DAY = 86_400_000
+
+export function emptyTree(): TreeFile {
+  return { title: 'Knowledge base', owner: 'skillsaw', groups: [], place: {}, published: {} }
+}
+
+const rank = (p: Page) => RANK[p.kind] ?? 99
+
+/** The date of a page: its header date, else its oldest changelog row. A page with none is last. */
+export function dateOf(p: Page): string {
+  if (DATE_RE.test(p.date)) return p.date
+  const dates = p.changes.map(c => c.date).filter(d => DATE_RE.test(d))
+  return dates.sort()[0] ?? '9999-12-31'
+}
+
+interface Parents {
+  parent: Map<string, string>
+  also: Map<string, string[]>
+  loops: string[][]
+}
+
+/** The parent from the cites: the oldest candidate of a lower rank. The others "also cite". */
+function citedParents(pages: Map<string, Page>, also: Map<string, string[]>): Map<string, string> {
+  const parent = new Map<string, string>()
+  for (const p of pages.values()) {
+    const candidates = [...new Set(p.cites)]
+      .map(k => pages.get(k))
+      .filter((c): c is Page => !!c && c.key !== p.key && rank(c) < rank(p))
+      .sort(
+        (a, b) =>
+          dateOf(a).localeCompare(dateOf(b)) || rank(a) - rank(b) || a.key.localeCompare(b.key),
+      )
+    if (!candidates.length) continue
+    parent.set(p.key, candidates[0]!.key)
+    for (const c of candidates.slice(1)) also.set(c.key, [...(also.get(c.key) ?? []), p.key])
+  }
+  return parent
+}
+
+/**
+ * The parent of each page. A manual parent (`place[key].parent`) wins over the cites. A loop is
+ * only possible through manual parents: the build ignores the manual parent that closes it.
+ */
+function parentsOf(list: Page[], file: TreeFile): Parents {
+  const pages = new Map(list.map(p => [p.key, p]))
+  const also = new Map<string, string[]>()
+  const cited = citedParents(pages, also)
+  const parent = new Map(cited)
+  const manual = new Set<string>()
+  for (const [key, place] of Object.entries(file.place)) {
+    if (pages.has(key) && place.parent && pages.has(place.parent)) {
+      parent.set(key, place.parent)
+      manual.add(key)
+    }
+  }
+  const loops: string[][] = []
+  for (const start of [...pages.keys()].sort()) {
+    for (;;) {
+      const path: string[] = []
+      let at: string | undefined = start
+      while (at !== undefined && !path.includes(at)) {
+        path.push(at)
+        at = parent.get(at)
+      }
+      if (at === undefined) break
+      const cycle = path.slice(path.indexOf(at))
+      loops.push([...cycle, at])
+      // The last page of the walk closes the loop; with no manual parent there, an earlier one does.
+      const close = [...cycle].reverse().find(k => manual.has(k))!
+      manual.delete(close)
+      const auto = cited.get(close)
+      if (auto === undefined) parent.delete(close)
+      else parent.set(close, auto)
+    }
+  }
+  return { parent, also, loops }
+}
+
+const orderOf = (file: TreeFile, key: string) => {
+  const o = file.place[key]?.order
+  return typeof o === 'number' && Number.isFinite(o) ? o : Infinity
+}
+
+/** The groups of the tree, in the order of tree.json, then the group "Not placed". Empty groups are left out. */
+export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; loops: string[][] } {
+  const { parent, also, loops } = parentsOf(list, file)
+  const children = new Map<string, Page[]>()
+  const roots: Page[] = []
+  for (const p of list) {
+    const up = parent.get(p.key)
+    if (up === undefined) roots.push(p)
+    else children.set(up, [...(children.get(up) ?? []), p])
+  }
+  const sort = (ps: Page[]) =>
+    [...ps].sort(
+      (a, b) =>
+        orderOf(file, a.key) - orderOf(file, b.key) ||
+        dateOf(a).localeCompare(dateOf(b)) ||
+        a.key.localeCompare(b.key),
+    )
+  const node = (p: Page): TreeNode => ({
+    key: p.key,
+    page: p,
+    children: sort(children.get(p.key) ?? []).map(node),
+    also: [...(also.get(p.key) ?? [])].sort(),
+  })
+  const known = new Set(file.groups.map(g => g.id))
+  const groupOf = (p: Page) => {
+    const g = file.place[p.key]?.group
+    return g && known.has(g) ? g : ''
+  }
+  const seen = new Set<string>()
+  const groups: GroupNodes[] = []
+  for (const g of [...file.groups, { id: '', title: NOT_PLACED }]) {
+    if (seen.has(g.id)) continue
+    seen.add(g.id)
+    const nodes = sort(roots.filter(p => groupOf(p) === g.id)).map(node)
+    if (nodes.length) groups.push({ ...g, nodes })
+  }
+  return { groups, loops }
+}
+
+/** The problems of tree.json against the pages. With `strict`, a root with no group is one too. */
+export function treeErrors(list: Page[], file: TreeFile, strict = false): string[] {
+  const keys = new Set(list.map(p => p.key))
+  const out: string[] = []
+  const ids = new Set<string>()
+  for (const g of file.groups) {
+    if (ids.has(g.id)) out.push(`groups: the id ${g.id} is in the list two times or more`)
+    ids.add(g.id)
+  }
+  for (const [key, place] of Object.entries(file.place)) {
+    if (!keys.has(key)) {
+      out.push(`place: ${key} names no page`)
+      continue
+    }
+    if (place.parent !== undefined && !keys.has(place.parent))
+      out.push(`place: the parent ${place.parent} of ${key} names no page`)
+    if (place.group !== undefined && !ids.has(place.group))
+      out.push(`place: the group ${place.group} of ${key} is not in groups`)
+  }
+  const { groups, loops } = layout(list, file)
+  for (const loop of loops) out.push(`place: a loop of parents: ${loop.join(' → ')}`)
+  for (const [key, p] of Object.entries(file.published))
+    if (!CLAUDE_URL.test(p?.url ?? ''))
+      out.push(`published: the url of ${key} must be an https://claude.ai/ URL`)
+  if (strict)
+    for (const n of groups.find(g => g.id === '')?.nodes ?? [])
+      out.push(`${n.key} is not placed: give it a group`)
+  return out
+}
+
+/** The count of the children of a node by kind, such as "2 ADRs · 1 design review". */
+export function childCounts(node: TreeNode): string {
+  const n = new Map<string, number>()
+  for (const c of node.children) n.set(c.page.kind, (n.get(c.page.kind) ?? 0) + 1)
+  return [...n]
+    .sort((a, b) => (RANK[a[0]] ?? 99) - (RANK[b[0]] ?? 99) || a[0].localeCompare(b[0]))
+    .map(([kind, count]) => {
+      const [one, many] = NOUNS[kind] ?? [kind, `${kind}s`]
+      return `${count} ${count === 1 ? one : many}`
+    })
+    .join(' · ')
+}
+
+export interface FeedRow extends Change {
+  key: string
+}
+
+/**
+ * The changelog rows of all pages from the 30 days up to the newest change, newest first, 50 at
+ * most. The window ends at the newest change, not today, so a build is the same on each day.
+ */
+export function whatsNew(list: Page[], days = 30, max = 50): FeedRow[] {
+  const rows = list.flatMap(p =>
+    p.changes.filter(c => DATE_RE.test(c.date)).map((c, i) => ({ row: { key: p.key, ...c }, i })),
+  )
+  const newest = rows
+    .map(r => r.row.date)
+    .sort()
+    .at(-1)
+  if (!newest) return []
+  const from = new Date(Date.parse(newest) - days * DAY).toISOString().slice(0, 10)
+  return rows
+    .filter(r => r.row.date >= from)
+    .sort(
+      (a, b) =>
+        b.row.date.localeCompare(a.row.date) || a.row.key.localeCompare(b.row.key) || a.i - b.i,
+    )
+    .slice(0, max)
+    .map(r => r.row)
+}
+
+/**
+ * The keys in publish order: each parent before its children, the knowledge base page last. A
+ * crumb links only up and only the knowledge base links down, so a page published in this order
+ * links pages that have their URL already.
+ */
+export function publishOrder(list: Page[], file: TreeFile): string[] {
+  const out: string[] = []
+  const walk = (nodes: TreeNode[]) => {
+    for (const n of nodes) {
+      out.push(n.key)
+      walk(n.children)
+    }
+  }
+  for (const g of layout(list, file).groups) walk(g.nodes)
+  return [...out, TREE_KEY]
+}

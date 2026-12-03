@@ -21,6 +21,8 @@ const PAGES = {
   adr: 'examples/skillsaw/adr/0001-coverage-data-transport/index.html',
   quality: 'examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html',
   walkthrough: 'examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html',
+  tree: 'examples/skillsaw/index.html',
+  'tree-crumbs': 'examples/skillsaw/prd/2026-12-02-coverage-command/index.html',
 }
 // The design review copy runs in file mode. The page asks for a name and a role before the
 // steps, so each shot of a step types "Guide reader" first. No shot gives an answer.

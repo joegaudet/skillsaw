@@ -1,0 +1,16 @@
+{
+  "livery": {
+    "name": "Switchyard",
+    "accent": "#4f46e5"
+  },
+  "docs": {
+    "one-pager": "skillsaw/one-pagers",
+    "prd": "skillsaw/prd",
+    "adr": "skillsaw/adr",
+    "walkthrough": "skillsaw/walkthroughs",
+    "quality": "skillsaw/quality",
+    "design-review": "skillsaw/design-reviews",
+    "triage": "skillsaw/triage",
+    "tree": "skillsaw"
+  }
+}

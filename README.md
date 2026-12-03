@@ -39,6 +39,7 @@ skillsaw gives the agent a method for each of those parts:
 | `configure`                       | One interview after the install: the livery, the folders and the issue tracker of the repo.                                                                      | `.skillsaw/config.json`.                                                                                                        |
 | `ticket`                          | One ticket in Linear, GitHub Issues, Jira or another tracker: build, decision or tracking, with size, priority, epic or project, and page links.                 | A ticket in the tracker, or its text to paste.                                                                                  |
 | `tickets`                         | A set of tickets from a work item, a one-pager or a PRD, in one epic or project, with the dependency path in and between epics or projects.                      | Tickets in the tracker, and their URLs on the PRD work items.                                                                   |
+| `tree`                            | Builds the knowledge base: each page of the repo in one tree, with search, filters and a What's new feed. Each page gets a breadcrumb back to its parents.       | One knowledge base page, and the pages on claude.ai.                                                                            |
 | `triage`                          | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview. Each one gets a verdict that you approve before it is written. | A comment on each item, and a triage page that a run can continue from.                                                         |
 | `walkthrough`                     | A test script for QA, a help guide for users, or both, from real screenshots.                                                                                    | A walkthrough page with the screenshots.                                                                                        |
 | `polish-once`                     | One round on the current diff: simplify, code quality, code review, security review. It fixes each actionable finding.                                           | A round record, and a PR comment if you want one.                                                                               |
@@ -106,6 +107,25 @@ This copies the skills and rules into your repo, so that your team can read and 
 Run the command again to get a newer version. After the install, ask your agent to do the
 `configure` skill one time.
 
+### Only for you
+
+To try skillsaw in a shared repo with no change that your team sees:
+
+```sh
+npx @skillsaw/cli install --local
+```
+
+Or, with the plugin:
+
+```sh
+claude plugin install skillsaw@skillsaw --scope local
+npx @skillsaw/cli local
+```
+
+Each path that skillsaw writes goes into `.git/info/exclude`, which git never shares. An
+`AGENTS.md` that git tracks stays as it is. Then do the `configure` skill as usual: `docs set`
+and `livery set` keep the hidden list current. `npx @skillsaw/cli local --off` undoes it.
+
 ## Livery
 
 The artifacts take their look from `.skillsaw/config.json` in your repo. A skill asks for the
@@ -125,12 +145,14 @@ npx @skillsaw/cli help
 
 | Command                                        | Use                                                                                                                                                      |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install`                                      | Copy the skills and rules into a repo.                                                                                                                   |
+| `install`                                      | Copy the skills and rules into a repo. `--local`: for you only (see _Only for you_).                                                                     |
+| `local`                                        | Hide the skillsaw files of a repo from git, for you only. `--off` undoes it.                                                                             |
 | `livery show`, `livery set`                    | Show or set the livery.                                                                                                                                  |
 | `docs show`, `docs set`                        | Show or set the folder of each artifact type.                                                                                                            |
 | `tracker show`, `tracker set`, `tracker url`   | Show or set the issue tracker, and print the URL that opens a page from a ticket.                                                                        |
 | `adr`, `prd`, `one-pager`, `walkthrough`       | `new`, `build` and `check` a page of that type. `walkthrough capture` makes the screenshots.                                                             |
 | `review`                                       | `new` (from PRD decision cards and one-pager screens), `build`, `check`, `status`, `close`, `round`, `merge`, `summary` and `invite` of a design review. |
+| `tree`                                         | `build`, `show`, `check`, `stale` and `publish-record` of the knowledge base.                                                                            |
 | `triage`                                       | `new`, `add`, `next`, `build`, `check`, `status` and `publish-record` of a triage run.                                                                   |
 | `quality doctor`, `measure`, `report`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
 | `hints`                                        | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |

@@ -1,0 +1,35 @@
+# tree.json
+
+The CLI makes `tree.json` at the first `tree build` in a repo with pages. The agent edits
+`title`, `owner`, `groups` and `place`. The CLI writes `published`.
+
+```json
+{
+  "title": "Knowledge base",
+  "owner": "Docs team",
+  "groups": [{ "id": "export", "title": "Billing export", "summary": "The export of invoices." }],
+  "place": {
+    "walkthrough/2026-12-02-export-a-month": { "parent": "prd/2026-12-01-billing-export" },
+    "one-pager/2026-12-01-billing-export": { "group": "export", "order": 1 }
+  },
+  "published": { "prd/2026-12-01-billing-export": { "url": "https://claude.ai/...", "hash": "..." } }
+}
+```
+
+| Field | Value |
+|-------|-------|
+| `title`, `owner` | The header of the knowledge base page. The default owner is `skillsaw`. |
+| `groups` | The top level, in this order. `id` is a short slug. |
+| `place` | For each page key (`<kind>/<folder>`, for example `one-pager/2026-12-01-billing-export`): `group` (for a root page), `parent` (a page key), `order` (lower first). |
+| `published` | For each page key and `tree`: the claude.ai link and the hash of the published file. Write it only with `tree publish-record`. |
+
+## How the CLI finds the parent
+
+1. `place[key].parent`, when it is there.
+2. Else the pages that the header of the page links to, of an earlier kind: one-pager, then
+   PRD, then design review and ADR, then walkthrough, quality report and triage run. The
+   oldest of them is the parent. The page shows *Also cites* links to the others.
+3. Else the page is a root. It goes in `place[key].group`, or under *Not placed*.
+
+A child is always in the group of its root. A replaced ADR (status Superseded, with a link)
+stays in its place, dimmed, with *Replaced by*.

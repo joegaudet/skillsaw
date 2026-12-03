@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { UsageError } from '../core/command'
+import { stripCrumbs } from '../core/crumbs'
 import { DATE } from '../core/repo'
 import { activeIds, estimateMinutes, ROLES, type ResponseRecord, type Review } from './core'
 import { renderPage, stageCopies } from './build'
@@ -105,7 +106,8 @@ function pageErrors(root: string, dir: string, review: Review): string[] {
     !existsSync(file) || !readFileSync(file).equals(Buffer.from(text))
   const copies = [...stageCopies(root, dir, review).values()].filter(c => existsSync(c.from))
   const old =
-    stale(page, renderPage(root, dir, review)) ||
+    !existsSync(page) ||
+    stripCrumbs(readFileSync(page, 'utf8')) !== renderPage(root, dir, review) ||
     copies.some(c => stale(join(dir, c.to), readFileSync(c.from)))
   return old
     ? [`${relative(root, page)} or its stages/ copies are not current; run \`review build\``]

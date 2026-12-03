@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <svg class="blade" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
@@ -37,6 +37,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <p class="install-label">Any agent, with npm</p>
           <pre><code>npx @skillsaw/cli install</code></pre>
           <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
+        </div>
+        <div class="install" data-copy-block>
+          <p class="install-label">Only for you: <a href="guide/index.html#local">no change for your team</a></p>
+          <pre><code>npx @skillsaw/cli install --local</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the local install command">Copy</button>
         </div>
       </div>
     </div>
@@ -81,6 +86,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h3>A tracker that tells the truth</h3>
         <p class="was">Without it, the board is full of old projects and empty epics, and nobody reads it.</p>
         <p><a href="guide/tickets.html"><code>tickets</code></a> then <a href="guide/triage.html"><code>triage</code></a></p>
+      </li>
+      <li>
+        <h3>One place to find each document</h3>
+        <p class="was">Without it, a plan, its PRD and its decisions are in separate folders, and nobody finds the way between them.</p>
+        <p><a href="guide/tree.html"><code>tree</code></a></p>
       </li>
       <li>
         <h3>The record of why</h3>
@@ -337,6 +347,13 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </p>
     </div>
     <ul class="gallery">
+      <li>
+        <a class="shot" href="examples/skillsaw/index.html">
+          <img src="images/tree-light.png" alt="The knowledge base of the switchyard examples: the one-pager, the PRD, the design review and the ADR as a tree" width="1280" height="800" loading="lazy">
+          <b>Knowledge base</b>
+          <span>All the pages below as one tree. Each page has a breadcrumb back to its parents.</span>
+        </a>
+      </li>
       <li>
         <a class="shot" href="examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html">
           <img src="images/one-pager-light.png" alt="The one-pager for the switchyard coverage command, with its summary and its status In review" width="1280" height="800" loading="lazy">

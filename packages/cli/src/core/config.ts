@@ -42,6 +42,12 @@ export interface Config {
    * kinds in the `docs` section (`parent`), or the default `docs/<kind>` (`default`).
    */
   docsSource: Record<Kind, DocsSource>
+  /**
+   * The folder of the knowledge base page and tree.json (`docs.tree`). It is not a kind. Default:
+   * the common parent of the kind folders, or `docs` when they have none.
+   */
+  tree: string
+  treeSource: DocsSource
   /** The file as it is, for the sections that one command owns (`quality`, `walkthrough`, `polish`). */
   raw: Record<string, unknown>
 }
@@ -109,7 +115,9 @@ function commonParent(dirs: string[]): string {
  * The folder of each kind. A kind with no key in a `docs` section goes next to the other folders
  * (`skillsaw/adr` gives `skillsaw/design-reviews`), not into `docs/`, which can have another use.
  */
-function docsFolders(given: Record<string, string>): Pick<Config, 'docs' | 'docsSource'> {
+function docsFolders(
+  given: Record<string, string>,
+): Pick<Config, 'docs' | 'docsSource' | 'tree' | 'treeSource'> {
   const kinds = Object.keys(KINDS) as Kind[]
   const set = kinds.filter(k => given[k]).map(k => checkInside(`docs.${k}`, given[k]!))
   const parent = commonParent(set)
@@ -119,9 +127,17 @@ function docsFolders(given: Record<string, string>): Pick<Config, 'docs' | 'docs
     return parent ? [`${parent}/${name}`, 'parent'] : [KINDS[k].dir, 'default']
   }
   const picked = kinds.map(k => [k, pick(k)] as const)
+  const common = commonParent(picked.map(([, v]) => v[0]))
+  const tree: [string, DocsSource] = given.tree
+    ? [checkInside('docs.tree', given.tree), 'config']
+    : common
+      ? [common, 'parent']
+      : ['docs', 'default']
   return {
     docs: Object.fromEntries(picked.map(([k, v]) => [k, v[0]])) as Record<Kind, string>,
     docsSource: Object.fromEntries(picked.map(([k, v]) => [k, v[1]])) as Record<Kind, DocsSource>,
+    tree: tree[0],
+    treeSource: tree[1],
   }
 }
 

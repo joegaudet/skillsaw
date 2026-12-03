@@ -21,6 +21,8 @@ the capture again. Run all commands from the repo as `npx @skillsaw/cli walkthro
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
+**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+
 ## Secrets
 
 - Do not write a password, a token or a key into the config, the steps file, the page or a

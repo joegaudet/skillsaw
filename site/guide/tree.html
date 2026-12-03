@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tree · skillsaw guide</title>
+<meta name="description" content="The tree skill builds the knowledge base of a repo - each skillsaw page in one tree, with search, filters and a What's new feed - and gives each page a breadcrumb back to its parents.">
+<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/tree.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="tree · skillsaw guide">
+<meta property="og:description" content="The tree skill builds the knowledge base of a repo - each skillsaw page in one tree, with search, filters and a What's new feed - and gives each page a breadcrumb back to its parents.">
+<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/tree.html">
+<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="tree.html" aria-current="page">tree</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="feature-one-pager.html">feature-one-pager</a></li>
+<li><a href="design-review.html">design-review</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Start</p>
+<h1><code>tree</code></h1>
+<p class="lead">One page that shows each document of the repo, and the way back from each document.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#example">The example</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  The skills make many pages: a one-pager, its design review, its PRD, the ADRs of its decisions,
+  a walkthrough and the quality reports. Each kind has its own folder and its own index. The
+  pages link to each other, but nothing shows the whole. The knowledge base shows each page in
+  one tree, in the order that the work happened.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Automatic.</strong> Each <code>new</code> and <code>build</code> of each kind rebuilds the tree and the breadcrumbs. You do nothing.</li>
+  <li><strong>Hierarchy from the links.</strong> A PRD goes under its one-pager, an ADR under its PRD, a design review under the oldest page that it reviews.</li>
+  <li><strong>The gaps.</strong> Run the skill to name the groups at the top, and to place each page that has no link. The answers go in <code>tree.json</code>.</li>
+  <li><strong>Back navigation.</strong> Each page gets a breadcrumb, for example <code>Knowledge base › Coverage command › PRD</code>.</li>
+  <li><strong>Publish.</strong> Each page and the knowledge base go to claude.ai, parents first, so each breadcrumb opens the published parent. An agent with no publish tool uses your <code>pagesUrl</code>, or relative links.</li>
+</ol>
+<p>The knowledge base page has search, a status filter, a kind filter, and a What's new feed of the changes of the last 30 days.</p>
+
+<h2 id="example">The example</h2>
+<p>The knowledge base of the example pages of this site. Open a page from the tree, then use its breadcrumb to come back.</p>
+<figure class="frame">
+  <figcaption><span>The knowledge base, live</span><span><a href="../examples/skillsaw/index.html">Open the full page</a></span></figcaption>
+  <iframe src="../examples/skillsaw/index.html" title="The knowledge base of the switchyard examples" loading="lazy"></iframe>
+</figure>
+<p>A document of the tree: the PRD of the coverage command. Its breadcrumb at the top goes back to its one-pager, its group and the knowledge base.</p>
+<figure class="frame">
+  <figcaption><span>A document with its breadcrumb, live</span><span><a href="../examples/skillsaw/prd/2026-12-02-coverage-command/index.html">Open the full page</a></span></figcaption>
+  <iframe src="../examples/skillsaw/prd/2026-12-02-coverage-command/index.html" title="The PRD of the switchyard coverage command, with its breadcrumb" loading="lazy"></iframe>
+</figure>
+<div class="shots">
+  <figure><img src="../images/tree-crumbs-light.png" alt="The top of the PRD with its breadcrumb: Knowledge base, Coverage command, the one-pager, the PRD" width="1280" height="800" loading="lazy"><figcaption>The breadcrumb of a document</figcaption></figure>
+  <figure><img src="../images/tree-light.png" alt="The knowledge base in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/tree-dark.png" alt="The knowledge base in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/tree-phone.png" alt="The knowledge base on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them. <code>docs.tree</code> is the folder of the knowledge base; the default is the parent of the kind folders.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>docs.adr</code></td><td><code>docs/adr</code></td><td>The folder of the ADR pages.</td><td>CLI: <code>src/core/config.ts</code>. Write the six folders with <code>docs set</code>.</td></tr>
+<tr><td><code>docs.prd</code></td><td><code>docs/prd</code></td><td>The folder of the PRD pages.</td><td>CLI</td></tr>
+<tr><td><code>docs.one-pager</code></td><td><code>docs/one-pagers</code></td><td>The folder of the one-pagers.</td><td>CLI</td></tr>
+<tr><td><code>docs.walkthrough</code></td><td><code>docs/walkthroughs</code></td><td>The folder of the walkthroughs.</td><td>CLI</td></tr>
+<tr><td><code>docs.quality</code></td><td><code>docs/quality</code></td><td>The folder of the quality reports.</td><td>CLI</td></tr>
+<tr><td><code>docs.design-review</code></td><td><code>docs/design-reviews</code></td><td>The folder of the design reviews.</td><td>CLI</td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="configure.html" rel="prev"><span>Before</span>configure</a>
+<a class="pager-next" href="feature-one-pager.html" rel="next"><span>Next</span>feature-one-pager</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

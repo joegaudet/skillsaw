@@ -12,7 +12,7 @@ This skill writes `.skillsaw/config.json` for the host repo. It does three proce
 - The folders (section 7): where each artifact type goes.
 - The tracker (section 8): where tickets go, and which URL opens a page from a ticket.
 
-`npx @skillsaw/cli install` tells the user to do this skill next. The install asks no
+`npx @skillsaw/cli install` (or `install --local`, or `local` after a plugin install) tells the user to do this skill next. The install asks no
 question, because an agent can run it. Each skill that makes a page also does the livery
 procedure when the repo has no livery, so this skill is the first time, not the only time.
 
@@ -67,7 +67,9 @@ Run `tracker set` only when the team uses a tracker.
 2. Tell the user each value and its source, in one line each.
 3. If pages exist already, run `npx @skillsaw/cli <kind> build <file>` for each page, so that
    the pages get the new livery.
-4. Tell the user to commit `.skillsaw/config.json` and the logo file.
+4. If `.skillsaw/config.json` has `"local": true`, tell the user that the config, the logo and
+   the pages stay on this machine: `docs set` and `livery set` keep `.git/info/exclude` current.
+   Else tell the user to commit `.skillsaw/config.json` and the logo file.
 
 This skill makes no artifact, so it has no interview record. Give the assumptions in the
 report.

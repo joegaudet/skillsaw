@@ -12,6 +12,8 @@ build starts.
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
+**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+
 ## Rules of this skill
 
 This skill is a planning mode.

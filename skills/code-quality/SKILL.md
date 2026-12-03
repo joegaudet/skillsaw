@@ -7,6 +7,8 @@ description: Plan, write and review code in TypeScript, JavaScript, Python, Ruby
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
+**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+
 Roles: **Plan**, **Code** and **Review** (section 6). All output is advice, not a gate.
 
 ## 1. Interview
