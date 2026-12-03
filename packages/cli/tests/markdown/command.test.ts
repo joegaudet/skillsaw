@@ -1,0 +1,139 @@
+import { readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { main } from '../../src/cli'
+import type { IO } from '../../src/core/command'
+import { buildReview } from '../../src/design-review/build'
+import { pageMarkdown } from '../../src/markdown/page'
+import { measure } from '../../src/quality/measure'
+import { writeReport } from '../../src/quality/report'
+import { makeRepo as reviewRepo, sample, writeSample } from '../design-review/helpers'
+import { fakeRun, pyRepo } from '../quality/helpers'
+import { example } from './helpers'
+
+async function run(cwd: string, ...argv: string[]) {
+  const lines: string[] = []
+  const errors: string[] = []
+  const io: IO = { cwd, out: l => lines.push(l), err: l => errors.push(l) }
+  const code = await main(['markdown', ...argv], io)
+  return { code, out: lines.join('\n'), err: errors.join('\n') }
+}
+
+const FOLDER = 'docs/prd/2026-12-01-example'
+
+describe('skillsaw markdown', () => {
+  let root: string
+  beforeAll(() => {
+    root = example('prd', `${FOLDER}/index.html`).root
+  })
+
+  it('prints a PRD as Markdown, with what its script adds and the labels of its CSS', async () => {
+    const r = await run(root, FOLDER)
+    expect(r.code).toBe(0)
+    expect(r.out.startsWith('# Notebook Export Jobs (Example)\n\nProduct requirements')).toBe(true)
+    expect(r.out).toBe(
+      pageMarkdown(readFileSync(join(root, FOLDER, 'index.html'), 'utf8')).trimEnd(),
+    )
+    // CSS: the state of a section, the chosen option, the kind of a decision, a badge with a margin.
+    expect(r.out).toContain('## [As-is] Current state')
+    expect(r.out).toMatch(/\| A job on the existing queue \[Chosen\] \|/)
+    expect(r.out).toContain('[technical]')
+    expect(r.out).toContain('### FR-1 An export runs as a job')
+    // prd.js: the facts of each work item and the gantt, with no list that repeats the cards.
+    expect(r.out).toContain(
+      '### WI-3 Export dialog with progress and download\n\nThe dialog behind the flag `export_jobs`, with the states waiting, rendering, ready and failed.\n\n- **Covers:** [`FR-2`](#FR-2)\n- **Depends on:** [`WI-2`](#WI-2)\n- **Estimate:** 5 pts\n- **Team:** Frontend\n- **Issue:** No issue yet',
+    )
+    expect(r.out).toContain(
+      '**Diagram: Work item dependencies · 5 items · 16 pts · bar length is points**',
+    )
+    expect(r.out).toContain('  section Frontend\n  WI-3 :wi3, after wi2, 5d\n```')
+    expect(r.out).not.toContain('- **Backend**: 4 items')
+    expect(r.out).toContain('- **Kind:** Spike\n- **Time box:** 3d')
+    // Much less than the HTML, which has the styles and the scripts.
+    const html = readFileSync(join(root, FOLDER, 'index.html'), 'utf8')
+    expect(r.out.length).toBeLessThan(html.length / 4)
+  })
+
+  it('accepts the path of the HTML file', async () => {
+    const r = await run(root, `${FOLDER}/index.html`)
+    expect(r.out).toBe((await run(root, FOLDER)).out)
+  })
+
+  it('gives the context of one work item: the item, what it needs, and no other part', async () => {
+    const r = await run(root, FOLDER, '--item', 'WI-3')
+    expect(r.code).toBe(0)
+    const at = (text: string) => {
+      const i = r.out.indexOf(text)
+      expect(i, text).toBeGreaterThan(-1)
+      return i
+    }
+    const order = [
+      '# Notebook Export Jobs (Example)',
+      `> The context of WI-3: the item, the items that it waits for, the requirements that it covers, and each part of the PRD that cites them. The full PRD: \`skillsaw markdown ${FOLDER}\`.`,
+      '## Summary',
+      '## Glossary',
+      '## Work item\n\n### WI-3 Export dialog with progress and download',
+      '## Depends on\n\n### WI-2 Endpoints to start and read an export job',
+      // The diagram of the job states explains Rendering and Ready with FR-2.
+      '**Diagram: States of an export job**',
+      '## User interface and prior art',
+      '## Requirements\n\n### FR-2 The member sees the progress and gets the file',
+      '**GET `/api/exports/{id}/` Read the state of a job [Added]**',
+      '### DEC-1 How does the member get the file?',
+      '## Risks',
+      '## Open questions',
+    ].map(at)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    // Parts for other requirements only: FR-1, its endpoints and decision, the other items.
+    for (const not of [
+      '### FR-1 ',
+      'POST `/api/notebooks/{id}/exports/`',
+      'GET `/api/notebooks/{id}/export/`',
+      'DEC-2',
+      '### WI-1 ',
+      '### WI-5 ',
+      '### FW-1 ',
+      '## Interview record',
+      '## Changelog',
+      'gantt',
+    ])
+      expect(r.out, not).not.toContain(not)
+    expect(r.out.length).toBeLessThan((await run(root, FOLDER)).out.length / 2)
+  })
+
+  it('names the items of the PRD when the item is not there, and needs a PRD for --item', async () => {
+    const r = await run(root, FOLDER, '--item', 'WI-9')
+    expect(r.code).toBe(2)
+    expect(r.err).toBe(
+      'error: the PRD has no item WI-9. Its items: WI-1, WI-2, WI-3, WI-4, WI-5, FW-1, FW-2',
+    )
+    const adr = example('adr', 'docs/adr/0001-x/index.html').root
+    const a = await run(adr, 'docs/adr/0001-x', '--item', 'WI-1')
+    expect(a.err).toBe('error: the page has no work items: --item is for a PRD')
+  })
+
+  it('prints each step of a design review from the data of the page', async () => {
+    const rroot = reviewRepo()
+    const dir = writeSample(rroot, sample({ context: 'Readers pick up held books.' }))
+    buildReview(rroot, dir)
+    const r = await run(rroot, relative(rroot, dir))
+    expect(r.code).toBe(0)
+    expect(r.out).toContain('## Context\n\nReaders pick up held books.')
+    expect(r.out).toContain('**Choices:**\n\n- Use proposed\n- Keep current\n- Needs change')
+  })
+
+  it('refuses a quality report, which gets its text from its script, and says what to use', async () => {
+    const q = pyRepo()
+    const path = writeReport(q, measure(q, { base: 'main', run: fakeRun(q) }), undefined, {
+      owner: 'Dev',
+    }).path
+    const r = await run(q, relative(q, path))
+    expect(r.code).toBe(2)
+    expect(r.err).toContain('skillsaw quality measure --json')
+  })
+
+  it('needs one page that exists', async () => {
+    expect((await run(root)).err).toBe('error: use `markdown <page> [--item <id>]`')
+    expect((await run(root, 'docs/nothing')).err).toMatch(/^error: no page at docs\/nothing/)
+  })
+})

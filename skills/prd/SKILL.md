@@ -48,7 +48,7 @@ state*.
 
 ### 2. Read
 
-1. Read `docs/prd/index.html` or the folder names in `docs/prd/`. If a PRD covers the feature, change it. Do not make a second one.
+1. Read the index (`npx @skillsaw/cli markdown docs/prd`) or the folder names in `docs/prd/`. If a PRD covers the feature, change it. Do not make a second one.
 2. Read the sources in `reference/interview.md`. Collect `path:line` references.
 3. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
 

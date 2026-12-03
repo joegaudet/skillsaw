@@ -58,6 +58,9 @@ folder. The CLI writes the index again each time it builds a page.
   It opens the text of the page as Markdown, with a Copy and a Download button. Each diagram is
   its Mermaid source, with the explanation of each element. The view is closed until you open
   it, and the file has no copy of the text: the page makes the Markdown when you open the view.
+  An agent gets the same text with `npx @skillsaw/cli markdown <page>`, approximately one sixth
+  of the HTML. `--item WI-n` gives only the context of one work item of a PRD: the item, the
+  items that it waits for, the requirements that it covers and each part that cites them.
 - **Links.** An ADR can link one PRD and one of its decision cards: `adr new --prd <dir>
 --decision DEC-n`. An ADR or a one-pager can link an epic or a project of the issue
   tracker: `--epic <url>` or `--project <url>`.

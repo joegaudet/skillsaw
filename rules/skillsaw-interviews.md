@@ -8,6 +8,13 @@ Each skillsaw skill starts with an interview. It asks only for the facts that th
    code, the diff, the linked documents and `.skillsaw/config.json`.
 2. Do not ask a question that the sources answer. Give the answer that you found in one line,
    so that the user can correct it.
+3. Read a skillsaw page (a one-pager, a PRD, an ADR, an index) with
+   `npx @skillsaw/cli markdown <page or folder>`, not as HTML. The command gives the text, the
+   tables and the Mermaid source of each diagram. The HTML also has the styles and the scripts
+   of the page: approximately six times more text. For one work item of a PRD, add
+   `--item WI-n`: the item, the items that it waits for, the requirements that it covers, and
+   each part of the PRD that cites them. Open the HTML only to change the page, or to read an
+   attribute that the Markdown does not show.
 
 ## 2. Ask only the gaps
 

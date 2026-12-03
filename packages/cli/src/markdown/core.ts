@@ -498,7 +498,9 @@ function umlFigure(fig: MdNode): string[] {
     if (sources.length > 1) out.push(`*${stateName(state)}:*`)
     out.push(fence('mermaid', dedent(textOf(s))))
   }
-  const text = details(fig)
+  // The work items chart of a PRD explains its bars with the cards of the work items, which the
+  // text has after it: the explanation would only repeat them.
+  const text = hasClass(fig, 'work-graph') ? '' : details(fig)
   if (text) out.push(text)
   return out
 }

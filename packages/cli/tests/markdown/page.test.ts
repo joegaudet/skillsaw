@@ -1,7 +1,9 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildReview } from '../../src/design-review/build'
+import { pageMarkdown } from '../../src/markdown/page'
 import { newPrd } from '../../src/prd/new'
 import { measure } from '../../src/quality/measure'
 import { writeReport } from '../../src/quality/report'
@@ -9,6 +11,7 @@ import { resolvePlaywright } from '../../src/walkthrough/playwright'
 import { makeRepo as reviewRepo, sample, writeSample } from '../design-review/helpers'
 import { fill, makeRepo } from '../prd/helpers'
 import { fakeRun, pyRepo } from '../quality/helpers'
+import { example, onePager, walkthrough } from './helpers'
 
 // The real browser: the Markdown view reads the live page, its CSS and what its scripts drew.
 const found = resolvePlaywright(process.cwd())
@@ -38,6 +41,7 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
   let prdUrl: string
   let reviewUrl: string
   let qualityUrl: string
+  const pages: Record<string, string> = {}
 
   beforeAll(async () => {
     if (!found) return
@@ -60,6 +64,13 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
     const qroot = pyRepo()
     const m = measure(qroot, { base: 'main', run: fakeRun(qroot) })
     qualityUrl = pathToFileURL(writeReport(qroot, m, undefined, { owner: 'Dev' }).path).href
+    pages['a PRD'] = path
+    pages['the index of the PRDs'] = join(root, 'docs/prd/index.html')
+    pages['the example PRD'] = example('prd', 'docs/prd/2026-12-01-example/index.html').path
+    pages['the example ADR'] = example('adr', 'docs/adr/0001-example/index.html').path
+    pages['the example one-pager'] = onePager()
+    pages['a design review'] = `${dir}/index.html`
+    pages['a walkthrough'] = walkthrough()
     const mod = (await import(pathToFileURL(found).href)) as {
       chromium?: { launch(): Promise<Browser> }
       default?: { chromium: { launch(): Promise<Browser> } }
@@ -141,6 +152,21 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
       // The score meter and the trend chart are drawn: their labels give the numbers.
       expect(text).toMatch(/\[Graphic: Health \d+ of 100\]/)
       await page.close()
+    },
+  )
+
+  // `skillsaw markdown` gives the text with no browser: it must be the text of the view.
+  it.skipIf(!found)(
+    'gives the same text as `skillsaw markdown`, for each kind of page',
+    async () => {
+      for (const [name, file] of Object.entries(pages)) {
+        expect(existsSync(file), name).toBe(true)
+        const { page, text } = await open(pathToFileURL(file).href, 'main.sheet > .brand')
+        // The count of a walkthrough comes from the results that the tester keeps in the browser.
+        const view = text.replace(/^\d+ of \d+ steps done: .*\n\n/m, '')
+        expect(pageMarkdown(readFileSync(file, 'utf8')), name).toBe(view)
+        await page.close()
+      }
     },
   )
 })

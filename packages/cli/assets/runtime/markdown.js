@@ -410,7 +410,7 @@ if (sources.length > 1)
 out.push(`*${stateName(state)}:*`);
 out.push(fence('mermaid', dedent(textOf(s))));
 }
-const text = details(fig);
+const text = hasClass(fig, 'work-graph') ? '' : details(fig);
 if (text)
 out.push(text);
 return out;

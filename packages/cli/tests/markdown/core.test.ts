@@ -94,6 +94,16 @@ describe('toMarkdown', () => {
     )
   })
 
+  it('writes no element list for the work items chart: the cards of the items follow it', () => {
+    const text = md(`<figure class="work-graph uml" data-title="Work items">
+      <script type="text/x-mermaid">gantt\n  WI-1 :wi1, 2026-01-05, 3d</script>
+      <script type="application/json" class="uml-details">{"WI-1": {"title": "WI-1 · Model"}}</script>
+    </figure>`)
+    expect(text).toBe(
+      '**Diagram: Work items**\n\n```mermaid\ngantt\n  WI-1 :wi1, 2026-01-05, 3d\n```\n',
+    )
+  })
+
   it('writes a Mermaid source with one state and no title', () => {
     expect(
       md(

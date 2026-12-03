@@ -85,7 +85,19 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   not in the text. A kind whose view is not the whole page gives its own Markdown with
   `SKILLSAW.markdownFor(selector, fn)`: the design review (`#app`, from `reviewMarkdown` in
   `src/design-review/core.ts`) and the coupling graph of the quality report. A mock-up page
-  (`buildUiText`) has no Markdown view (`markdown: false`).
+  (`buildUiText`) has no Markdown view (`markdown: false`). The work items chart of a PRD has no
+  element list in the text: the cards of the items follow it.
+- `skillsaw markdown <page> [--item WI-n]` gives the same text with no browser
+  (`src/markdown/page.ts`). `src/markdown/css.ts` reads the `<style>` of the page for the same
+  facts that base.js reads (the text of `content`, the display, the side margins), and page.ts
+  does what a kind script does before the view reads the page: the facts and the gantt of the
+  work items (prd.js; `workGantt` in `src/prd/diagrams-mermaid.ts` is a copy that a test
+  compares), the rows of an index, and `reviewMarkdown` for a design review. A quality report
+  gets all its text from its script, so the command refuses it. `tests/markdown/page.test.ts`
+  compares the two texts for each kind in a browser: when you change a kind script or its CSS,
+  keep them the same. `--item` selects the item, its `data-depends`, the requirements of its
+  `data-reqs`, each element whose `data-reqs` cites one of them and each diagram whose
+  `uml-details` cites one.
 - The header of each page has an `h1`, a `p.lead`, `dd[data-meta="status"][data-status]` with a
   `span.tag`, and `dd[data-meta="owner"]`. A `section#changelog` has rows of date, author and
   change. `pageRow` in `src/core/index-page.ts` reads these for the index.

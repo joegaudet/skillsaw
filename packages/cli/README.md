@@ -25,6 +25,7 @@ The skills call the other commands to build and check their pages:
 | `quality report --no-save`, `--accepted FILE`                  | Print the summary only, or give the list of the findings that the team keeps.                                                                                           |
 | `hints`                                                        | Advisory structure hints. It never blocks.                                                                                                                              |
 | `index`                                                        | Write the index page of an artifact type.                                                                                                                               |
+| `markdown <page>` (`--item WI-n`)                              | Print a page as Markdown for an LLM, or the context of one work item of a PRD.                                                                                          |
 
 `prd.regimes` of `.skillsaw/config.json` is empty by default: a PRD then has no compliance
 section. `walkthrough.navigationTimeout` (default 60000 ms) is the time limit of one page load.
@@ -33,7 +34,8 @@ a step when a stylesheet of the page does not load.
 Each `check` prints `<path>: ok`, or `<path>: N problems` and one indented line for each problem.
 `build --inline` also writes `index.inline.html`, one portable file. Do not commit that file.
 Each page has a **Markdown** button: it shows the page as Markdown for an LLM, with the Mermaid
-source of each diagram, and it can copy or download the text.
+source of each diagram, and it can copy or download the text. `markdown <page>` prints the same
+text with no browser, so an agent does not read the styles and the scripts of the HTML.
 Each page records its interview in one table: question, answer and source.
 
 `playwright` is an optional peer dependency. Only `walkthrough capture` needs it.

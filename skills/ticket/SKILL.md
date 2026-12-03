@@ -106,6 +106,7 @@ there only when it stops a real misreading.
 - One-pager: <tracker url of the one-pager>
 - PRD: <tracker url of the PRD>, WI-n, FR-n
 - ADR: <tracker url of the ADR>
+- Context: `npx @skillsaw/cli markdown <PRD folder> --item WI-n`
 
 ## Suggested skills
 - `prd`, `adr`, `code-quality`, or a skill of the host repo
@@ -114,9 +115,8 @@ there only when it stops a real misreading.
 - …
 ```
 
-- **Pages** links the skillsaw pages that the ticket comes from. Use `tracker url`, not a
-  relative path: a relative path does not open from the tracker. Leave out a line with no page.
-  Leave out the heading when no page applies.
+- **Pages** links the skillsaw pages that the ticket comes from. Use `tracker url`: a relative
+  path does not open from the tracker. Leave out a line, or the heading, with no page.
 - **Suggested skills** is a contract. The person or the agent that does the ticket loads each
   skill before the work. Use the exact skill names: the skillsaw skills, and the skills in
   `.claude/skills/` or `.agents/skills/` of the host repo.
