@@ -97,7 +97,20 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   compares the two texts for each kind in a browser: when you change a kind script or its CSS,
   keep them the same. `--item` selects the item, its `data-depends`, the requirements of its
   `data-reqs`, each element whose `data-reqs` cites one of them and each diagram whose
-  `uml-details` cites one.
+  `uml-details` cites one. It also selects the interfaces of the items that it waits for (the
+  diagrams and the elements of `#data-api` that cite their requirements), the whole `#rollout`,
+  and a last section, "Not in this text", that names each requirement, decision, item and
+  section that it leaves out.
+- `skillsaw publish <page> [--json]` (`src/publish/publish.ts`) writes the files of one
+  artifact with several files to `.skillsaw/publish/<key>/`, which git ignores: `index.html`,
+  `index.md`, `items/<id>.md` for each work item of a PRD, `assets/` (the CSS and each inline
+  script of the runtime blocks, and the vendor files of `../_assets/`) and the files of the
+  page folder that the page uses. It never copies a `.json` or `responses/`: they can have the
+  names of reviewers. A link to a page with a claude.ai URL in `tree.json` gets that URL. The
+  head of `index.html` tells an agent to read `index.md`. The source page does not change, so
+  `tree publish-record` keeps the hash of the source. base.js saves **Download .md** with the
+  `downloads` capability when `window.claude.use` is there, and hides the button when the
+  viewer gives no capability.
 - The header of each page has an `h1`, a `p.lead`, `dd[data-meta="status"][data-status]` with a
   `span.tag`, and `dd[data-meta="owner"]`. A `section#changelog` has rows of date, author and
   change. `pageRow` in `src/core/index-page.ts` reads these for the index.

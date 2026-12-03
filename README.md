@@ -60,7 +60,12 @@ folder. The CLI writes the index again each time it builds a page.
   it, and the file has no copy of the text: the page makes the Markdown when you open the view.
   An agent gets the same text with `npx @skillsaw/cli markdown <page>`, approximately one sixth
   of the HTML. `--item WI-n` gives only the context of one work item of a PRD: the item, the
-  items that it waits for, the requirements that it covers and each part that cites them.
+  items that it waits for, the requirements that it covers, each part that cites them, the
+  endpoints and the data that it uses, the rollout, and a list of what it leaves out.
+- **Publish to claude.ai.** `npx @skillsaw/cli publish <page>` writes the files of one artifact:
+  the page, its Markdown (`index.md`), the context of each work item (`items/WI-n.md`) and the
+  styles and the scripts in `assets/`. An agent that reads the artifact reads `index.md`, not
+  the HTML. The skills publish each page this way when the agent has a tool for it.
 - **Links.** An ADR can link one PRD and one of its decision cards: `adr new --prd <dir>
 --decision DEC-n`. An ADR or a one-pager can link an epic or a project of the issue
   tracker: `--epic <url>` or `--project <url>`.

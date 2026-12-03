@@ -69,26 +69,44 @@ describe('skillsaw markdown', () => {
     }
     const order = [
       '# Notebook Export Jobs (Example)',
-      `> The context of WI-3: the item, the items that it waits for, the requirements that it covers, and each part of the PRD that cites them. The full PRD: \`skillsaw markdown ${FOLDER}\`.`,
+      '> The context of WI-3: the item, the items that it waits for, the requirements that it covers and each part of the PRD that cites them, the endpoints, the data and the diagrams of the items that it waits for, and the rollout. The last section tells what is not in this text.',
       '## Summary',
       '## Glossary',
       '## Work item\n\n### WI-3 Export dialog with progress and download',
       '## Depends on\n\n### WI-2 Endpoints to start and read an export job',
+      // WI-2 covers FR-1: the diagram of where the export runs explains the worker with FR-1.
+      '**Diagram: Where the export runs**',
+      'writes the progress after each 10 pages',
       // The diagram of the job states explains Rendering and Ready with FR-2.
       '**Diagram: States of an export job**',
       '## User interface and prior art',
       '## Requirements\n\n### FR-2 The member sees the progress and gets the file',
+      // The endpoints of WI-2, which the dialog calls, and the endpoint that they replace.
+      '**POST `/api/notebooks/{id}/exports/` Start an export job [Added]**',
       '**GET `/api/exports/{id}/` Read the state of a job [Added]**',
+      '**GET `/api/notebooks/{id}/export/` Render in the request [Removed]**',
+      'returns 410',
+      '## Rollout and migration',
       '### DEC-1 How does the member get the file?',
       '## Risks',
       '## Open questions',
+      '## Not in this text',
     ].map(at)
     expect(order).toEqual([...order].sort((a, b) => a - b))
-    // Parts for other requirements only: FR-1, its endpoints and decision, the other items.
+    const tail = r.out.slice(r.out.indexOf('## Not in this text'))
+    expect(tail).toContain(
+      '- **Requirements:** FR-1 An export runs as a job; NFR-1 A 200-page notebook exports in 60 seconds; NFR-2 Export files are deleted after 7 days',
+    )
+    expect(tail).toContain('- **Items:** WI-1, WI-4, WI-5, FW-1, FW-2')
+    expect(tail).toMatch(
+      /- \*\*Sections:\*\* Problem and context; Goals and non-goals; .*Changelog/,
+    )
+    expect(tail).toContain('- **Decisions:** DEC-2 Where does the render run?')
+    expect(tail.trimEnd().endsWith(`The full PRD: \`skillsaw markdown ${FOLDER}\`.`)).toBe(true)
+    // The parts of other requirements that are not endpoints, data or diagrams, the other items.
+    const body = r.out.slice(0, r.out.indexOf('## Not in this text'))
     for (const not of [
       '### FR-1 ',
-      'POST `/api/notebooks/{id}/exports/`',
-      'GET `/api/notebooks/{id}/export/`',
       'DEC-2',
       '### WI-1 ',
       '### WI-5 ',
@@ -97,7 +115,7 @@ describe('skillsaw markdown', () => {
       '## Changelog',
       'gantt',
     ])
-      expect(r.out, not).not.toContain(not)
+      expect(body, not).not.toContain(not)
     expect(r.out.length).toBeLessThan((await run(root, FOLDER)).out.length / 2)
   })
 

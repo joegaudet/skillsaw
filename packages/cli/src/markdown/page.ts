@@ -199,14 +199,23 @@ function diagramCites(fig: MdNode, reqs: Set<string>): boolean {
   }
 }
 
+/** The text of a heading with no `#` and no state label, such as `[As-is] `. */
+const title = (n: MdNode): string =>
+  toMarkdown({ tag: 'main', attrs: { '#display': 'block' }, children: [n] })
+    .trim()
+    .replace(/^#+\s*/, '')
+    .replace(/^\[[^\]]*\]\s*/, '')
+
 /**
  * The context of one work item (`WI-n`) or future item (`FW-n`) of a PRD, as Markdown: the
  * header, the summary and the glossary; the item and the items that it waits for; the
  * requirements that it covers; each screen, endpoint, decision and diagram that cites one of
- * them; the risks and the open questions. `source` is the path of the page, for the line that
- * tells how to get the full page.
+ * them; the endpoints, the data model and the diagrams that cite a requirement of an item that
+ * it waits for (the interfaces that it uses); the rollout; the risks and the open questions. The
+ * last section names what is not in the text. `full` tells where the full PRD is, in Markdown,
+ * for example `` `skillsaw markdown docs/prd/x` ``.
  */
-export function itemMarkdown(html: string, id: string, source = ''): string {
+export function itemMarkdown(html: string, id: string, full = ''): string {
   const tree = pageTree(html)
   const parent = new Map<MdNode, MdNode>()
   const all: MdNode[] = []
@@ -240,19 +249,27 @@ export function itemMarkdown(html: string, id: string, source = ''): string {
   const section = (x: string) => all.find(n => parent.get(n) === tree && n.attrs.id === x)
   const reqs = new Set(words(card.attrs, 'data-reqs'))
   const deps = words(card.attrs, 'data-depends').flatMap(d => byId(d) ?? [])
+  // The requirements of the items that it waits for: their endpoints, data and diagrams are the
+  // interfaces that the item uses, for example the endpoint that a dialog calls.
+  const used = new Set(deps.flatMap(d => words(d.attrs, 'data-reqs')).filter(r => !reqs.has(r)))
+  const dataApi = section('data-api')
+  const isDiagram = (n: MdNode) =>
+    n.tag === 'figure' && cls(n).includes('uml') && !cls(n).includes('work-graph')
 
   // The requirements, then each element that cites one of them, in the order of the page.
   const picked = new Set<MdNode>([...reqs].flatMap(r => byId(r) ?? []))
   for (const n of all) {
     if (isItem(n)) continue
-    const cites = words(n.attrs, 'data-reqs').some(r => reqs.has(r))
-    const diagram =
-      n.tag === 'figure' &&
-      cls(n).includes('uml') &&
-      !cls(n).includes('work-graph') &&
-      diagramCites(n, reqs)
-    if (cites || diagram) picked.add(n)
+    const cited = words(n.attrs, 'data-reqs')
+    const cites = cited.some(r => reqs.has(r))
+    const diagram = isDiagram(n) && diagramCites(n, reqs)
+    const iface =
+      (isDiagram(n) && (cited.some(r => used.has(r)) || diagramCites(n, used))) ||
+      (dataApi !== undefined && top(n) === dataApi && cited.some(r => used.has(r)))
+    if (cites || diagram || iface) picked.add(n)
   }
+  const rollout = section('rollout')
+  if (rollout) picked.add(rollout)
   const inPicked = (n: MdNode) => {
     for (let p = parent.get(n); p; p = parent.get(p)) if (picked.has(p)) return true
     return false
@@ -262,12 +279,11 @@ export function itemMarkdown(html: string, id: string, source = ''): string {
   const out: MdNode[] = []
   const header = all.find(n => parent.get(n) === tree && n.tag === 'header')
   if (header) out.push(header)
-  const full = source ? ` The full PRD: \`skillsaw markdown ${source}\`.` : ''
   out.push({
     tag: '#md',
     attrs: {},
     children: [
-      `> The context of ${id}: the item, the items that it waits for, the requirements that it covers, and each part of the PRD that cites them.${full}`,
+      `> The context of ${id}: the item, the items that it waits for, the requirements that it covers and each part of the PRD that cites them, the endpoints, the data and the diagrams of the items that it waits for, and the rollout. The last section tells what is not in this text.`,
     ],
   })
   for (const x of ['summary', 'glossary']) out.push(...[section(x)].flatMap(s => s ?? []))
@@ -279,10 +295,53 @@ export function itemMarkdown(html: string, id: string, source = ''): string {
     if (sec !== group) {
       group = sec
       const h2 = sec.children.find((c): c is MdNode => typeof c !== 'string' && c.tag === 'h2')
-      if (h2) out.push(h2)
+      if (h2 && n !== sec) out.push(h2)
     }
     out.push(n)
   }
   for (const x of ['risks', 'open-questions']) out.push(...[section(x)].flatMap(s => s ?? []))
+
+  // What is not in the text: the requirements, decisions and items, and each section with no part here.
+  const shown = new Set<MdNode>()
+  const mark = (n: MdNode) => {
+    shown.add(n)
+    for (const c of n.children) if (typeof c !== 'string') mark(c)
+  }
+  out.forEach(mark)
+  const cards = (kind: string) =>
+    all.filter(n => n.tag === 'article' && cls(n).includes(kind) && !shown.has(n))
+  const named = (n: MdNode) => {
+    const h = n.children.find((c): c is MdNode => typeof c !== 'string' && /^h[2-4]$/.test(c.tag))
+    return h ? title(h) : (n.attrs.id ?? '')
+  }
+  const touched = new Set([...shown].map(top))
+  const sections = tree.children.filter(
+    (n): n is MdNode => typeof n !== 'string' && n.tag === 'section' && !touched.has(n),
+  )
+  const lines = [
+    ['Requirements', cards('req').map(named).join('; ')],
+    ['Decisions', cards('decision').map(named).join('; ')],
+    [
+      'Items',
+      items
+        .filter(n => !shown.has(n))
+        .map(n => n.attrs.id)
+        .join(', '),
+    ],
+    [
+      'Sections',
+      sections
+        .flatMap(s =>
+          s.children.filter((c): c is MdNode => typeof c !== 'string' && c.tag === 'h2'),
+        )
+        .map(title)
+        .join('; '),
+    ],
+  ]
+    .filter(([, v]) => v)
+    .map(([k, v]) => `- **${k}:** ${v}`)
+  const rest = [lines.join('\n'), full && `The full PRD: ${full}.`].filter(Boolean)
+  if (rest.length)
+    out.push(heading('Not in this text'), { tag: '#md', attrs: {}, children: [rest.join('\n\n')] })
   return toMarkdown({ tag: 'main', attrs: { '#display': 'block' }, children: out })
 }

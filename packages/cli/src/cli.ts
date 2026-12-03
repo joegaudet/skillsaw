@@ -13,6 +13,7 @@ import { command as markdown } from './commands/markdown'
 import { command as livery } from './commands/livery'
 import { command as onePager } from './commands/one-pager'
 import { command as prd } from './commands/prd'
+import { command as publish } from './commands/publish'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
 import { command as tracker } from './commands/tracker'
@@ -37,6 +38,7 @@ export const COMMANDS: Command[] = [
   triage,
   tree,
   markdown,
+  publish,
 ]
 
 function help(io: IO): number {

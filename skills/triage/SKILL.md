@@ -102,9 +102,11 @@ The user can stop at any time. The run stays `open` and continues from `triage n
 
 The page has only absolute links, so it works on claude.ai and from a file.
 
-- **If the agent has a tool that publishes an HTML page to claude.ai** (for example the
-  `Artifact` tool of Claude Code): publish `<dir>/index.html`. Then run
-  `triage publish-record <dir> --url <link>`, which writes the link into the page.
+- **If the agent has a tool that publishes an artifact with several files** (for example the
+  `Artifact` tool of Claude Code): run `npx @skillsaw/cli publish <dir> --json`, and publish its
+  files as one artifact, each file at its `as` path. With a tool for one file, publish
+  `<dir>/index.html`. Then run `triage publish-record <dir> --url <link>`, which writes the link
+  into the page.
 - **If it has none:** give the user the path of `<dir>/index.html`.
 
 To link the page from the tracker, use `npx @skillsaw/cli tracker url <dir>`.

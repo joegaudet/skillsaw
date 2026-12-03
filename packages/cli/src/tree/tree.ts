@@ -45,7 +45,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 const repoPath = (root: string, path: string) => relative(root, path).split('\\').join('/')
 
 /** The pages of the repo and the files that the tree reads and writes. */
-interface Repo {
+export interface Repo {
   root: string
   config: Config
   /** The folder of the knowledge base, relative to the root. */
@@ -66,7 +66,11 @@ function changesOf(doc: Node): Change[] {
 }
 
 /** The key of the page that a relative link in the page at `from` opens, or undefined. */
-function linkedKey(from: string, href: string, byPath: Map<string, string>): string | undefined {
+export function linkedKey(
+  from: string,
+  href: string,
+  byPath: Map<string, string>,
+): string | undefined {
   if (SCHEME.test(href) || href.startsWith('/')) return undefined
   const path = href.split('#')[0]!.split('?')[0]!
   if (!path) return undefined
@@ -77,7 +81,7 @@ function linkedKey(from: string, href: string, byPath: Map<string, string>): str
 }
 
 /** Reads each page of each kind. A file that is not a skillsaw page is left out. */
-function readRepo(root: string): Repo {
+export function readRepo(root: string): Repo {
   const config = loadConfig(root)
   const files = new Map<string, string>()
   const read: { key: string; kind: Kind; path: string; doc: Node }[] = []
@@ -174,7 +178,7 @@ function link(href: string | undefined, label: string): string {
  * `from`: the published claude.ai link, else a URL under `tracker.pagesUrl`, else a relative path.
  * Never the GitHub blob URL of `tracker url`: it shows the HTML source, not the page.
  */
-function hrefOf(repo: Repo, tree: TreeFile, key: string, from: string): string {
+export function hrefOf(repo: Repo, tree: TreeFile, key: string, from: string): string {
   const published = tree.published[key]?.url
   if (published && HTTP.test(published)) return published
   const target = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)!
@@ -427,7 +431,7 @@ export function stalePages(root: string): [string, string][] {
 }
 
 /** The key of a key, a page folder or a page file. */
-function keyOf(repo: Repo, target: string): string {
+export function keyOf(repo: Repo, target: string): string {
   if (target === TREE_KEY || repo.files.has(target)) return target
   const full = resolve(repo.root, target)
   const file = existsSync(full) && statSync(full).isDirectory() ? join(full, 'index.html') : full

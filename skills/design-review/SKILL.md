@@ -81,10 +81,12 @@ Show the owner the steps (id, title, type, variants), and stop until the owner a
 npx @skillsaw/cli review status <dir> open
 ```
 
-- **If the agent has the Artifact tool of Claude Code:** publish `index.html` with the `files`
-  map `stages/<name>` to the file of the same name, and the capabilities of
-  [page.md](reference/page.md). Run the command below, then publish again to the same link with
-  no `capabilities` and no icon.
+- **If the agent has the Artifact tool of Claude Code:** run
+  `npx @skillsaw/cli publish <dir> --json`. Publish its files as one artifact (the `files` map:
+  each file at its `as` path), with the capabilities of [page.md](reference/page.md). The files
+  are the page, its stages, `index.md` and the styles and the scripts. Never `review.json` or a
+  response. Run the command below, then publish again to the same link with no `capabilities`
+  and no icon.
 
   ```sh
   npx @skillsaw/cli review publish-record <dir> --url <artifact link>

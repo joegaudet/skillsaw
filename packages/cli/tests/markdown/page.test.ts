@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildReview } from '../../src/design-review/build'
 import { pageMarkdown } from '../../src/markdown/page'
+import { publishFolder } from '../../src/publish/publish'
 import { newPrd } from '../../src/prd/new'
 import { measure } from '../../src/quality/measure'
 import { writeReport } from '../../src/quality/report'
@@ -22,6 +23,10 @@ interface Download {
   path(): Promise<string | null>
 }
 interface Page {
+  addInitScript(script: string): Promise<void>
+  evaluate<T>(script: string): Promise<T>
+  waitForFunction(script: string): Promise<unknown>
+  on(event: 'pageerror', fn: (e: Error) => void): void
   goto(url: string): Promise<unknown>
   click(selector: string): Promise<void>
   waitForSelector(selector: string, options?: object): Promise<unknown>
@@ -80,8 +85,13 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
   afterAll(() => browser?.close(), 60_000)
 
   /** Opens the page, waits for its diagrams, opens the Markdown view and returns its text. */
-  async function open(url: string, ready: string): Promise<{ page: Page; text: string }> {
+  async function open(
+    url: string,
+    ready: string,
+    init?: string,
+  ): Promise<{ page: Page; text: string }> {
     const page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
+    if (init) await page.addInitScript(init)
     await page.goto(url)
     await page.waitForSelector(ready)
     expect(await page.isVisible('#skillsaw-markdown')).toBe(false)
@@ -167,6 +177,51 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
         expect(pageMarkdown(readFileSync(file, 'utf8')), name).toBe(view)
         await page.close()
       }
+    },
+  )
+
+  // On claude.ai a page cannot start a download: the viewer saves a file for the page through
+  // the `downloads` capability. A fake viewer gives the capability, or no capability.
+  it.skipIf(!found)(
+    'saves the Markdown through the downloads capability of the viewer, or hides Download',
+    async () => {
+      const viewer = `window.claude = { use: async (name) => name === 'downloads'
+        ? { save: async (r) => { window.__saved = r; return { status: 'saved' } } } : null }`
+      const { page, text } = await open(prdUrl, '#fig-flow svg', viewer)
+      await page.waitForFunction('!document.querySelector(\'[data-act="save"]\').hidden')
+      await page.click('[data-act="save"]')
+      await page.waitForFunction('window.__saved')
+      const saved = await page.evaluate<{ filename: string; data: string }>('window.__saved')
+      expect(saved).toEqual({ filename: '2026-10-23-shelf.md', data: text })
+      expect(await page.textContent('.md-said')).toBe('Saved.')
+      await page.close()
+
+      const none = await open(prdUrl, '#fig-flow svg', 'window.claude = { use: async () => null }')
+      await none.page.waitForFunction('document.querySelector(\'[data-act="save"]\').hidden')
+      expect(await none.page.isVisible('[data-act="copy"]')).toBe(true)
+      await none.page.close()
+    },
+  )
+
+  // The publish folder: the same page with its runtime in files, and its text in index.md.
+  it.skipIf(!found)(
+    'draws a published PRD from its files, and its Markdown view is index.md',
+    async () => {
+      const { root } = example('prd', 'docs/prd/2026-12-01-example/index.html')
+      const out = publishFolder(root, 'docs/prd/2026-12-01-example')
+      const errors: string[] = []
+      const page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
+      page.on('pageerror', e => errors.push(e.message))
+      await page.goto(pathToFileURL(join(out.dir, 'index.html')).href)
+      await page.waitForSelector('#fig-flow svg')
+      expect(
+        await page.evaluate<number>("document.querySelectorAll('figure.uml svg').length"),
+      ).toBe(await page.evaluate<number>("document.querySelectorAll('figure.uml').length"))
+      await page.click('.md-toggle')
+      const text = (await page.textContent('#skillsaw-markdown code')) ?? ''
+      expect(text).toBe(readFileSync(join(out.dir, 'index.md'), 'utf8'))
+      expect(errors).toEqual([])
+      await page.close()
     },
   )
 })
