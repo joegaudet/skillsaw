@@ -11,6 +11,40 @@ const BLOB = `https://github.com/acme/widget/blob/${HEAD}`
 const COMMIT = 'https://github.com/acme/widget/commit'
 
 describe('buildPlan: the review', () => {
+  it('shows each pass with its count and what it checked, also with no finding', () => {
+    const passes = [
+      { pass: 'Simplify', checked: 'The new helpers.' },
+      { pass: 'Security review', checked: 'The new input paths and the shell calls.' },
+    ] as RoundRecord['passes']
+    const lines = [
+      '- Simplify: no finding. Checked: The new helpers.',
+      '- Code quality: 2 findings.',
+      '- Code review: 1 finding.',
+      '- Security review: no finding. Checked: The new input paths and the shell calls.',
+    ].join('\n')
+    expect(plan(rec({ passes })).review.body).toContain(lines)
+    const empty = plan(rec({ passes, findings: [], commit: null })).review.body
+    expect(empty).toContain('- Code quality: no finding.')
+    expect(empty).toContain('- Security review: no finding. Checked: The new input paths')
+  })
+
+  it('has one verify line before the AI line when the record has a verify result', () => {
+    const body = (verify: RoundRecord['verify']) => plan(rec({ verify })).review.body
+    expect(body({ by: 'a read-only subagent', result: 'confirmed' })).toContain(
+      'Verify: a read-only subagent confirmed each fix, reason and remediation.\n\nAn AI agent',
+    )
+    expect(
+      body({
+        by: 'a read-only subagent',
+        result: 'corrected',
+        notes: ['Two sentences were false.'],
+      }),
+    ).toContain(
+      'Verify: a read-only subagent found errors, and the round corrected them. Two sentences were false.',
+    )
+    expect(plan().review.body).not.toContain('Verify:')
+  })
+
   it('is a COMMENT review on the head commit', () => {
     expect(plan().review).toMatchObject({ commit_id: HEAD, event: 'COMMENT' })
   })

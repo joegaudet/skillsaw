@@ -53,6 +53,43 @@ describe('readRecord', () => {
     expect(bad({ sha: 'nope' })).toThrow(/"sha" must be a commit SHA/)
   })
 
+  it('reads an anchor and a verify result, and refuses a bad one', () => {
+    const r = readRecord(
+      write({
+        ...record(),
+        verify: { by: 'a subagent', result: 'corrected', notes: ['One sentence was false.'] },
+        findings: [finding({ anchor: { symbol: 'finish', snippet: 'this.count = 0' } })],
+      }),
+    )
+    expect(r.findings[0]!.anchor).toEqual({ symbol: 'finish', snippet: 'this.count = 0' })
+    expect(r.verify).toEqual({
+      by: 'a subagent',
+      result: 'corrected',
+      notes: ['One sentence was false.'],
+    })
+    const bad = (f: Record<string, unknown>) => fails({ ...record(), findings: [finding(f)] })
+    expect(bad({ anchor: {} })).toThrow(/"anchor" must have "symbol" or "snippet", each a text/)
+    expect(bad({ anchor: { snippet: '' } })).toThrow(/"anchor" must have/)
+    expect(bad({ anchor: 'x' })).toThrow(/"anchor" must have/)
+    const verify = (v: unknown) => fails({ ...record(), verify: v })
+    expect(verify({ by: 'x', result: 'maybe' })).toThrow(
+      /"verify" must be \{"by", "result", "notes"\}: "result" one of confirmed, corrected/,
+    )
+    expect(verify({ result: 'confirmed' })).toThrow(/"verify" must be/)
+    expect(verify({ by: 'x', result: 'confirmed', notes: [1] })).toThrow(/"verify" must be/)
+  })
+
+  it('reads the passes with what each one checked, and refuses a bad one', () => {
+    const passes = [{ pass: 'Security review', checked: 'The new input paths.' }]
+    expect(readRecord(write({ ...record(), passes })).passes).toEqual(passes)
+    const bad = (p: unknown) => fails({ ...record(), passes: p })
+    const msg =
+      /"passes" must be a list of \{"pass", "checked"\}: "pass" one of Simplify, Code quality, Code review, Security review/
+    expect(bad([{ pass: 'Lint', checked: 'x' }])).toThrow(msg)
+    expect(bad([{ pass: 'Simplify', checked: '' }])).toThrow(msg)
+    expect(bad({})).toThrow(msg)
+  })
+
   it('refuses a gate with no command or no result', () => {
     expect(fails({ ...record(), gates: [{ command: 'pnpm test' }] })).toThrow(
       /gates 1 needs "command" and "result"/,

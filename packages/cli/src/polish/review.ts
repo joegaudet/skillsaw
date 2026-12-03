@@ -97,15 +97,29 @@ function commitLine(r: RoundRecord, l: ReturnType<typeof links>): string {
   return [commit, scoreLine(r.score)].filter(Boolean).join(' ')
 }
 
+/** The count of each pass. With `passes`: one list item for each pass, with what it checked. */
+function passLines(r: RoundRecord): string {
+  const lines = PASSES.map(p => {
+    const n = r.findings.filter(f => f.pass === p).length
+    const checked = r.passes?.find(c => c.pass === p)?.checked
+    return `${p}: ${n ? plural(n, 'finding') : 'no finding'}.${checked ? ` Checked: ${cell(checked)}` : ''}`
+  })
+  return r.passes ? lines.map(l => `- ${l}`).join('\n') : lines.join(' ')
+}
+
+function verifyLine(v: NonNullable<RoundRecord['verify']>): string {
+  const what =
+    v.result === 'confirmed'
+      ? 'confirmed each fix, reason and remediation.'
+      : 'found errors, and the round corrected them.'
+  return [`Verify: ${v.by} ${what}`, ...(v.notes ?? [])].join(' ')
+}
+
 /** The count of each pass, the table, and the count of inline and body-only findings. */
 function findingParts(r: RoundRecord, l: ReturnType<typeof links>, inline: number): string[] {
-  const passes = PASSES.map(p => {
-    const n = r.findings.filter(f => f.pass === p).length
-    return `${p}: ${n ? plural(n, 'finding') : 'no finding'}.`
-  })
   const only = r.findings.length - inline
   return [
-    passes.join(' '),
+    passLines(r),
     table(r, l).join('\n'),
     `${plural(inline, 'finding')} ${inline === 1 ? 'is an inline comment on its line' : 'are inline comments on their lines'}. ${only} ${only === 1 ? 'is' : 'are'} only in this table.`,
   ]
@@ -115,11 +129,13 @@ function body(r: RoundRecord, l: ReturnType<typeof links>, inline: number): stri
   const heading = `### Polish round ${r.round}${r.rounds ? ` of ${r.rounds}` : ''} (level: ${r.level})`
   const parts = [heading, commitLine(r, l)]
   if (r.findings.length) parts.push(...findingParts(r, l, inline))
+  else if (r.passes) parts.push(passLines(r))
   if (r.report)
     parts.push(`The quality report: ${/^https:\/\//.test(r.report) ? r.report : `\`${r.report}\``}`)
   parts.push(...(r.notes ?? []))
   if (r.gates.length)
     parts.push(`Gates: ${r.gates.map(g => `\`${g.command}\` ${g.result}.`).join(' ')}`)
+  if (r.verify) parts.push(verifyLine(r.verify))
   parts.push(AI_LINE)
   return parts.join('\n\n')
 }

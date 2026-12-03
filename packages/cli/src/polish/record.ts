@@ -7,7 +7,30 @@ import { text } from '../quality/report-types'
 export const PASSES = ['Simplify', 'Code quality', 'Code review', 'Security review'] as const
 export const SEVERITIES = ['Critical', 'Important', 'Nit'] as const
 export const STATES = ['fixed', 'accepted', 'not-fixed'] as const
+export const VERIFY_RESULTS = ['confirmed', 'corrected'] as const
 const LEVELS = ['low', 'medium', 'high']
+
+/** Where a finding is in the code, so that `polish remap` finds its line at a new head. */
+export interface Anchor {
+  /** The name of the function, the class or the field that the finding is in. */
+  symbol?: string
+  /** The trimmed text of the line, or a short unique part of it. */
+  snippet?: string
+}
+
+/** The result of the verify phase: a separate reviewer checked the claims of the round. */
+export interface Verify {
+  by: string
+  /** `confirmed`: each claim was true. `corrected`: the round corrected the errors it found. */
+  result: (typeof VERIFY_RESULTS)[number]
+  notes?: string[]
+}
+
+/** What one pass checked: necessary for a pass with no finding. */
+export interface PassCheck {
+  pass: (typeof PASSES)[number]
+  checked: string
+}
 
 export interface RoundFinding {
   pass: (typeof PASSES)[number]
@@ -23,6 +46,7 @@ export interface RoundFinding {
   reason?: string
   /** The SHA of the fix. Absent: the commit of the round. */
   sha?: string
+  anchor?: Anchor
 }
 
 export interface RoundRecord {
@@ -36,6 +60,8 @@ export interface RoundRecord {
   /** An https URL of the published quality report, or its path in the repo. */
   report?: string
   notes?: string[]
+  passes?: PassCheck[]
+  verify?: Verify
   findings: RoundFinding[]
 }
 
@@ -45,6 +71,24 @@ type Check = [(f: Raw) => boolean, string]
 const SHA = /^[0-9a-f]{7,40}$/
 const oneOf = (list: readonly string[]) => (v: unknown) => !list.includes(v as string)
 const count = (v: unknown, min: number) => !(Number.isInteger(v) && (v as number) >= min)
+const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
+const lines = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(text))
+
+const goodAnchor = (a: unknown) =>
+  isObject(a) &&
+  (a.symbol !== undefined || a.snippet !== undefined) &&
+  (a.symbol === undefined || text(a.symbol)) &&
+  (a.snippet === undefined || text(a.snippet))
+
+const goodVerify = (v: unknown) =>
+  isObject(v) &&
+  text(v.by) &&
+  VERIFY_RESULTS.includes(v.result as Verify['result']) &&
+  lines(v.notes)
+
+const goodPasses = (p: unknown) =>
+  Array.isArray(p) &&
+  p.every(c => isObject(c) && PASSES.includes(c.pass as PassCheck['pass']) && text(c.checked))
 
 const RECORD_CHECKS: Check[] = [
   [r => count(r.round, 1), '"round" must be a number, 1 or more'],
@@ -57,9 +101,14 @@ const RECORD_CHECKS: Check[] = [
   ],
   [r => r.report !== undefined && !text(r.report), '"report" must be a URL or a path'],
   [r => !Array.isArray(r.findings), '"findings" must be a list'],
+  [r => !lines(r.notes), '"notes" must be a list of lines'],
   [
-    r => r.notes !== undefined && !(Array.isArray(r.notes) && r.notes.every(text)),
-    '"notes" must be a list of lines',
+    r => r.passes !== undefined && !goodPasses(r.passes),
+    `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASSES.join(', ')}, "checked" a text`,
+  ],
+  [
+    r => r.verify !== undefined && !goodVerify(r.verify),
+    `"verify" must be {"by", "result", "notes"}: "result" one of ${VERIFY_RESULTS.join(', ')}, "notes" a list of lines`,
   ],
 ]
 
@@ -77,6 +126,10 @@ const FINDING_CHECKS: Check[] = [
   [f => f.state !== 'fixed' && !text(f.reason), '"reason" is necessary for accepted and not-fixed'],
   [f => f.sha !== undefined && !SHA.test(String(f.sha)), '"sha" must be a commit SHA'],
   [f => f.id !== undefined && !text(f.id), '"id" must be a metric ID'],
+  [
+    f => f.anchor !== undefined && !goodAnchor(f.anchor),
+    '"anchor" must have "symbol" or "snippet", each a text',
+  ],
 ]
 
 function score(path: string, s: unknown): RoundRecord['score'] {
@@ -136,6 +189,8 @@ export function readRecord(path: string): RoundRecord {
     gates,
     ...(raw.report === undefined ? {} : { report: raw.report as string }),
     ...(raw.notes === undefined ? {} : { notes: raw.notes as string[] }),
+    ...(raw.passes === undefined ? {} : { passes: raw.passes as PassCheck[] }),
+    ...(raw.verify === undefined ? {} : { verify: raw.verify as Verify }),
     findings,
   }
 }
