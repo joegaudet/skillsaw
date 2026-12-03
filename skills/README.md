@@ -7,6 +7,7 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 
 | Skill | What it does | Artifact | CLI commands |
 |-------|--------------|----------|--------------|
+| `configure` | Configures skillsaw for a repo one time after the install: the livery, the folders and the issue tracker. | `.skillsaw/config.json` | `livery set`, `docs set`, `tracker set` |
 | `feature-one-pager` | Plans one feature at a high level, with UI mock-ups, release steps and rollback. It comes first. | `docs/one-pagers/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `one-pager new`, `ui`, `build`, `check` |
 | `prd` | Writes the low-level specification of the feature from the approved one-pager. | `docs/prd/YYYY-MM-DD-slug/index.html`, and Mermaid in `docs/prd/_assets/` | `prd new`, `build` (`--inline`), `check` |
 | `adr` | Records one architecture decision, with its options. It can link one PRD and one of its decision cards. | `docs/adr/NNNN-slug/index.html`, and Mermaid in `docs/adr/_assets/` | `adr new`, `build` (`--inline`), `check` |
@@ -15,6 +16,8 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | `code-quality` | Gives the quality method for plan, code and review work, and builds the quality report. | `docs/quality/YYYY-MM-DD-branch/index.html` (then `-02`, `-03` for the next reports of that day and branch) and `.skillsaw/quality-history.json` | `quality doctor`, `measure`, `report` (`--no-save`, `--accepted`), `check`; `hints` |
 | `polish-once` | Runs one polish round on the diff: simplify, code quality, code review, security review. Its code-quality pass is the Review role of `code-quality`. | A round record. With `comments=yes`: one commit and one pull request comment, or a comment file in `.skillsaw/polish/<branch-slug>/` when there is no pull request. One quality report for the round, built after its fixes and gates. The accepted findings in `.skillsaw/polish/<branch-slug>/accepted.json`. | `quality measure`, `quality report` |
 | `polish-loop` | Calls `polish-once` for each round until the diff is stable. | One round record and one quality report for each round | `quality measure` |
+| `ticket` | Writes or reviews one ticket in the issue tracker (build, decision or tracking), with its size, its priority, its epic or project and links back to the pages. | A ticket in the tracker, or its text when the agent has no tool for the tracker | `tracker show`, `tracker url` |
+| `tickets` | Cuts a feature, a work item, a one-pager or a PRD into a set of tickets in one epic or project, and sets the dependency path in the target and between targets. | Tickets in the tracker, and `data-issue` on the PRD work items | `tracker show`, `tracker url`, `prd build`, `prd check` |
 | `pr` | Opens a pull request, then calls `polish-once` or `polish-loop`. | The pull request and its comments. With no `gh` or no GitHub remote: `.skillsaw/polish/<branch-slug>/pull-request.md` and one `round-<n>.md` for each round. | None |
 | `switchyard`, `switchyard-design` | Synced copies from the Switchyard repo. Do not edit them here. | None | None |
 
@@ -36,6 +39,9 @@ type again. `index all` writes the index of each type that has a page or an inde
 | PRD decision card | Design review | `p.review[data-state]` in `article.decision#DEC-n` of the PRD: `in-review`, then `applied`. `prd check` refuses In review or later while a linked review is not applied. | `review new --from-prd <dir> --decisions DEC-n`; the agent sets `applied` when it applies the results |
 | One-pager | Design review | `dd[data-meta="review"]` of the one-pager (optional; the command adds it) | `review new --from-one-pager <dir>`, which also builds the one-pager |
 | ADR | Design review | `dd[data-meta="related"]` of the ADR | The agent, by hand, when the review is evidence |
+| ADR, one-pager | Epic or project | `dd[data-meta="tracker"]`, with `data-tracker` `epic` or `project` (optional) | `adr new` and `one-pager new` with `--epic <url>` or `--project <url>`, or the agent by hand |
+| Epic or project, ticket | ADR, one-pager, PRD | A link in the tracker, from `tracker url <dir>` | The agent, with the tool for the tracker, after a yes from the user |
+| PRD work item | Ticket | `data-issue` of `article.work#WI-n` | The `tickets` skill, then `prd build` |
 | PRD | Walkthrough | `a.walkthrough` in the PRD. It is necessary from the status Shipped. | The agent, by hand, then `prd build` |
 
 ## Rules
@@ -63,6 +69,9 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `docs.walkthrough` | `docs/walkthroughs` | The folder of the walkthroughs. | CLI |
 | `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
 | `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
+| `tracker.kind` | empty | The issue tracker: `linear`, `github`, `jira` or `other`. | CLI: `src/commands/tracker.ts`. Write with `tracker set --kind`. |
+| `tracker.space` | empty | The team key, the repo (`owner/name`) or the project key where tickets go. | Agent: `ticket`, `tickets`. `tracker set --space`. |
+| `tracker.pagesUrl` | empty | The https URL where the pages are served. `tracker url` links a page under it; with no value, it gives the file on the GitHub remote. | CLI: `src/core/tracker.ts`. `tracker set --pages-url`. |
 | `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
 | `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
 | `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |

@@ -1,0 +1,186 @@
+---
+name: ticket
+description: Write or review the body of one ticket in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - which kind it is (build, decision or tracking), the format of the body, the size in points, the priority, its epic or project, and the links back to the one-pager, PRD and ADR pages. Use when the user asks to write, file, review or fix one ticket or issue, or to file a ticket from an investigation. To cut a feature, an epic, a work item or a PRD into a set of tickets, use the `tickets` skill.
+---
+
+# Ticket
+
+A ticket is one unit of work in the issue tracker of the team. The tracker is the source of
+truth: this skill makes no page. A ticket links back to the skillsaw pages that it comes from,
+so a reader can open the one-pager, the PRD and the ADR from the ticket.
+
+**Language.** Write all text that this skill makes in ASD-STE100 Simplified Technical English
+(`simplified-technical-english.md`).
+
+**Rules.** This skill names each rule by its file name. Find the file in `.claude/rules/`, then
+`.agents/rules/`, then `${CLAUDE_PLUGIN_ROOT}/rules/` (the skillsaw plugin of Claude Code).
+
+| File | Contents |
+|------|----------|
+| [reference/interview.md](reference/interview.md) | The question bank of the interview |
+| [reference/trackers.md](reference/trackers.md) | The words and the fields of each tracker |
+
+## Procedure
+
+1. Read the request, the investigation or the work item, and the pages that it links.
+2. Do the tracker procedure of `skillsaw-interviews.md` (section 8).
+3. Do the interview: the question bank is `reference/interview.md`. One ticket is a small
+   task: 0 to 3 questions.
+4. Find the kind of the ticket (below). Write the body in the structure of its kind.
+5. Get the link of each page with `npx @skillsaw/cli tracker url <page folder>`.
+6. Do the checklist at the end of this file.
+7. Show the title, the body and the fields to the user. Do not file the ticket before the user
+   says yes.
+8. File the ticket:
+   - If the agent has a tool for the tracker (an MCP server, or a CLI such as `gh`), use it.
+   - If it has none, give the user the title, the body and the fields as text to paste.
+9. Tell the user the URL of the ticket. If the ticket comes from a PRD work item, write the URL
+   into `data-issue` of its card, then run `prd build` and `prd check`.
+
+## Write for a reader who was not there
+
+The reader did not do the investigation and was not in the conversation. The reader can open
+the ticket months later. The ticket must be clear with no other text.
+
+- **Write the general problem.** The reader must know what is broken, not guess it from one
+  example. You can start with one incident, but then write the general statement.
+- **Give only the context that the reader needs.** Remove the details that only you need. Add
+  the background that you did not have to say in the conversation.
+- **Explain the words of the team and the mechanism.** Say what the failure looks like to a
+  user or to a monitor.
+- **Write the current state only.** Do not write a history ("we used to do X"). Each ticket reads
+  as new, with the current requirements.
+
+## Kinds of ticket
+
+Find the kind before you write. The kind decides if the body has `## Implementation` and if it
+can have options.
+
+| Kind | What it is | `## Implementation` | Options |
+|------|------------|---------------------|---------|
+| Build | One slice of planned work. A `tickets` set has these. | Yes: tasks with real paths. | No |
+| Decision | A choice that stops tickets that you cut now. | No | Yes: the options with their trade-offs, and where the team records the decision (an ADR). |
+| Tracking | A problem that nobody plans to fix now. It keeps the question for later. | No | No |
+
+**Build.** In scope fits one pull request. If it does not, cut it into more tickets (`tickets`).
+
+**Decision.** Use this kind when you cannot write the scope or the size of a build ticket
+before somebody answers a question. Do not put that question into *Open questions* of a build
+ticket: its tasks and its size are then guesses. The tickets that wait for the decision are
+relations in the tracker, not a list in the body. When the decision is an architecture
+decision, the ticket links the ADR (the `adr` skill) when it exists.
+
+**Tracking.** Give the problem, how it shows, and the mechanism: why the system cannot do the
+thing now. Give what a solution must cover, as open questions. In scope is short: get a
+decision, then file the tickets that do the work. Do not add possible solutions. Nobody reviewed
+them, they push the next person to one design, and they become old while the ticket waits.
+
+## Write short tickets that a person can do
+
+- **One ticket is one unit of work.**
+- **In scope** is a list of tasks. Start each item with a verb. A fact about the system goes in
+  the context, not in this list.
+- **Out of scope** only stops a misreading that a reader can make: work that a reader thinks is
+  in the ticket, or an obvious fix that you do not make. Do not list other things.
+- **Do not write options alone.** Outside a decision ticket, add options only when the user
+  wants them. A user often wants to keep a problem, not to decide it now.
+- **Dependencies are relations.** Set *blocked by* and *blocks* in the tracker, not in the body.
+  Text in the body becomes wrong when a ticket is cut, renamed or closed. The `tickets` skill
+  gives the order.
+- **Estimate and priority are fields.** Set them on the ticket, not in the body.
+- **Open questions** hold each thing that nobody decided. Do not write a decision that is not
+  made as if it is.
+
+## Structure
+
+The body, in this order. `## Implementation` is on a build ticket only. `## Out of scope` is
+there only when it stops a real misreading.
+
+```markdown
+<one sentence: the unit of work>
+
+## In scope
+- …
+
+## Out of scope
+- …
+
+## Implementation
+- the tasks, with real paths; code examples where they help
+
+## Pages
+- One-pager: <tracker url of the one-pager>
+- PRD: <tracker url of the PRD>, WI-n, FR-n
+- ADR: <tracker url of the ADR>
+
+## Suggested skills
+- `prd`, `adr`, `code-quality`, or a skill of the host repo
+
+## Open questions
+- …
+```
+
+- **Pages** links the skillsaw pages that the ticket comes from. Use `tracker url`, not a
+  relative path: a relative path does not open from the tracker. Leave out a line with no page.
+  Leave out the heading when no page applies.
+- **Suggested skills** is a contract. The person or the agent that does the ticket loads each
+  skill before the work. Use the exact skill names: the skillsaw skills, and the skills in
+  `.claude/skills/` or `.agents/skills/` of the host repo.
+
+## Size
+
+Each ticket gets an estimate in points: **1, 2, 3, 5, 8**. There is no 4 and no 6, so you must
+choose a side.
+
+Points measure the full cost to land the ticket: the plan, the code, the debug and the review
+changes (by a person or an agent), and the time of the human review. Points do not measure
+lines of code. A backend change with hard invariants can be a 5 with few lines. A large
+mechanical change stays small. Most tickets are a 3.
+
+| Points | Meaning |
+|--------|---------|
+| 1 | Mechanical: a flag, a config value, a change of one line. |
+| 2 | Small: one clear change in one place. |
+| 3 | Real work that the team knows: the default for a ticket in one layer. |
+| 5 | Large, or it has real unknowns. |
+| 8 | Too large. Cut it before you file it. |
+
+## Priority
+
+The default is **Medium**. People and automation sort by priority. When many tickets are high,
+the other tickets do not get done.
+
+| Priority | When |
+|----------|------|
+| Urgent | Work that crosses projects, or has no project, and must stop other work. Not the first ticket of one project. |
+| High | The order inside one project: the few tickets that the team must do first. |
+| Medium | The default. Almost all planned tickets. |
+| Low | Work that can wait: a cleanup or a "nice to have". |
+
+When you are not sure, use Medium. Do not leave the priority empty.
+
+A host repo can change the points or the priority scale in a rule file (for example
+`.claude/rules/tickets.md`). That rule wins over this section.
+
+## Epic and project
+
+A ticket goes into the epic or the project that the user names, or the target of the page
+that it comes from (`dd[data-meta="tracker"]` of the one-pager or the ADR).
+[reference/trackers.md](reference/trackers.md) gives the name of each one in each tracker.
+
+## Checklist
+
+Before you file one ticket:
+
+- [ ] No history, no story of how the ticket changed.
+- [ ] The general problem is in the text, not only one example.
+- [ ] A reader who did not do the investigation can understand the full ticket.
+- [ ] The kind is clear, and the body agrees: `## Implementation` only on a build ticket.
+- [ ] No options, unless it is a decision ticket or the user asked for them.
+- [ ] One unit of work. In scope is a list of tasks; on a build ticket it fits one pull request.
+- [ ] Out of scope only where it stops a real misreading.
+- [ ] Dependencies are *blocked by* and *blocks* relations, not text in the body.
+- [ ] Open questions hold each thing that nobody decided.
+- [ ] An estimate (1, 2, 3, 5) and a priority (Medium when not sure).
+- [ ] The correct epic or project.
+- [ ] Each page link opens from the tracker (`tracker url`).

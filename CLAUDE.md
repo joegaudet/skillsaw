@@ -87,6 +87,13 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `docs/`; `docs show` tells the source of each folder on stderr.
 - `adr new --prd <dir> --decision DEC-n` also writes the ADR link (`p.adr`) on that decision
   card of the PRD.
+- An ADR or a one-pager can have the optional header cell
+  `dd[data-meta="tracker"][data-tracker]` (`epic` or `project`) with one http(s) link.
+  `adr new` and `one-pager new` write it with `--epic <url>` or `--project <url>`. `check`
+  validates it only when it is there (`src/core/tracker.ts`).
+- `tracker set` writes the `tracker` section of the config (`kind`, `space`, `pagesUrl`).
+  `tracker url <dir>` prints the URL that opens a page from a ticket: under `pagesUrl`, or the
+  blob URL of a GitHub remote.
 - A design review is the one kind whose page is output only: `review build` writes `index.html`
   from `review.json` and `responses.json`. The pure logic (verdicts, rounds, summary, split) is
   `src/design-review/core.ts`, with no import; `scripts/review-core.mjs` writes its browser copy

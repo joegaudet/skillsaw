@@ -250,14 +250,10 @@ assumptions that you made and the open questions. The team commits the page,
 ### 7. Work items in the tracker
 
 When the status is Approved, or when the user asks, offer to make the work items in the issue
-tracker of the team. Do not make an issue with no clear yes from the user.
-
-1. If the agent has a tool for the tracker, use it. If it has none, give the user the title and
-   the text of each issue to paste, in dependency order.
-2. Make the items in dependency order. Each issue gets the title of the card, its scope, the
-   requirements that it covers, and the path of the PRD.
-3. Write the https URL of each issue into `data-issue` of its card. Skip a card that has one.
-4. Add a changelog row, then build and check.
+tracker of the team with the `tickets` skill. Do not make an issue with no clear yes from the
+user. The `tickets` skill files the cards in dependency order (`data-depends`), in the epic or
+the project of the one-pager, with links back to the PRD. It writes the URL of each issue into
+`data-issue` of its card, adds a changelog row, then builds and checks the PRD.
 
 ### 8. Changes and status
 

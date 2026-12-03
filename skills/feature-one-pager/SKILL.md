@@ -55,12 +55,27 @@ The answers decide the optional parts of the page:
 ### 3. Make the page
 
 ```sh
-npx @skillsaw/cli one-pager new <slug> --title "<title>" --owner "<owner>"
+npx @skillsaw/cli one-pager new <slug> --title "<title>" --owner "<owner>" [--epic <url> | --project <url>]
 ```
 
 The command writes `docs/one-pagers/<date>-<slug>/index.html` from the template, with status
 `draft`, and adds it to the index. The key `docs.one-pager` of `.skillsaw/config.json` can
-change the folder. Each placeholder has the class `todo`. [reference/page.md](reference/page.md) gives the
+change the folder.
+
+Use `--epic <url>` or `--project <url>` when the feature is for an epic or a project of the
+issue tracker. Do the tracker procedure of `skillsaw-interviews.md` (section 8) first. The
+command adds the optional header cell `dd[data-meta="tracker"]` with the link. Then link the
+two directions: after a yes from the user, add the link of the one-pager to the epic or the
+project with the tool for the tracker. Get the link with
+`npx @skillsaw/cli tracker url docs/one-pagers/<date>-<slug>`. With no tool, give the user the
+link to paste. To add a target to a one-pager that exists, add the cell by hand after the
+*Draft PR* cell, then build and check:
+
+```html
+<div><dt>Project</dt><dd data-meta="tracker" data-tracker="project"><a href="https://…">https://…</a></dd></div>
+```
+
+Each placeholder has the class `todo`. [reference/page.md](reference/page.md) gives the
 markup of each section. [reference/example/](reference/example/) is one complete page.
 
 ### 4. Write the sections
@@ -141,6 +156,9 @@ nobody opened the page.
 4. When the user asks for a change, change the page, add a changelog row, then build and check.
 5. When the user approves, set the status to `approved`, add a changelog row and build. The
    build work can then start, with step 1 of the release logistics.
+6. When the page has a tracker cell, offer to cut the release steps into tickets in that epic
+   or project with the `tickets` skill. When the feature gets a PRD, the `tickets` skill uses
+   its work items instead. Do not file a ticket with no yes from the user.
 
 Do not set `approved` without the words of the user.
 

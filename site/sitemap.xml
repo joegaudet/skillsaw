@@ -2,10 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://joegaudet.com/skillsaw/</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/</loc></url>
+  <url><loc>https://joegaudet.com/skillsaw/guide/configure.html</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/feature-one-pager.html</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/design-review.html</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/prd.html</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/adr.html</loc></url>
+  <url><loc>https://joegaudet.com/skillsaw/guide/ticket.html</loc></url>
+  <url><loc>https://joegaudet.com/skillsaw/guide/tickets.html</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/code-quality.html</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/polish-once.html</loc></url>
   <url><loc>https://joegaudet.com/skillsaw/guide/polish-loop.html</loc></url>

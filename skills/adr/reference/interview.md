@@ -10,7 +10,7 @@ One decision is a medium task: 4 to 10 questions.
 - The PRD and the feature one-pager of the feature, if the decision is for one (`docs/prd/`,
   `docs/one-pagers/`). The *Alternatives considered* section of a PRD often has the options.
 - The code that the decision touches: the modules, the config, the deploy files, the tests.
-- `.skillsaw/config.json`: the `docs` folders and the livery.
+- `.skillsaw/config.json`: the `docs` folders, the livery and the tracker.
 - The architecture documents of the repo, if it has them (`README.md`, `docs/architecture/`).
 
 ## Question bank
@@ -25,6 +25,7 @@ which driver wins.
 |----------|---------|-----------|---------|
 | Is this an architecture decision or a product decision? | **Architecture** (recommended when the choice is a runtime, a store, a boundary, a protocol or a library): write the ADR. **Product**: stop, and recommend the `prd` skill. **The two**: write the ADR for the technical part and name the PRD. | The request names a technical choice, or a PRD links the decision as a technical one. | If this skill continues. |
 | Is this ADR for a PRD? | **Yes, the PRD that you found** (recommended when one PRD names the decision): name it in the option. **A different PRD**: the user gives the folder. **No PRD**: the header says None. | The request gives the PRD, or no PRD in `docs/prd/` is near the decision. | The `--prd` argument of `adr new` (with `--decision DEC-n` when a decision card of the PRD names this decision), and the *Related* cell of the PRD. |
+| Is this decision for an epic or a project of the issue tracker? | **The epic or the project that you found** (recommended): the target of the PRD or the one-pager, or of the ticket that the request links. **A different one**: the user gives the URL. **None**: the page has no tracker cell. | The request gives the target, or the repo has no tracker (`tracker show` has exit code 1, and the request names none). | The `--epic` or `--project` argument of `adr new`, and the link on the epic or the project. |
 | What makes the decision necessary now? | **The fact that you found** (recommended): name the limit, the incident or the feature. **A date or a contract**: the user gives it. **Nothing now**: the ADR records a decision that the team made before. | The request or a linked document gives the cause. | The first paragraph of `#context`, and the lead. |
 | These are the drivers that the code gives. When two of them disagree, which one wins? | One option for each driver that you found, with its number. Put the driver that the cause of the decision points to first (recommended). The user can also name a driver that is not in the list. | There is one driver, one option is best on all drivers, or the request gives the order of the drivers. | The items of `#drivers` and the rows of the matrix: the drivers that you found, and each driver that the user adds. The reason in `#decision`, and what the decision gives away. |
 | Which options do we compare? | **The options that you found** (recommended): 2 to 4, with the one that the code uses today. **Add an option**: the user names it. **Remove an option**: the user says why. | The request names all options, and the code shows no other. | The `article.option` cards and the columns of the matrix. |

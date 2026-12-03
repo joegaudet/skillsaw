@@ -45,12 +45,17 @@
 <ul>
 <li><p>Start</p><ul>
 <li><a href="index.html" aria-current="page">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="feature-one-pager.html">feature-one-pager</a></li>
 <li><a href="design-review.html">design-review</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -94,6 +99,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
 <p>
   The plugin gives the skills, the optional subagents and the structure hints hook. A skill is
   then <code>/skillsaw:&lt;name&gt;</code>, for example <code>/skillsaw:feature-one-pager</code>.
+  After the install, run <code>/skillsaw:configure</code> one time.
 </p>
 <h3>Any agent, with npm</h3>
 <div class="install" data-copy-block>
@@ -106,6 +112,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
   <li><code>.agents/skills</code> and <code>.agents/rules</code>, with a block in <code>AGENTS.md</code>, for other agents.</li>
 </ul>
 <p>Run the command again to get a newer version. The CLI needs Node 22.12 or later.</p>
+<p>
+  After the install, ask your agent to do the <a href="configure.html"><code>configure</code></a>
+  skill. It sets the livery, the folders and the issue tracker of the repo in one interview. The
+  install itself asks no question, because an agent can run it.
+</p>
 
 <h2 id="first">The first run</h2>
 <ol>
@@ -216,6 +227,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <tr><td>Plan</td><td><a href="design-review.html"><code>design-review</code></a></td><td>The verdicts and notes of the team on the options of a plan. The owner decides each split.</td></tr>
       <tr><td>Plan</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements, from the approved one-pager.</td></tr>
       <tr><td>Plan</td><td><a href="adr.html"><code>adr</code></a></td><td>One architecture decision. It can link one decision card of the PRD.</td></tr>
+      <tr><td>Track</td><td><a href="ticket.html"><code>ticket</code></a>, <a href="tickets.html"><code>tickets</code></a></td><td>One ticket, or a set of tickets from a work item or a PRD, in one epic or project, with the dependency path and links back to the pages.</td></tr>
       <tr><td>Build</td><td><a href="rules.html">The rules</a>, <a href="code-quality.html#hints"><code>hints</code></a></td><td>Rules for state machines, enums and text. Hints after each edit.</td></tr>
       <tr><td>Review</td><td><a href="code-quality.html"><code>code-quality</code></a></td><td>A quality report of the change.</td></tr>
       <tr><td>Review</td><td><a href="polish-once.html"><code>polish-once</code></a>, <a href="polish-loop.html"><code>polish-loop</code></a></td><td>Review passes that fix their findings, one time or until the diff is stable.</td></tr>
@@ -252,7 +264,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
 </ul>
 <nav class="pager" aria-label="Guide pages">
 <span></span>
-<a class="pager-next" href="feature-one-pager.html" rel="next"><span>Next</span>feature-one-pager</a>
+<a class="pager-next" href="configure.html" rel="next"><span>Next</span>configure</a>
 </nav>
 </main>
 </div>

@@ -176,3 +176,36 @@ The default folders are `docs/adr`, `docs/prd`, `docs/one-pagers`, `docs/walkthr
    CI). If it has one, add the artifact folders to the ignore file of the formatter (for
    example `.prettierignore`). The built pages are generated HTML, and a formatter must not
    change them. Tell the user which lines you added.
+
+## 8. Tracker: before the first ticket or target in a repo
+
+The tracker config tells the skills where tickets go, and which URL opens a page from a ticket.
+The skills `configure`, `ticket` and `tickets` do this procedure. The skills `adr` and
+`feature-one-pager` do it only when the user gives an epic or a project.
+
+1. Run `npx @skillsaw/cli tracker show`. With exit code 0, the repo has a tracker config: stop
+   here and ask nothing.
+2. With exit code 1, find the values in the repo:
+   - The tracker: the issue links in `README.md`, `CONTRIBUTING.md` and the pull request
+     template, a tracker key in a commit message (`ABC-123`), or the tracker tools that the
+     agent has.
+   - The space: the team key, the repo (`owner/name`) or the project key in those links.
+   - The pages URL: the publish step of the docs folder (for example a pages workflow in
+     `.github/workflows/`). With no publish step, there is no pages URL.
+3. Tell the user each value that you found and its source, in one line.
+4. Ask only for a value that you did not find:
+
+   | Question | Options | Skip when | Changes |
+   |----------|---------|-----------|---------|
+   | Which issue tracker does this repo use, and where do its tickets go? | **The tracker and the space that you found** (recommended). **Linear**, **GitHub Issues**, **Jira**, **Other**: the user gives the team, the repo or the project key. | `tracker show` has exit code 0, or the repo gives the tracker and the space. | `tracker set --kind --space`. |
+   | At which https URL are the pages of this repo served? | **The URL of the publish step that you found** (recommended). **None**: a ticket links the file on the GitHub remote. **Other URL**: the user gives it. | The repo has no publish step and a GitHub remote, or the user said "no pages URL". | `tracker set --pages-url`. |
+
+5. Save the values:
+
+   ```sh
+   npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>" [--pages-url https://…]
+   ```
+
+6. To link a page from a ticket, run `npx @skillsaw/cli tracker url <page folder>`. It gives the
+   page under the pages URL, or the file on the GitHub remote when there is no pages URL. Do
+   not write the URL by hand.

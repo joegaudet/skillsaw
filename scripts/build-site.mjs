@@ -21,8 +21,9 @@ const WORKBENCH = 'https://joegaudet.com/ember-workbench/'
 
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
-  ['Start', ['index']],
+  ['Start', ['index', 'configure']],
   ['Plan', ['feature-one-pager', 'design-review', 'prd', 'adr']],
+  ['Track', ['ticket', 'tickets']],
   ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
   ['Prove', ['walkthrough']],
   ['More', ['rules', 'switchyard']],

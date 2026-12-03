@@ -7,6 +7,7 @@ import { docsDir, loadConfig } from '../core/config'
 import { escapeHtml, parse, type Node } from '../core/html'
 import { updateIndex } from '../core/index-page'
 import { assetDir } from '../core/paths'
+import { addTrackerCell, trackerErrors, type TrackerTarget } from '../core/tracker'
 import { buildPage, syncVendor, vendorErrors } from '../prd/build'
 import { checkCommon, checkHeader, checkInterview, sectionBody } from '../prd/check'
 import { checkDiagrams, inside } from '../prd/diagrams'
@@ -36,7 +37,10 @@ const FOLDER = /^(\d{4})-[a-z0-9]+(-[a-z0-9]+)*$/
  * @param opts.decision - The id of a decision card of that PRD (`DEC-n`). The card gets the ADR link.
  * @throws UsageError when a name is bad, or the PRD is not there, has no Related cell or no such card.
  */
-export function newAdr(root: string, opts: NewPage & { prd?: string; decision?: string }): string {
+export function newAdr(
+  root: string,
+  opts: NewPage & { prd?: string; decision?: string; tracker?: TrackerTarget },
+): string {
   checkNames(opts)
   if (opts.decision && !opts.prd)
     throw new UsageError('--decision names a decision card of a PRD, so it needs --prd')
@@ -46,7 +50,11 @@ export function newAdr(root: string, opts: NewPage & { prd?: string; decision?: 
     : []
   const number = String(Math.max(0, ...numbers) + 1).padStart(4, '0')
   const path = join(dir, `${number}-${opts.slug}`, 'index.html')
-  const text = readFileSync(assetDir('adr', 'template.html'), 'utf8')
+  const template = addTrackerCell(
+    readFileSync(assetDir('adr', 'template.html'), 'utf8'),
+    opts.tracker,
+  )
+  const text = template
     .replaceAll('{{NUMBER}}', number)
     .replaceAll('{{TITLE}}', () => escapeHtml(opts.title))
     .replaceAll('{{OWNER}}', () => escapeHtml(opts.owner))
@@ -251,6 +259,7 @@ export function checkText(text: string, root: string, path: string): string[] {
       reqNote(e, !!prd?.findAll('a').length),
     ),
     ...checkLinks(header.meta, path, root),
+    ...trackerErrors(doc),
   )
   return errors
 }

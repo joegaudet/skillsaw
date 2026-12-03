@@ -1,0 +1,47 @@
+<!--
+title: ticket
+nav: ticket
+description: The ticket skill writes or reviews one ticket in Linear, GitHub Issues, Jira or another tracker - build, decision or tracking - with its size, its priority, its epic or project and links back to the pages.
+-->
+<p class="eyebrow">Track</p>
+<h1><code>ticket</code></h1>
+<p class="lead">One ticket that a reader who was not there can understand and do.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#kinds">The three kinds</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A ticket that comes from an investigation often has all the findings and not the problem. The
+  next person opens it months later and cannot do it. This skill writes the general problem,
+  only the context that the reader needs, and one unit of work. The ticket links back to the
+  one-pager, the PRD and the ADR, with URLs that open from the tracker.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Read.</strong> The request, the investigation or the work item, and the pages that it links.</li>
+  <li><strong>Interview.</strong> A small task: 0 to 3 questions. The kind, and the epic or the project.</li>
+  <li><strong>Write.</strong> The body in the structure of its kind. An estimate of 1, 2, 3 or 5 points, and Medium priority by default.</li>
+  <li><strong>File.</strong> After your yes, with the tracker tool of the agent. With no tool, the agent gives you the text to paste.</li>
+</ol>
+<p>To cut a feature or a PRD into many tickets, use <a href="tickets.html"><code>tickets</code></a>.</p>
+
+<h2 id="kinds">The three kinds</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The kinds of ticket">
+  <table>
+    <thead><tr><th>Kind</th><th>What it is</th><th>Implementation section</th><th>Options</th></tr></thead>
+    <tbody>
+      <tr><td>Build</td><td>One slice of planned work. It fits one pull request.</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Decision</td><td>A choice that stops tickets that you cut now.</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Tracking</td><td>A problem that nobody plans to fix now.</td><td>No</td><td>No</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
+<!--@config tracker.-->

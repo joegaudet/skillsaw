@@ -36,6 +36,9 @@ skillsaw gives the agent a method for each of those parts:
 | `prd`                             | The low-level requirements, written from the approved one-pager.                                                                                       | A PRD with requirements, acceptance criteria, diagrams and work items.                                                          |
 | `adr`                             | One architecture decision: drivers, options, a matrix, the decision and its consequences.                                                              | An ADR, numbered from 0001.                                                                                                     |
 | `design-review`                   | Several reviewers compare the alternatives of a plan, step by step, and give a verdict and a note. The results go into the PRD, and an ADR cites them. | A review page that works on claude.ai (sign-in, saved answers, owner progress) and from a file, with a summary after the close. |
+| `configure`                       | One interview after the install: the livery, the folders and the issue tracker of the repo.                                                            | `.skillsaw/config.json`.                                                                                                        |
+| `ticket`                          | One ticket in Linear, GitHub Issues, Jira or another tracker: build, decision or tracking, with size, priority, epic or project, and page links.       | A ticket in the tracker, or its text to paste.                                                                                  |
+| `tickets`                         | A set of tickets from a work item, a one-pager or a PRD, in one epic or project, with the dependency path in and between epics or projects.            | Tickets in the tracker, and their URLs on the PRD work items.                                                                   |
 | `walkthrough`                     | A test script for QA, a help guide for users, or both, from real screenshots.                                                                          | A walkthrough page with the screenshots.                                                                                        |
 | `polish-once`                     | One round on the current diff: simplify, code quality, code review, security review. It fixes each actionable finding.                                 | A round record, and a PR comment if you want one.                                                                               |
 | `polish-loop`                     | Runs `polish-once` until a round changes nothing, the score stops going up, or the round limit.                                                        | One record for each round.                                                                                                      |
@@ -50,7 +53,8 @@ folder. The CLI writes the index again each time it builds a page.
 - **Small pages.** A PRD or ADR page loads Mermaid from the `_assets/` folder of its kind.
   `build --inline` also writes one portable file with all in it.
 - **Links.** An ADR can link one PRD and one of its decision cards: `adr new --prd <dir>
---decision DEC-n`.
+--decision DEC-n`. An ADR or a one-pager can link an epic or a project of the issue
+  tracker: `--epic <url>` or `--project <url>`.
 - **Compliance.** A PRD has a compliance section only when `prd.regimes` of the config names a
   regime. The default is none.
 - **Quality reports.** Each run writes a new folder, `<date>-<branch-slug>`, then `-02`, `-03`.
@@ -84,7 +88,8 @@ claude plugin install skillsaw@skillsaw
 ```
 
 The plugin gives the skills, the optional subagents and the structure hints hook. A skill is
-then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`.
+then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`. After the install, run
+`/skillsaw:configure` one time: it sets the livery, the folders and the issue tracker.
 
 ### Any agent, with npm
 
@@ -97,7 +102,8 @@ This copies the skills and rules into your repo, so that your team can read and 
 - `.claude/skills`, `.claude/rules` and `.claude/agents` for Claude Code;
 - `.agents/skills` and `.agents/rules`, with a block in `AGENTS.md`, for other agents.
 
-Run the command again to get a newer version.
+Run the command again to get a newer version. After the install, ask your agent to do the
+`configure` skill one time.
 
 ## Livery
 
@@ -121,6 +127,7 @@ npx @skillsaw/cli help
 | `install`                                      | Copy the skills and rules into a repo.                                                                                                                   |
 | `livery show`, `livery set`                    | Show or set the livery.                                                                                                                                  |
 | `docs show`, `docs set`                        | Show or set the folder of each artifact type.                                                                                                            |
+| `tracker show`, `tracker set`, `tracker url`   | Show or set the issue tracker, and print the URL that opens a page from a ticket.                                                                        |
 | `adr`, `prd`, `one-pager`, `walkthrough`       | `new`, `build` and `check` a page of that type. `walkthrough capture` makes the screenshots.                                                             |
 | `review`                                       | `new` (from PRD decision cards and one-pager screens), `build`, `check`, `status`, `close`, `round`, `merge`, `summary` and `invite` of a design review. |
 | `quality doctor`, `measure`, `report`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
