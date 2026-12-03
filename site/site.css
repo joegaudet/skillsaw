@@ -5,32 +5,34 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#ffffff, #0e0b10);
-  --bg-soft: light-dark(#faf7f8, #141017);
-  --surface: light-dark(#ffffff, #1a151d);
-  --line: light-dark(#ece5e8, #2b232f);
-  --line-strong: light-dark(#d8cdd2, #40353f);
-  --text: light-dark(#3d343a, #d8d0d6);
-  --ink: light-dark(#1a1217, #f6f1f4);
-  --muted: light-dark(#6a5d64, #a99ea6);
+  /* The Workbench slate. Skillsaw is steel, as a saw blade is (the gem spec in
+     ember-workbench/_src/gems/build.mjs); --skillsaw on the Workbench page has the same values. */
+  --bg: light-dark(#ffffff, #0b0b14);
+  --bg-soft: light-dark(#f8fafc, #12121f);
+  --surface: light-dark(#ffffff, #12121f);
+  --line: light-dark(#e2e8f0, #262637);
+  --line-strong: light-dark(#cbd5e1, #3a3a4f);
+  --text: light-dark(#334155, #cbd5e1);
+  --ink: light-dark(#0f172a, #f1f5f9);
+  --muted: light-dark(#475569, #a3aec2);
 
-  /* The rose of the gem. 6.3:1 on --bg in light, 7.3:1 in dark. */
-  --accent: light-dark(#be123c, #fb7185);
+  /* The steel of the gem. 7.6:1 on --bg in light, 7.9:1 in dark. */
+  --accent: light-dark(#475569, #94a3b8);
   --accent-soft: color-mix(in oklab, var(--accent) 10%, var(--surface));
   --accent-line: color-mix(in oklab, var(--accent) 35%, var(--surface));
   --amber: light-dark(#b45309, #fbbf24);
   --ok: light-dark(#157347, #6fcf97);
   --ok-soft: light-dark(#e6f4ec, #16301f);
 
-  /* The filled button is the same in the two schemes: white on #be123c is 6.3:1. */
-  --button: #be123c;
-  --button-hover: #9f1239;
+  /* The filled button is the same in the two schemes: white on #475569 is 7.6:1. */
+  --button: #475569;
+  --button-hover: #334155;
 
   /* The hero band and the code blocks are dark in the two schemes. */
   --band: #0b0b14;
   --band-ink: #f8fafc;
   --band-text: #cbd5e1;
-  --band-accent: #fb7185;
+  --band-accent: #94a3b8;
   --band-line: rgb(255 255 255 / 0.12);
   --code-bg: #14121b;
 
@@ -316,7 +318,7 @@ code {
   color: var(--band-text);
 }
 
-/* A faint grid, and the rose light of the blade. */
+/* A faint grid, and the steel light of the blade. */
 .hero-band::before {
   content: '';
   position: absolute;
@@ -335,7 +337,7 @@ code {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: radial-gradient(42rem 30rem at 78% 42%, rgb(225 29 72 / 0.3), transparent 70%);
+  background: radial-gradient(42rem 30rem at 78% 42%, rgb(148 163 184 / 0.22), transparent 70%);
 }
 
 .hero-band :focus-visible {
@@ -406,7 +408,7 @@ code {
 }
 
 .gradient-text {
-  background: linear-gradient(90deg, #fb7185, #fbbf24);
+  background: linear-gradient(90deg, #cbd5e1, #fbbf24);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -540,8 +542,8 @@ code {
 }
 
 .tally li:last-child {
-  border-color: rgb(251 113 133 / 0.55);
-  background: rgb(251 113 133 / 0.1);
+  border-color: rgb(251 191 36 / 0.55);
+  background: rgb(251 191 36 / 0.1);
 }
 
 .hero-q {
@@ -655,7 +657,7 @@ code {
 /* The why: what is slow or skipped, and what skillsaw does. */
 .gaps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: var(--gap);
   margin: 0 0 3rem;
   padding: 0;
