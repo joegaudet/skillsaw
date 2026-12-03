@@ -27,6 +27,7 @@ describe('skillsaw', () => {
       'hints',
       'walkthrough',
       'review',
+      'polish',
     ]) {
       expect(r.out.join('\n')).toMatch(new RegExp(`^  ${name}\\s`, 'm'))
     }

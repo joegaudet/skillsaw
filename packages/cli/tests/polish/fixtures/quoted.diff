@@ -1,0 +1,11 @@
+diff --git "a/dir with space/caf\303\251.md" "b/dir with space/caf\303\251.md"
+index 45b983b..587be6b 100644
+--- "a/dir with space/caf\303\251.md"	
++++ "b/dir with space/caf\303\251.md"	
+@@ -1 +1 @@
+-hi
++x
+diff --git a/src.ts b/lib.ts
+similarity index 100%
+rename from src.ts
+rename to lib.ts

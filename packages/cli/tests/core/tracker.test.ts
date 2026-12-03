@@ -148,4 +148,19 @@ describe('tracker', () => {
     const r = await run(root, 'tracker', 'url', 'docs/prd/x/index.html')
     expect(r.out).toEqual(['https://github.com/acme/shop/blob/HEAD/docs/prd/x/index.html'])
   })
+
+  it('url reads a remote with an SSH host alias, as polish review does', async () => {
+    const root = makeRepo()
+    execFileSync('git', ['init', '-q', root])
+    execFileSync('git', [
+      '-C',
+      root,
+      'remote',
+      'add',
+      'origin',
+      'git@github.com-work:acme/shop.git',
+    ])
+    const r = await run(root, 'tracker', 'url', 'docs/prd/x/index.html')
+    expect(r.out).toEqual(['https://github.com/acme/shop/blob/HEAD/docs/prd/x/index.html'])
+  })
 })

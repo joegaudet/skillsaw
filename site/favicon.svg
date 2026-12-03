@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
-  <title id="t">skillsaw</title>
+  <title id="t">Skillsaw</title>
   <style>
-    .a { stop-color: #f43f5e; }
-    .b { stop-color: #9f1239; }
-    .d { color: #4c0519; }
+    .a { stop-color: #64748b; }
+    .b { stop-color: #334155; }
+    .d { color: #0f172a; }
     @media (prefers-color-scheme: dark) {
-      .a { stop-color: #fb7185; }
-      .b { stop-color: #be123c; }
-      .d { color: #5e0a22; }
+      .a { stop-color: #94a3b8; }
+      .b { stop-color: #475569; }
+      .d { color: #1e293b; }
     }
   </style>
   <defs>
@@ -27,7 +27,7 @@
     </linearGradient>
     <linearGradient id="f" x1="0" y1="12" x2="0" y2="52" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff"/>
-      <stop offset="1" stop-color="#ffe4e6"/>
+      <stop offset="1" stop-color="#f1f5f9"/>
     </linearGradient>
     <linearGradient id="o" x1="0" y1="12" x2="0" y2="52" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fde68a"/>

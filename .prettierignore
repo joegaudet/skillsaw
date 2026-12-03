@@ -18,3 +18,5 @@ skills/
 rules/
 # Concatenated JSON stream, not valid for prettier
 packages/cli/tests/quality/fixtures/out/go-list.json
+# The round records of the polish skills
+.skillsaw/polish/

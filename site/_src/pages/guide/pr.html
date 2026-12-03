@@ -1,14 +1,15 @@
 <!--
 title: pr
 nav: pr
-description: The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one comment with the findings and the remediation of each. See a real run.
+description: The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one review: each finding is a comment on its line, with the remediation as a reply. See a real run.
 -->
 <p class="eyebrow">Review</p>
 <h1><code>pr</code></h1>
-<p class="lead">A pull request with its review record: one commit and one comment for each polish round.</p>
+<p class="lead">A pull request with its review record: one commit and one inline review for each polish round.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
+  <li><a href="#review">The review on GitHub</a></li>
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
   <li><a href="#commands">The commands</a></li>
@@ -37,7 +38,7 @@ description: The pr skill opens a pull request, then polishes it. Each polish ro
   <li><strong>Confirm.</strong> The agent tells you what it will open, with real values, and waits. A pull request is public to the team.</li>
   <li><strong>Commit and push the work.</strong> It stages each path by name.</li>
   <li><strong>Open the pull request.</strong> As a draft by default. The title uses your pattern, or the style of the last commits.</li>
-  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one comment.</li>
+  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line.</li>
   <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
 </ol>
 <h3>With no GitHub</h3>
@@ -47,6 +48,41 @@ description: The pr skill opens a pull request, then polishes it. Each polish ro
   <code>.skillsaw/polish/&lt;branch&gt;/pull-request.md</code>, and each round writes
   <code>round-&lt;n&gt;.md</code>. You post the text. The skill does not push to a remote that
   is not GitHub unless you ask.
+</p>
+
+<h2 id="review">The review on GitHub</h2>
+<p>
+  Each round posts one review. The heading gives the round and the level. Each finding is a
+  comment on its line, and the reply gives its state and what changed.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The marks of the review">
+  <table>
+    <thead><tr><th>Pass</th><th>Severity</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>🧹 Simplify</td><td>🔴 Critical</td><td>✅ Fixed</td></tr>
+      <tr><td>📏 Code quality</td><td>🟠 Important</td><td>🤝 Accepted</td></tr>
+      <tr><td>🔍 Code review</td><td>🟡 Nit</td><td>⏸️ Not fixed</td></tr>
+      <tr><td>🛡️ Security review</td><td></td><td>🛠️ A higher level fixes it</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The body lists the findings that a higher level fixes, with the command to fix them. A
+  thread of a fixed or accepted finding is resolved; the others stay open for the reviewer.
+</p>
+<h3>Who posts it</h3>
+<p>
+  A GitHub App, <code>skillsaw-review</code>, posts the review with its own name and a bot
+  badge, so the review does not look like you wrote it. You make the app one time:
+</p>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli polish app</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the command">Copy</button>
+</div>
+<p>
+  It prints the setup steps. The private key stays out of the repo: in
+  <code>SKILLSAW_APP_KEY</code>, or in <code>~/.config/skillsaw/skillsaw-review.pem</code>. With no
+  app, the review posts as you, and each comment starts with "🪚 skillsaw review".
 </p>
 
 <h2 id="interview">The interview from a real run</h2>

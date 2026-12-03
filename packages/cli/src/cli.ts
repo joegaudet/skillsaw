@@ -11,6 +11,7 @@ import { command as install } from './commands/install'
 import { command as local } from './commands/local'
 import { command as livery } from './commands/livery'
 import { command as onePager } from './commands/one-pager'
+import { command as polish } from './commands/polish'
 import { command as prd } from './commands/prd'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
@@ -30,6 +31,7 @@ export const COMMANDS: Command[] = [
   prd,
   onePager,
   quality,
+  polish,
   hints,
   walkthrough,
   review,
