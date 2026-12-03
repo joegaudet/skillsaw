@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A PRD screen state with a live story and the machine panel</title>
+<title>A PRD screen state with a live mock-up in the app runtime</title>
 <style>
   /* A mock-up of one screen state of a PRD page. Larkspur Books is an invented shop. */
   :root{color-scheme:light dark;--bg:light-dark(#fbfaf9,#16151a);--surface:light-dark(#fff,#201f26);--line:light-dark(#e4e1dc,#34323b);--ink:light-dark(#1d1b20,#ece9f1);--muted:light-dark(#66616d,#a8a3b0);--accent:light-dark(#be123c,#fb7185);--soft:light-dark(#fde4ea,#3a1d27);--ok:light-dark(#166534,#86efac);--okbg:light-dark(#dcfce7,#14321f);--warn:light-dark(#92400e,#fcd34d);--warnbg:light-dark(#fef3c7,#3a2e12)}
@@ -41,6 +41,11 @@
   .events{display:flex;flex-wrap:wrap;gap:6px}
   .events .btn{min-height:36px;font-size:13px}
   .log{margin:0;padding-left:18px;font-size:12px;color:var(--muted)}
+  .uses{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px}
+  .uses h3{margin:0 0 6px;font-size:14px;display:flex;gap:8px;align-items:center}.uses ul{margin:0 0 4px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .uses li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:13px}
+  .uses li span:nth-child(2){color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .link{color:var(--accent);text-decoration:underline;font-weight:600}
   .stillbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--warnbg);color:var(--warn);font-size:13px}
   .stillshot{filter:grayscale(.2);opacity:.85;pointer-events:none}
   [hidden]{display:none!important}
@@ -66,8 +71,8 @@
   <!-- After: the real component from the story build, and the panel of the real machine. -->
   <section data-mode="proposed still">
     <div class="bar">
-      <span class="badge" id="live-badge"><span class="dot"></span>Live story · Storybook 11 · React</span>
-      <span>shop-ordersummary--placed · built from 4f2a9c1 on 2026-12-03</span>
+      <span class="badge" id="live-badge"><span class="dot"></span>Live mock-up · React</span>
+      <span>ui/cancel-order.mockup.tsx · state placed · the Vite build of the app at 4f2a9c1</span>
     </div>
     <div class="cols">
       <div class="frame">
@@ -75,7 +80,7 @@
           <span>The live view did not start in 4 seconds. This is the still from 4f2a9c1.</span>
           <button class="btn" id="retry">Try again</button>
         </div>
-        <header><span>OrderSummary (the component of the app)</span><span id="frame-state">Ready</span></header>
+        <header><span>Rendered by the React of the app</span><span id="frame-state">Ready</span></header>
         <div class="story" id="story">
           <h2>Order 1042 <span class="chip" id="chip">Placed</span></h2>
           <ul class="rows">
@@ -97,6 +102,15 @@
         <ol class="log" id="log"><li>place: Open → Placed</li></ol>
         <p class="note" data-mode="still">No live data: the frame did not start.</p>
       </aside>
+    </div>
+    <div class="uses">
+      <h3>Components in this mock-up <span class="chip ok">current</span></h3>
+      <ul>
+        <li><span class="link">OrderSummary</span><span>src/components/order-summary.tsx</span></li>
+        <li><span class="link">Button</span><span>@larkspur/ui 3.4.0</span></li>
+        <li><span class="link">OrderMachine</span><span>src/machines/order.ts</span></li>
+      </ul>
+      <p class="note">Each name opens the source on the default branch.</p>
     </div>
   </section>
 </div>
@@ -154,7 +168,7 @@
     const still = m === 'still';
     $('story').classList.toggle('stillshot', still);
     $('live-badge').className = 'badge' + (still ? ' still' : '');
-    $('live-badge').lastChild.textContent = still ? 'Still · Storybook 11 · React' : 'Live story · Storybook 11 · React';
+    $('live-badge').lastChild.textContent = still ? 'Still · React' : 'Live mock-up · React';
     $('frame-state').textContent = still ? 'Still' : 'Ready';
     $('events').querySelectorAll('button').forEach((b) => { b.disabled = still; });
     height();
