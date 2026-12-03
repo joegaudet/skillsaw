@@ -1,0 +1,242 @@
+{
+  "title": "Polish review voice",
+  "purpose": "Choose who posts the polish review, how it shows the level, and the emoji for each pass, severity and state.",
+  "owner": "Joe Gaudet",
+  "status": "closed",
+  "rounds": [
+    {
+      "n": 1,
+      "opened": "2026-12-03",
+      "hashes": {
+        "who-posts": "6f6304f7d26a",
+        "emoji": "137d8314358a",
+        "level": "8ea666a24364",
+        "reply": "0e5ff3865f9f",
+        "fixable": "e2e0d4f8f6f4"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "who-posts",
+      "section": "Decisions",
+      "type": "compare",
+      "title": "Who posts the review?",
+      "prompt": "Which account must post the polish review?",
+      "reason": "A: a GitHub App has its own name, avatar and a bot badge, and it can resolve threads; each user makes the app one time and installs it on each repo or org, and the CLI signs a token with its private key. B: a second account is simple (a token), but it looks like a person, it uses a seat in a paid org, and GitHub permits one free machine account for each person. C: a workflow posts with no setup of a key, but only in CI, with the generic github-actions name and avatar, and the round record must be in the push. D: no setup, but it still shows your name and avatar; only the text says skillsaw.",
+      "evidence": [
+        {
+          "ref": "packages/cli/src/polish/post.ts:161"
+        },
+        {
+          "ref": "GitHub Apps: authenticate as an installation",
+          "href": "https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation"
+        }
+      ],
+      "variants": [
+        {
+          "key": "A",
+          "label": "GitHub App",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/author-a.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "B",
+          "label": "Machine account",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/author-b.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "C",
+          "label": "Actions bot",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/author-c.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "D",
+          "label": "You, with a header",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/author-d.html",
+            "width": 900
+          }
+        }
+      ]
+    },
+    {
+      "id": "emoji",
+      "section": "Decisions",
+      "type": "compare",
+      "title": "Which emoji mark what?",
+      "prompt": "Which emoji set must the review use?",
+      "reason": "A: a reader sees the pass, the severity and the state at a glance, but a heading has three emoji. B: fewer emoji, and the severity stands out more, but the four passes look the same in a long list.",
+      "variants": [
+        {
+          "key": "A",
+          "label": "Pass, severity and state",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/emoji-a.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "B",
+          "label": "Severity and state only",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/emoji-b.html",
+            "width": 900
+          }
+        }
+      ]
+    },
+    {
+      "id": "level",
+      "section": "Decisions",
+      "type": "compare",
+      "title": "Where does the level show?",
+      "prompt": "Where must the review show the level of the round?",
+      "reason": "A: short, but a reader of one comment does not see why a Nit stayed open. B: each comment is clear alone, but the same words repeat on each comment. C: only the findings below the level say it, and they also say which level fixes them; the text of each reply depends on the level.",
+      "variants": [
+        {
+          "key": "A",
+          "label": "Heading only",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/level-a.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "B",
+          "label": "Heading and each comment",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/level-b.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "C",
+          "label": "Heading, and below-level findings",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/level-c.html",
+            "width": 900
+          }
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "section": "Decisions",
+      "type": "compare",
+      "title": "How does the reply read?",
+      "prompt": "Which form must the reply to a finding have?",
+      "reason": "Both remove the \"None.\" line. A: one line for each reply, short in the PR, but a long change makes a long line. B: the state is a label on its own line, easy to scan, but each reply has two lines.",
+      "variants": [
+        {
+          "key": "A",
+          "label": "One line",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/reply-a.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "B",
+          "label": "State, then change",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/reply-b.html",
+            "width": 900
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixable",
+      "section": "Decisions",
+      "type": "compare",
+      "title": "What could a higher level fix?",
+      "prompt": "How must the review show the findings that a higher level would fix?",
+      "reason": "A: a count and a mark on each finding: short, but the reader must open each thread to see them. B: a list in the body, with the command to fix them: one place to decide, but the body is longer.",
+      "variants": [
+        {
+          "key": "A",
+          "label": "Mark and count",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/fixable-a.html",
+            "width": 900
+          }
+        },
+        {
+          "key": "B",
+          "label": "List with the command",
+          "stage": {
+            "kind": "mockup",
+            "src": "mockups/fixable-b.html",
+            "width": 900
+          }
+        }
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Who must the review look like it comes from?",
+      "answer": "skillsaw review, not the user.",
+      "source": "User"
+    },
+    {
+      "question": "What must the review show?",
+      "answer": "The level, emoji for the types of review, and the quality that a higher level could fix. Clear and short.",
+      "source": "User"
+    },
+    {
+      "question": "What does the current post look like?",
+      "answer": "Each comment and reply shows joegaudet, and the reply says \"None.\" then \"Not fixed: below the level\".",
+      "source": "Screenshot of PR #11"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-03",
+      "author": "Joe Gaudet",
+      "change": "Drafted the review."
+    },
+    {
+      "date": "2026-12-03",
+      "author": "Joe Gaudet",
+      "change": "Open."
+    },
+    {
+      "date": "2026-12-03",
+      "author": "Joe Gaudet",
+      "change": "Published on claude.ai: https://claude.ai/artifact/V69Xwj7n7otB5GsdpSL2vh."
+    },
+    {
+      "date": "2026-12-03",
+      "author": "Joe Gaudet",
+      "change": "Closed."
+    }
+  ],
+  "context": "skillsaw polish posts one GitHub review for each round (PR #11). Today it posts as the person whose token runs it, so each comment looks like that person wrote it. The reply also says \"None.\" and then the state, on two lines.",
+  "repoUrl": "https://github.com/joegaudet/skillsaw/blob/feat/joe/polish-inline-review/",
+  "published": {
+    "url": "https://claude.ai/artifact/V69Xwj7n7otB5GsdpSL2vh",
+    "date": "2026-12-03"
+  }
+}
