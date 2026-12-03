@@ -55,15 +55,21 @@ export function trackerErrors(doc: Node): string[] {
     })
 }
 
+/** `owner/name` of a github.com remote URL, with the HTTPS, SSH and SSH host alias forms. */
+export function githubRepo(url: string): string | undefined {
+  const m = /github\.com[^:/]*[:/](?:\d+\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(url.trim())
+  return m ? `${m[1]}/${m[2]}` : undefined
+}
+
 /** The https URL of a GitHub remote `origin`, or undefined. */
-function githubRepo(root: string): string | undefined {
+function originUrl(root: string): string | undefined {
   try {
     const remote = execFileSync('git', ['-C', root, 'remote', 'get-url', 'origin'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim()
-    const m = /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(remote)
-    return m ? `https://github.com/${m[1]}` : undefined
+    })
+    const repo = githubRepo(remote)
+    return repo && `https://github.com/${repo}`
   } catch {
     return undefined
   }
@@ -78,7 +84,7 @@ export function pageUrl(root: string, path: string, pagesUrl: string | undefined
   if (rel.startsWith('..')) throw new UsageError(`${path} is not in the repo`)
   if (!rel.endsWith('.html')) rel = `${rel.replace(/\/$/, '')}/index.html`
   if (pagesUrl) return `${pagesUrl.replace(/\/$/, '')}/${rel}`
-  const repo = githubRepo(root)
+  const repo = originUrl(root)
   if (!repo)
     throw new UsageError(
       'no pages URL: run `tracker set --pages-url https://…`, or add a GitHub remote origin',

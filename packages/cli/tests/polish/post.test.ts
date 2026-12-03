@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { diffLines } from '../../src/polish/diff'
-import { githubRepo, postReview, resolveRepo } from '../../src/polish/post'
+import { githubRepo } from '../../src/core/tracker'
+import { postReview, resolveRepo } from '../../src/polish/post'
 import type { RoundRecord } from '../../src/polish/record'
 import { DIFF, HEAD, fakeExec, record, type Call } from './helpers'
 

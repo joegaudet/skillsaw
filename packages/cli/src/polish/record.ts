@@ -88,6 +88,26 @@ function score(path: string, s: unknown): RoundRecord['score'] {
   return { before: o.before as number | null, after: o.after as number | null }
 }
 
+function readFindings(path: string, list: Raw[]): RoundFinding[] {
+  return list.map((f, i) => {
+    const bad =
+      typeof f !== 'object' || f === null
+        ? 'must be an object'
+        : FINDING_CHECKS.find(([fails]) => fails(f))?.[1]
+    if (bad)
+      throw new UsageError(`${path}: finding ${i + 1} (${String(f?.file ?? 'no file')}): ${bad}`)
+    return f as unknown as RoundFinding
+  })
+}
+
+function readGates(path: string, gates: unknown): RoundRecord['gates'] {
+  return (Array.isArray(gates) ? (gates as Raw[]) : []).map((g, i) => {
+    if (!text(g?.command) || !text(g?.result))
+      throw new UsageError(`${path}: gates ${i + 1} needs "command" and "result"`)
+    return { command: g.command, result: g.result }
+  })
+}
+
 /**
  * Reads and validates the round record that the agent wrote.
  *
@@ -104,20 +124,8 @@ export function readRecord(path: string): RoundRecord {
   }
   const failed = RECORD_CHECKS.find(([fails]) => fails(raw))
   if (failed) throw new UsageError(`${path}: ${failed[1]}`)
-  const findings = (raw.findings as Raw[]).map((f, i) => {
-    const bad =
-      typeof f !== 'object' || f === null
-        ? 'must be an object'
-        : FINDING_CHECKS.find(([fails]) => fails(f))?.[1]
-    if (bad)
-      throw new UsageError(`${path}: finding ${i + 1} (${String(f?.file ?? 'no file')}): ${bad}`)
-    return f as unknown as RoundFinding
-  })
-  const gates = (Array.isArray(raw.gates) ? (raw.gates as Raw[]) : []).map((g, i) => {
-    if (!text(g?.command) || !text(g?.result))
-      throw new UsageError(`${path}: gates ${i + 1} needs "command" and "result"`)
-    return { command: g.command, result: g.result }
-  })
+  const findings = readFindings(path, raw.findings as Raw[])
+  const gates = readGates(path, raw.gates)
   return {
     round: raw.round as number,
     ...(raw.rounds === undefined ? {} : { rounds: raw.rounds as number }),

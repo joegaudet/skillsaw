@@ -25,6 +25,37 @@ function unquote(s: string): string {
   return Buffer.from(bytes).toString('utf8')
 }
 
+interface Hunk {
+  /** The next line number of the new side. */
+  line: number
+  oldLeft: number
+  newLeft: number
+}
+
+/** Counts one line of a hunk. Returns the new-side line number when the line is on the new side. */
+function hunkLine(h: Hunk, mark: string | undefined): number | undefined {
+  if (mark === '\\') return undefined
+  if (mark !== '+') h.oldLeft--
+  if (mark === '-') return undefined
+  h.newLeft--
+  return h.line++
+}
+
+/** The hunk that a header starts, or undefined. */
+function hunkHeader(text: string): Hunk | undefined {
+  const m = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(text)
+  return m
+    ? { oldLeft: Number(m[1] ?? 1), line: Number(m[2]), newLeft: Number(m[3] ?? 1) }
+    : undefined
+}
+
+/** The line set of a file of the diff, new or from an earlier header. A deleted file has none. */
+function fileLines(out: Map<string, Set<number>>, file: string | undefined) {
+  if (!file) return undefined
+  if (!out.has(file)) out.set(file, new Set())
+  return out.get(file)
+}
+
 /**
  * For each file of the diff, the line numbers of the new side that are in a hunk: the added lines
  * and the context lines. A renamed file has its new path. A deleted file, or a rename or a binary
@@ -32,33 +63,17 @@ function unquote(s: string): string {
  */
 export function diffLines(diff: string): Map<string, Set<number>> {
   const out = new Map<string, Set<number>>()
-  let file: string | undefined
-  let line = 0
-  let oldLeft = 0
-  let newLeft = 0
+  let lines: Set<number> | undefined
+  let hunk: Hunk | undefined
   for (const text of diff.split('\n')) {
     // The counts of the hunk header end the hunk, so an added line "++x" is not a "+++" header.
-    if (oldLeft > 0 || newLeft > 0) {
-      const mark = text[0]
-      if (mark === '\\') continue
-      if (mark !== '+') oldLeft--
-      if (mark !== '-') {
-        if (file) out.get(file)!.add(line)
-        line++
-        newLeft--
-      }
-      continue
-    }
-    if (text.startsWith('+++ ')) {
-      file = newPath(text)
-      if (file && !out.has(file)) out.set(file, new Set())
-      continue
-    }
-    const hunk = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(text)
-    if (hunk) {
-      oldLeft = Number(hunk[1] ?? 1)
-      line = Number(hunk[2])
-      newLeft = Number(hunk[3] ?? 1)
+    if (hunk && (hunk.oldLeft > 0 || hunk.newLeft > 0)) {
+      const n = hunkLine(hunk, text[0])
+      if (n !== undefined) lines?.add(n)
+    } else if (text.startsWith('+++ ')) {
+      lines = fileLines(out, newPath(text))
+    } else {
+      hunk = hunkHeader(text) ?? hunk
     }
   }
   for (const [f, s] of out) if (!s.size) out.delete(f)

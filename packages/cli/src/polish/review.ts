@@ -87,27 +87,34 @@ function table(r: RoundRecord, l: ReturnType<typeof links>): string[] {
   return out
 }
 
-function body(r: RoundRecord, l: ReturnType<typeof links>, inline: number): string {
-  const heading = `### Polish round ${r.round}${r.rounds ? ` of ${r.rounds}` : ''} (level: ${r.level})`
+function commitLine(r: RoundRecord, l: ReturnType<typeof links>): string {
   const empty = r.findings.length === 0
   const commit = r.commit
     ? `Commit: ${l.sha(r.commit)}.${empty ? ' The four passes found nothing.' : ''}`
     : empty
       ? 'The four passes found nothing, and the round changed no file.'
       : 'No commit: the round changed nothing.'
-  const parts = [heading, [commit, scoreLine(r.score)].filter(Boolean).join(' ')]
-  if (!empty) {
-    const passes = PASSES.map(p => {
-      const n = r.findings.filter(f => f.pass === p).length
-      return `${p}: ${n ? plural(n, 'finding') : 'no finding'}.`
-    })
-    const only = r.findings.length - inline
-    parts.push(
-      passes.join(' '),
-      table(r, l).join('\n'),
-      `${plural(inline, 'finding')} ${inline === 1 ? 'is an inline comment on its line' : 'are inline comments on their lines'}. ${only} ${only === 1 ? 'is' : 'are'} only in this table.`,
-    )
-  }
+  return [commit, scoreLine(r.score)].filter(Boolean).join(' ')
+}
+
+/** The count of each pass, the table, and the count of inline and body-only findings. */
+function findingParts(r: RoundRecord, l: ReturnType<typeof links>, inline: number): string[] {
+  const passes = PASSES.map(p => {
+    const n = r.findings.filter(f => f.pass === p).length
+    return `${p}: ${n ? plural(n, 'finding') : 'no finding'}.`
+  })
+  const only = r.findings.length - inline
+  return [
+    passes.join(' '),
+    table(r, l).join('\n'),
+    `${plural(inline, 'finding')} ${inline === 1 ? 'is an inline comment on its line' : 'are inline comments on their lines'}. ${only} ${only === 1 ? 'is' : 'are'} only in this table.`,
+  ]
+}
+
+function body(r: RoundRecord, l: ReturnType<typeof links>, inline: number): string {
+  const heading = `### Polish round ${r.round}${r.rounds ? ` of ${r.rounds}` : ''} (level: ${r.level})`
+  const parts = [heading, commitLine(r, l)]
+  if (r.findings.length) parts.push(...findingParts(r, l, inline))
   if (r.report)
     parts.push(`The quality report: ${/^https:\/\//.test(r.report) ? r.report : `\`${r.report}\``}`)
   parts.push(...(r.notes ?? []))
