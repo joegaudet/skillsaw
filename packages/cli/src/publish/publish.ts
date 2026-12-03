@@ -28,6 +28,8 @@ export const FULL_IN_ARTIFACT = 'the file `index.md` of the same artifact'
 const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
 const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
 const HTTP = /^https?:\/\//
+const TOP =
+  /^\s*(?:<!doctype[^>]*>\s*)?(?:<html\b[^>]*>\s*)?(?:<head\b[^>]*>\s*)?(?:<meta\s+charset[^>]*>\n?)?/i
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i
 
 export interface PublishFile {
@@ -189,8 +191,9 @@ export function publishFolder(root: string, target: string): Published {
           return `assets/${name}`
         }),
     )
-  const head = /<head\b[^>]*>\n?/i.exec(page)
-  const at = head ? head.index + head[0].length : 0
+  // After the doctype, the <html> and <head> tags and the charset: a tag before the doctype puts
+  // the page in quirks mode, and the charset must stay in the first bytes.
+  const at = TOP.exec(page)?.[0].length ?? 0
   const hint = markdown === undefined ? '' : pointer(items)
   put('index.html', page.slice(0, at) + hint + page.slice(at))
 

@@ -98,6 +98,11 @@ describe('publishFolder', () => {
 
   it('tells an LLM, at the top, where the Markdown is', () => {
     const html = read(out.dir, 'index.html')
+    // The page has no <head> tag: the hint goes after the doctype and the charset, so the page
+    // stays in standards mode and the browser still finds the charset.
+    expect(html.startsWith('<!doctype html>\n<meta charset="utf-8">\n<link rel="alternate"')).toBe(
+      true,
+    )
     const head = html.slice(0, html.indexOf('<!-- skillsaw:style -->'))
     expect(head).toContain(
       '<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">',

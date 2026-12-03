@@ -214,6 +214,7 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
       page.on('pageerror', e => errors.push(e.message))
       await page.goto(pathToFileURL(join(out.dir, 'index.html')).href)
       await page.waitForSelector('#fig-flow svg')
+      expect(await page.evaluate<string>('document.compatMode')).toBe('CSS1Compat')
       expect(
         await page.evaluate<number>("document.querySelectorAll('figure.uml svg').length"),
       ).toBe(await page.evaluate<number>("document.querySelectorAll('figure.uml').length"))
