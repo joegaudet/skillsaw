@@ -107,6 +107,25 @@ This copies the skills and rules into your repo, so that your team can read and 
 Run the command again to get a newer version. After the install, ask your agent to do the
 `configure` skill one time.
 
+### Only for you
+
+To try skillsaw in a shared repo with no change that your team sees:
+
+```sh
+npx @skillsaw/cli install --local
+```
+
+Or, with the plugin:
+
+```sh
+claude plugin install skillsaw@skillsaw --scope local
+npx @skillsaw/cli local
+```
+
+Each path that skillsaw writes goes into `.git/info/exclude`, which git never shares. An
+`AGENTS.md` that git tracks stays as it is. Then do the `configure` skill as usual: `docs set`
+and `livery set` keep the hidden list current. `npx @skillsaw/cli local --off` undoes it.
+
 ## Livery
 
 The artifacts take their look from `.skillsaw/config.json` in your repo. A skill asks for the
@@ -126,7 +145,8 @@ npx @skillsaw/cli help
 
 | Command                                        | Use                                                                                                                                                      |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install`                                      | Copy the skills and rules into a repo.                                                                                                                   |
+| `install`                                      | Copy the skills and rules into a repo. `--local`: for you only (see _Only for you_).                                                                     |
+| `local`                                        | Hide the skillsaw files of a repo from git, for you only. `--off` undoes it.                                                                             |
 | `livery show`, `livery set`                    | Show or set the livery.                                                                                                                                  |
 | `docs show`, `docs set`                        | Show or set the folder of each artifact type.                                                                                                            |
 | `tracker show`, `tracker set`, `tracker url`   | Show or set the issue tracker, and print the URL that opens a page from a ticket.                                                                        |

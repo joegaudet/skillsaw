@@ -1,3 +1,4 @@
+import { refreshLocal } from '../core/local'
 import { flag, parseArgs } from '../core/args'
 import { UsageError, type Command } from '../core/command'
 import { loadConfig, saveConfig } from '../core/config'
@@ -43,6 +44,7 @@ export const command: Command = {
         throw new UsageError('docs set needs one flag or more, for example --adr docs/decisions')
       }
       saveConfig(io.cwd, { docs })
+      refreshLocal(io.cwd)
     }
     const config = loadConfig(io.cwd)
     io.out(JSON.stringify({ ...config.docs, tree: config.tree }, null, 2))

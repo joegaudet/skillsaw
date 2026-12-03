@@ -1,5 +1,12 @@
 # @skillsaw/cli
 
+## 0.3.0
+
+### Minor Changes
+
+- 8fc1f33: Add `install --local` and the `local` command: skillsaw for you only, with no change that your team sees. Each path that skillsaw writes goes into `.git/info/exclude`, an `AGENTS.md` that git tracks stays as it is, and `docs set` and `livery set` keep the list current.
+- 8fc1f33: Add the `tree` skill and command: a knowledge base page that shows each skillsaw page as a tree, with search, filters and a What's new feed, and a breadcrumb on each page. Each `new` and `build` rebuilds it. Each page skill now publishes its pages to claude.ai with `tree stale` and `tree publish-record`.
+
 ## 0.2.0
 
 ### Minor Changes

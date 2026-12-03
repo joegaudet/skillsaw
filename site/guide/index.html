@@ -85,6 +85,7 @@
 <ul class="jump">
   <li><a href="#install">Install</a></li>
   <li><a href="#first">The first run</a></li>
+  <li><a href="#local">Only for you</a></li>
   <li><a href="#livery">Livery</a></li>
   <li><a href="#interviews">Interviews</a></li>
   <li><a href="#pages">Where the pages go</a></li>
@@ -119,6 +120,40 @@ claude plugin install skillsaw@skillsaw</code></pre>
   After the install, ask your agent to do the <a href="configure.html"><code>configure</code></a>
   skill. It sets the livery, the folders and the issue tracker of the repo in one interview. The
   install itself asks no question, because an agent can run it.
+</p>
+
+<h2 id="local">Only for you: no change for your team</h2>
+<p>
+  You can try skillsaw in a shared repo with no change that your colleagues see. Git does not show
+  the files, and you commit nothing. Your team can adopt it later, or never.
+</p>
+<h3>With the Claude Code plugin</h3>
+<div class="install" data-copy-block>
+  <pre><code>claude plugin marketplace add joegaudet/skillsaw
+claude plugin install skillsaw@skillsaw --scope local
+npx @skillsaw/cli local</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the local plugin commands">Copy</button>
+</div>
+<p>
+  <code>--scope local</code> turns the plugin on for you, in this repo only. <code>local</code>
+  hides the files that the skills write: the config, the pages and the logo.
+</p>
+<h3>With npm, for any agent</h3>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli install --local</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the local npm command">Copy</button>
+</div>
+<p>This copies the skills as a normal install does, and hides each copied file too.</p>
+<ul>
+  <li>Each path goes into <code>.git/info/exclude</code>. Git reads that file, but never shares it.</li>
+  <li>An <code>AGENTS.md</code> that your team tracks stays as it is.</li>
+  <li><code>.skillsaw/config.json</code> gets <code>"local": true</code>.</li>
+</ul>
+<p>
+  Then do the <a href="configure.html"><code>configure</code></a> skill as usual: the livery, the
+  folders and the tracker. Each <code>docs set</code> and <code>livery set</code> keeps the hidden
+  list current, so a new docs folder or a new logo stays hidden too.
+  <code>npx @skillsaw/cli local --off</code> shows the files again, for the day your team adopts it.
 </p>
 
 <h2 id="first">The first run</h2>
