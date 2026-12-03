@@ -11,6 +11,8 @@ edit it) and `docs/prd/_assets/` (Mermaid).
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
+**Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
+
 **Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
 
 | File | Contents |
