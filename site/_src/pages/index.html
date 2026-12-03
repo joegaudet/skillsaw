@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only about what it cannot find, and makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <svg class="blade" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
@@ -17,11 +17,7 @@ description: skillsaw is a set of skills for AI coding agents: feature one-pager
         Skills for AI coding agents
       </p>
       <h1>Skills that make your agent <span class="gradient-text">ask before it writes</span>.</h1>
-      <p class="hero-sub">
-        Your agent writes code fast. skillsaw gives it a method for the work around the code: the
-        plan, the record of why, the review and the proof. Each skill reads your repo first and
-        asks only the gaps. Most skills make an interactive page in the colours of your project.
-      </p>
+      <p class="hero-sub">Your agent writes code fast. skillsaw gives it a method for the work around the code: the plan, the record of why, the review and the proof. Each skill reads your repo first and asks only about what it cannot find. Most skills make an interactive page in the colours of your project.</p>
       <div class="hero-actions">
         <a class="button" href="guide/index.html">Read the guide</a>
         <a class="button ghost" href="#examples">See real pages</a>
@@ -70,7 +66,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Why</p>
-      <h2 id="why-title">The code is fast. The work around the code is not.</h2>
+      <h2 id="why-title">Agents skip the slow work around the code</h2>
       <p>
         An agent writes a feature in minutes. The parts that make the feature safe to ship are
         slow, so teams skip them. Or the agent writes them as a wall of text that no person reads.
@@ -199,7 +195,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
     <div>
       <div class="section-head">
         <p class="eyebrow">The interview adapts</p>
-        <h2 id="interview-title">Read first. Ask only the gaps.</h2>
+        <h2 id="interview-title">Each skill reads the repo before it asks</h2>
         <p>
           A fixed list of questions is noise. Each skill has a question bank, and each question
           has a rule that says when to skip it.
@@ -228,7 +224,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
     <div>
       <div class="section-head">
         <p class="eyebrow">Collect input</p>
-        <h2 id="team-title">Ask the team, not only the agent</h2>
+        <h2 id="team-title">Collect the team's choices on one page</h2>
         <p>
           A plan often has two good options. <code>design-review</code> puts each open choice on
           one page: the mock-ups or the options side by side, the trade-off of each, and the
@@ -498,7 +494,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Start</p>
-      <h2 id="start-title">Give your agent the slow parts</h2>
+      <h2 id="start-title">Install the skills</h2>
       <p>
         Install the skills, then ask your agent for a plan of your next feature. The guide shows
         each skill with a real interview, the real page, and what the first runs got wrong.
