@@ -8,7 +8,7 @@ export const PASSES = ['Simplify', 'Code quality', 'Code review', 'Security revi
 export const SEVERITIES = ['Critical', 'Important', 'Nit'] as const
 export const STATES = ['fixed', 'accepted', 'not-fixed'] as const
 export const VERIFY_RESULTS = ['confirmed', 'corrected'] as const
-const LEVELS = ['low', 'medium', 'high']
+export const LEVELS = ['low', 'medium', 'high'] as const
 
 /** Where a finding is in the code, so that `polish remap` finds its line at a new head. */
 export interface Anchor {

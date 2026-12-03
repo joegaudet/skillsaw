@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto'
 import type { Exec } from '../../src/polish/exec'
 
 export const HEAD = '3f9c2ab0e1d2c3b4a5968778695a4b3c2d1e0f9a'
@@ -73,6 +74,7 @@ export interface Call {
   cmd: string
   args: string[]
   input?: unknown
+  env?: Record<string, string>
 }
 
 /**
@@ -83,11 +85,39 @@ export function fakeExec(
   answer: (c: Call) => { code?: number; stdout?: string; stderr?: string } | undefined,
 ) {
   const calls: Call[] = []
-  const exec: Exec = (cmd, args, input) => {
-    const call = { cmd, args, ...(input === undefined ? {} : { input: JSON.parse(input) }) }
+  const exec: Exec = (cmd, args, input, env) => {
+    const call = {
+      cmd,
+      args,
+      ...(input === undefined ? {} : { input: JSON.parse(input) }),
+      ...(env ? { env } : {}),
+    }
     calls.push(call)
     const a = answer(call) ?? {}
     return { code: a.code ?? 0, stdout: a.stdout ?? '', stderr: a.stderr ?? '' }
   }
   return { exec, calls }
+}
+
+/** An RSA key of a test GitHub App. */
+export const { privateKey: KEY, publicKey: PUBLIC } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+})
+
+/** A fake GitHub API: the app is installed on acme/widget as installation 77. */
+export function fakeFetch(over: (url: string) => Response | undefined = () => undefined) {
+  const calls: { url: string; init: RequestInit }[] = []
+  const fetch = (async (url: string, init: RequestInit = {}) => {
+    calls.push({ url, init })
+    const o = over(url)
+    if (o) return o
+    if (url === 'https://api.github.com/repos/acme/widget/installation')
+      return new Response('{"id":77}')
+    if (url === 'https://api.github.com/app/installations/77/access_tokens')
+      return new Response('{"token":"ghs_secret"}', { status: 201 })
+    return new Response('{"message":"Not Found"}', { status: 404 })
+  }) as typeof globalThis.fetch
+  return { fetch, calls }
 }

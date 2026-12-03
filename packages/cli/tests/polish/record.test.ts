@@ -31,6 +31,8 @@ describe('readRecord', () => {
   it('refuses a record with no head SHA, a bad level or no findings list', () => {
     expect(fails({ ...record(), head: 'abc' })).toThrow(/"head" must be the full SHA/)
     expect(fails({ ...record(), level: 'max' })).toThrow(/"level" must be one of low, medium, high/)
+    // An old record with no level: the level of each comment and of the fixable list needs it.
+    expect(fails({ ...record(), level: undefined })).toThrow(/"level" must be one of/)
     expect(fails({ ...record(), findings: undefined })).toThrow(/"findings" must be a list/)
     expect(fails({ ...record(), round: 0 })).toThrow(/"round" must be a number, 1 or more/)
     expect(fails({ ...record(), commit: 'zzz' })).toThrow(/"commit" must be a commit SHA or null/)

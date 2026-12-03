@@ -57,6 +57,8 @@ export interface PostInput {
   pr: number
   exec: Exec
   out(line: string): void
+  /** The installation token of the GitHub App. Absent: the review posts as the user of gh. */
+  token?: string
 }
 
 /**
@@ -79,7 +81,7 @@ function refusedComments(exec: Exec, base: string, plan: Plan, findings: number[
 
 /** Creates the review. On a 422, moves the refused comments to the body, then all of them, then fails. */
 function createReview(input: PostInput, base: string) {
-  const ctx: PlanContext = { repo: input.repo, lines: input.lines }
+  const ctx: PlanContext = { repo: input.repo, lines: input.lines, byUser: !input.token }
   const plan = buildPlan(input.record, ctx)
   try {
     return { plan, review: api(input.exec, 'POST', `${base}/reviews`, plan.review) as Review }
@@ -150,8 +152,14 @@ function threads(exec: Exec, repo: string, pr: number): Map<number, string> {
  *
  * @throws UsageError when the record head is not the head of the pull request.
  */
-export function postReview(input: PostInput): string {
-  const { exec, repo, pr, record } = input
+export function postReview(given: PostInput): string {
+  const { token } = given
+  // Each gh call, also the resolve of a thread, posts as the app when there is a token.
+  const exec: Exec = token
+    ? (cmd, args, stdin) => given.exec(cmd, args, stdin, { GH_TOKEN: token })
+    : given.exec
+  const input = { ...given, exec }
+  const { repo, pr, record } = input
   const base = `repos/${repo}/pulls/${pr}`
   const sha = gh(exec, 'GET', base, { jq: '.head.sha' })
   if (sha !== record.head)

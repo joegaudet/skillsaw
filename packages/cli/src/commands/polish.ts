@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { flag, parseArgs, required, type Args } from '../core/args'
 import { UsageError, type Command, type IO } from '../core/command'
+import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
+import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
 import { diffLines } from '../polish/diff'
 import { realExec, type Exec } from '../polish/exec'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
@@ -15,14 +17,15 @@ const USAGE = `skillsaw polish <action>
   review --record FILE (--pr NUMBER | --base REF) [--repo OWNER/NAME] [--post] [--out FILE]
                        Build the GitHub review of one polish round from its round record: the round
                        table in the body, one inline comment for each finding on a line of the diff,
-                       and one reply to each comment with the remediation.
+                       and one reply to each comment with the state and the remediation.
 
   --record FILE        The round record, as JSON (polish-once/reference/round-comment.md).
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
   --base REF           With no pull request: the diff is \`git diff REF...<head>\`.
   --repo OWNER/NAME    The GitHub repo. Default: the origin remote, else \`gh repo view\`.
   --post               Post the review, the replies, and resolve the thread of each finding that is
-                       fixed or accepted. Prints the review URL. Needs --pr.
+                       fixed or accepted. Prints the review URL. Needs --pr. Posts as the GitHub
+                       App of \`polish app\`; with no app, posts as you with a skillsaw line.
   --out FILE           With no --post: write the plan (the review and the replies) as JSON to FILE.
                        Default: print it.
 
@@ -31,6 +34,17 @@ const USAGE = `skillsaw polish <action>
                        (the snippet, else the symbol), and set the new head. A finding with no
                        anchor, or with an anchor that is not there, loses its line: it goes to the
                        body only. With no --write, print the changes only.
+
+  app [--repo OWNER/NAME]
+                       Print who posts the review: the GitHub App and the repo it is installed on,
+                       or you. With no app, print the steps to make one. The app ID comes from
+                       polish.app.id, or SKILLSAW_APP_ID. The private key comes from
+                       SKILLSAW_APP_KEY (the PEM text or a .pem file), else from
+                       ~/.config/skillsaw/<slug>.pem. A key never goes in the config.
+
+  app set --id NUMBER [--slug NAME]
+                       Write polish.app (the app ID, and the name in its URL; default
+                       skillsaw-review) into .skillsaw/config.json.
 
   stack [--repo OWNER/NAME]
                        List the pull requests of the stack of the current branch, bottom up, with
@@ -63,10 +77,28 @@ function diff(exec: Exec, s: DiffSource): string {
   return res.stdout
 }
 
+const NO_APP = 'polish: no GitHub App is set up, so the review posts as you. See "polish app".'
+
+/** The installation token of the app of the config, or undefined when there is no app. */
+async function token(deps: AppDeps, io: IO, repo: string): Promise<string | undefined> {
+  const app = readApp(loadConfig(io.cwd).raw, deps.env)
+  if (!app) {
+    io.err(NO_APP)
+    return undefined
+  }
+  return appToken(app, readKey(app, deps, io.cwd), repo, deps)
+}
+
 /** Posts the review. Returns the exit code: 1 when GitHub or gh fails. */
-function post(exec: Exec, io: IO, input: Omit<PostInput, 'exec' | 'out'>): number {
+async function post(
+  exec: Exec,
+  deps: AppDeps,
+  io: IO,
+  input: Omit<PostInput, 'exec' | 'out' | 'token'>,
+): Promise<number> {
   try {
-    postReview({ ...input, exec, out: io.out })
+    const t = await token(deps, io, input.repo)
+    postReview({ ...input, exec, out: io.out, ...(t ? { token: t } : {}) })
     return 0
   } catch (e) {
     if (e instanceof UsageError) throw e
@@ -88,7 +120,7 @@ function writePlan(io: IO, json: string, out: string | undefined): number {
   return 0
 }
 
-function review(exec: Exec, args: Args, io: IO): number {
+function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
   const pr = flag(args, 'pr')
   if (pr !== undefined && !/^[1-9]\d*$/.test(pr))
     throw new UsageError('--pr must be a pull request number')
@@ -100,7 +132,7 @@ function review(exec: Exec, args: Args, io: IO): number {
     throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
   const source = { cwd: io.cwd, pr, base: flag(args, 'base'), head: record.head, repo }
   const lines = diffLines(diff(exec, source))
-  if (args.flags.post) return post(exec, io, { record, lines, repo: repo!, pr: Number(pr) })
+  if (args.flags.post) return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr) })
   return writePlan(
     io,
     JSON.stringify(buildPlan(record, { repo, lines }), null, 2),
@@ -184,19 +216,66 @@ function stack(exec: Exec, args: Args, io: IO): number {
   return 0
 }
 
-/** The `polish` command with a given runner of git and gh. Tests give a fake. */
-export function polishCommand(exec: Exec): Command {
+const SETUP = `To post the review as the app skillsaw-review, do these steps one time:
+
+1. Create a GitHub App at https://github.com/settings/apps/new. Give it the name skillsaw-review.
+   Clear "Active" under Webhook. Give it these repository permissions:
+   Pull requests: Read and write; Contents: Read-only; Metadata: Read-only.
+2. In the settings of the app, generate a private key. Save it at
+   ~/.config/skillsaw/skillsaw-review.pem.
+3. Install the app on the repo, or on the org of the repo.
+4. Run \`npx @skillsaw/cli polish app set --id <APP ID>\`. This writes polish.app.id into
+   .skillsaw/config.json. The settings page of the app shows the app ID.
+5. Run \`npx @skillsaw/cli polish app\` again. It must show the app.`
+
+/** Prints who posts the review, or the steps to make the app. */
+async function app(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> {
+  if (args.positionals[1] === 'set') return appSet(args, io)
+  const a = readApp(loadConfig(io.cwd).raw, deps.env)
+  if (!a) {
+    io.out(`Posts as: you (no app is set up)\n\n${SETUP}`)
+    return 0
+  }
+  const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
+  if (!repo) throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
+  try {
+    await installation(a, readKey(a, deps, io.cwd), repo, deps)
+  } catch (e) {
+    if (e instanceof UsageError) throw e
+    io.err(`error: ${(e as Error).message}`)
+    return 1
+  }
+  io.out(`Posts as: app ${a.slug} (id ${a.id}), installed on ${repo}`)
+  return 0
+}
+
+/** Writes polish.app into the config. With no --slug, an earlier slug stays. */
+function appSet(args: Args, io: IO): number {
+  const id = required(args, 'id')
+  if (!/^[1-9]\d*$/.test(id)) throw new UsageError('--id must be the app ID, a positive integer')
+  const old = ((loadConfig(io.cwd).raw.polish ?? {}) as { app?: { slug?: unknown } }).app?.slug
+  const slug = flag(args, 'slug') ?? old
+  const given = { id: Number(id), ...(slug === undefined ? {} : { slug }) }
+  const checked = readApp({ polish: { app: given } }, {})!
+  const polish = (loadConfig(io.cwd).raw.polish ?? {}) as Record<string, unknown>
+  saveConfig(io.cwd, { polish: { ...polish, app: given } })
+  io.out(`Wrote polish.app into ${CONFIG_PATH}: id ${checked.id}, slug ${checked.slug}.`)
+  return 0
+}
+
+/** The `polish` command with a given runner of git and gh, and of the app. Tests give fakes. */
+export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Command {
   return {
     name: 'polish',
     usage: USAGE,
     summary:
-      'Post the findings of a polish round as a GitHub review, remap them after a rebase, list a stack',
+      'Post the findings of a polish round as a GitHub review, remap them after a rebase, list a stack, show who posts',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write'] })
-      const action = { review, remap, stack }[args.positionals[0] ?? '']
-      if (action) return action(exec, args, io)
+      const action = { review, remap, stack, app }[args.positionals[0] ?? '']
+      if (action) return action(exec, args, io, deps)
       throw new UsageError(
-        'use `polish review`, `polish remap` or `polish stack`; run `skillsaw polish --help` for the arguments',
+        'use `polish review`, `polish remap`, `polish stack` or `polish app`; run `skillsaw polish --help` for the arguments',
       )
     },
   }

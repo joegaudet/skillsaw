@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { diffLines } from '../../src/polish/diff'
 import type { RoundRecord } from '../../src/polish/record'
-import { buildPlan } from '../../src/polish/review'
+import { EMOJI, buildPlan } from '../../src/polish/review'
 import { DIFF, HEAD, record } from './helpers'
 
 const rec = (over: Partial<RoundRecord> = {}) => ({ ...(record() as RoundRecord), ...over })
@@ -17,15 +17,15 @@ describe('buildPlan: the review', () => {
       { pass: 'Security review', checked: 'The new input paths and the shell calls.' },
     ] as RoundRecord['passes']
     const lines = [
-      '- Simplify: no finding. Checked: The new helpers.',
-      '- Code quality: 2 findings.',
-      '- Code review: 1 finding.',
-      '- Security review: no finding. Checked: The new input paths and the shell calls.',
+      '- 🧹 Simplify: no finding. Checked: The new helpers.',
+      '- 📏 Code quality: 2 findings (1 🤝, 1 ⏸️).',
+      '- 🔍 Code review: 1 finding (1 ✅).',
+      '- 🛡️ Security review: no finding. Checked: The new input paths and the shell calls.',
     ].join('\n')
     expect(plan(rec({ passes })).review.body).toContain(lines)
     const empty = plan(rec({ passes, findings: [], commit: null })).review.body
-    expect(empty).toContain('- Code quality: no finding.')
-    expect(empty).toContain('- Security review: no finding. Checked: The new input paths')
+    expect(empty).toContain('- 📏 Code quality: no finding.')
+    expect(empty).toContain('- 🛡️ Security review: no finding. Checked: The new input paths')
   })
 
   it('has one verify line before the AI line when the record has a verify result', () => {
@@ -55,32 +55,32 @@ describe('buildPlan: the review', () => {
         path: 'src/jobs/retry.ts',
         line: 42,
         side: 'RIGHT',
-        body: '**Code review** · Important\n\nThe retry count does not go back to zero after a success.',
+        body: '🔍 **Code review** · 🟠 Important · level medium\n\nThe retry count does not go back to zero after a success.',
       },
       {
         path: 'src/jobs/queue.ts',
         line: 12,
         side: 'RIGHT',
-        body: '**Code quality** · Important · CQ-CC\n\n`nextJob` breaks CQ-CC (14).',
+        body: '📏 **Code quality** · 🟠 Important · level medium · CQ-CC\n\n`nextJob` breaks CQ-CC (14).',
       },
     ])
   })
 
-  it('has one reply for each inline comment, with the remediation and the state', () => {
+  it('has one reply for each inline comment: the state as a label, then the text', () => {
     expect(plan().replies).toEqual([
       {
         comment: 0,
         path: 'src/jobs/retry.ts',
         line: 42,
         resolve: true,
-        body: `\`finish()\` now sets the count to zero. A new test shows the defect.\n\nFixed in [\`3f9c2ab\`](${COMMIT}/3f9c2ab).`,
+        body: `**✅ Fixed** in [\`3f9c2ab\`](${COMMIT}/3f9c2ab)\n\n\`finish()\` now sets the count to zero. A new test shows the defect.`,
       },
       {
         comment: 1,
         path: 'src/jobs/queue.ts',
         line: 12,
         resolve: true,
-        body: 'None.\n\nAccepted: each branch is one job state.',
+        body: '**🤝 Accepted**\n\neach branch is one job state.',
       },
     ])
   })
@@ -90,7 +90,7 @@ describe('buildPlan: the review', () => {
     r.findings[0] = { ...r.findings[0]!, state: 'not-fixed', reason: 'below the level' }
     delete r.findings[0].sha
     expect(plan(r).replies[0]).toMatchObject({ resolve: false })
-    expect(plan(r).replies[0]!.body).toMatch(/Not fixed: below the level$/)
+    expect(plan(r).replies[0]!.body).toBe('**⏸️ Not fixed**\n\nbelow the level')
   })
 })
 
@@ -98,7 +98,8 @@ describe('buildPlan: the body', () => {
   const body = plan().review.body
 
   it('has the heading, the commit link and the score', () => {
-    expect(body).toMatch(/^### Polish round 2 of 5 \(level: medium\)\n/)
+    expect(body).toMatch(/^### 🪚 Polish round 2 of 5 · level medium\n/)
+    expect(plan(rec({ rounds: undefined })).review.body).toMatch(/^### 🪚 Polish round 2 · level/)
     expect(body).toContain(
       `Commit: [\`3f9c2ab\`](${COMMIT}/3f9c2ab). Quality score: 71 before, 74 after (up).`,
     )
@@ -106,7 +107,7 @@ describe('buildPlan: the body', () => {
 
   it('names each of the four passes, with "no finding" for a pass with none', () => {
     expect(body).toContain(
-      'Simplify: no finding. Code quality: 2 findings. Code review: 1 finding. Security review: no finding.',
+      '🧹 Simplify: no finding · 📏 Code quality: 2 findings (1 🤝, 1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding',
     )
   })
 
@@ -116,12 +117,12 @@ describe('buildPlan: the body', () => {
     )
   })
 
-  it('has a table sorted by severity, with permalinks and fix links', () => {
+  it('has a table sorted by severity, with emoji, permalinks and fix links, and no "None."', () => {
     const rows = body.split('\n').filter(l => /^\| \d/.test(l))
     expect(rows).toEqual([
-      `| 1 | Code review | Important | [\`src/jobs/retry.ts:42\`](${BLOB}/src/jobs/retry.ts#L42) | The retry count does not go back to zero after a success. | \`finish()\` now sets the count to zero. A new test shows the defect. | Fixed in [\`3f9c2ab\`](${COMMIT}/3f9c2ab) |`,
-      `| 2 | Code quality | Important | [\`src/jobs/queue.ts:12\`](${BLOB}/src/jobs/queue.ts#L12) | CQ-CC: \`nextJob\` breaks CQ-CC (14). | None. | Accepted: each branch is one job state. |`,
-      `| 3 | Code quality | Nit | [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) | The docstring style is not the style of the package. | None. | Not fixed: below the level |`,
+      `| 1 | 🔍 Code review | 🟠 Important | [\`src/jobs/retry.ts:42\`](${BLOB}/src/jobs/retry.ts#L42) | The retry count does not go back to zero after a success. | \`finish()\` now sets the count to zero. A new test shows the defect. | ✅ Fixed in [\`3f9c2ab\`](${COMMIT}/3f9c2ab) |`,
+      `| 2 | 📏 Code quality | 🟠 Important | [\`src/jobs/queue.ts:12\`](${BLOB}/src/jobs/queue.ts#L12) | CQ-CC: \`nextJob\` breaks CQ-CC (14). |  | 🤝 Accepted: each branch is one job state. |`,
+      `| 3 | 📏 Code quality | 🟡 Nit | [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) | The docstring style is not the style of the package. |  | ⏸️ Not fixed: below the level |`,
     ])
   })
 
@@ -157,7 +158,7 @@ describe('buildPlan: the body', () => {
   it('writes plain locations and SHAs when the repo is not known', () => {
     const b = buildPlan(rec(), { lines }).review.body
     expect(b).toContain('| `src/jobs/retry.ts:42` |')
-    expect(b).toContain('Fixed in `3f9c2ab` |')
+    expect(b).toContain('✅ Fixed in `3f9c2ab` |')
     expect(b).not.toContain('https://')
   })
 
@@ -166,7 +167,7 @@ describe('buildPlan: the body', () => {
     delete r.findings[0]!.sha
     const b = plan(r).review.body
     expect(b).toContain('No commit: the round changed nothing.')
-    expect(b).toContain('| Fixed, not committed |')
+    expect(b).toContain('| ✅ Fixed, not committed |')
   })
 
   it('has 20 rows or fewer, and counts the rest for each severity', () => {
@@ -184,5 +185,100 @@ describe('buildPlan: the body', () => {
     expect(b).toContain('The four passes found nothing, and the round changed no file.')
     expect(b).toContain('Quality score: 74 before, 74 after (same).')
     expect(b).not.toContain('| # |')
+  })
+})
+
+describe('buildPlan: the level', () => {
+  const nit = (over: Partial<RoundRecord['findings'][number]> = {}) => ({
+    ...(record().findings[2] as RoundRecord['findings'][number]),
+    file: 'src/jobs/retry.ts',
+    line: 42,
+    ...over,
+  })
+
+  it('has one emoji map for each pass, severity and state', () => {
+    expect(EMOJI.pass['Security review']).toBe('🛡️')
+    expect(EMOJI.severity).toEqual({ Critical: '🔴', Important: '🟠', Nit: '🟡' })
+    expect(EMOJI.state).toEqual({ fixed: '✅', accepted: '🤝', 'not-fixed': '⏸️' })
+    expect(EMOJI.fixable).toBe('🛠️')
+  })
+
+  it('shows the level of the round on each comment', () => {
+    const r = rec({ level: 'low' })
+    expect(plan(r).review.comments.map(c => c.body.split('\n')[0])).toEqual([
+      '🔍 **Code review** · 🟠 Important · level low',
+      '📏 **Code quality** · 🟠 Important · level low · CQ-CC',
+    ])
+  })
+
+  it('names the level that fixes a not-fixed finding above the round level', () => {
+    expect(plan(rec({ findings: [nit()] })).replies[0]!.body).toBe(
+      '**⏸️ Not fixed** · 🛠️ level high fixes it\n\nbelow the level',
+    )
+    const important = nit({ severity: 'Important' })
+    expect(plan(rec({ level: 'low', findings: [important] })).replies[0]!.body).toMatch(
+      /^\*\*⏸️ Not fixed\*\* · 🛠️ level medium fixes it\n/,
+    )
+    // At level high, or for a Critical, no higher level fixes it.
+    expect(plan(rec({ level: 'high', findings: [nit()] })).replies[0]!.body).toBe(
+      '**⏸️ Not fixed**\n\nbelow the level',
+    )
+    const critical = nit({ severity: 'Critical' })
+    expect(plan(rec({ level: 'low', findings: [critical] })).replies[0]!.body).not.toContain('🛠️')
+  })
+
+  it('keeps a remediation of an accepted finding, and drops "None."', () => {
+    const accepted = nit({
+      state: 'accepted',
+      reason: 'the style is old.',
+      remediation: 'A ticket.',
+    })
+    expect(plan(rec({ findings: [accepted] })).replies[0]!.body).toBe(
+      '**🤝 Accepted**\n\nthe style is old.\n\nA ticket.',
+    )
+    const fixed = nit({ state: 'fixed', remediation: 'None.', sha: 'abcdef1' })
+    expect(plan(rec({ findings: [fixed] })).replies[0]!.body).toBe(
+      `**✅ Fixed** in [\`abcdef1\`](${COMMIT}/abcdef1)`,
+    )
+    for (const reply of plan().replies) expect(reply.body).not.toContain('None.')
+  })
+
+  it('lists the findings that a higher level fixes, with the command at the lowest such level', () => {
+    const r = rec()
+    r.findings.push(nit({ severity: 'Important' }))
+    const b = plan(rec({ level: 'low', findings: r.findings })).review.body
+    expect(b).toContain(
+      [
+        '**🛠️ Fixable at a higher level**',
+        '',
+        `- 🟡 Nit [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) The docstring style is not the style of the package.`,
+        `- 🟠 Important [\`src/jobs/retry.ts:42\`](${BLOB}/src/jobs/retry.ts#L42) The docstring style is not the style of the package.`,
+        '',
+        'To fix them: `/skillsaw:polish-once level=high`',
+      ].join('\n'),
+    )
+    const onlyImportant = rec({ level: 'low', findings: [nit({ severity: 'Important' })] })
+    expect(plan(onlyImportant).review.body).toContain('`/skillsaw:polish-once level=medium`')
+    expect(plan(rec({ level: 'high' })).review.body).not.toContain('Fixable at a higher level')
+  })
+
+  it('has 20 rows or fewer in the fixable list', () => {
+    const findings = Array.from({ length: 23 }, (_, i) => nit({ line: i + 1 }))
+    const b = plan(rec({ findings })).review.body
+    expect(b.split('\n').filter(l => l.startsWith('- 🟡 Nit'))).toHaveLength(20)
+    expect(b).toContain('- 3 more.')
+  })
+})
+
+describe('buildPlan: a review that posts as the user', () => {
+  it('starts the body, each comment and each reply with the skillsaw line', () => {
+    const p = buildPlan(rec(), { repo: 'acme/widget', lines, byUser: true })
+    for (const text of [
+      p.review.body,
+      ...p.review.comments.map(c => c.body),
+      ...p.replies.map(r => r.body),
+    ])
+      expect(text).toMatch(/^🪚 skillsaw review\n\n/)
+    expect(plan().review.body).not.toContain('skillsaw review\n')
   })
 })

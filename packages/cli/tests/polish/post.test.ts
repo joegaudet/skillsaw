@@ -50,9 +50,10 @@ function github(over: (c: Call) => ReturnType<Parameters<typeof fakeExec>[0]> = 
 }
 
 const rec = () => record() as RoundRecord
-const post = (exec: ReturnType<typeof github>['exec'], r = rec()) => {
+const post = (exec: ReturnType<typeof github>['exec'], r = rec(), token?: string) => {
   const out: string[] = []
   const url = postReview({
+    ...(token ? { token } : {}),
     record: r,
     lines: diffLines(DIFF),
     repo: 'acme/widget',
@@ -76,16 +77,20 @@ describe('postReview', () => {
     expect((create[0]!.input as { comments: unknown[] }).comments).toHaveLength(2)
   })
 
-  it('replies to each comment in the order of creation, with the remediation', () => {
+  it('replies to each comment in the order of creation, with the state and the remediation', () => {
     const g = github()
-    post(g.exec)
+    post(g.exec, rec(), 'ghs_x')
     const replies = g.calls.filter(c => c.args.some(a => a.endsWith('/replies')))
     expect(replies.map(endpoint)).toEqual([
       `${API}/comments/11/replies`,
       `${API}/comments/12/replies`,
     ])
-    expect((replies[0]!.input as { body: string }).body).toMatch(/^`finish\(\)` now sets/)
-    expect((replies[1]!.input as { body: string }).body).toMatch(/Accepted: each branch/)
+    expect((replies[0]!.input as { body: string }).body).toMatch(
+      /^\*\*✅ Fixed\*\* in .*\n\n`finish\(\)` now sets/,
+    )
+    expect((replies[1]!.input as { body: string }).body).toBe(
+      '**🤝 Accepted**\n\neach branch is one job state.',
+    )
   })
 
   it('resolves the thread of each fixed or accepted finding, and leaves a not-fixed thread open', () => {
@@ -168,6 +173,34 @@ describe('postReview', () => {
         : undefined,
     )
     expect(() => post(g.exec)).toThrow(/Bad credentials/)
+  })
+})
+
+describe('postReview: the identity', () => {
+  it('runs each gh call with the app token in GH_TOKEN, and adds no skillsaw line', () => {
+    const g = github()
+    post(g.exec, rec(), 'ghs_secret')
+    expect(g.calls.length).toBeGreaterThan(5)
+    expect(g.calls.every(c => c.env?.GH_TOKEN === 'ghs_secret')).toBe(true)
+    expect(g.calls.some(c => JSON.stringify(c.input ?? '').includes('resolveReviewThread'))).toBe(
+      true,
+    )
+    const review = g.calls.find(c => is(c, 'POST', `${API}/reviews`))!.input as { body: string }
+    expect(review.body).toMatch(/^### 🪚 Polish round/)
+  })
+
+  it('with no token, uses the gh of the user and starts each text with the skillsaw line', () => {
+    const g = github()
+    post(g.exec)
+    expect(g.calls.some(c => c.env)).toBe(false)
+    const texts = g.calls
+      .filter(c => is(c, 'POST', `${API}/reviews`) || c.args.some(a => a.endsWith('/replies')))
+      .flatMap(c => {
+        const i = c.input as { body: string; comments?: { body: string }[] }
+        return [i.body, ...(i.comments ?? []).map(x => x.body)]
+      })
+    expect(texts).toHaveLength(5)
+    for (const t of texts) expect(t).toMatch(/^🪚 skillsaw review\n\n/)
   })
 })
 
