@@ -6,13 +6,16 @@
 //           site/examples/interviews/   the interview record of each example run
 //           site/examples/pr/           the pull request text and the round comments
 //           skills/README.md            the table of the config keys
-// Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt
+// Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt,
+//           site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css)
 //
 // The output is committed, because GitHub Pages publishes site/ with no build step. The pages
 // use no `fetch`, so they also work from `file://`. Two runs give the same bytes.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { renderFooter } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://joegaudet.com/skillsaw/'
 const GITHUB = 'https://github.com/joegaudet/skillsaw'
@@ -356,6 +359,7 @@ function head(page, up) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="${up}site.css">
+<link rel="stylesheet" href="${up}workbench-footer.css">
 <script src="${up}site.js"></script>
 </head>`
 }
@@ -373,41 +377,16 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 </div>
 </nav>`
 
-// The Workbench family: the tools of Ember Workbench, in the order of its catalog. The same
-// list is in the footer of each Workbench site.
-const FAMILY = JSON.parse(readFileSync(new URL('./workbench-family.json', import.meta.url), 'utf8'))
-const SELF = 'skillsaw'
+// The footer of each Workbench site comes from the Workbench footer kit. The copy of the kit
+// is in scripts/workbench-footer/ (do not edit it), and the settings of this site are in
+// workbench-footer.json.
+const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+const FOOTER = readJson('../workbench-footer.json')
+const FAMILY = readJson('./workbench-footer/family.json')
+const FOOTER_CSS = readFileSync(new URL('./workbench-footer/footer.css', import.meta.url), 'utf8')
 
-/**
- * The footer of each page: the licence and the links of the site, then the Workbench family.
- * Each Workbench site has the same footer, with its own name, links and current tool.
- */
-export function footer(up) {
-  const wb = FAMILY.workbench.url
-  const tools = FAMILY.tools.map(t => {
-    const here = t.slug === SELF ? ' aria-current="page"' : ''
-    return `<li><a href="${t.url}"${here}><img src="${wb}images/logos/${t.slug}.svg" alt="" width="16" height="16">${esc(t.name)}</a></li>`
-  })
-  return `<footer class="site-footer wb-footer">
-<div class="container">
-<div class="wb-row">
-<p class="wb-brand"><img src="${up}skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="${wb}images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
-<ul class="wb-links">
-<li><a href="${up}guide/index.html">Guide</a></li>
-<li><a href="${GITHUB}">GitHub</a></li>
-<li><a href="${NPM}">npm</a></li>
-<li><a href="${up}llms.txt">llms.txt</a></li>
-</ul>
-</div>
-<div class="wb-family">
-<a href="${wb}"><img src="${wb}images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-${tools.join('\n')}
-</ul>
-</div>
-</div>
-</footer>`
-}
+/** The footer of the page at `page` (a path in site/). `up` goes from the page to site/. */
+export const footer = (up, page) => renderFooter(FOOTER, FAMILY, { up, page })
 
 function guideMenu(pages, current) {
   const groups = GUIDE.map(([group, names]) => {
@@ -495,7 +474,7 @@ ${nav('')}
 <main id="main">
 ${expand(home.body).trim()}
 </main>
-${footer('')}
+${footer('', 'index.html')}
 </body>
 </html>
 `,
@@ -514,11 +493,13 @@ ${expand(page.body).trim()}
 ${pager(pages, name)}
 </main>
 </div>
-${footer('../')}
+${footer('../', `guide/${name}.html`)}
 </body>
 </html>
 `,
     )
+
+  out.set('workbench-footer.css', FOOTER_CSS)
 
   const all = [home, ...pages.values()]
   out.set(

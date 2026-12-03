@@ -18,6 +18,10 @@ Skills for AI coding agents, with a CLI that builds their HTML artifacts. Part o
 `packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `agents/` and `hooks/`.
 Do not edit it.
 
+`scripts/workbench-footer/` is a copy of the Ember Workbench footer kit (the source is
+`ember-workbench/footer/` in `joegaudet/joegaudet.github.io`). Do not edit it. The settings of
+the site footer are in `workbench-footer.json`; `scripts/build-site.mjs` renders the footer.
+
 ## Gates
 
 Run these in `packages/cli/`. All must pass before work is complete.

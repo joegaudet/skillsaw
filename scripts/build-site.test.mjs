@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { check } from './workbench-footer/footer.mjs'
 import {
   build,
   configKeys,
@@ -149,21 +150,37 @@ describe('configKeys', () => {
 })
 
 describe('footer', () => {
-  const family = JSON.parse(readFileSync(join(root, 'scripts/workbench-family.json'), 'utf8'))
-  const html = footer('../')
+  const family = JSON.parse(
+    readFileSync(join(root, 'scripts/workbench-footer/family.json'), 'utf8'),
+  )
+  const html = footer('', 'index.html')
+  const guide = footer('../', 'guide/tree.html')
 
   it('gives the licence and its holder, with the photo of the holder', () => {
-    assert.match(html, /MIT ©/)
     assert.match(
       html,
-      /<a class="wb-holder" href="https:\/\/joegaudet\.com\/"><img src="https:\/\/joegaudet\.com\/ember-workbench\/images\/joe\.webp" alt="" width="22" height="22">Joe Gaudet<\/a>/,
+      /MIT © <a class="wb-holder" href="https:\/\/joegaudet\.com\/"><img src="https:\/\/joegaudet\.com\/ember-workbench\/images\/joe\.webp" alt="" width="22" height="22">Joe Gaudet<\/a>/,
     )
   })
 
-  it('gives the links of the site in the fixed order', () => {
-    const list = /<ul class="wb-links">([\s\S]*?)<\/ul>/.exec(html)[1]
-    const names = [...list.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(m => m[1])
-    assert.deepEqual(names, ['Guide', 'GitHub', 'npm', 'llms.txt'])
+  it('gives the links of the site in the fixed order, each with its file', () => {
+    const names = page => {
+      const list = /<ul class="wb-links">([\s\S]*?)<\/ul>/.exec(page)[1]
+      return [...list.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(m => `${m[2]} ${m[1]}`)
+    }
+    assert.deepEqual(names(html), [
+      'Guide guide/index.html',
+      'GitHub https://github.com/joegaudet/skillsaw',
+      'npm https://www.npmjs.com/package/@skillsaw/cli',
+      'llms.txt llms.txt',
+    ])
+    assert.deepEqual(names(guide), [
+      'Home ../index.html',
+      'Guide ../guide/index.html',
+      'GitHub https://github.com/joegaudet/skillsaw',
+      'npm https://www.npmjs.com/package/@skillsaw/cli',
+      'llms.txt ../llms.txt',
+    ])
   })
 
   it('keeps the Workbench badge that the other Workbench sites test for', () => {
@@ -177,24 +194,18 @@ describe('footer', () => {
     )
   })
 
-  it('lists each Workbench tool once, in the order of the list, with its gem', () => {
+  it('lists each Workbench tool once, in the order of the kit, and marks skillsaw', () => {
     const list = /<ul class="wb-tools">([\s\S]*?)<\/ul>/.exec(html)[1]
-    const links = [
-      ...list.matchAll(/<a href="([^"]+)"[^>]*><img src="([^"]+)" alt=""[^>]*>([^<]+)<\/a>/g),
-    ]
     assert.deepEqual(
-      links.map(m => m[3]),
+      [...list.matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1]),
       family.tools.map(t => t.name),
     )
-    for (const [i, m] of links.entries()) {
-      assert.equal(m[1], family.tools[i].url)
-      assert.equal(m[2], `${family.workbench.url}images/logos/${family.tools[i].slug}.svg`)
-    }
-  })
-
-  it('marks skillsaw as the current site, and no other tool', () => {
     assert.equal(html.match(/aria-current=/g).length, 1)
     assert.match(html, /<a href="https:\/\/joegaudet\.com\/skillsaw\/" aria-current="page">/)
+  })
+
+  it('finds the copy of the footer kit current and with no hand edit', () => {
+    assert.deepEqual(check(root), [])
   })
 })
 
@@ -244,7 +255,7 @@ describe('build', () => {
       .map(([name, text]) => [name, /<footer[\s\S]*?<\/footer>/.exec(text)?.[0]])
     for (const [name, html] of footers) {
       const up = name.includes('/') ? '../' : ''
-      assert.equal(html, footer(up), name)
+      assert.equal(html, footer(up, name), name)
     }
   })
 })

@@ -1,0 +1,13 @@
+{
+  "slug": "skillsaw",
+  "name": "skillsaw",
+  "logo": "skillsaw.svg",
+  "indexFile": "index.html",
+  "links": [
+    ["Guide", "guide/"],
+    ["GitHub", "https://github.com/joegaudet/skillsaw"],
+    ["npm", "https://www.npmjs.com/package/@skillsaw/cli"],
+    ["llms.txt", "llms.txt"]
+  ],
+  "targets": []
+}
