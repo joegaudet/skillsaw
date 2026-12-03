@@ -1,0 +1,39 @@
+{
+  "title": "Knowledge base",
+  "owner": "skillsaw",
+  "groups": [
+    {
+      "id": "agents",
+      "title": "Pages for agents",
+      "summary": "How skillsaw publishes its pages to claude.ai, and how an agent reads them."
+    }
+  ],
+  "place": {
+    "one-pager/2026-12-03-artifact-files": {
+      "group": "agents",
+      "order": 1
+    }
+  },
+  "published": {
+    "one-pager/2026-12-03-artifact-files": {
+      "url": "https://claude.ai/artifact/XHGDZGBg6qsBo6qZhUVWy1",
+      "hash": "1096c395ce4dc10b629ecda6f010a0cbfbb8c57c5fa07b7d6233a98fa1ad09b3"
+    },
+    "prd/2026-12-03-artifact-files": {
+      "url": "https://claude.ai/artifact/2iHUFDxsFLnNKKQD8cd3LH",
+      "hash": "59ad666b28c32663d5bfdd2c68e67724373816d0030015afc9c2795c112e5349"
+    },
+    "prd/index": {
+      "url": "https://claude.ai/artifact/AwX7xWywmHQVVr1CuZkKXz",
+      "hash": "8f71f095679a9622c20b9f176e0cb164f73bb92df4d6645cad9bed36b33a0af9"
+    },
+    "one-pager/index": {
+      "url": "https://claude.ai/artifact/CPS8Qko84jGyViuxYeQvNE",
+      "hash": "cddb99305ec68908f14ccf567b4ea814d76b4150aeb6d5c6aeae70ffbd2621d3"
+    },
+    "tree": {
+      "url": "https://claude.ai/artifact/9rjnduxys4HswXTbu8resz",
+      "hash": "563f73b74e6527cf75f09c2d2955f54e3ea5828a9d5ba06c41bd84d4fb7e2085"
+    }
+  }
+}
