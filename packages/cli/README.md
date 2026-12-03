@@ -26,7 +26,7 @@ The skills call the other commands to build and check their pages:
 | `quality report --no-save`, `--accepted FILE`                  | Print the summary only, or give the list of the findings that the team keeps.                                                                                           |
 | `polish review`                                                | Post a polish round as a GitHub review: inline findings, a reply to each, and the round table. Or write the plan with `--out`.                                          |
 | `hints`                                                        | Advisory structure hints. It never blocks.                                                                                                                              |
-| `prose check`, `prose hook`                                    | Find text that is not ASD-STE100 in a file or the standard input. The hook stops a write to a tracker or a document tool while its text has a problem.                  |
+| `prose check`, `prose hook`                                    | Find text that is not ASD-STE100 in a file or the standard input. The hook stops a write to a tracker, a document tool or `gh` while its text has a problem.            |
 | `index`                                                        | Write the index page of an artifact type.                                                                                                                               |
 
 `prd.regimes` of `.skillsaw/config.json` is empty by default: a PRD then has no compliance

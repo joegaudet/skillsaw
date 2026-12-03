@@ -77,7 +77,8 @@ Agents write these patterns often. Each one fails `prose check`. Write the STE f
   `npx @skillsaw/cli prose check <file>`, or `prose check -` with the text on the standard
   input. Fix each problem before you show the text or post it.
 - In Claude Code, the skillsaw plugin also stops a write to a tracker or a document tool
-  (Linear, GitHub, Jira, Notion) while its text has a problem.
+  (Linear, GitHub, Jira, Notion) while its text has a problem. It also reads the title, the body
+  and the body file of a `gh pr` or `gh issue` command.
 - The check skips code, quoted lines and the interview record. In a page, `data-ste="off"` on an
   element skips it: use it only for quoted text, such as UI copy.
 

@@ -12,7 +12,8 @@ const USAGE = `skillsaw prose <action>
                  Use - for the standard input. Exit code 1: a file has a problem.
   hook           Read a Claude Code PreToolUse event from the standard input. When the tool writes
                  to an issue tracker or a document tool and its text has a problem, print the
-                 problems and exit with code 2, so that the agent writes the text again.
+                 problems and exit with code 2, so that the agent writes the text again. A Bash
+                 call writes when it runs gh pr or gh issue with a title, a body or a body file.
 
 The rules: STE-CONTRAST, STE-DASH, STE-WORD, STE-FILLER, STE-PHRASAL, STE-QUESTION and STE-LENGTH.
 rules/simplified-technical-english.md gives each one. Code, quotes and front matter are not in scope.

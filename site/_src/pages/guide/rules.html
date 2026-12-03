@@ -54,9 +54,10 @@ description: The four rules that ship with skillsaw: ASD-STE100 Simplified Techn
 <p>
   <code>npx @skillsaw/cli prose check</code> finds the patterns that agents write often: contrast
   framing, em dashes, words that are not in the STE dictionary, filler, phrasal verbs and long
-  sentences. The <code>check</code> of a PRD, ADR, one-pager and walkthrough runs it, and
+  sentences. The <code>check</code> of each page kind runs it, and
   <code>polish review</code> runs it on the round record. In Claude Code, the plugin hook stops a
-  write to Linear, GitHub, Jira or Notion while its text has a problem.
+  write to Linear, GitHub, Jira or Notion while its text has a problem. It also reads a
+  <code>gh pr</code> or <code>gh issue</code> command in the shell.
 </p>
 <p>Code, commands, error messages and the UI text of a product are not in scope. This guide obeys the rule too.</p>
 <h3>Why the skills are short</h3>

@@ -43,8 +43,8 @@ Write the test first, see it fail, then write the code.
   bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
   Question, Options, Skip when, Changes.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
-  this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill
-  and rule.
+  this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
+  each rule and each source page of the site (`site/_src/pages`).
 - Nothing in this repo names a private company or product, or contains content from one.
   Examples use an invented product or an open-source repo.
 
@@ -71,9 +71,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - `skillsaw <kind> build <file>` fills the two runtime blocks, `<!-- skillsaw:style -->` and
   `<!-- skillsaw:script -->`, with the livery, the base assets and the assets of the kind
   (`buildText` in `src/core/runtime.ts`).
-- `skillsaw <kind> check <file>` validates the markup contract of the kind. The check of a PRD,
-  ADR, one-pager and walkthrough also runs the prose check (`src/prose/`) on the text of the
-  page. It skips code, quotes, Mermaid, the interview record and `[data-ste="off"]`. Each kind prints
+- `skillsaw <kind> check <file>` validates the markup contract of the kind. The check of each kind
+  also runs the prose check (`src/prose/`) on the text of the page or the record. A design
+  review, a triage run and a quality report check their text fields. It skips code, quotes, Mermaid, the interview record and `[data-ste="off"]`. Each kind prints
   the same form (`printCheck` in `src/core/check.ts`): `<path>: ok`, or `<path>: N problems`
   and one indented line for each problem, with exit code 1.
 - Each `new` and `build` also runs `updateIndex(root, kind)`, so the index is always current.

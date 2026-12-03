@@ -1,7 +1,11 @@
-// The Claude Code PreToolUse hook: it stops a write to an issue tracker or a document tool when its
-// text is not ASD-STE100. The agent gets the problems and writes the text again.
+// The Claude Code PreToolUse hook: it stops a write to an issue tracker, a document tool or GitHub
+// (through gh in Bash) when its text is not ASD-STE100. The agent gets the problems and writes the
+// text again.
 import { loadConfig } from '../core/config'
+import { ghTexts } from './gh'
 import { formatProblem, lintText } from './prose'
+
+export { ghTexts } from './gh'
 
 // The tools that write text for people: save_issue, create_comment, notion-update-page and others.
 export const WRITE_TOOL = /^mcp__.+__(?:[\w-]*[_-])?(?:save|create|update|add|post)[_-]/i
@@ -36,8 +40,12 @@ function texts(value: Json, key = ''): string[] {
 const record = (v: Json): Record<string, Json> =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, Json>) : {}
 
-/** The texts that the tool call writes, or none when the tool is not a write. */
-export function writtenTexts(toolName: string, input: Json): string[] {
+/**
+ * The texts that the tool call writes, or none when the tool is not a write. A Bash call writes
+ * when it runs `gh pr` or `gh issue` with a title, a body or a body file (relative to `cwd`).
+ */
+export function writtenTexts(toolName: string, input: Json, cwd = '.'): string[] {
+  if (toolName === 'Bash') return ghTexts(String(record(input).command ?? ''), cwd)
   if (COMPOSIO.test(toolName)) {
     const tools = record(input).tools
     return (Array.isArray(tools) ? tools : [])
@@ -55,7 +63,8 @@ export function writtenTexts(toolName: string, input: Json): string[] {
 export function hookReason(event: string, root: string): string | null {
   const e = record(JSON.parse(event) as Json)
   if (record(loadConfig(root).raw.prose).hook === false) return null
-  const problems = writtenTexts(String(e.tool_name ?? ''), e.tool_input).flatMap(t =>
+  const cwd = typeof e.cwd === 'string' ? e.cwd : root
+  const problems = writtenTexts(String(e.tool_name ?? ''), e.tool_input, cwd).flatMap(t =>
     lintText(t).map(formatProblem),
   )
   if (!problems.length) return null

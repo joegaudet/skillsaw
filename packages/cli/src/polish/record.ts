@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { isAbsolute, normalize } from 'node:path'
 import { UsageError } from '../core/command'
-import { markdownBlocks, type Block } from '../prose/prose'
+import { textBlocks, type Block } from '../prose/prose'
 import { text } from '../quality/report-types'
 
 export const PASSES = ['Simplify', 'Code quality', 'Code review', 'Security review'] as const
@@ -196,19 +196,15 @@ export function readRecord(path: string): RoundRecord {
   }
 }
 
-/** The text of a field as prose blocks, each with the name of the field as its place. */
-const fieldBlocks = (where: string, value: string | undefined): Block[] =>
-  value ? markdownBlocks(value).map(b => ({ where, text: b.text })) : []
-
 /** The text of the record that people read in the review, for the STE check. */
 export function recordBlocks(r: RoundRecord): Block[] {
   const keys = ['finding', 'remediation', 'reason'] as const
   return [
     ...r.findings.flatMap((f, i) =>
-      keys.flatMap(k => fieldBlocks(`finding ${i + 1} (${f.file}) ${k}`, f[k])),
+      keys.flatMap(k => textBlocks(`finding ${i + 1} (${f.file}) ${k}`, f[k])),
     ),
-    ...(r.notes ?? []).flatMap((n, i) => fieldBlocks(`notes ${i + 1}`, n)),
-    ...(r.passes ?? []).flatMap(p => fieldBlocks(`passes ${p.pass}`, p.checked)),
-    ...(r.verify?.notes ?? []).flatMap((n, i) => fieldBlocks(`verify notes ${i + 1}`, n)),
+    ...(r.notes ?? []).flatMap((n, i) => textBlocks(`notes ${i + 1}`, n)),
+    ...(r.passes ?? []).flatMap(p => textBlocks(`passes ${p.pass}`, p.checked)),
+    ...(r.verify?.notes ?? []).flatMap((n, i) => textBlocks(`verify notes ${i + 1}`, n)),
   ]
 }

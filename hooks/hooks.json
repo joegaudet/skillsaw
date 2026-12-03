@@ -1,10 +1,20 @@
 {
-  "description": "skillsaw: advisory structure hints on the lines that an edit changed, and an STE check that stops a write to a tracker or a document tool while its text has a problem.",
+  "description": "skillsaw: advisory structure hints on the lines that an edit changed, and an STE check that stops a write to a tracker, a document tool or GitHub while its text has a problem.",
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "mcp__.*__([\\w-]*[_-])?(save|create|update|add|post)[_-].*|mcp__.*COMPOSIO_MULTI_EXECUTE_TOOL",
         "hooks": [{ "type": "command", "command": "npx @skillsaw/cli prose hook", "timeout": 30 }]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); case \"$input\" in *'gh pr '*|*'gh issue '*) printf '%s' \"$input\" | npx @skillsaw/cli prose hook ;; esac",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "PostToolUse": [

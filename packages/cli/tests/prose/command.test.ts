@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
-import { WRITE_TOOL, writtenTexts } from '../../src/prose/hook'
+import { ghTexts, WRITE_TOOL, writtenTexts } from '../../src/prose/hook'
 
 async function run(argv: string[], opts: { stdin?: string; cwd?: string } = {}) {
   const cwd = opts.cwd ?? mkdtempSync(join(tmpdir(), 'skillsaw-'))
@@ -134,5 +134,53 @@ describe('writtenTexts', () => {
         ],
       }),
     ).toEqual(['A', 'B'])
+  })
+})
+
+describe('ghTexts', () => {
+  it('reads the title and the body of gh pr create, with each form of quote', () => {
+    expect(ghTexts(`gh pr create --title "Add a cache" --body 'It is fast.'`, '/')).toEqual([
+      'Add a cache',
+      'It is fast.',
+    ])
+    expect(ghTexts(`gh issue create -t Fix -b "The \\"job\\" stops."`, '/')).toEqual([
+      'Fix',
+      'The "job" stops.',
+    ])
+    expect(ghTexts(`gh pr edit 7 --body=New`, '/')).toEqual(['New'])
+  })
+
+  it('reads a body from a heredoc in a command substitution', () => {
+    const command = [
+      `git push && gh pr create --title "Add a cache" --body "$(cat <<'EOF'`,
+      '## Summary',
+      `It's "fast", not slow.`,
+      'EOF',
+      ')"',
+    ].join('\n')
+    expect(ghTexts(command, '/')).toEqual(['Add a cache', `## Summary\nIt's "fast", not slow.`])
+  })
+
+  it('reads a body file, and a heredoc on the standard input for --body-file -', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    writeFileSync(join(cwd, 'body.md'), 'From the file.')
+    expect(ghTexts('gh pr comment 7 --body-file body.md', cwd)).toEqual(['From the file.'])
+    expect(ghTexts("gh pr comment 7 -F - <<'EOF'\nFrom stdin.\nEOF", cwd)).toEqual(['From stdin.'])
+  })
+
+  it('reads only the gh commands that write, and stops at the end of the command', () => {
+    expect(ghTexts('gh pr view 7 --comments', '/')).toEqual([])
+    expect(ghTexts('git commit -m "a, not b"', '/')).toEqual([])
+    expect(ghTexts('gh pr review 7 --approve --body "Good." && echo --body "x"', '/')).toEqual([
+      'Good.',
+    ])
+  })
+
+  it('stops a Bash call of gh with text that is not STE', async () => {
+    const r = await run(['prose', 'hook'], {
+      stdin: event('Bash', { command: 'gh pr create --title "Cache" --body "Fast, not slow."' }),
+    })
+    expect(r.code).toBe(2)
+    expect(r.err.join('\n')).toMatch(/STE-CONTRAST "Fast, not slow\."/)
   })
 })

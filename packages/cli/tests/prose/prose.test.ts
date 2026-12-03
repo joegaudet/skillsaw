@@ -89,6 +89,7 @@ describe('the other rules', () => {
     const half = `The ${'word '.repeat(14).trim()}.`
     expect(ids(`${half} **Yes** ${'word '.repeat(14).trim()}.`)).toEqual([])
     expect(ids(`${half} \`low\`: ${'word '.repeat(14).trim()}.`)).toEqual([])
+    expect(ids(`${half} ▲ UP ${'word '.repeat(14).trim()}.`)).toEqual([])
   })
 
   it('gives one problem for each rule in a block', () => {

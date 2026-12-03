@@ -8,6 +8,7 @@ import { activeIds, estimateMinutes, ROLES, type ResponseRecord, type Review } f
 import { renderPage, stageCopies } from './build'
 import { prdIds, stepsErrors, urlErrors, verdictErrors } from './check-steps'
 import { outboundErrors } from './links'
+import { fieldErrors } from '../prose/prose'
 import { titleProblem } from './new'
 import { hashes, readResponses, readReview, STATUSES } from './review'
 
@@ -46,6 +47,32 @@ function headerErrors(review: Review): string[] {
   if (!full(review.changelog))
     out.push('review.json: changelog needs one row or more of date, author and change')
   return out
+}
+
+/**
+ * The STE problems of the text that the agent writes. The interview holds the words of the user,
+ * and the responses hold the words of the reviewers: they are not in scope.
+ */
+function proseOfReview(review: Review): string[] {
+  const steps = review.steps.flatMap(s => {
+    const at = `review.json step ${s.id}`
+    return [
+      [`${at} title`, s.title],
+      [`${at} prompt`, s.prompt],
+      [`${at} reason`, s.reason],
+      ...s.variants.map(v => [`${at} variant ${v.key}`, v.label]),
+    ] as [string, string | undefined][]
+  })
+  return fieldErrors([
+    ['review.json title', review.title],
+    ['review.json purpose', review.purpose],
+    ['review.json context', review.context],
+    ...steps,
+    ...review.changelog.map((c, i): [string, string] => [
+      `review.json changelog ${i + 1}`,
+      c.change,
+    ]),
+  ])
 }
 
 function roundErrors(root: string, dir: string, review: Review): string[] {
@@ -161,6 +188,7 @@ export function checkReview(root: string, dir: string): { errors: string[]; warn
   const steps = stepsErrors(ctx)
   const errors = [
     ...headerErrors(review),
+    ...proseOfReview(review),
     ...urlErrors(review),
     ...verdictErrors(review),
     ...steps,

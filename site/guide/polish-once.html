@@ -207,9 +207,9 @@
 </ol>
 <p>The loop stopped with the outcome <code>LIMIT</code>. The next step that the agent recommended: Add a browser test for the page script of a design, then run the loop again for packages/cli/src/design/player.ts.</p>
 <p class="callout">
-<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74,
-and the direction of the report changed from DOWN to UP between two runs with the same base.
-This was a defect in the base score: the set of functions for the score before changed with
+<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74.
+The direction of the report changed from DOWN to UP between two runs with the same base.
+This was a defect in the base score. The set of functions for the score before changed with
 each head, so the base was 70, 70 and 48. After the fix, the base score is 63 at each point,
 and the scores are 64, 69 and 74. The findings and the fixes are from the first rounds.
 </p>
@@ -419,7 +419,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
   <li class="fixed">
     <b>Fixed: the round comment made the format check of the repo fail.</b>
-    switchyard runs Prettier on each Markdown file, and the table of the comment is not in its
+    switchyard runs Prettier on each Markdown file. The table of the comment is not in its
     format. The skill now adds <code>.skillsaw/polish/</code> to the ignore file of the formatter.
   </li>
   <li class="fixed">

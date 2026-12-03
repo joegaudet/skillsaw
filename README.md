@@ -90,7 +90,8 @@ claude plugin install skillsaw@skillsaw
 ```
 
 The plugin gives the skills, the optional subagents, the structure hints hook and the STE hook.
-The STE hook stops a write to Linear, GitHub, Jira or Notion while its text is not STE. A skill is
+The STE hook stops a write to Linear, GitHub, Jira or Notion while its text is not STE. It also
+reads `gh pr` and `gh issue` commands in the shell. A skill is
 then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`. After the install, run
 `/skillsaw:configure` one time: it sets the livery, the folders and the issue tracker.
 
@@ -157,7 +158,7 @@ npx @skillsaw/cli help
 | `triage`                                       | `new`, `add`, `next`, `build`, `check`, `status` and `publish-record` of a triage run.                                                                   |
 | `quality doctor`, `measure`, `report`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
 | `hints`                                        | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |
-| `prose check`, `prose hook`                    | Find text that is not ASD-STE100. The `check` of a PRD, ADR, one-pager or walkthrough also runs it.                                                      |
+| `prose check`, `prose hook`                    | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |
 | `index`                                        | Write the index page of an artifact type.                                                                                                                |
 
 The skills call these commands. You do not usually run them by hand.

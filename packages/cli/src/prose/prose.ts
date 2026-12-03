@@ -153,9 +153,9 @@ export function markdownBlocks(text: string): Block[] {
   return clean.split('\n').flatMap((line, i) => lineBlocks(line, `line ${i + 1}`))
 }
 
-// A full stop ends a sentence only before a space and a capital, a digit or inline code, after an
-// optional quote, bracket or Markdown emphasis. "e.g." does not end one.
-const SENTENCE_END = /(?<=[.!?])(?<!\b(?:e\.g|i\.e|etc|vs|cf)\.)\s+(?=["'“‘(*_]*(?:[A-Z0-9]|`))/
+// A full stop ends a sentence before a space and a character that is not a lower-case letter: a
+// capital, a digit, inline code, a quote or a symbol. "e.g." does not end one.
+const SENTENCE_END = /(?<=[.!?])(?<!\b(?:e\.g|i\.e|etc|vs|cf)\.)\s+(?=[^\p{Ll}\s])/u
 
 const wordCount = (s: string): number => s.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length
 
@@ -201,6 +201,14 @@ export function lintText(text: string, file = ''): ProseProblem[] {
   const html = /\.html?$/i.test(file) || /^\s*<(?:!doctype|html)\b/i.test(text)
   return lintBlocks(html ? htmlBlocks(parse(text)) : markdownBlocks(text))
 }
+
+/** The blocks of one text field, such as a field of a JSON file. The text is Markdown. */
+export const textBlocks = (where: string, value: string | undefined): Block[] =>
+  value ? markdownBlocks(value).map(b => ({ where, text: b.text })) : []
+
+/** The prose problems of text fields: each field is its place and its text. */
+export const fieldErrors = (fields: [string, string | undefined][]): string[] =>
+  lintBlocks(fields.flatMap(([where, value]) => textBlocks(where, value))).map(formatProblem)
 
 /** One line for a problem, in the form of the other checks. */
 export const formatProblem = (p: ProseProblem): string =>
