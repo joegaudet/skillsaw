@@ -1,10 +1,26 @@
 import { defineConfig } from 'vitest/config'
 
+// These test files start a real browser, and the video test also runs ffmpeg and a voice engine.
+// In parallel they compete for the CPU: on a busy machine the video test then took more than its
+// 240 s limit, while alone it takes about 35 s. They run one file at a time in their own project.
+const BROWSER = [
+  'tests/design-review/page.test.ts',
+  'tests/one-pager/ui-runtime.test.ts',
+  'tests/walkthrough/page-runtime.test.ts',
+  'tests/walkthrough/playwright.test.ts',
+  'tests/walkthrough/video/commands.test.ts',
+  'tests/walkthrough/video/integration.test.ts',
+]
+
+// A margin for a busy machine. The PRD and ADR tests write large pages, and the quality tests run
+// git: under load, one test can need more than the 5 s default.
+const testTimeout = 20000
+
 export default defineConfig({
   test: {
-    include: ['tests/**/*.test.ts'],
-    // A margin for a busy machine. The PRD and ADR tests write pages of about 3.6 MB (Mermaid is
-    // inline), and the quality tests run git: under load, one test can need more than the 5 s default.
-    testTimeout: 20000,
+    projects: [
+      { test: { name: 'unit', include: ['tests/**/*.test.ts'], exclude: BROWSER, testTimeout } },
+      { test: { name: 'browser', include: BROWSER, fileParallelism: false, testTimeout } },
+    ],
   },
 })
