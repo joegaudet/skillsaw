@@ -1,0 +1,77 @@
+---
+name: configure
+description: Configure skillsaw for a repo one time after the install - the livery (the project name, the accent colour, the logo and the fonts of the pages), the folders of the artifacts and the issue tracker. Use one time after `npx @skillsaw/cli install`, when the user asks to configure skillsaw, to change the branding or the livery of the pages, or to change where pages and tickets go.
+---
+
+# Configure
+
+This skill writes `.skillsaw/config.json` for the host repo. It does three procedures of
+`skillsaw-interviews.md`, in one interview, so that a later skill asks nothing about them.
+
+- The livery (section 6): the brand of the pages.
+- The folders (section 7): where each artifact type goes.
+- The tracker (section 8): where tickets go, and which URL opens a page from a ticket.
+
+`npx @skillsaw/cli install` tells the user to do this skill next. The install asks no
+question, because an agent can run it. Each skill that makes a page also does the livery
+procedure when the repo has no livery, so this skill is the first time, not the only time.
+
+**Language.** Write all text that this skill makes in ASD-STE100 Simplified Technical English
+(`simplified-technical-english.md`).
+
+**Rules.** This skill names each rule by its file name. Find the file in `.claude/rules/`, then
+`.agents/rules/`, then `${CLAUDE_PLUGIN_ROOT}/rules/` (the skillsaw plugin of Claude Code).
+
+| File | Contents |
+|------|----------|
+| [reference/interview.md](reference/interview.md) | The question bank of the interview |
+
+## Procedure
+
+### 1. Read
+
+1. Read `.skillsaw/config.json`, if it is there.
+2. Run these commands. Each one tells you what is set and where it comes from.
+
+   ```sh
+   npx @skillsaw/cli livery show
+   npx @skillsaw/cli docs show
+   npx @skillsaw/cli tracker show
+   ```
+
+3. Read the sources that sections 6, 7 and 8 of `skillsaw-interviews.md` name: `README.md`,
+   the package manifest, the design tokens, the logo files, `docs/`, the publish workflows and
+   the issue links.
+
+### 2. Interview
+
+Do the interview as `skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
+Read first, then ask only the gaps, in rounds. This is a small task: 0 to 5 questions.
+
+When the user asks to change the livery of a repo that has one, sections 6, 7 and 8 say "ask
+nothing". Ignore that skip for the part that the user wants to change: ask its question, with
+the current value as one option.
+
+### 3. Save
+
+Run the commands of the three sections with the answers:
+
+```sh
+npx @skillsaw/cli livery set --name "<name>" --accent '#rrggbb' [--logo <path>] [--accent-dark '#rrggbb'] [--font-sans "<fonts>"] [--fonts-url https://…]
+npx @skillsaw/cli docs set --adr <dir> --prd <dir> --one-pager <dir> --walkthrough <dir> --quality <dir> --design-review <dir>
+npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>" [--pages-url https://…]
+```
+
+Run `docs set` only when the folders are not the `docs/<kind>` defaults (section 7, step 5).
+Run `tracker set` only when the team uses a tracker.
+
+### 4. Report
+
+1. Run `livery show`, `docs show` and `tracker show` again.
+2. Tell the user each value and its source, in one line each.
+3. If pages exist already, run `npx @skillsaw/cli <kind> build <file>` for each page, so that
+   the pages get the new livery.
+4. Tell the user to commit `.skillsaw/config.json` and the logo file.
+
+This skill makes no artifact, so it has no interview record. Give the assumptions in the
+report.

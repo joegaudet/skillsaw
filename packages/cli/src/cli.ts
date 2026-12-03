@@ -13,12 +13,14 @@ import { command as onePager } from './commands/one-pager'
 import { command as prd } from './commands/prd'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
+import { command as tracker } from './commands/tracker'
 import { command as walkthrough } from './commands/walkthrough'
 
 export const COMMANDS: Command[] = [
   install,
   livery,
   docs,
+  tracker,
   index,
   adr,
   prd,

@@ -23,6 +23,11 @@ export const command: Command = {
     const written = install(repo, { dryRun })
     for (const path of written) io.out(path)
     io.out(`${dryRun ? 'Would write' : 'Wrote'} ${written.length} files.`)
+    // An install runs with no prompt, because an agent can run it. The skill asks the questions.
+    if (!dryRun)
+      io.out(
+        'Next: tell your agent to do the configure skill. It sets the livery, the folders and the issue tracker.',
+      )
     return 0
   },
 }

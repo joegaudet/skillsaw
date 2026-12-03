@@ -1,0 +1,44 @@
+<!--
+title: configure
+nav: configure
+description: The configure skill sets the livery, the folders and the issue tracker of a repo in one interview, one time after the install.
+-->
+<p class="eyebrow">Start</p>
+<h1><code>configure</code></h1>
+<p class="lead">One interview after the install: the livery, the folders and the issue tracker of your repo.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  Each skill that makes a page needs the livery and the folders, and the ticket skills need the
+  issue tracker. Without this skill, the first skill of each kind asks for them. With it, you
+  answer one time, and each later skill asks nothing.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it one time after <code>npx @skillsaw/cli install</code>: the install tells you to do it.
+  Use it again when you want to change the brand, the folders or the tracker.
+</p>
+<ol>
+  <li><strong>Read.</strong> <code>livery show</code>, <code>docs show</code> and <code>tracker show</code>, the README, the package manifest, the design tokens, the logo files, <code>docs/</code> and the issue links.</li>
+  <li><strong>Interview.</strong> A small task: 0 to 5 questions. The agent asks only for a value that the repo does not give.</li>
+  <li><strong>Save.</strong> <code>livery set</code>, <code>docs set</code> and <code>tracker set</code> write <code>.skillsaw/config.json</code>.</li>
+  <li><strong>Report.</strong> Each value and its source. The agent builds the pages that exist again, so they get the new livery.</li>
+</ol>
+
+<h2 id="commands">The commands</h2>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli livery set --name "Acme" --accent "#0ea5e9" --logo assets/logo.svg
+npx @skillsaw/cli tracker set --kind github --space acme/shop --pages-url https://acme.example.com/shop/</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the configure commands">Copy</button>
+</div>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> and the folder keys are on the start page.</p>
+<!--@config tracker.-->

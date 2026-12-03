@@ -4,10 +4,11 @@ import { UsageError, type Command, type IO } from '../core/command'
 import { updateIndex } from '../core/index-page'
 import { buildOnePager, checkFile, newOnePager, newUi } from '../one-pager/one-pager'
 import { printCheck } from '../core/check'
+import { trackerTarget } from '../core/tracker'
 
 const USAGE = `skillsaw one-pager <action>
 
-  new <slug> --title T --owner O [--date YYYY-MM-DD]
+  new <slug> --title T --owner O [--epic URL | --project URL] [--date YYYY-MM-DD]
                                 Make docs/one-pagers/<date>-<slug>/index.html, build it and print its path.
   ui <dir> <name> --title T     Make the mock-up page ui/<name>.html in the folder of a one-pager.
   build <file>…                 Fill the runtime blocks of each page and of its ui/ pages. Write the index again.
@@ -17,6 +18,8 @@ const USAGE = `skillsaw one-pager <action>
   <dir>, <file>    A one-pager or its folder, relative to the repo root.
   --title          The title of the page, or what a mock-up page shows.
   --owner          The person who owns the one-pager.
+  --epic, --project
+                   The epic or the project of the issue tracker that the feature is for. The page links it.
   --date           The date in the folder name and in the page. Default: today.`
 
 function need(args: Args, name: string): string {
@@ -44,6 +47,7 @@ function runNew({ args, rest, io }: Call): number {
     title: need(args, 'title'),
     owner: need(args, 'owner'),
     date: flag(args, 'date'),
+    tracker: trackerTarget(args),
   })
   updateIndex(io.cwd, 'one-pager')
   io.out(rel(io, file))

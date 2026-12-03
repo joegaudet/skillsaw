@@ -6,6 +6,7 @@ import { escapeHtml, parse, type Node } from '../core/html'
 import { assetDir } from '../core/paths'
 import { DATE, SLUG, today } from '../core/repo'
 import { buildText } from '../core/runtime'
+import { addTrackerCell, trackerErrors, type TrackerTarget } from '../core/tracker'
 import { inboundErrors } from '../design-review/links'
 import { linkErrors, ONE_PAGER_END, PRD_END } from '../prd/links'
 
@@ -59,7 +60,8 @@ export function newOnePager(
     title,
     owner,
     date = today(),
-  }: { slug: string; title: string; owner: string; date?: string },
+    tracker,
+  }: { slug: string; title: string; owner: string; date?: string; tracker?: TrackerTarget },
 ): string {
   if (!SLUG.test(slug))
     throw new UsageError(
@@ -70,7 +72,10 @@ export function newOnePager(
   const file = join(dir, 'index.html')
   if (existsSync(file)) throw new UsageError(`${file} is there already`)
   const text = buildPageText(
-    fill(asset('template.html'), { TITLE: title, OWNER: owner, DATE: date }),
+    addTrackerCell(
+      fill(asset('template.html'), { TITLE: title, OWNER: owner, DATE: date }),
+      tracker,
+    ),
     root,
   )
   mkdirSync(dir, { recursive: true })
@@ -300,6 +305,7 @@ export function checkOnePager(text: string, dir?: string): string[] {
   return [
     ...MARKERS.filter(m => !text.includes(m)).map(m => `the runtime marker ${m} is missing`),
     ...headerErrors(doc),
+    ...trackerErrors(doc),
     ...doc
       .findAll(undefined, 'todo')
       .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),

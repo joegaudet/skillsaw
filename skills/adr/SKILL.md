@@ -66,7 +66,7 @@ assumption for the interview record of the page.
 ### 3. Make the page
 
 ```sh
-npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" [--prd docs/prd/<dir> [--decision DEC-n]]
+npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" [--prd docs/prd/<dir> [--decision DEC-n]] [--epic <url> | --project <url>]
 ```
 
 The command gives the ADR the next number, writes the page from the template, adds it to the
@@ -87,6 +87,21 @@ Use `--decision DEC-n` with `--prd` when the ADR records a decision card of that
 command also writes the line `<p class="adr">Recorded in ADR-NNNN.</p>`, with the link, on that
 card. Then make the PRD agree with the decision: set `tr.chosen` of the card to the option that
 the ADR chooses, and add a changelog row to the PRD.
+
+Use `--epic <url>` or `--project <url>` when the decision is for an epic or a project of the
+issue tracker. Do the tracker procedure of `skillsaw-interviews.md` (section 8) first. The
+command adds the optional header cell `dd[data-meta="tracker"]` with the link. Then link the
+two directions: after a yes from the user, add the link of the ADR to the epic or the project
+with the tool for the tracker. Get the link with `npx @skillsaw/cli tracker url <dir>`. With no
+tool, give the user the link to paste. To add a target to an ADR that exists, add the cell by
+hand after the *Related* cell, then build and check:
+
+```html
+<div><dt>Epic</dt><dd data-meta="tracker" data-tracker="epic"><a href="https://…">https://…</a></dd></div>
+```
+
+`data-tracker` is `epic` or `project`, and the `dt` text agrees. When the decision stops
+tickets of the target, the `tickets` skill sets the relations.
 
 ### 4. Write the page
 
@@ -147,7 +162,8 @@ with exit code 1. It finds:
 - a diagram element with no explanation, a cited path or line that is not in the repo;
 - a `reqs` entry in a diagram that is not a requirement id of the linked PRD;
 - a superseded ADR with no link to the ADR that replaced it;
-- a PRD link that points to no PRD, or a PRD that does not list this ADR under *Related*.
+- a PRD link that points to no PRD, or a PRD that does not list this ADR under *Related*;
+- a tracker cell with a kind that is not `epic` or `project`, or a link that is not http(s).
 
 Correct each problem and run the two commands again, until `check` has exit code 0. `check`
 cannot tell that Mermaid syntax is correct. Open the page in a browser if you can: a diagram
