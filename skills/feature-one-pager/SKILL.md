@@ -5,52 +5,40 @@ description: Plan one feature as an interactive HTML one-pager in the livery of 
 
 # Feature one-pager
 
-A feature one-pager is the high-level plan of one feature. It is one HTML page in the host repo,
-`docs/one-pagers/<date>-<slug>/index.html`, with interactive UI mock-ups in `ui/` next to it.
+A one-pager is the high-level plan of one feature: one HTML page,
+`docs/one-pagers/<date>-<slug>/index.html`, with interactive mock-ups in `ui/`. It comes
+before the PRD, which the `prd` skill writes from it. The user must approve it before the
+build starts.
 
-- The one-pager is high level and comes first. The PRD is low level, and the `prd` skill writes
-  it from the one-pager.
-- The one-pager is the plan. The user must approve it before the build work starts.
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 ## Rules of this skill
 
-This skill is a planning mode. Obey these rules while it runs.
+This skill is a planning mode.
 
-1. Read the code. Do not change it. Write only the files of the one-pager: `index.html`, the
-   pages in `ui/`, and the index that the CLI writes. The livery procedure and the folder
-   check can also write `.skillsaw/config.json` and the ignore file of the formatter.
+1. Read the code. Do not change it. Write only `index.html`, the pages in `ui/` and the index
+   of the CLI. The livery procedure and the folder check can also write
+   `.skillsaw/config.json` and the ignore file of the formatter.
 2. Write no product code, no migration and no test until the status is `approved`.
-3. If the agent has a plan mode (for example plan mode in Claude Code), work in it. If the plan
-   mode stops the CLI commands, give the plan as text first, then write the page when the mode
-   ends. The skill does not need a plan mode.
+3. If the agent has a plan mode, work in it. If the plan mode stops the CLI, give the plan as
+   text first, and write the page when the mode ends.
 4. Use only facts from the code, the linked documents and the user. Record each assumption in
    the interview record.
-
-**Language.** Write all text that this skill makes in ASD-STE100 Simplified Technical English
-(`simplified-technical-english.md`).
-
-**Rules.** This skill names each rule by its file name. Find the file in `.claude/rules/`, then
-`.agents/rules/`, then `${CLAUDE_PLUGIN_ROOT}/rules/` (the skillsaw plugin of Claude Code).
 
 ## Procedure
 
 ### 1. Read
 
-1. Read the request of the user, and the issue or the draft PR that it links.
-2. Read the code that the feature touches: the models, the routes, the screens and the tests.
+1. Read the request, and the issue or draft PR that it links.
+2. Read the code that the feature touches: models, routes, screens and tests.
 3. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
-4. Look in `docs/one-pagers/` for a one-pager of the same feature. If one exists, change it. Do
-   not make a second one.
+4. If `docs/one-pagers/` has a one-pager of the same feature, change it. Do not make a second.
 
 ### 2. Interview
 
-Do the interview as `skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
-Read first, then ask only the gaps, in rounds.
-The answers decide the optional parts of the page:
-
-- UI examples or none, and how many delivery slices.
-- A feature flag and the rollback of each step.
-- Migrations and infrastructure changes.
+Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. The answers
+decide the optional parts: UI examples and the count of slices, a feature flag and the
+rollback of each step, migrations and infrastructure changes.
 
 ### 3. Make the page
 
@@ -58,77 +46,71 @@ The answers decide the optional parts of the page:
 npx @skillsaw/cli one-pager new <slug> --title "<title>" --owner "<owner>" [--epic <url> | --project <url>]
 ```
 
-The command writes `docs/one-pagers/<date>-<slug>/index.html` from the template, with status
-`draft`, and adds it to the index. The key `docs.one-pager` of `.skillsaw/config.json` can
+The page starts with status `draft`. The key `docs.one-pager` of `.skillsaw/config.json` can
 change the folder.
 
-Use `--epic <url>` or `--project <url>` when the feature is for an epic or a project of the
-issue tracker. Do the tracker procedure of `skillsaw-interviews.md` (section 8) first. The
-command adds the optional header cell `dd[data-meta="tracker"]` with the link. Then link the
-two directions: after a yes from the user, add the link of the one-pager to the epic or the
-project with the tool for the tracker. Get the link with
-`npx @skillsaw/cli tracker url docs/one-pagers/<date>-<slug>`. With no tool, give the user the
-link to paste. To add a target to a one-pager that exists, add the cell by hand after the
-*Draft PR* cell, then build and check:
+For an epic or a project of the issue tracker:
+
+1. Do the tracker procedure of `skillsaw-interviews.md` (section 8) first.
+2. Use `--epic <url>` or `--project <url>`. The command adds the header cell
+   `dd[data-meta="tracker"]`.
+3. After a yes from the user, add the link of the one-pager to the epic or project with the
+   tracker tool. Get the link with `npx @skillsaw/cli tracker url docs/one-pagers/<date>-<slug>`.
+   With no tool, give the user the link to paste.
+
+To add a target to a one-pager that exists, add this cell after the _Draft PR_ cell, then
+build and check:
 
 ```html
 <div><dt>Project</dt><dd data-meta="tracker" data-tracker="project"><a href="https://…">https://…</a></dd></div>
 ```
 
-Each placeholder has the class `todo`. [reference/page.md](reference/page.md) gives the
-markup of each section. [reference/example/](reference/example/) is one complete page.
+[reference/page.md](reference/page.md) gives the markup of each section, and
+[reference/example/](reference/example/) is one complete page.
 
 ### 4. Write the sections
 
-Replace each placeholder and remove each `todo` class. The skeleton is fixed. Do not remove or
-move a section.
+Replace each placeholder and remove each `todo` class. Do not remove or move a section.
 
-| Section | Contents |
-|---------|----------|
-| Header | Title, summary (`p.lead`), status, owner, date, PRD link, draft PR link. |
-| 1. The change and its purpose (`#change`) | What changes, for whom and why. Then 2 to 6 numbered concept tiles. |
-| UI examples (`#examples`), optional | One tab for each delivery slice that a user can see, in delivery order. Each tab has a mock-up page and an "under the hood" part. |
-| 2. Parts of the codebase (`#codebase`) | Each area with its real paths in `<code>`. |
-| 3. Release logistics (`#release`) | The ordered steps. For each step: what ships and how to roll back. Then the point after which there is no rollback. |
-| 4. Interface components (`#interface`) | Each screen, component, endpoint or command that changes. |
-| 5. Key risks (`#risks`) | Each risk, its effect and its mitigation. |
-| 6. Migrations (`#migrations`) | Each schema or data migration, in order, and if it can go back. |
-| 7. Infrastructure changes (`#infrastructure`) | Services, jobs, flags, variables, permissions and cost. |
-| Interview record (`#interview`) | One row for each question: the question, its answer and its source (User, Code, the name of a document, or Assumption). |
-| Changes (`#changelog`) | One row for each change of the page: date, author, change. The author of a row that an agent writes is the name of the owner with "(agent)" after it (`skillsaw-interviews.md`, section 5). |
+| Section           | Contents                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| Header            | Title, summary (`p.lead`), status, owner, date, PRD link, draft PR link.                     |
+| `#change`         | What changes, for whom and why. Then 2 to 6 numbered concept tiles.                          |
+| `#examples`       | Optional. One tab for each visible slice, in delivery order: a mock-up and "under the hood". |
+| `#codebase`       | Each area with its real paths in `<code>`.                                                   |
+| `#release`        | The ordered steps, each with what ships and its rollback. Then the point of no rollback.     |
+| `#interface`      | Each screen, component, endpoint or command that changes.                                    |
+| `#risks`          | Each risk, its effect and its mitigation.                                                    |
+| `#migrations`     | Each schema or data migration, in order, and if it can go back.                              |
+| `#infrastructure` | Services, jobs, flags, variables, permissions and cost.                                      |
+| `#interview`      | Question, answer and source (User, Code, a document name, or Assumption).                    |
+| `#changelog`      | Date, author, change. An agent row has the owner name with "(agent)" (`skillsaw-interviews.md`, section 5). |
 
-A section that does not apply stays in the page. Say so in one explicit sentence, for example
-"Nothing changes for end users." or "This feature has no migration."
+A section that does not apply stays, with one explicit sentence, for example "This feature
+has no migration."
 
-The release logistics section is the plan of the build: its steps are the work items, in order.
-Make each step a slice that can ship alone.
+The release steps are the work items of the build, in order. Make each step a slice that can
+ship alone.
 
 ### 5. Write the UI examples
 
-Do this step when the feature changes an interface. [reference/ui.md](reference/ui.md) gives the
-method. For each delivery slice:
+Do this step when the feature changes an interface. [reference/ui.md](reference/ui.md) gives
+the method. For each delivery slice, run this and add one tab and panel to `#examples`, in
+delivery order:
 
 ```sh
 npx @skillsaw/cli one-pager ui docs/one-pagers/<date>-<slug> <name> --title "<what the page shows>"
 ```
 
-Then add one tab and one panel for the page to `#examples`, in delivery order.
+- A slice with no screen gets no tab. Show its result (a terminal, a folder, a file) in the
+  tab of the slice that uses it. If no user sees it, describe it in `#release` only.
+- One tab can cover two steps: `<span class="pr">Steps 1 and 2</span>` in the tab button.
+- For two to four designs of one screen, put one `iframe` with a `title` for each in the
+  panel. Then offer a design review in the interview (`design-review --from-one-pager`). Do
+  not start one with no yes.
 
-- A slice with no screen (for example a job that writes a file) gets no tab of its own. Show
-  its result where a user sees it: a terminal, a folder or a file in a mock-up, in the tab of
-  the slice that uses it. If no user sees it, describe it in `#release` only.
-- One tab can cover two release steps. Put the steps into the label of the tab button:
-  `<span class="pr">Steps 1 and 2</span>`.
-
-To show two or more designs of one screen, put two `iframe` elements or more (up to four) in
-the panel of that screen, each with a `title`. When a screen has two or more mock-ups, offer a
-design review in the interview (the `design-review` skill, with `--from-one-pager`). Do not
-start one with no yes from the user. The command adds `dd[data-meta="review"]` to the header of
-the one-pager with the link to the review. The results go into the PRD later: the `prd` skill
-reads each closed review that the one-pager links.
-
-If no interface changes, the page has no `#examples` section. Put `data-ui="none"` on
-`section#interface` and write the sentence that says so.
+If no interface changes, the page has no `#examples`. Put `data-ui="none"` on
+`section#interface` with a sentence that says so.
 
 ### 6. Build and check
 
@@ -137,56 +119,52 @@ npx @skillsaw/cli one-pager build docs/one-pagers/<date>-<slug>
 npx @skillsaw/cli one-pager check docs/one-pagers/<date>-<slug>
 ```
 
-`build` puts the livery and the runtime into the page and into each page in `ui/`, and updates
-`docs/one-pagers/index.html`. `check` prints `<path>: ok`, or `<path>: N problems` and one indented line for each problem. Correct each problem and
-run the two commands again, until `check` has exit code 0.
+Correct each problem that `check` prints, and run the two commands again until `check` exits
+with 0.
 
-If the agent has a browser tool, open the page. Make sure that each tab shows its mock-up, and
-that each control in a mock-up works. An `iframe` loads only when it is in view, so scroll to
-each frame before you make a screenshot. If the agent has no browser tool, tell the user that
-nobody opened the page.
+If the agent has a browser tool, open the page. Make sure that each tab shows its mock-up and
+that each control works. Scroll to each `iframe` before a screenshot: it loads only in view.
+With no browser tool, tell the user that nobody opened the page.
 
 ### 7. Review and approval
 
-1. Set the status to `in-review`: `data-status="in-review"` and the tag text "In review". Add a
-   changelog row. Build again.
-2. Give the user the path of the page and a summary of five lines or fewer: the change, the
-   count of steps, the point of no rollback, and the assumptions.
+1. Set `data-status="in-review"` and the tag text "In review". Add a changelog row. Build.
+2. Give the user the path and a summary of five lines or fewer: the change, the count of
+   steps, the point of no rollback, and the assumptions.
 3. Stop. Wait for the user.
-4. When the user asks for a change, change the page, add a changelog row, then build and check.
-5. When the user approves, set the status to `approved`, add a changelog row and build. The
-   build work can then start, with step 1 of the release logistics.
-6. When the page has a tracker cell, offer to cut the release steps into tickets in that epic
-   or project with the `tickets` skill. When the feature gets a PRD, the `tickets` skill uses
-   its work items instead. Do not file a ticket with no yes from the user.
-
-Do not set `approved` without the words of the user.
+4. For each change that the user asks for: change the page, add a changelog row, build and
+   check.
+5. Only when the user approves in words, set `approved`, add a changelog row and build. The
+   build can then start with step 1 of the release logistics.
+6. If the page has a tracker cell, offer tickets for the release steps (the `tickets`
+   skill). File no ticket with no yes.
 
 ## Statuses
 
-| Status | Tag text | Meaning |
-|--------|----------|---------|
-| `draft` | Draft | The agent writes the page. |
-| `in-review` | In review | The user reads the page. No build work. |
-| `approved` | Approved | The user approved the plan. The build can start. |
-| `building` | Building | One step or more of the release logistics is in work. |
-| `shipped` | Shipped | The last step is in production. |
-| `superseded` | Superseded | A newer one-pager replaces this page. Link to it in the summary. |
+The tag text is the status in words, for example "In review".
+
+| Status       | Meaning                                                       |
+| ------------ | ------------------------------------------------------------- |
+| `draft`      | The agent writes the page.                                    |
+| `in-review`  | The user reads the page. No build work.                       |
+| `approved`   | The user approved the plan. The build can start.              |
+| `building`   | One release step or more is in work.                          |
+| `shipped`    | The last step is in production.                               |
+| `superseded` | A newer one-pager replaces this page. Link it in the summary. |
 
 ## The PRD
 
-The header has a PRD cell, `dd[data-meta="prd"]`. It says "None" until a PRD links the page.
 The `prd` skill makes the PRD from the approved one-pager:
 
 ```sh
 npx @skillsaw/cli prd new <slug> --title "<title>" --owner "<owner>" --one-pager docs/one-pagers/<date>-<slug>
 ```
 
-The command puts the link to the one-pager into the PRD (`dd[data-meta="one-pager"]`). It also
-writes the link back: it puts a relative link to the PRD into the PRD cell of the one-pager and
-builds the one-pager again. Do not edit that cell by hand. If the one-pager is not approved, `prd new` prints a notice, and
-the PRD stays in the status Draft until the user approves the one-pager. `one-pager check` fails when the
-cell has a link that points to no PRD, and when a PRD names the one-pager but the cell does not
-link that PRD.
+- The command links the two pages: `dd[data-meta="one-pager"]` in the PRD, and a relative
+  link in the PRD cell (`dd[data-meta="prd"]`, "None" before) of the one-pager. Do not edit
+  that cell by hand.
+- If the one-pager is not approved, `prd new` prints a notice, and the PRD stays Draft until
+  the user approves the one-pager.
+- `one-pager check` fails when the two links do not match.
 
-Do not write low-level requirements into the one-pager. Put them into the PRD.
+Put low-level requirements into the PRD, not into the one-pager.

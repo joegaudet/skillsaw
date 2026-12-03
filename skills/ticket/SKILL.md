@@ -9,11 +9,7 @@ A ticket is one unit of work in the issue tracker of the team. The tracker is th
 truth: this skill makes no page. A ticket links back to the skillsaw pages that it comes from,
 so a reader can open the one-pager, the PRD and the ADR from the ticket.
 
-**Language.** Write all text that this skill makes in ASD-STE100 Simplified Technical English
-(`simplified-technical-english.md`).
-
-**Rules.** This skill names each rule by its file name. Find the file in `.claude/rules/`, then
-`.agents/rules/`, then `${CLAUDE_PLUGIN_ROOT}/rules/` (the skillsaw plugin of Claude Code).
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 | File | Contents |
 |------|----------|
@@ -39,13 +35,13 @@ so a reader can open the one-pager, the PRD and the ADR from the ticket.
 
 ## Write for a reader who was not there
 
-The reader did not do the investigation and was not in the conversation. The reader can open
-the ticket months later. The ticket must be clear with no other text.
+The reader was not in the investigation and can open the ticket months later. The ticket must
+be clear alone.
 
 - **Write the general problem.** The reader must know what is broken, not guess it from one
   example. You can start with one incident, but then write the general statement.
-- **Give only the context that the reader needs.** Remove the details that only you need. Add
-  the background that you did not have to say in the conversation.
+- **Give only the context that the reader needs.** Remove your own details. Add the background
+  that the conversation did not need.
 - **Explain the words of the team and the mechanism.** Say what the failure looks like to a
   user or to a monitor.
 - **Write the current state only.** Do not write a history ("we used to do X"). Each ticket reads
@@ -72,24 +68,22 @@ decision, the ticket links the ADR (the `adr` skill) when it exists.
 
 **Tracking.** Give the problem, how it shows, and the mechanism: why the system cannot do the
 thing now. Give what a solution must cover, as open questions. In scope is short: get a
-decision, then file the tickets that do the work. Do not add possible solutions. Nobody reviewed
-them, they push the next person to one design, and they become old while the ticket waits.
+decision, then file the tickets that do the work. Do not add possible solutions: nobody
+reviewed them, and they become old while the ticket waits.
 
 ## Write short tickets that a person can do
 
 - **One ticket is one unit of work.**
 - **In scope** is a list of tasks. Start each item with a verb. A fact about the system goes in
   the context, not in this list.
-- **Out of scope** only stops a misreading that a reader can make: work that a reader thinks is
-  in the ticket, or an obvious fix that you do not make. Do not list other things.
+- **Out of scope** only stops a real misreading: work that a reader thinks is in the ticket, or
+  an obvious fix that you do not make.
 - **Do not write options alone.** Outside a decision ticket, add options only when the user
   wants them. A user often wants to keep a problem, not to decide it now.
 - **Dependencies are relations.** Set *blocked by* and *blocks* in the tracker, not in the body.
-  Text in the body becomes wrong when a ticket is cut, renamed or closed. The `tickets` skill
-  gives the order.
+  Text in the body becomes wrong when a ticket changes.
 - **Estimate and priority are fields.** Set them on the ticket, not in the body.
-- **Open questions** hold each thing that nobody decided. Do not write a decision that is not
-  made as if it is.
+- **Open questions** hold each thing that nobody decided.
 
 ## Structure
 

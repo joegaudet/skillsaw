@@ -1,104 +1,60 @@
 ---
 name: prd
-description: Write a product requirements document (PRD) as one interactive HTML page in the livery of the repo, from the approved feature one-pager, with current and proposed state, FR and NFR requirements with Given/When/Then acceptance criteria, work items and Mermaid diagrams, for a change to code that exists or for a greenfield product. Use when the user asks for a PRD, a product spec, a feature spec, a requirements document, or "write what we will build".
+description: Write a product requirements document (PRD) as one interactive HTML page from the approved feature one-pager, with current and proposed state, FR and NFR requirements with Given/When/Then criteria, work items and Mermaid diagrams, for existing code or a greenfield product. Use when the user asks for a PRD, a product spec, a feature spec, a requirements document, or "write what we will build".
 ---
 
 # PRD
 
-A PRD is the low-level specification of one feature: the behaviour, the requirements, the data,
-the API and the work items. It is one HTML page in the host repo,
-`docs/prd/YYYY-MM-DD-slug/index.html`. The team commits it with the code.
+A PRD is the low-level specification of one feature, from its one-pager. It is one HTML page, `docs/prd/YYYY-MM-DD-slug/index.html`, and the source of truth:
+you edit it, the CLI builds and checks it. The CLI also writes `docs/prd/index.html` (do not
+edit it) and `docs/prd/_assets/` (Mermaid).
 
-- The feature one-pager is high level and comes first. The PRD is low level and comes from it.
-- The HTML is the source of truth. You edit the page, then the CLI builds and checks it.
-- `docs/prd/index.html` lists all PRDs. The CLI writes it. Do not edit it.
-- `docs/prd/_assets/` has Mermaid for the diagrams of all PRDs. The CLI writes it. The team
-  commits it one time.
-
-**Language.** Write all text that this skill makes in ASD-STE100 Simplified Technical English
-(`simplified-technical-english.md`).
-
-**Rules.** This skill names each rule by its file name. Find the file in `.claude/rules/`, then
-`.agents/rules/`, then `${CLAUDE_PLUGIN_ROOT}/rules/` (the skillsaw plugin of Claude Code).
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 | File | Contents |
 |------|----------|
-| [reference/interview.md](reference/interview.md) | The question bank of the interview |
-| [reference/sections.md](reference/sections.md) | The contents and the markup of each section |
-| [reference/diagrams.md](reference/diagrams.md) | The markup contract of a diagram, and a Mermaid example for each diagram type |
-| [reference/ui.md](reference/ui.md) | Screens as screenshots or mock-up pages, the walkthrough link, prior art |
-| [reference/example.html](reference/example.html) | A complete PRD for an invented product. Copy its patterns. |
-| [reference/example-mockup.html](reference/example-mockup.html) | The mock-up page that the example shows |
+| [reference/interview.md](reference/interview.md) | Sources and question bank |
+| [reference/sections.md](reference/sections.md) | Config, and the rules of each section |
+| [reference/diagrams.md](reference/diagrams.md) | The diagram contract |
+| [reference/ui.md](reference/ui.md) | Screens, the walkthrough link, prior art |
+| [reference/example.html](reference/example.html) | A complete PRD of an invented product. Copy its markup. |
+| [reference/example-mockup.html](reference/example-mockup.html) | Its mock-up page |
 
-The example has empty runtime blocks, and it cites paths and links pages of an invented repo. If
-you copy it into your repo, `check` reports those paths and links.
-
-A page with empty runtime blocks (`<!-- skillsaw:style --><!-- /skillsaw:style -->` and
-`<!-- skillsaw:script --><!-- /skillsaw:script -->`) is a valid source. `prd new` writes such a
-page, and `build` fills the blocks.
+The example cites an invented repo, so `check` reports its paths in your repo. Its runtime
+blocks (`skillsaw:style`, `skillsaw:script`) are empty, as in a page of `prd new`: `build` fills them.
 
 ## Two variants
 
-| | Standard (default) | Greenfield (`--greenfield`) |
-|---|---|---|
-| Use for | A change to a thing that exists | A new product, service or module, with no code to describe as-is |
-| Section 5 | **Current state** (`#current-state`): the behaviour of today. Each statement cites `path:line`. One citation or more is necessary. | **Landscape and constraints** (`#landscape`): the systems that the work connects to, prior art, hard limits. Citations are optional. |
-| Section 6 | **Proposed state**, with Current / Proposed toggles and diff colours | **Proposed design**: diagrams with one state |
-| Screens | Before and after | Proposed only |
-
-All other sections are the same. The page has its variant in `<meta name="prd:kind">`, and
-`check` applies the rules of that variant. If you start as greenfield and find that the work
-changes existing behaviour, set the meta to `standard`. Then replace *Landscape* with a
-*Current state* that cites the code.
+The default variant, **standard**, describes a change to a thing that exists. **Greenfield**
+(`--greenfield`) describes a new product, service or module: it has *Landscape and constraints*
+in place of *Current state*, and diagrams and screens with one state.
+`<meta name="prd:kind">` has the variant, and `check` applies its rules. If a greenfield PRD
+changes existing behaviour, set the meta to `standard` and replace *Landscape* with *Current
+state*.
 
 ## Procedure
 
-Do the steps in this order.
-
 ### 1. Find the one-pager
 
-1. Look in `docs/one-pagers/` (or the folder of `docs.one-pager` in `.skillsaw/config.json`)
-   for the one-pager of the feature. Its status is `data-status` of `dd[data-meta="status"]`.
-   An approved one-pager has `approved`, `building` or `shipped`.
-2. If an approved one-pager exists, read all of it: the summary, the UI mock-ups in `ui/`, the
-   release logistics (`#release`) and the interview record (`#interview`). It is the first source of the PRD.
-3. If the one-pager exists but is not approved (`draft` or `in-review`), tell the user. Ask the
-   first question of the question bank: wait for the approval (recommended), or continue. If
-   the user tells you to continue, the PRD stays in the status Draft until the one-pager is
-   approved, because the plan can still change. `prd new --one-pager` prints a notice for such
-   a one-pager. Record the answer in the interview record.
-4. If there is no one-pager, recommend the `feature-one-pager` skill first, and say why: the
-   one-pager is the plan that the PRD gives the details of. The user can decline. Then continue
-   with no one-pager, and record that in the interview record.
+1. Look in `docs/one-pagers/` (or `docs.one-pager` of `.skillsaw/config.json`). The status is
+   `data-status` of `dd[data-meta="status"]`. Approved is `approved`, `building` or `shipped`.
+2. Approved: read all of it, with `ui/`, `#release` and `#interview`. It is the first source.
+3. Not approved: tell the user and ask the first question of the bank. If the user continues,
+   the PRD stays Draft until the one-pager is approved.
+4. None: recommend the `feature-one-pager` skill first, because the PRD details its plan. If the
+   user declines, continue and record it in the interview record.
 
 ### 2. Read
 
-1. Read `docs/prd/index.html`, or the folder names in `docs/prd/`. If a PRD covers the feature,
-   change it. Do not make a second one.
-2. Read the code that the feature touches. Standard: find how the feature works today.
-   Greenfield: find each system that the work connects to. Collect `path:line` references.
-3. Read `.skillsaw/config.json`: the `docs` folders, and the `prd` section
-   ([reference/sections.md](reference/sections.md), *Config*).
-4. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
-5. Find prior art: how other products do the same job, and which UX standards apply. If the
-   agent has a web search tool, use it and keep the URL of each source. If it has none, ask the
-   user for the products and the links in the interview.
+1. Read `docs/prd/index.html` or the folder names in `docs/prd/`. If a PRD covers the feature, change it. Do not make a second one.
+2. Read the sources in `reference/interview.md`. Collect `path:line` references.
+3. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
 
 ### 3. Interview
 
-Do the interview as `skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
-
-- Do not ask a question that the one-pager, the code or the config answers. Tell the user the
-  answer that you found, in one line, so that the user can correct it.
-- Ask the gaps in rounds. A later question can change with an earlier answer.
-- A PRD is a large task: 11 to 20 questions when there is no one-pager. With an approved
-  one-pager, few questions remain.
-- Keep each question, each answer and each assumption for the interview record of the page.
-- Put each thing that stays open into *Open questions* of the page.
-- If the feature touches personal or sensitive data, ask the privacy question of the bank. A
-  repo has no compliance regime unless `prd.regimes` of `.skillsaw/config.json` names it. If
-  the user names a regime, write it into `prd.regimes` before you run `prd new`: the page then
-  gets the *Privacy and compliance* section.
+Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. Put each thing that
+stays open into *Open questions*. Write a compliance regime that the user names into
+`prd.regimes` before `prd new`.
 
 ### 4. Make the page
 
@@ -106,109 +62,52 @@ Do the interview as `skillsaw-interviews.md` says. The question bank is `referen
 npx @skillsaw/cli prd new <slug> --title "<Name>" --owner "<Owner>" [--one-pager docs/one-pagers/<dir>] [--greenfield]
 ```
 
-The command writes the page from the template and links the one-pager in
-`dd[data-meta="one-pager"]` of the header. It adds the page to the index and prints the path.
-With no `--one-pager`, the cell says None. The title is a short name ("Notebook Export Jobs"),
-not a sentence. The command also prints two notices: the compliance regimes that it used, and
-the status of a one-pager that is not approved.
+The title is a short name ("Notebook Export Jobs"). The command prints the path, the compliance
+regimes and the status of a one-pager that is not approved. `--one-pager` links the one-pager in
+`dd[data-meta="one-pager"]` (else None), writes the link back into `dd[data-meta="prd"]` of the
+one-pager, and builds it. Do not edit those cells: the two `check` commands fail if one page does
+not link the other.
 
-The new page is small: its runtime blocks are empty until the build. Read it and edit it in
-parts that you can read in one piece, then run `build` (step 6). After the build the page has
-the styles and the script in it. For a later change, edit only the part between `<header>` and
-`<p class="foot">`, then run `build` again.
-
-With `--one-pager`, the command also writes the link back. It puts a relative link to the PRD
-into `dd[data-meta="prd"]` of the one-pager and builds the one-pager again. Do not edit that
-cell by hand. The link must go in the two directions: `prd check` and `one-pager check` fail
-if one page does not link the other.
+Edit the page in parts that you can read in one piece. After `build`, edit only between
+`<header>` and `<p class="foot">`.
 
 ### 5. Write the page
 
-Replace each `{{…}}` placeholder. [reference/sections.md](reference/sections.md) gives the rules
-of each section. The most important rules:
+Replace each `{{…}}` placeholder by the rules of [reference/sections.md](reference/sections.md).
 
-- **Start from the one-pager.** Take the problem, the users, the scope and the risks from it. Do not write them in a different way. Add the details that the one-pager does not have.
-- **Define the terms.** The *Glossary* defines each term that a reviewer can read in two ways.
-- **Keep each section, in its order.** If a section does not apply, say so in one sentence with
-  the reason.
-- **Cite the code.** In *Current state*, each statement about today cites
-  `<code class="path">path:line</code>`. Open each file that you cite.
-- **Show the difference.** A diagram that exists today and after the change has a `current`
-  source and a `proposed` source, with changed nodes marked `:::added`, `:::changed` or
-  `:::removed`.
-- **Explain each diagram element.** Each node, class, state, entity, participant and message has
-  an entry in `uml-details` ([reference/diagrams.md](reference/diagrams.md)).
-- **Show the screens.** Each screen that changes shows a screenshot or a mock-up page, before
-  and after ([reference/ui.md](reference/ui.md)). Use the `ui/` pages of the one-pager as the
-  mock-ups. A change with no screen has one `p.no-ui` line.
-- **Make each requirement a test.** `FR-n` and `NFR-n`, each with one acceptance criterion or
-  more in Gherkin: Given, When, Then, with And and But, one step on each line.
-- **Make the work items the plan.** Each `WI-n` card is one pull request that a person can
-  review. Together the cards cover each requirement. They follow the release steps of the
-  one-pager (`ol.steps` in its `#release`).
-- **Describe the API that changes.** An HTTP endpoint, a library function or a CLI command each
-  get one card in the API subsection ([reference/sections.md](reference/sections.md), section 9).
-- **Decide compliance.** One row for each regime of the config, with yes, no or tbd and the
-  reason. TBD is permitted only in the status Draft or In review. With no regime in the
-  config, the page has no compliance section: `#security` says which personal data the feature
-  touches.
-- **Record the decisions.** *Alternatives considered* has one card for each question that had
-  more than one good answer. See "A decision that needs an ADR" below.
-- **Fill the interview record.** `#interview` has one row for each question: the question, the
-  answer and the source (User, Code, the name of a document, or Assumption).
-- **Name the author.** The author of a changelog row that an agent writes is the name of the
-  owner with "(agent)" after it (`skillsaw-interviews.md`, section 5).
+- Take the problem, users, scope, risks and release steps from the one-pager unchanged.
+- Open each file that you cite.
+- An agent writes changelog rows as "<owner> (agent)".
+- Give facts: numbers, names, limits, `path:line`, flags. No words such as "robust". No sentence
+  that only introduces a section.
+- Write "Unknown" for a fact that is not known, and add it to *Open questions*.
 
 #### A decision that needs an ADR
 
-A technical decision needs an ADR when it chooses a runtime, a store, a boundary between
-modules or services, a protocol or a library, or when it is expensive to go back from. A
-decision about names, layout or one function does not need one.
+A decision needs an ADR when it chooses a runtime, a store, a module or service boundary, a
+protocol or a library, or is expensive to undo. Do the ADR before the dependent parts:
 
-The user chooses the option in the interview of the ADR, so do the ADR before you continue
-with the parts of the PRD that depend on the decision:
-
-1. Write the decision card (`DEC-n`) with its options. Mark the option that you recommend as
-   `tr.chosen`.
-2. Build the PRD (step 6), so that the page is on the disk with the card.
-3. Stop the PRD work and do the `adr` skill, with
-   `adr new <slug> … --prd docs/prd/<dir> --decision DEC-n`. The command lists the ADR under
-   *Related* of the PRD and writes the `p.adr` line on the card. Do not write the two by hand.
-4. Go back to the PRD. If the ADR chose a different option, move `tr.chosen` and change the
-   sections that depend on it. Add a changelog row. Then continue.
+1. Write the `DEC-n` card. Mark your recommendation `tr.chosen`.
+2. Build the PRD (step 6).
+3. Do the `adr` skill with `adr new <slug> … --prd docs/prd/<dir> --decision DEC-n`. It writes the
+   ADR under *Related* and `p.adr` on the card. Do not write them by hand.
+4. If the ADR chose a different option, move `tr.chosen`, change the dependent sections and add a
+   changelog row.
 
 #### A decision or a screen for a design review
 
-When a decision card has two or more real options, or a screen has two or more designs, offer
-a design review in the interview (the `design-review` skill). Do not start a review with no yes
-from the user. The user chooses which cards and screens go into it.
+When a card or a screen has two or more real options, offer the `design-review` skill. Start
+one only on a yes, with the cards and screens that the user chooses.
 
-1. Write the cards with their options. Mark the option that you recommend as `tr.chosen`: the
-   card still needs one chosen option.
-2. Build the PRD, then do the `design-review` skill with
-   `review new <slug> … --from-prd docs/prd/<dir> --decisions DEC-1,DEC-3`. The command writes
-   `<p class="review" data-state="in-review">In review: <a …>…</a>.</p>` on each card. Do not
-   write the line by hand.
-3. The PRD stays in the status Draft until each linked review is closed and applied:
-   `prd check` refuses In review, Approved, Building and Shipped while a linked review is not
-   `applied`.
-4. After the close, apply the results as the `design-review` skill says (procedure A, step 11):
-   the chosen option and its reason on each card, one interview row for each result with the
-   source "Review" and the link, and `data-state="applied"` on the line. The user approves the
-   edits. For a split, the owner decides in the question UI, and the card gets the decision and
-   the reason.
+1. Write the cards as for an ADR. Build the PRD, then run `review new <slug> … --from-prd docs/prd/<dir> --decisions DEC-1,DEC-3`.
+   It writes the `p.review` line on each card. Do not write it by hand.
+2. The PRD stays Draft until each linked review is `applied`.
+3. After the close, apply the results as `design-review` says ("Apply the results to the
+   PRD"): the chosen option on each card, "Review" interview rows, `data-state="applied"`. The
+   user approves the edits. For a split, the owner decides in the question UI.
 
-If the one-pager links a design review (`dd[data-meta="review"]`), read the closed review and
-its `responses.json`. Use its results in the cards and screens of the PRD, with the source
-"Review" in the interview record.
-
-Rules for the text:
-
-- Give facts: numbers, names and limits. Do not use words such as "robust" or "seamless".
-- Name the thing: the model, the endpoint, the `path:line`, the flag, the command.
-- Write one fact in each sentence, in the present tense for behaviour ("The API refuses…").
-- Do not write a sentence that only introduces a section.
-- If a fact is not known, write "Unknown" and add it to *Open questions*.
+If the one-pager links a review (`dd[data-meta="review"]`), use the results in its
+`responses.json`, with the source "Review".
 
 ### 6. Build and check
 
@@ -217,64 +116,45 @@ npx @skillsaw/cli prd build docs/prd/<dir>/index.html
 npx @skillsaw/cli prd check docs/prd/<dir>/index.html
 ```
 
-`build` puts the livery, the styles and the script into the page, and writes the index again.
-The page loads Mermaid from `docs/prd/_assets/mermaid.min.js`. `build` writes that file, with
-its licence text, when it is missing or is of a different Mermaid version. `check` fails when
-the file is missing. To send one PRD as one file (in a mail or a ticket), run
-`prd build <file> --inline`: it also writes `index.inline.html`, a copy of approximately 3 MB
-with Mermaid in it. Do not edit that copy and do not commit it: add `index.inline.html` to
-`.gitignore`.
+`build` fills the runtime blocks, writes the index, and writes `_assets/mermaid.min.js` when it
+is missing or of a different version. `--inline` also writes `index.inline.html` (about 3 MB) to
+send as one file. Do not edit or commit it: add it to `.gitignore`.
 
-`check` prints `<path>: ok`, or `<path>: N problems` and one indented line for each problem,
-with exit code 1.
-[reference/sections.md](reference/sections.md) lists what it finds for each section. It also
-finds:
+Besides the section rules, `check` finds:
 
-- a placeholder, a runtime that is not current, an id that is there two times;
+- a placeholder, an old runtime, a duplicate id, a missing Mermaid asset;
 - a diagram element with no explanation, a cited path or line that is not in the repo;
-- a one-pager link that points to no one-pager, or a one-pager that does not link this PRD;
-- a `p.review` link that points to no design review, a review that does not name this PRD, a
-  review that names this PRD but has no link, a `data-state` that does not agree with the
-  review, and a status of In review or later while a linked review is not applied.
+- a one-pager link to no one-pager, or with no link back;
+- a `p.review` link to no review or with no link back, a `data-state` that disagrees with the review,
+  and a status of In review or later while a linked review is not `applied`.
 
-Correct each problem and run the two commands again, until `check` has exit code 0. `check`
-cannot tell that Mermaid syntax is correct. Open the page in a browser if you can, and look at
-each diagram: a diagram with an error shows a red box, and an element with no explanation has a
-red glow. An `iframe` of a mock-up loads only when it is in view, so scroll to each frame
-before you make a screenshot of the full page.
+Correct each problem and run the two commands again until exit code 0. `check` does not validate
+Mermaid syntax: if you can, open the page in a browser and look for red boxes (errors) and red
+glows (no explanation). A mock-up `iframe` loads only in view, so scroll to each one before a
+full-page screenshot.
 
-Then tell the user the path of the page, the number of requirements and work items, the
-assumptions that you made and the open questions. The team commits the page,
-`docs/prd/index.html` and `docs/prd/_assets/` with the code.
+Tell the user the path, the number of requirements and work items, the assumptions and the open
+questions. The team commits the page, the index and `_assets/`.
 
 ### 7. Work items in the tracker
 
-When the status is Approved, or when the user asks, offer to make the work items in the issue
-tracker of the team with the `tickets` skill. Do not make an issue with no clear yes from the
-user. The `tickets` skill files the cards in dependency order (`data-depends`), in the epic or
-the project of the one-pager, with links back to the PRD. It writes the URL of each issue into
-`data-issue` of its card, adds a changelog row, then builds and checks the PRD.
+When the status is Approved, or when the user asks, offer the `tickets` skill. Make no issue
+with no clear yes. It files the cards and writes each URL into `data-issue`.
 
 ### 8. Changes and status
 
 For each change: set *Updated*, add a changelog row (date, author, change), then build and
-check.
+check. Set `data-status` and the tag text together. If you did not run `build`, run
+`npx @skillsaw/cli index prd`.
 
 | `data-status` | Tag text | Meaning |
 |---------------|----------|---------|
-| `draft` | Draft | The author writes. TBD in compliance is permitted. A PRD whose one-pager is not approved stays here. |
-| `in-review` | In review | Reviewers read. TBD in compliance is permitted. |
+| `draft` | Draft | The author writes. Compliance TBD is permitted. |
+| `in-review` | In review | Reviewers read. Compliance TBD is permitted. |
 | `approved` | Approved | The requirements are fixed. No compliance row is TBD. |
 | `building` | Building | One work item or more is in work. |
-| `shipped` | Shipped | All work items are merged. The walkthrough link is necessary, unless the page has `p.no-ui`. |
+| `shipped` | Shipped | All work items are merged. The walkthrough link is necessary, unless `p.no-ui`. |
 | `superseded` | Superseded | A newer PRD replaces this one. Link it under *Related*. |
 
-The walkthrough link can be empty in each status before Shipped: a walkthrough has real
-screenshots, and the feature is not built before then. A link is permitted at any time.
-
-Set `data-status` and the text of the tag together. After each status change, run `build` and
-`check` on the page. `build` writes the index again. If you changed a page and did not run
-`build`, run `npx @skillsaw/cli index prd`.
-
-When work on an item starts or a pull request opens, add a changelog row ("WI-2 started on
+When a work item starts or its pull request opens, add a changelog row ("WI-2 started on
 `<branch>`", "WI-2 in review: PR #N") and add the pull request under *Related*.
