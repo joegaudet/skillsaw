@@ -23,6 +23,7 @@ The skills call the other commands to build and check their pages:
 | `walkthrough voice`, `walkthrough video`, `walkthrough doctor` | Pick, install and test the voice of a video; set its aids, cards and pause; show what a video needs.                                                                    |
 | `quality doctor`, `measure`, `report`, `check`                 | Measure a change and write the report in `<date>-<branch-slug>`, then `-02`, `-03`.                                                                                     |
 | `quality report --no-save`, `--accepted FILE`                  | Print the summary only, or give the list of the findings that the team keeps.                                                                                           |
+| `polish review`                                                | Post a polish round as a GitHub review: inline findings, a reply to each, and the round table. Or write the plan with `--out`.                                          |
 | `hints`                                                        | Advisory structure hints. It never blocks.                                                                                                                              |
 | `index`                                                        | Write the index page of an artifact type.                                                                                                                               |
 
