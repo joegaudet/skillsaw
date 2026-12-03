@@ -1,6 +1,6 @@
 # skillsaw
 
-> skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
+> skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
 
 skillsaw is a set of skills for AI coding agents, and a CLI, `@skillsaw/cli`, that builds
 their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
@@ -19,6 +19,7 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 - [adr](https://joegaudet.com/skillsaw/guide/adr.html): The adr skill records one architecture decision as an interactive page: drivers, options, a matrix, the decision and its consequences. See a real interview and the real page.
 - [ticket](https://joegaudet.com/skillsaw/guide/ticket.html): The ticket skill writes or reviews one ticket in Linear, GitHub Issues, Jira or another tracker - build, decision or tracking - with its size, its priority, its epic or project and links back to the pages.
 - [tickets](https://joegaudet.com/skillsaw/guide/tickets.html): The tickets skill cuts a work item, a one-pager or a PRD into a set of tickets in one epic or project, in dependency order, and sets the dependency path in and between epics or projects.
+- [triage](https://joegaudet.com/skillsaw/guide/triage.html): The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker one at a time, worst first. Each item gets a verdict, and the agent applies it after your yes.
 - [code-quality](https://joegaudet.com/skillsaw/guide/code-quality.html): The code-quality skill gives metrics with IDs and thresholds for changed code only, runs open tools such as lizard and ESLint, and builds an interactive quality report. See a real review.
 - [polish-once](https://joegaudet.com/skillsaw/guide/polish-once.html): The polish-once skill runs one polish round on the current diff: simplify, code quality, code review and security review. It fixes each finding that the level includes. See a real round.
 - [polish-loop](https://joegaudet.com/skillsaw/guide/polish-loop.html): The polish-loop skill repeats polish-once until a round changes nothing, the quality score does not increase, or the loop is at its round limit. See a real loop: 64, then 69, then 74.

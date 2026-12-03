@@ -23,7 +23,7 @@ const WORKBENCH = 'https://joegaudet.com/ember-workbench/'
 const GUIDE = [
   ['Start', ['index', 'configure']],
   ['Plan', ['feature-one-pager', 'design-review', 'prd', 'adr']],
-  ['Track', ['ticket', 'tickets']],
+  ['Track', ['ticket', 'tickets', 'triage']],
   ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
   ['Prove', ['walkthrough']],
   ['More', ['rules', 'switchyard']],

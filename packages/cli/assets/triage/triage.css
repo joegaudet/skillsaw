@@ -1,0 +1,14 @@
+/* Triage styles. `skillsaw triage build` inlines this file after base.css. Colour comes from
+   --accent and its tints only. */
+.tr-main{max-width:980px;margin:var(--space-8) auto}
+[data-status="done"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+.item{margin:var(--space-4) 0}
+.item h3{margin:0 0 var(--space-1)}
+.item[data-state="applied"],.item[data-state="skipped"]{border-color:var(--line)}
+.item[data-state="pending"]{border-left:4px solid var(--accent)}
+.tr-sub,.tr-signals{font-size:13px;color:var(--muted);margin:0 0 var(--space-2)}
+.tr-reasons,.tr-parts,.tr-applied{margin:var(--space-2) 0;padding-left:var(--space-6)}
+.tr-verdict{border-top:1px solid var(--line);margin-top:var(--space-3);padding-top:var(--space-3)}
+.tr-verdict .tag{background:var(--accent-soft);color:var(--accent-ink)}
+.tr-desc{white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--space-3);font:13px/1.5 var(--font-mono)}
+.tr-label{margin:var(--space-3) 0 0;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}

@@ -1,0 +1,52 @@
+<!--
+title: triage
+nav: triage
+description: The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker one at a time, worst first. Each item gets a verdict, and the agent applies it after your yes.
+-->
+<p class="eyebrow">Track</p>
+<h1><code>triage</code></h1>
+<p class="lead">A tracker that tells the truth again, one project or epic at a time.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#verdicts">The verdicts</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A tracker becomes old. Projects have no description, no owner and no end. Epics stay open after
+  the work shipped or after nobody wants it. Nobody reads the board, because the board is wrong.
+  This skill reviews each project and epic with you, and gives each one a verdict that the
+  tracker shows.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Collect.</strong> The agent reads the projects and epics in the scope, and the CLI ranks them worst first: no update, no description, no owner, a past target date.</li>
+  <li><strong>Read.</strong> For each item: the description, the comments, the child tickets, the linked pull requests and the pages of the repo.</li>
+  <li><strong>Interview.</strong> 2 to 5 questions for each item. The proposed verdict is the first option.</li>
+  <li><strong>Apply.</strong> After your yes, the agent writes the comment, the status and the description. The run records each write, so a run that stops never writes twice.</li>
+  <li><strong>Report.</strong> A triage page with each item, its verdict and its links. The agent publishes it to claude.ai when it can.</li>
+</ol>
+<p>A run can stop and continue in a later session. To write a new ticket, use <a href="ticket.html"><code>ticket</code></a>.</p>
+
+<h2 id="verdicts">The verdicts</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The verdicts of triage">
+  <table>
+    <thead><tr><th>Verdict</th><th>When</th><th>What the tracker gets</th></tr></thead>
+    <tbody>
+      <tr><td>Close</td><td>The work is done, replaced or not wanted.</td><td>A comment with the reason, and a closed status.</td></tr>
+      <tr><td>Merge</td><td>Another item has the same goal.</td><td>The open tickets move to the target, with links on the two items.</td></tr>
+      <tr><td>Split</td><td>Two or more goals that can ship one at a time.</td><td>A new item for each part, and the tickets move.</td></tr>
+      <tr><td>Defer</td><td>Wanted, but not in this period.</td><td>A paused status, and a date when there is one.</td></tr>
+      <tr><td>PRD</td><td>Wanted now, but large or unclear.</td><td>Later: a <code>needs-prd</code> label and the open questions. Inline: a <a href="feature-one-pager.html">one-pager</a> and a <a href="prd.html">PRD</a> now.</td></tr>
+      <tr><td>Describe</td><td>Wanted now and clear, but the description is empty or wrong.</td><td>A short interim description: why, done when, open questions.</td></tr>
+      <tr><td>Keep</td><td>The item is correct.</td><td>A comment that it was reviewed.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
+<!--@config tracker.-->

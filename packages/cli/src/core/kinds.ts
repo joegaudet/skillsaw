@@ -26,6 +26,7 @@ export const KINDS = {
     dir: 'docs/design-reviews',
     skill: 'design-review',
   },
+  triage: { label: 'Triage', title: 'Triage runs', dir: 'docs/triage', skill: 'triage' },
 } as const
 
 export type Kind = keyof typeof KINDS

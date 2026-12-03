@@ -15,6 +15,7 @@ const USAGE = `skillsaw docs <action>
                              each value comes from: the config, the folder of the other kinds (a
                              kind with no key in a docs section), or the default.
   set [--adr DIR] [--prd DIR] [--one-pager DIR] [--walkthrough DIR] [--quality DIR] [--design-review DIR]
+      [--triage DIR]
                              Write the folders into .skillsaw/config.json. One flag or more is necessary.
 
   DIR is a path in the repo, relative to the repo root. The command refuses a path that leaves the repo.`

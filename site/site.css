@@ -630,7 +630,7 @@ code {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
   gap: var(--gap);
   margin: 0;
   padding: 0;
@@ -656,7 +656,7 @@ code {
 /* The why: what is slow or skipped, and what skillsaw does. */
 .gaps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
   gap: var(--gap);
   margin: 0 0 3rem;
   padding: 0;
