@@ -62,8 +62,9 @@ If no condition is true, start the next round.
   no report.
 - Each round reads `.skillsaw/polish/<branch-slug>/accepted.json` and does not fix an
   accepted finding again.
-- With `comments=yes`, add the stop line to the comment of the last round
-  (`polish-once/reference/round-comment.md`), or to its `round-<n>.md` file in case (b).
+- With `comments=yes`, test the conditions after step 7 of the round, before its review.
+  If one is true, add the stop line to `notes` of its round record
+  (`polish-once/reference/round-comment.md`).
 
 ## Result
 
@@ -75,5 +76,5 @@ If no condition is true, start the next round.
 - The gate commands of the last round, with pass and fail counts.
 - For `LIMIT` and `SCORE`: a recommended next step.
 - With `comments=no`: a note that nothing is committed.
-- With `comments=yes` in case (b): the paths of the comment files.
+- With `comments=yes`: the review URL of each round, or in case (b) the paths of the review files.
 - Each assumption that you made with no question.

@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Open a pull request, then run polish-once or polish-loop on it and post one comment for each round with the findings and remediations. With no `gh` or no GitHub remote, it writes the pull request text and the comments to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists.
+description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists.
 argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no]"
 ---
 
@@ -9,7 +9,7 @@ argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-firs
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 The main path: open the pull request, then run `polish-loop` with comments. Each round makes
-one commit and one comment with its findings and remediations. This skill has no passes of its
+one commit and one review: each finding inline on its line, and a reply with its remediation. This skill has no passes of its
 own.
 
 ## Safety rules
@@ -120,12 +120,12 @@ The polish skills ask no questions when this skill calls them.
 | `loop`   | Run `polish-loop` with `level`, `rounds`, `base` and `comments`.   | Run `polish-loop` with `level`, `rounds`, `base` and `comments=no`. |
 
 - `pr-first` with `comments=yes`: each round makes one commit, pushes it and posts or writes
-  one comment (`polish-once/reference/round-comment.md`).
+  one review (`polish-once/reference/round-comment.md`).
 - `pr-first` with `comments=no`: the changes stay in the working tree. Ask the user before you
   commit and push them.
-- `polish-first` with `comments=yes`: after step 5, post one comment with the record of each
-  round and the SHA of the commit of step 4. In case (b), write each record to its
-  `round-<n>.md`. Only the report page of the last round shows the committed code.
+- `polish-first` with `comments=yes`: after step 5, post one review for each round record.
+  First set its `commit` to the SHA of step 4 and its `head` to the pull request head. In
+  case (b), write each review to its `round-<n>.json` and `round-<n>.md`. Only the report page of the last round shows the committed code.
 - Each round saves its own report (`polish-once`, step 7). This skill saves no report. For
   other numbers, read the summary of the last round or run
   `npx @skillsaw/cli quality report --no-save`.
@@ -137,7 +137,7 @@ If the polish stops with findings that are not fixed, show them to the user.
 - Case (a): the pull request URL. Case (b): the paths of `pull-request.md` and of the round
   files, and if the branch is pushed.
 - The outcome of the polish and the stop condition.
-- The counts of rounds, commits and comments.
+- The counts of rounds, commits and reviews.
 - The findings not fixed.
 - The gate commands, with pass and fail counts.
 - Each assumption that you made with no question.
@@ -174,5 +174,8 @@ Level medium, loop, 3 rounds, stable. Gates: `pnpm test` 212 passed, 0 failed.
 
 ## Comments
 
-Each comment obeys `polish-once/reference/round-comment.md`: your own words, `path:line`
-pointers, commit SHAs, no pasted output, and a line that says that an AI agent wrote it.
+`npx @skillsaw/cli polish review` makes one review for each round from its round record. Each
+finding is an inline comment on its line, with a reply that gives the
+remediation. The record obeys `polish-once/reference/round-comment.md`: your own words, a file
+and a line for each finding, commit SHAs and no pasted output. The CLI adds the line that says
+that an AI agent wrote it.
