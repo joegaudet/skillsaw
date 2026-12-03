@@ -72,6 +72,7 @@ describe('skillsaw', () => {
       walkthrough: 'docs/walkthroughs',
       quality: 'docs/quality',
       'design-review': 'docs/design-reviews',
+      triage: 'docs/triage',
     })
     expect(shown.err.join('\n')).toContain('adr: decisions (config)')
     expect(shown.err.join('\n')).toContain('prd: docs/prd (default)')
@@ -80,6 +81,12 @@ describe('skillsaw', () => {
     expect(nested.err.join('\n')).toContain(
       'design-review: skillsaw/design-reviews (the folder of the other kinds)',
     )
+    expect(nested.err.join('\n')).toContain(
+      'triage: skillsaw/triage (the folder of the other kinds)',
+    )
+    const triage = run(['docs', 'set', '--triage', 'plans/triage'], r.cwd)
+    expect(await triage.code).toBe(0)
+    expect(triage.err.join('\n')).toContain('triage: plans/triage (config)')
   })
 
   it('docs set refuses a path that leaves the repo, no flag and an action it does not know', async () => {

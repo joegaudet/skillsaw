@@ -14,6 +14,7 @@ import { command as prd } from './commands/prd'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
 import { command as tracker } from './commands/tracker'
+import { command as triage } from './commands/triage'
 import { command as walkthrough } from './commands/walkthrough'
 
 export const COMMANDS: Command[] = [
@@ -29,6 +30,7 @@ export const COMMANDS: Command[] = [
   hints,
   walkthrough,
   review,
+  triage,
 ]
 
 function help(io: IO): number {

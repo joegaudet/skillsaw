@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body class="tr">
+<!-- `skillsaw triage build` writes this page from triage.json. Do not edit it: edit triage.json, then build. -->
+<main class="sheet tr-main">
+<header>
+  <div class="overline">Triage</div>
+  <h1>__TITLE__</h1>
+  <p class="lead">__LEAD__</p>
+  <dl class="meta">
+__META__
+  </dl>
+</header>
+<section id="summary">
+  <h2>Summary</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Count of</th><th>Items</th></tr></thead>
+    <tbody>
+__SUMMARY__
+    </tbody>
+  </table></div>
+</section>
+<section id="items">
+  <h2>Items, worst first</h2>
+__ITEMS__
+</section>
+<section id="interview">
+  <h2>Interview record</h2>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+__INTERVIEW__
+    </tbody>
+  </table></div>
+</section>
+<section id="changelog">
+  <h2>Changes</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+__CHANGELOG__
+    </tbody>
+  </table></div>
+</section>
+<p class="foot">Built by skillsaw from triage.json.</p>
+</main>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

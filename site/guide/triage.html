@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>triage · skillsaw guide</title>
+<meta name="description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker one at a time, worst first. Each item gets a verdict, and the agent applies it after your yes.">
+<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/triage.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="triage · skillsaw guide">
+<meta property="og:description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker one at a time, worst first. Each item gets a verdict, and the agent applies it after your yes.">
+<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/triage.html">
+<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="feature-one-pager.html">feature-one-pager</a></li>
+<li><a href="design-review.html">design-review</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html" aria-current="page">triage</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Track</p>
+<h1><code>triage</code></h1>
+<p class="lead">A tracker that tells the truth again, one project or epic at a time.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#verdicts">The verdicts</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A tracker becomes old. Projects have no description, no owner and no end. Epics stay open after
+  the work shipped or after nobody wants it. Nobody reads the board, because the board is wrong.
+  This skill reviews each project and epic with you, and gives each one a verdict that the
+  tracker shows.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Collect.</strong> The agent reads the projects and epics in the scope, and the CLI ranks them worst first: no update, no description, no owner, a past target date.</li>
+  <li><strong>Read.</strong> For each item: the description, the comments, the child tickets, the linked pull requests and the pages of the repo.</li>
+  <li><strong>Interview.</strong> 2 to 5 questions for each item. The proposed verdict is the first option.</li>
+  <li><strong>Apply.</strong> After your yes, the agent writes the comment, the status and the description. The run records each write, so a run that stops never writes twice.</li>
+  <li><strong>Report.</strong> A triage page with each item, its verdict and its links. The agent publishes it to claude.ai when it can.</li>
+</ol>
+<p>A run can stop and continue in a later session. To write a new ticket, use <a href="ticket.html"><code>ticket</code></a>.</p>
+
+<h2 id="verdicts">The verdicts</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The verdicts of triage">
+  <table>
+    <thead><tr><th>Verdict</th><th>When</th><th>What the tracker gets</th></tr></thead>
+    <tbody>
+      <tr><td>Close</td><td>The work is done, replaced or not wanted.</td><td>A comment with the reason, and a closed status.</td></tr>
+      <tr><td>Merge</td><td>Another item has the same goal.</td><td>The open tickets move to the target, with links on the two items.</td></tr>
+      <tr><td>Split</td><td>Two or more goals that can ship one at a time.</td><td>A new item for each part, and the tickets move.</td></tr>
+      <tr><td>Defer</td><td>Wanted, but not in this period.</td><td>A paused status, and a date when there is one.</td></tr>
+      <tr><td>PRD</td><td>Wanted now, but large or unclear.</td><td>Later: a <code>needs-prd</code> label and the open questions. Inline: a <a href="feature-one-pager.html">one-pager</a> and a <a href="prd.html">PRD</a> now.</td></tr>
+      <tr><td>Describe</td><td>Wanted now and clear, but the description is empty or wrong.</td><td>A short interim description: why, done when, open questions.</td></tr>
+      <tr><td>Keep</td><td>The item is correct.</td><td>A comment that it was reviewed.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>tracker.kind</code></td><td>empty</td><td>The issue tracker: <code>linear</code>, <code>github</code>, <code>jira</code> or <code>other</code>.</td><td>CLI: <code>src/commands/tracker.ts</code>. Write with <code>tracker set --kind</code>.</td></tr>
+<tr><td><code>tracker.space</code></td><td>empty</td><td>The team key, the repo (<code>owner/name</code>) or the project key where tickets go.</td><td>Agent: <code>ticket</code>, <code>tickets</code>. <code>tracker set --space</code>.</td></tr>
+<tr><td><code>tracker.pagesUrl</code></td><td>empty</td><td>The https URL where the pages are served. <code>tracker url</code> links a page under it; with no value, it gives the file on the GitHub remote.</td><td>CLI: <code>src/core/tracker.ts</code>. <code>tracker set --pages-url</code>.</td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="tickets.html" rel="prev"><span>Before</span>tickets</a>
+<a class="pager-next" href="code-quality.html" rel="next"><span>Next</span>code-quality</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+<div class="container">
+<p class="foot-brand"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>.</span></p>
+<ul>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

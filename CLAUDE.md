@@ -80,8 +80,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `--accent` and its tints only, so the livery of the host repo themes the page.
 - Folders: `docs/adr/NNNN-slug`, `docs/prd/YYYY-MM-DD-slug`, `docs/one-pagers/YYYY-MM-DD-slug`,
   `docs/walkthroughs/YYYY-MM-DD-slug`, `docs/quality/YYYY-MM-DD-branch-slug`,
-  `docs/design-reviews/YYYY-MM-DD-slug`. `docs show` prints
-  the six folders and `docs set` writes them into `.skillsaw/config.json`. When `docs/` of the
+  `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`. `docs show` prints
+  the seven folders and `docs set` writes them into `.skillsaw/config.json`. When `docs/` of the
   host repo has a different use, the skills use `skillsaw/<kind>` at the repo root. A kind with
   no key in a `docs` section goes into the common parent folder of the other kinds, not into
   `docs/`; `docs show` tells the source of each folder on stderr.
@@ -94,10 +94,15 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - `tracker set` writes the `tracker` section of the config (`kind`, `space`, `pagesUrl`).
   `tracker url <dir>` prints the URL that opens a page from a ticket: under `pagesUrl`, or the
   blob URL of a GitHub remote.
-- A design review is the one kind whose page is output only: `review build` writes `index.html`
+- A design review has a page that is output only: `review build` writes `index.html`
   from `review.json` and `responses.json`. The pure logic (verdicts, rounds, summary, split) is
   `src/design-review/core.ts`, with no import; `scripts/review-core.mjs` writes its browser copy
   `assets/design-review/core.js` in `pnpm build`, and a test fails when the copy is old.
+- A triage run is output only too: `triage build` writes `index.html` from `triage.json`, which is
+  also the state of the run. The pure logic (score, rank, summary) is `src/triage/core.ts`. The
+  CLI never calls a tracker: the agent writes the items and their signals with `triage add`.
+  The `applied` list of an item records each write to the tracker, so a continued run never
+  writes twice.
 - The chain: `review new --from-prd <dir> --decisions DEC-n` writes `p.review` on the card, and
   `--from-one-pager <dir>` writes `dd[data-meta="review"]` on the one-pager. `prd check` refuses
   the status In review or later while a linked review is not `applied`, and an "In review" line
