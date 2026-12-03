@@ -49,6 +49,3 @@ case:
 The panel of the element then links the requirement in the PRD. In an ADR with no PRD, do not
 write `reqs`: `adr check` fails on each id. Name the driver (`D-n`) in the `body` text as an
 alternative.
-
-`check` cannot tell that the Mermaid syntax is correct. Open the page in a browser if you can:
-a diagram with an error shows a red box.

@@ -1,7 +1,6 @@
 # Interview: adr
 
-The method is in `skillsaw-interviews.md`. Read the sources first, then ask only the gaps.
-One decision is a medium task: 4 to 10 questions.
+The method is in `skillsaw-interviews.md`. One decision is a medium task: 4 to 10 questions.
 
 ## Sources to read first
 
@@ -15,19 +14,17 @@ One decision is a medium task: 4 to 10 questions.
 
 ## Question bank
 
-Make each question specific to what you found. Put the option that you recommend first.
-
-Do not ask which drivers the decision has. Propose 2 to 4 drivers from the code and the
-linked documents, with a number each, and tell the user as facts that you found. Ask only
+Make each question specific to what you found. Do not ask which drivers the decision has:
+give 2 to 4 drivers from the code and the documents as facts, each with a number, and ask only
 which driver wins.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Is this an architecture decision or a product decision? | **Architecture** (recommended when the choice is a runtime, a store, a boundary, a protocol or a library): write the ADR. **Product**: stop, and recommend the `prd` skill. **The two**: write the ADR for the technical part and name the PRD. | The request names a technical choice, or a PRD links the decision as a technical one. | If this skill continues. |
+| Is this an architecture decision or a product decision? | **Architecture** (recommended for a runtime, store, boundary, protocol or library): write the ADR. **Product**: stop, and recommend the `prd` skill. **The two**: write the ADR for the technical part and name the PRD. | The request names a technical choice, or a PRD links the decision as technical. | If this skill continues. |
 | Is this ADR for a PRD? | **Yes, the PRD that you found** (recommended when one PRD names the decision): name it in the option. **A different PRD**: the user gives the folder. **No PRD**: the header says None. | The request gives the PRD, or no PRD in `docs/prd/` is near the decision. | The `--prd` argument of `adr new` (with `--decision DEC-n` when a decision card of the PRD names this decision), and the *Related* cell of the PRD. |
 | Is this decision for an epic or a project of the issue tracker? | **The epic or the project that you found** (recommended): the target of the PRD or the one-pager, or of the ticket that the request links. **A different one**: the user gives the URL. **None**: the page has no tracker cell. | The request gives the target, or the repo has no tracker (`tracker show` has exit code 1, and the request names none). | The `--epic` or `--project` argument of `adr new`, and the link on the epic or the project. |
 | What makes the decision necessary now? | **The fact that you found** (recommended): name the limit, the incident or the feature. **A date or a contract**: the user gives it. **Nothing now**: the ADR records a decision that the team made before. | The request or a linked document gives the cause. | The first paragraph of `#context`, and the lead. |
-| These are the drivers that the code gives. When two of them disagree, which one wins? | One option for each driver that you found, with its number. Put the driver that the cause of the decision points to first (recommended). The user can also name a driver that is not in the list. | There is one driver, one option is best on all drivers, or the request gives the order of the drivers. | The items of `#drivers` and the rows of the matrix: the drivers that you found, and each driver that the user adds. The reason in `#decision`, and what the decision gives away. |
+| These are the drivers that the code gives. When two disagree, which one wins? | One option for each driver, with its number. The driver that the cause points to is first (recommended). The user can name another driver. | There is one driver, one option is best on all drivers, or the request gives the order. | The items of `#drivers` and the matrix rows. The reason in `#decision`, and what the decision gives away. |
 | Which options do we compare? | **The options that you found** (recommended): 2 to 4, with the one that the code uses today. **Add an option**: the user names it. **Remove an option**: the user says why. | The request names all options, and the code shows no other. | The `article.option` cards and the columns of the matrix. |
 | Which option does the team choose? | **The option that is best on the driver that wins** (recommended), with its cost in one sentence. **One other option** for each real alternative, with its cost. | The user said which option the team chose. | `p.chosen` and its `data-option`. The status stays Proposed until the deciders accept it. |
 | What becomes harder, slower or more expensive? | **The costs that you found** (recommended): list them. **Add a cost**: the user names it. **No important cost**: record that as an assumption. | The user gave the options with their disadvantages. | The `bad` and `neutral` items of `#consequences`. |
@@ -38,13 +35,6 @@ which driver wins.
 
 ## Record
 
-Put each question into `table.interview` of the page, one row each: the question, the answer
-and the source. Record a question by its text, not by a number. `skillsaw-interviews.md`
-(section 5) gives the sources.
-
-- An answer of the user has the source "User".
-- A fact that a source gave has that source: "Code" with the path, or the name of the
-  document ("PRD", "One-pager"). The drivers that you found in the code are facts, not
-  assumptions.
-- A recommended option that you used with no question has the source "Assumption". A question
-  that you did not ask because it does not apply is also a row, with the reason.
+Put each question into `table.interview` of the page as `skillsaw-interviews.md` (section 5)
+says. The drivers that you found in the code have the source "Code", not "Assumption". A
+question that does not apply is also a row, with the reason.
