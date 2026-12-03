@@ -11,7 +11,8 @@ argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]
 One round has four passes in a fixed order. Fix the findings of each pass before the next
 pass. In `reference/`,
 `interview.md` has the questions, `passes.md` the method of each pass, the severities and the
-levels, and `round-comment.md` the round record and the review.
+levels, `round-comment.md` the round record and the review, and `stack-and-verify.md` the
+verify phase, stacks and the review account.
 
 ## Safety rules
 
@@ -19,7 +20,8 @@ levels, and `round-comment.md` the round record and the review.
 
 - Do not commit on the default branch. If the current branch is the default branch, stop.
 - Do not use `--no-verify`. Do not use `git add .` or `git add -A`: stage each path by name.
-- Do not force-push. Do not amend a commit that is on the remote. Do not merge.
+- Do not force-push, except the rebase of a stack (`stack-and-verify.md`). Do not amend a
+  commit that is on the remote. Do not merge.
 - Fix the cause of a finding. Do not suppress it (`@ts-ignore`, `# type: ignore`, a lint
   disable comment, a skipped test, a wider type).
 - Change only the files of the diff, unless a fix needs a different file.
@@ -148,9 +150,9 @@ A round saves exactly one report. At other times, use `quality measure --json` o
 
 ### 8. Round record
 
-Write the JSON record as `reference/round-comment.md` says: for each finding its pass,
-severity, file, line, the finding, the remediation and its state, in your own words. Do not
-paste tool output.
+Write the JSON record as `reference/round-comment.md` says, in your own words. Do not paste
+tool output. Add `passes` and the `anchor` of each finding. Then do the verify phase of
+`reference/stack-and-verify.md`.
 
 ### 9. Commit and review (only with `comments=yes`)
 

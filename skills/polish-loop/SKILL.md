@@ -62,6 +62,8 @@ If no condition is true, start the next round.
   no report.
 - Each round reads `.skillsaw/polish/<branch-slug>/accepted.json` and does not fix an
   accepted finding again.
+- Each round does the verify phase before its review. In a stack, run the loop on each pull
+  request from the bottom up (`polish-once/reference/stack-and-verify.md`).
 - With `comments=yes`, test the conditions after step 7 of the round, before its review.
   If one is true, add the stop line to `notes` of its round record
   (`polish-once/reference/round-comment.md`).

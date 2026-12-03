@@ -21,7 +21,8 @@ stays open. The reviews of all rounds are the review record of the pull request.
 - One finding is one entry, with one exception: put the broken limits of one function in one
   entry. Name each metric ID and its value, for example "`parse` breaks CQ-CC (19), CQ-FLOC
   (71) and CQ-NEST (6)".
-- A remediation says what you changed, not what you will do. With no change: "None."
+- A remediation says what you changed, not what you will do. With no change: "None." The
+  review does not show "None.": it shows the state and the reason.
 - Give counts for the gates (passed, failed). Do not paste the gate output.
 
 ## The record
@@ -39,6 +40,8 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
 | `report`   | Optional. The claude.ai link of the quality report of the round (`published` in `tree.json`), else its path.                                                         |
 | `notes`    | Optional. Lines in your own words, for example the stop line of `polish-loop`.                                                                                       |
+| `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
+| `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
 | `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
 
 | Finding field | Contents                                                                 |
@@ -49,6 +52,7 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `state`       | `fixed`, `accepted` (in `accepted.json`) or `not-fixed`.                 |
 | `reason`      | Necessary for `accepted` and `not-fixed`, for example "below the level". |
 | `sha`         | Optional. The SHA of the fix. Absent: `commit`.                          |
+| `anchor`      | Optional. `{ "symbol", "snippet" }`: the function and a short unique part of the line. `polish remap` uses it after a rebase. |
 
 Do not add a finding that an earlier round accepted. Give their count in `notes`.
 
