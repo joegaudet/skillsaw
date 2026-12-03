@@ -1,5 +1,16 @@
 # @skillsaw/cli
 
+## 0.4.0
+
+### Minor Changes
+
+- 37f1bd5: Add the `design` command and the design system procedure: the mock-ups of `feature-one-pager`, `design-review` and `prd` use the tokens, components, rules and application chrome of the app. `design mockup` starts each screen from the chrome, `design refresh` updates old screens, and `design check` finds a screen that does not use them. A claude.ai design system can be the source too.
+- 118e93e: Add `polish review`: it posts a polish round as one GitHub review. Each finding is an inline comment on its line, with a reply that gives the remediation and the state. The CLI resolves the thread of each fixed or accepted finding. With no `--post`, it writes the review as JSON. The `polish-once`, `polish-loop` and `pr` skills now write a JSON round record and use it.
+
+  The `skillsaw-review` GitHub App posts the review (`polish app`, `polish app set`); with no app, it posts as you with a skillsaw line. Each comment shows the pass, the severity and the level with an emoji, each reply gives the state and then the change, and the body lists the findings that a higher level fixes. Add `polish remap` (move findings after a rebase), `polish stack` (the pull requests of a stack, bottom up), and the verify phase and checked passes in the round record.
+
+- 9584e22: Add the `tree` skill and command: a knowledge base page that shows each skillsaw page as a tree, with search, filters and a What's new feed, and a breadcrumb on each page. Each `new` and `build` rebuilds it. Each page skill now publishes its pages to claude.ai with `tree stale` and `tree publish-record`.
+
 ## 0.3.0
 
 ### Minor Changes
