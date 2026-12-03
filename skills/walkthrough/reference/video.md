@@ -37,7 +37,7 @@ each text to the level of `video.detail`:
   the value, then the form submits." (code names)
 - `detailed`: also the reason, the tips and the warnings. Good: "Type your note in the New note
   field. Keep it short: the list shows the first line only. Then select Save note." Bad: "Type
-  your note. Tip: short. Warning: none." (notes, not sentences)
+  your note. Tip: short. Warning: none." (no full sentences)
 
 Rules for each level:
 
@@ -59,7 +59,7 @@ next action: "Select Retry." The screen holds until the narration ends, plus the
 
 `walkthrough.pronunciations` in `.skillsaw/config.json` changes how the voice says a word. The
 captions and the transcript keep the word of `steps.json`. You cannot hear the voice, and a
-guess can make a correct word wrong. Thus:
+guess can make a correct word wrong. So:
 
 1. Read the phonemes (IPA). Only Piper supports this:
 

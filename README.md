@@ -32,13 +32,13 @@ skillsaw gives the agent a method for each of those parts:
 | Skill                             | What it does                                                                                                                                                     | Artifact                                                                                                                        |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `code-quality`                    | A quality method for plan, code and review work in 8 languages, with metric IDs and thresholds for changed code only.                                            | A report: health score with direction, metric and file matrix, findings, history trend, coupling graph.                         |
-| `feature-one-pager`               | The high-level plan of one feature. It works as a planning mode: the agent writes the plan, not product code.                                                    | A one-pager with clickable UI mock-ups, release steps and rollback.                                                             |
+| `feature-one-pager`               | The high-level plan of one feature. It works as a planning mode: the agent writes the plan and no product code.                                                  | A one-pager with clickable UI mock-ups, release steps and rollback.                                                             |
 | `prd`                             | The low-level requirements, written from the approved one-pager.                                                                                                 | A PRD with requirements, acceptance criteria, diagrams and work items.                                                          |
 | `adr`                             | One architecture decision: drivers, options, a matrix, the decision and its consequences.                                                                        | An ADR, numbered from 0001.                                                                                                     |
 | `design-review`                   | Several reviewers compare the alternatives of a plan, step by step, and give a verdict and a note. The results go into the PRD, and an ADR cites them.           | A review page that works on claude.ai (sign-in, saved answers, owner progress) and from a file, with a summary after the close. |
 | `configure`                       | One interview after the install: the livery, the folders and the issue tracker of the repo.                                                                      | `.skillsaw/config.json`.                                                                                                        |
 | `ticket`                          | One ticket in Linear, GitHub Issues, Jira or another tracker: build, decision or tracking, with size, priority, epic or project, and page links.                 | A ticket in the tracker, or its text to paste.                                                                                  |
-| `tickets`                         | A set of tickets from a work item, a one-pager or a PRD, in one epic or project, with the dependency path in and between epics or projects.                      | Tickets in the tracker, and their URLs on the PRD work items.                                                                   |
+| `tickets`                         | A set of tickets from a work item, a one-pager or a PRD, in one epic or project. It sets the dependency path in and between epics or projects.                   | Tickets in the tracker, and their URLs on the PRD work items.                                                                   |
 | `tree`                            | Builds the knowledge base: each page of the repo in one tree, with search, filters and a What's new feed. Each page gets a breadcrumb back to its parents.       | One knowledge base page, and the pages on claude.ai.                                                                            |
 | `triage`                          | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview. Each one gets a verdict that you approve before it is written. | A comment on each item, and a triage page that a run can continue from.                                                         |
 | `walkthrough`                     | A test script for QA, a help guide for users, or both, from real screenshots.                                                                                    | A walkthrough page with the screenshots.                                                                                        |
@@ -89,7 +89,8 @@ claude plugin marketplace add joegaudet/skillsaw
 claude plugin install skillsaw@skillsaw
 ```
 
-The plugin gives the skills, the optional subagents and the structure hints hook. A skill is
+The plugin gives the skills, the optional subagents, the structure hints hook and the STE hook.
+The STE hook stops a write to Linear, GitHub, Jira or Notion while its text is not STE. A skill is
 then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`. After the install, run
 `/skillsaw:configure` one time: it sets the livery, the folders and the issue tracker.
 
@@ -156,6 +157,7 @@ npx @skillsaw/cli help
 | `triage`                                       | `new`, `add`, `next`, `build`, `check`, `status` and `publish-record` of a triage run.                                                                   |
 | `quality doctor`, `measure`, `report`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
 | `hints`                                        | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |
+| `prose check`, `prose hook`                    | Find text that is not ASD-STE100. The `check` of a PRD, ADR, one-pager or walkthrough also runs it.                                                      |
 | `index`                                        | Write the index page of an artifact type.                                                                                                                |
 
 The skills call these commands. You do not usually run them by hand.

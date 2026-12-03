@@ -155,6 +155,21 @@ describe('polish review', () => {
     ).rejects.toThrow(/cannot get the diff: no pull requests found/)
   })
 
+  it('refuses a record whose text is not STE, and posts nothing', async () => {
+    const data = record()
+    data.findings[0]!.remediation = 'The fix resets the count, not the timer.'
+    const g = remote()
+    const r = await run(
+      ['review', '--record', 'round.json', '--pr', '7', '--post'],
+      g.exec,
+      repo(data),
+    )
+    expect(r.code).toBe(1)
+    expect(r.out).toMatch(/^round\.json: 1 problem/)
+    expect(r.out).toMatch(/finding 1 \(src\/jobs\/retry\.ts\) remediation: STE-CONTRAST/)
+    expect(g.calls.some(c => c.args.includes('repos/acme/widget/pulls/7/reviews'))).toBe(false)
+  })
+
   it('refuses a bad record with one message', async () => {
     const root = repo({ ...record(), level: 'max' })
     await expect(

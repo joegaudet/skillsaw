@@ -9,7 +9,7 @@ export function healthLine(s: Measurement['score']): string {
 }
 
 /** The note on a finding of a linter rule that skillsaw adds to the config of the repo. */
-export const OWN_RULE = 'rule from skillsaw, not from the repo config'
+export const OWN_RULE = 'a skillsaw rule that the repo config does not set'
 
 const LIZARD_KEYS = ['cc', 'floc', 'param', 'nest', 'loc'] as const
 const HEAD_ROW = [

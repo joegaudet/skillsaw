@@ -21,7 +21,7 @@ conditions is necessary:
 - The command does not start other agents. A command that starts review agents on the full
   diff has a cost that this skill does not show, and a subagent must not always start agents.
 - The command does not ask the user a question. A round that a caller started has no user.
-- You are the main agent of the session, not a subagent.
+- You are the main agent of the session.
 - The command keeps the review level of the round: it does not fix more than the level
   includes.
 
@@ -69,7 +69,7 @@ The review level applies to this pass as to the other passes. Give each finding 
 | Simplify finding | Severity |
 |------------------|----------|
 | The change copies code that the repo has, and the two copies must change together. | Important |
-| Work that grows with the input and that can occur one time: a query in a loop, the same file read in each pass of a loop. | Important |
+| Work that grows with the input and that can occur one time. For example: a query in a loop, the same file read in each pass of a loop. | Important |
 | Each other finding of items 1 to 5: unused code, a wrapper, a nested condition, a comment. | Nit |
 
 A simplify finding is not Critical: a defect belongs to the code-review pass.

@@ -29,7 +29,7 @@
   <p>Shelfmark is the lending system of a public library with 6 branches. Readers ask for a popular book 40 times each day at the desk, and staff keep the queue as notes on copies. Notes get lost, and a reader does not know the position in the queue.</p>
   <p>This feature gives each title one queue that the system keeps. Readers place and cancel holds without help. Staff see at check-in which reader gets the copy. Start with the <a href="#examples">UI examples</a>: they come in the order they ship.</p>
   <div class="grid concepts">
-    <div class="card"><span class="id">1</span><h3>One queue for each title</h3><p>A hold is on the title, not on one copy. The first copy that comes back goes to the queue, at any branch.</p></div>
+    <div class="card"><span class="id">1</span><h3>One queue for each title</h3><p>A hold is on the title. Each copy of the title can fill it. The first copy that comes back goes to the queue, at any branch.</p></div>
     <div class="card"><span class="id">2</span><h3>First in, first served</h3><p>The position comes from the time of the hold. There is no priority, so a reader can always see a true position.</p></div>
     <div class="card"><span class="id">3</span><h3>A hold shelf with a time limit</h3><p>A ready copy stays on the hold shelf for 5 days. After that, the hold expires and the next reader gets the copy.</p></div>
     <div class="card"><span class="id">4</span><h3>The check-in screen tells staff</h3><p>Staff do not look for holds. When a returned copy has a queue, check-in names the reader and the shelf.</p></div>

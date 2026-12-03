@@ -59,7 +59,7 @@ stop and continue in a later session.
    ```
 
    `add` keeps the verdict, the interview and the applied list of an item that is already in
-   the run. Thus you can run it again on a continued run to refresh the signals.
+   the run. So you can run it again on a continued run to refresh the signals.
 
 ### 3. Review one item
 
@@ -77,7 +77,8 @@ item, go to sub-step 6. When `next` prints `none`, go to step 4.
    Put your proposed verdict first, as the recommended option. A clear case gets 2 questions.
 4. **Record.** Write the verdict, its reason and the interview into the item in `triage.json`.
    Set `state` to `decided`.
-5. **Confirm.** Show the exact change for the tracker: the comment, the new status, the new
+5. **Confirm.** Run `npx @skillsaw/cli prose check -` on each comment and description, and fix
+   each problem. Show the exact change for the tracker: the comment, the new status, the new
    description, the moves. Do not write before the user says yes. When the user says no, change
    the verdict or set `state` to `skipped`.
 6. **Apply.** Do the writes of the verdict (`reference/verdicts.md`). **After each write, add
@@ -128,4 +129,4 @@ Before you set `state` to `applied`:
 - [ ] The user said yes to the exact change.
 - [ ] Each write is in the applied list, with its URL when the tracker gives one.
 - [ ] Each comment and description is in STE, with no history and no blame.
-- [ ] A page link in the tracker comes from `tracker url`, not a relative path.
+- [ ] A page link in the tracker comes from `tracker url`.

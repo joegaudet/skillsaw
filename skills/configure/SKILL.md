@@ -16,7 +16,7 @@ This skill writes `.skillsaw/config.json` for the host repo. It does four proced
 
 `npx @skillsaw/cli install` (or `install --local`, or `local` after a plugin install) tells the user to do this skill next. The install asks no
 question, because an agent can run it. Each skill that makes a page also does the livery
-procedure when the repo has no livery, so this skill is the first time, not the only time.
+procedure when the repo has no livery. This skill does it first, and other skills can do it again.
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 

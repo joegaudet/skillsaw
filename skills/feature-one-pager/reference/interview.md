@@ -24,7 +24,7 @@ recommend is first. Do not ask about paths, models or endpoints: read them in th
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
 | What is the result for the user, in one sentence? | Free text. Offer the sentence that you found in the request. | The request or the issue gives it. | The title, the summary and section 1. |
-| Is this feature for an epic or a project of the issue tracker? | **The epic or the project that you found** (recommended): the parent of the issue that the request links. **A different one**: the user gives the URL. **None**: the page has no tracker cell. | The request gives the target, or the repo has no tracker (`tracker show` has exit code 1, and the request names none). | The `--epic` or `--project` argument of `one-pager new`, the link on the epic or the project, and the target of the `tickets` offer after approval. |
+| Is this feature for an epic or a project of the issue tracker? | **The epic or the project that you found** (recommended): the parent of the issue that the request links. **A different one**. The user gives the URL. **None**: the page has no tracker cell. | The request gives the target, or the repo has no tracker (`tracker show` has exit code 1, and the request names none). | The `--epic` or `--project` argument of `one-pager new`, the link on the epic or the project, and the target of the `tickets` offer after approval. |
 | Who uses the feature? | End users / Internal staff / Other systems (API) / More than one of these | The request names the user. | Section 1, and which screens the UI examples show. |
 | What is not in scope? | Free text. Offer 2 or 3 limits that you found. | The issue has a scope list. | Section 1, as a "Not in scope" list. |
 | Does the feature change something that a user sees or calls? | Yes, screens / Yes, an API or a command only / No, internal only | The diff or the request shows it. | "Yes, screens": the page has UI examples. "API only": no UI examples, section 4 lists the endpoints. "No": no UI examples, `data-ui="none"` on section 4. |
@@ -44,7 +44,7 @@ recommend is first. Do not ask about paths, models or endpoints: read them in th
 ## Record
 
 Put each question, its answer and its source into the table of `#interview` of the page.
-Record a question by its text, not by a number. The source is "User", "Code" (with the path),
+Record each question by its text. The source is "User", "Code" (with the path),
 the name of a document, or "Assumption" (`skillsaw-interviews.md`, section 5). A question that
 you did not ask because it does not apply is also a row, with the reason.
 When the user says "no questions", use the first option for each gap and record it with the

@@ -1,16 +1,18 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { flag, parseArgs, required, type Args } from '../core/args'
+import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
 import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
 import { diffLines } from '../polish/diff'
 import { realExec, type Exec } from '../polish/exec'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
-import { readRecord, type RoundFinding } from '../polish/record'
+import { readRecord, recordBlocks, type RoundFinding } from '../polish/record'
 import { moveFinding, type Move } from '../polish/remap'
 import { buildPlan } from '../polish/review'
 import { readStack } from '../polish/stack'
+import { formatProblem, lintBlocks } from '../prose/prose'
 
 const USAGE = `skillsaw polish <action>
 
@@ -18,6 +20,7 @@ const USAGE = `skillsaw polish <action>
                        Build the GitHub review of one polish round from its round record: the round
                        table in the body, one inline comment for each finding on a line of the diff,
                        and one reply to each comment with the state and the remediation.
+                       Exit code 1: the text of the record is not STE (\`prose check\`); nothing posts.
 
   --record FILE        The round record, as JSON (polish-once/reference/round-comment.md).
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
@@ -127,6 +130,9 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   if (args.flags.post && !pr) throw new UsageError('--post needs --pr NUMBER')
   const file = required(args, 'record')
   const record = readRecord(isAbsolute(file) ? file : join(io.cwd, file))
+  // People read this text on the pull request: it must be STE before the plan or the post.
+  const prose = lintBlocks(recordBlocks(record)).map(formatProblem)
+  if (prose.length) return printCheck(io, file, prose) ? 1 : 0
   const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
   if (args.flags.post && !repo)
     throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')

@@ -11,12 +11,12 @@ the two `skillsaw:script` comments. The build replaces it.
 
 | Part | Rule |
 |------|------|
-| Header | An `h1`, a `p.lead` with text, `dd[data-meta="status"]` with a `span.tag` and a `data-status` from the status list, `dd[data-meta="owner"]` with text, and `dd[data-meta="prd"]` with text ("None", or a relative link to the PRD; `prd new --one-pager` writes the link, so do not edit the cell by hand). |
+| Header | An `h1`, a `p.lead` with text, and `dd[data-meta="status"]` with a `span.tag` and a `data-status` from the status list. Also `dd[data-meta="owner"]` with text, and `dd[data-meta="prd"]` with text ("None", or a relative link to the PRD). The command `prd new --one-pager` writes the link, so do not edit the cell by hand. |
 | The seven sections | `section#change`, `#codebase`, `#release`, `#interface`, `#risks`, `#migrations`, `#infrastructure`, in this order. Each has an `h2` and text. |
 | `#codebase` | One path or more in a `<code>` element. |
 | `#release` | `ol.steps` with one `li` for each step. Each `li` has `[data-part="ships"]` and `[data-part="rollback"]` with text. The section has one `[data-part="no-return"]` with text. |
 | `#examples` | Optional. If it is absent, `section#interface` must have `data-ui="none"`. If it is there, see "UI examples". |
-| `dd[data-meta="review"]` | Optional. `review new --from-one-pager` adds it with the link to a design review. `check` makes sure that each link points to a review that names this one-pager, and that each such review is linked. |
+| `dd[data-meta="review"]` | Optional. `review new --from-one-pager` adds it with the link to a design review. The `check` command makes sure that each link points to a review that names this one-pager, and that the page links each such review. |
 | `#interview` | A table (`table.interview`) with one row or more of three cells: question, answer, source. The source is "User", "Code", the name of a document, or "Assumption". |
 | `#changelog` | A table with one row or more of three cells: date, author, change. |
 | Placeholders | No element has the class `todo`. |
@@ -41,7 +41,7 @@ Use 2 to 6 tiles. Each tile is one concept or one decision, with its reason.
 
 ```html
 <div class="grid concepts">
-  <div class="card"><span class="id">1</span><h3>One queue for each title</h3><p>A hold is on the title, not on one copy.</p></div>
+  <div class="card"><span class="id">1</span><h3>One queue for each title</h3><p>A hold is on the title. Each copy of the title can fill it.</p></div>
 </div>
 ```
 

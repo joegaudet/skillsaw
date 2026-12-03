@@ -171,4 +171,4 @@ npx @skillsaw/cli prd new <slug> --title "<title>" --owner "<owner>" --one-pager
   the user approves the one-pager.
 - `one-pager check` fails when the two links do not match.
 
-Put low-level requirements into the PRD, not into the one-pager.
+Put low-level requirements into the PRD only.

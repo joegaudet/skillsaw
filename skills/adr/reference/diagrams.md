@@ -32,7 +32,7 @@ and a reader can click each element. Write the Mermaid text. Do not paste an SVG
 | `flowchart` / `graph` | Each node id (`B` in `B[Label]`) and each `subgraph` id |
 | `sequenceDiagram` | Each participant or actor id, and each message by its position: `"1"`, `"2"`, … in source order |
 | `classDiagram` | Each class name |
-| `stateDiagram-v2` | Each state name (not `[*]`) |
+| `stateDiagram-v2` | Each state name except `[*]` |
 | `erDiagram` | Each entity name |
 | `gantt` | Each task name and each `section` name |
 

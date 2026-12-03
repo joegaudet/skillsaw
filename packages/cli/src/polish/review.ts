@@ -81,7 +81,7 @@ function stateLabel(
   const label = bold ? `**${name}**` : name
   if (f.state !== 'fixed') return label
   const fix = f.sha ?? commit
-  return fix ? `${label} in ${sha(fix)}` : `${label}, not committed`
+  return fix ? `${label} in ${sha(fix)}` : `${label} in the working tree`
 }
 
 /** The state cell of the table. */

@@ -30,7 +30,7 @@ the capture again. Run all commands from the repo as `npx @skillsaw/cli walkthro
 - A `fill` gets a secret from an environment variable: `"value": { "env": "NAME" }`. The page
   shows the name and a mask, and the capture hides the field.
 - A storage state file has session cookies. Tell the user to add its path to `.gitignore`.
-- Use a test account and test data, not the data of real persons.
+- Use a test account and test data. Do not use the data of real persons.
 - Do not put a secret in a narration. A cloud engine (`openai`, `elevenlabs`) gets the text
   only after a person gave consent with `walkthrough voice consent`. Do not give consent for
   the user. An API key stays in its environment variable.
@@ -93,7 +93,7 @@ the texts of `reference/video.md`.
 1. Make sure that the app runs at the base URL, or add `--start`: the CLI then starts the app
    with the start command and stops it at the end.
 2. Make sure that each environment variable of the steps file has a value. If one has none,
-   ask the user to set it, not to give it.
+   ask the user to set it. Do not ask for the value.
 3. Run `npx @skillsaw/cli walkthrough capture docs/walkthroughs/<date>-<slug>`.
 
 The CLI looks for Playwright in `SKILLSAW_PLAYWRIGHT_FROM`, the repo, then its own package. Set
@@ -106,7 +106,7 @@ A failed step stops the capture with exit code 1, the step, the error and
 
 - "the stylesheet <url> answered HTTP 404": the server does not serve that path, for example a
   Vite server serves only the files below its `base`. Do not capture again with no change. Tell
-  the user that the fix is in the app or the server, not in `steps.json`.
+  the user that the fix is in the app or the server.
 - "did not load (no answer in N ms)", or a timeout of the first `goto`: the server was not
   ready. Make sure that it runs and capture again, or increase `--navigation-timeout`.
 

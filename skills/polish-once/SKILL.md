@@ -150,8 +150,8 @@ A round saves exactly one report. At other times, use `quality measure --json` o
 
 ### 8. Round record
 
-Write the JSON record as `reference/round-comment.md` says, in your own words. Do not paste
-tool output. Add `passes` and the `anchor` of each finding. Then do the verify phase of
+Write the JSON record as `reference/round-comment.md` says, in your own words, in STE. Do not
+paste tool output. `polish review` refuses a record whose text fails `prose check`. Add `passes` and the `anchor` of each finding. Then do the verify phase of
 `reference/stack-and-verify.md`.
 
 ### 9. Commit and review (only with `comments=yes`)

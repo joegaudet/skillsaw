@@ -9,6 +9,7 @@ import { buildText } from '../core/runtime'
 import { addTrackerCell, trackerErrors, type TrackerTarget } from '../core/tracker'
 import { inboundErrors } from '../design-review/links'
 import { linkErrors, ONE_PAGER_END, PRD_END } from '../prd/links'
+import { proseErrors } from '../prose/prose'
 
 /** The life of a one-pager. The user approves the page before the build work starts. */
 export const STATUSES = ['draft', 'in-review', 'approved', 'building', 'shipped', 'superseded']
@@ -316,6 +317,7 @@ export function checkOnePager(text: string, dir?: string): string[] {
     ...(release ? releaseErrors(release) : []),
     ...uiErrors(doc, dir),
     ...tableErrors(doc),
+    ...proseErrors(doc),
   ]
 }
 

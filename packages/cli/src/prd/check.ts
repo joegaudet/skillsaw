@@ -6,6 +6,7 @@ import { DATE } from '../core/repo'
 import { buildPage, SCRIPT_BLOCK, STYLE_BLOCK, vendorErrors, type PageKind } from './build'
 import { checkDiagrams } from './diagrams'
 import { linkErrors, ONE_PAGER_END, PRD_END } from './links'
+import { proseErrors } from '../prose/prose'
 import { prdConfig, sectionBody, sectionOf, SECTIONS_BY_KIND, STATUSES, words } from './check-base'
 import { checkUi } from './check-ui'
 import { checkCompliance, checkFuture } from './check-future'
@@ -42,7 +43,7 @@ function duplicateIdErrors(doc: Node): string[] {
 
 /**
  * The checks that each page with this runtime needs: a current runtime, no placeholders, each id
- * one time. Returns the errors and the parsed page without its runtime blocks.
+ * one time, and STE prose. Returns the errors and the parsed page without its runtime blocks.
  */
 export function checkCommon(
   text: string,
@@ -53,7 +54,7 @@ export function checkCommon(
   const authored = text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, '')
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
-  errors.push(...duplicateIdErrors(doc))
+  errors.push(...duplicateIdErrors(doc), ...proseErrors(doc))
   return { errors, doc }
 }
 

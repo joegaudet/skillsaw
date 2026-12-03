@@ -9,7 +9,7 @@ description: Plan, write and review code in TypeScript, JavaScript, Python, Ruby
 
 **Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
 
-Roles: **Plan**, **Code** and **Review** (section 6). All output is advice, not a gate.
+Roles: **Plan**, **Code** and **Review** (section 6). All output is advice.
 
 ## 1. Interview
 
@@ -58,7 +58,7 @@ only.
 <!-- metrics:end -->
 
 - **CQ-COUP "not measured"**: review the imports of the diff by hand.
-- **CQ-HEALTH** (0 to 100) includes the old code of the changed product files, not tests. Its
+- **CQ-HEALTH** (0 to 100) includes the old code of the changed product files. Tests do not count. Its
   direction is `UP`, `DOWN`, `SAME`, or `NEW` for only new files.
 - Team thresholds go in `quality.thresholds` of `.skillsaw/config.json`, for example
   `{ "cc": 12, "go": { "floc": 80 } }`. The keys are `cc`, `floc`, `param`, `nest`, `loc`,

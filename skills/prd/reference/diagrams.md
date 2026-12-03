@@ -1,6 +1,6 @@
 # Interactive diagrams in PRD and ADR pages
 
-A diagram is a Mermaid source in a `<figure class="uml">`, not an SVG. The runtime renders it.
+A diagram is a Mermaid source in a `<figure class="uml">`. The runtime renders it.
 
 ## Markup contract
 
@@ -45,7 +45,7 @@ does not change also gets one: what it does, and that the change does not touch 
 | `flowchart` / `graph` | Each node id (`B` in `B[Label]`) and each `subgraph` id |
 | `sequenceDiagram` | Each participant or actor id or label, and each message by its position (`"1"`, `"2"`, … in source order) |
 | `classDiagram` | Each class name |
-| `stateDiagram-v2` | Each state name, with composite states (not `[*]`) |
+| `stateDiagram-v2` | Each state name, with composite states, except `[*]` |
 | `erDiagram` | Each entity name |
 | `gantt` | Each task name (the text before `:`) and each `section` name |
 | Other types | Not enforced: a Mermaid id or the exact label |
