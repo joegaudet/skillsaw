@@ -1,0 +1,44 @@
+---
+name: tree
+description: Build the knowledge base of the repo - one page that shows each skillsaw page (one-pager, design review, PRD, ADR, walkthrough, quality report, triage run) as a hierarchy, with search, filters and a What's new feed - and a breadcrumb on each page back to its parents. Publishes the pages to claude.ai. Use when the user asks for a knowledge base, a doc tree, a project tree or a map of the docs, asks where a document is, or asks to place, group or publish the docs.
+---
+
+# Tree
+
+The knowledge base is one page that shows each skillsaw page of the repo as a tree. Each page
+gets a breadcrumb, for example `Knowledge base › Billing › Billing export › PRD`, that links
+back to its parents.
+
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
+
+| File | Contents |
+|------|----------|
+| [reference/interview.md](reference/interview.md) | The question bank |
+| [reference/tree-json.md](reference/tree-json.md) | The shape of `tree.json`, and how the CLI finds the parent of a page |
+
+- The CLI writes the knowledge base page and the breadcrumbs. Do not edit them.
+- Each `new` and `build` of each kind rebuilds the tree. This skill is for the parts that the
+  CLI cannot know: the groups, the order, and the parents of pages with no link.
+- The page is in the folder of `docs.tree` (`npx @skillsaw/cli docs show`), with `tree.json`.
+
+## Procedure
+
+1. Run `npx @skillsaw/cli tree build`, then `npx @skillsaw/cli tree show`. `tree show` prints
+   the groups, the pages in each group, and the pages under *Not placed*.
+2. Ask the questions of `reference/interview.md` for the gaps only: the groups, and a place for
+   each page under *Not placed*.
+3. Write the answers into `tree.json` (`reference/tree-json.md`).
+4. Run `npx @skillsaw/cli tree build`, then `npx @skillsaw/cli tree check`. Fix each problem.
+5. Do the publish procedure of `skillsaw-interviews.md` (section 9).
+6. Tell the user the link of the knowledge base, and the count of pages in each group.
+
+## Where is a document?
+
+When the user asks for a document, run `tree show` and give the link of the page from
+`tree.json` (`published`), or its path.
+
+## Checklist
+
+- [ ] `tree check` prints `ok`.
+- [ ] *Not placed* is empty, or the user said that the pages there can stay.
+- [ ] `tree stale` prints `none`, or the agent has no tool to publish.

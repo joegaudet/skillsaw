@@ -6,6 +6,7 @@ import { parse, type Node } from './html'
 import { KINDS, type Kind } from './kinds'
 import { assetDir } from './paths'
 import { buildText, inlineJson } from './runtime'
+import { refreshTree } from '../tree/tree'
 
 /** One row of an index page. */
 export interface Row {
@@ -90,7 +91,16 @@ export function pageRow(
   id: string,
   summary: (doc: Node) => string = leadSummary,
 ): Row {
-  const doc = parse(readFileSync(path, 'utf8'))
+  return docRow(path, id, parse(readFileSync(path, 'utf8')), summary)
+}
+
+/** The index row of a page that is parsed already. `path` is for the error message. */
+export function docRow(
+  path: string,
+  id: string,
+  doc: Node,
+  summary: (doc: Node) => string = leadSummary,
+): Row {
   const { h1, status, owner } = pageParts(path, doc)
   const newest = newestChange(doc)
   return {
@@ -108,7 +118,8 @@ export function pageRow(
 
 /**
  * Writes `<docs folder of the kind>/index.html` from all pages in that folder (`<id>/index.html`),
- * newest id first. Each skill runs this after it writes or changes a page.
+ * newest id first. Each skill runs this after it writes or changes a page. Then it builds the
+ * knowledge base and the breadcrumbs again (`refreshTree`).
  * A page that is not a skillsaw page is left out, and its path comes back in `skipped`.
  */
 export function updateIndex(
@@ -141,5 +152,6 @@ export function updateIndex(
   mkdirSync(dir, { recursive: true })
   const path = join(dir, 'index.html')
   writeFileSync(path, buildText(text, { root }))
+  refreshTree(root)
   return { path, rows, skipped }
 }

@@ -4,7 +4,8 @@
 //
 // The copy has the folder layout of a host repo, `skillsaw/<kind>/<id>/`, so each relative
 // link of a page (`../../prd/<id>/index.html`, `../_assets/mermaid.min.js`) works with no
-// change. The script does not edit a page. Do not edit the copies by hand: run it again.
+// change. The script does not edit a page; then `tree build` of the CLI writes the knowledge base
+// and a breadcrumb in each page. Do not edit the copies by hand: run it again.
 //
 // The source folder has one folder for each kind:
 //
@@ -26,6 +27,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -60,6 +62,46 @@ const INTERVIEWS = {
   'polish-once': 'polish-once',
   'polish-loop': 'polish-loop',
   pr: 'pr',
+}
+
+// The knowledge base of the examples (`tree build`). The copy removes the target folder, so the
+// script writes these inputs again each time. No claude.ai link: those are private.
+const EXAMPLE_CONFIG = {
+  // The livery of switchyard, as in the pages of the run.
+  livery: { name: 'Switchyard', accent: '#4f46e5' },
+  docs: {
+    ...Object.fromEntries(
+      Object.entries({ ...KINDS, triage: 'triage' }).map(([source, folder]) => [
+        { 'code-quality': 'quality' }[source] ?? source,
+        `skillsaw/${folder}`,
+      ]),
+    ),
+    tree: 'skillsaw',
+  },
+}
+const EXAMPLE_TREE = {
+  title: 'Knowledge base of the examples',
+  owner: 'switchyard',
+  groups: [
+    {
+      id: 'coverage',
+      title: 'Coverage command',
+      summary: 'The plan, the review, the requirements and the first decision.',
+    },
+    { id: 'fetch', title: 'Fetch, with retries', summary: 'The proof that the example app works.' },
+    {
+      id: 'quality',
+      title: 'Branch feat/design-skill',
+      summary: 'Three quality reports: before and after two polish rounds.',
+    },
+  ],
+  place: {
+    'one-pager/2026-12-02-coverage-command': { group: 'coverage' },
+    'walkthrough/2026-12-02-fetch-with-retries': { group: 'fetch' },
+    'quality/2026-12-02-feat-design-skill': { group: 'quality', order: 1 },
+    'quality/2026-12-02-feat-design-skill-02': { group: 'quality', order: 2 },
+    'quality/2026-12-02-feat-design-skill-03': { group: 'quality', order: 3 },
+  },
 }
 
 // The files of a page when the source has them in the kind folder, with other files of the run.
@@ -104,6 +146,14 @@ function copyKind(from, to, pages = from) {
   unlinkPages(to)
 }
 
+/** Writes the config and the tree.json of the knowledge base of the examples into `dest`. */
+export function writeTreeInputs(dest) {
+  mkdirSync(join(dest, '.skillsaw'), { recursive: true })
+  writeFileSync(join(dest, '.skillsaw/config.json'), `${JSON.stringify(EXAMPLE_CONFIG, null, 2)}\n`)
+  mkdirSync(join(dest, 'skillsaw'), { recursive: true })
+  writeFileSync(join(dest, 'skillsaw/tree.json'), `${JSON.stringify(EXAMPLE_TREE, null, 2)}\n`)
+}
+
 export function copyExamples(src, dest) {
   // The copy removes the target first. Refuse a folder that is not the examples folder.
   if (basename(dest) !== 'examples')
@@ -123,6 +173,8 @@ export function copyExamples(src, dest) {
     mkdirSync(join(dest, 'interviews'), { recursive: true })
     writeFileSync(join(dest, 'interviews', `${skill}.json`), scrub(readFileSync(file, 'utf8')))
   }
+
+  writeTreeInputs(dest)
 
   const history = join(src, 'code-quality/quality-history.json')
   if (existsSync(history)) cpSync(history, join(dest, 'quality-history.json'))
@@ -144,5 +196,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     copyExamples(resolve(src), dest)
     console.log(`site-examples: copied ${src} to ${dest}`)
+    // The CLI writes the knowledge base and the breadcrumbs. It needs `pnpm build` first.
+    const cli = join(root, 'packages/cli/dist/cli.js')
+    // The ceiling stops git at dest, so the CLI takes dest as the repo, not skillsaw itself.
+    const env = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dest) }
+    const run = spawnSync(process.execPath, [cli, 'tree', 'build'], {
+      cwd: dest,
+      env,
+      stdio: 'inherit',
+    })
+    if (run.status !== 0) process.exit(run.status ?? 1)
   }
 }

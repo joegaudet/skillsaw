@@ -1,6 +1,6 @@
 # skillsaw
 
-> skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
+> skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.
 
 skillsaw is a set of skills for AI coding agents, and a CLI, `@skillsaw/cli`, that builds
 their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
@@ -13,6 +13,7 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 
 - [Start here](https://joegaudet.com/skillsaw/guide/): Install skillsaw as a Claude Code plugin or with npm, set the livery of your pages, and learn how the interviews work, where the pages go and how the skills make a chain.
 - [configure](https://joegaudet.com/skillsaw/guide/configure.html): The configure skill sets the livery, the folders and the issue tracker of a repo in one interview, one time after the install.
+- [tree](https://joegaudet.com/skillsaw/guide/tree.html): The tree skill builds the knowledge base of a repo - each skillsaw page in one tree, with search, filters and a What's new feed - and gives each page a breadcrumb back to its parents.
 - [feature-one-pager](https://joegaudet.com/skillsaw/guide/feature-one-pager.html): The feature-one-pager skill plans one feature as an interactive page with clickable mock-ups, release steps and rollback. See a real interview and the real page.
 - [design-review](https://joegaudet.com/skillsaw/guide/design-review.html): The design-review skill collects the verdicts and notes of several reviewers on the alternatives of a plan, on one page. See a real review that is open now, its interview and what we learned.
 - [prd](https://joegaudet.com/skillsaw/guide/prd.html): The prd skill writes the low-level requirements of a feature from the approved one-pager, with acceptance criteria, diagrams and work items. See a real interview and the real page.

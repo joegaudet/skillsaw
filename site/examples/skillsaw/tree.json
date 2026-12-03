@@ -1,0 +1,41 @@
+{
+  "title": "Knowledge base of the examples",
+  "owner": "switchyard",
+  "groups": [
+    {
+      "id": "coverage",
+      "title": "Coverage command",
+      "summary": "The plan, the review, the requirements and the first decision."
+    },
+    {
+      "id": "fetch",
+      "title": "Fetch, with retries",
+      "summary": "The proof that the example app works."
+    },
+    {
+      "id": "quality",
+      "title": "Branch feat/design-skill",
+      "summary": "Three quality reports: before and after two polish rounds."
+    }
+  ],
+  "place": {
+    "one-pager/2026-12-02-coverage-command": {
+      "group": "coverage"
+    },
+    "walkthrough/2026-12-02-fetch-with-retries": {
+      "group": "fetch"
+    },
+    "quality/2026-12-02-feat-design-skill": {
+      "group": "quality",
+      "order": 1
+    },
+    "quality/2026-12-02-feat-design-skill-02": {
+      "group": "quality",
+      "order": 2
+    },
+    "quality/2026-12-02-feat-design-skill-03": {
+      "group": "quality",
+      "order": 3
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { dirname, join, relative, resolve } from 'node:path'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
+import { stripCrumbs } from '../core/crumbs'
 import { escapeHtml } from '../core/html'
 import { pageRow, updateIndex } from '../core/index-page'
 import { assetDir } from '../core/paths'
@@ -318,7 +319,7 @@ export function checkRun(root: string, dir: string): string[] {
   const run = readRun(dir)
   const errors = runErrors(run)
   const page = join(dir, 'index.html')
-  if (!existsSync(page) || readFileSync(page, 'utf8') !== renderPage(root, run)) {
+  if (!existsSync(page) || stripCrumbs(readFileSync(page, 'utf8')) !== renderPage(root, run)) {
     errors.push(`${relative(root, page)} is not current; run \`triage build\``)
     return errors
   }

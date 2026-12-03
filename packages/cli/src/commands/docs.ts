@@ -11,12 +11,15 @@ const SOURCE_TEXT = {
 
 const USAGE = `skillsaw docs <action>
 
-  show                       Print the folder of each artifact kind, as JSON. Stderr tells where
+  show                       Print the folder of each artifact kind and of the
+                             knowledge base (tree), as JSON. Stderr tells where
                              each value comes from: the config, the folder of the other kinds (a
                              kind with no key in a docs section), or the default.
   set [--adr DIR] [--prd DIR] [--one-pager DIR] [--walkthrough DIR] [--quality DIR] [--design-review DIR]
-      [--triage DIR]
+      [--triage DIR] [--tree DIR]
                              Write the folders into .skillsaw/config.json. One flag or more is necessary.
+                             --tree is the folder of the knowledge base page and tree.json; it is
+                             not a kind. Default: the common parent of the kind folders.
 
   DIR is a path in the repo, relative to the repo root. The command refuses a path that leaves the repo.`
 
@@ -31,7 +34,7 @@ export const command: Command = {
     if (action !== 'show' && action !== 'set') throw new UsageError('use `docs show` or `docs set`')
     if (action === 'set') {
       const docs = Object.fromEntries(
-        Object.keys(KINDS).flatMap(kind => {
+        [...Object.keys(KINDS), 'tree'].flatMap(kind => {
           const value = flag(args, kind)
           return value === undefined ? [] : [[kind, value]]
         }),
@@ -42,10 +45,11 @@ export const command: Command = {
       saveConfig(io.cwd, { docs })
     }
     const config = loadConfig(io.cwd)
-    io.out(JSON.stringify(config.docs, null, 2))
+    io.out(JSON.stringify({ ...config.docs, tree: config.tree }, null, 2))
     for (const [kind, dir] of Object.entries(config.docs)) {
       io.err(`${kind}: ${dir} (${SOURCE_TEXT[config.docsSource[kind as Kind]]})`)
     }
+    io.err(`tree: ${config.tree} (${SOURCE_TEXT[config.treeSource]})`)
     return 0
   },
 }

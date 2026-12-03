@@ -164,3 +164,21 @@ The skills `configure`, `ticket`, `tickets` and `triage` do this procedure. The 
 6. To link a page from a ticket, run `npx @skillsaw/cli tracker url <page folder>`. It gives the
    page under the pages URL, or the file on the GitHub remote when there is no pages URL. Do
    not write the URL by hand.
+
+## 9. Publish: after each build of a page
+
+Each page and the knowledge base (`tree`) go to claude.ai by default. Each `new` and `build`
+also rebuilds the knowledge base and the breadcrumbs of each page.
+
+1. Run `npx @skillsaw/cli tree stale`. It prints the pages and the kind indexes to publish,
+   parents first and the knowledge base last. When it prints `none`, stop.
+2. **If the agent has a tool that publishes an HTML page to claude.ai** (for example the
+   `Artifact` tool of Claude Code): publish each page in the printed order. Publish again to the
+   URL that the page has, so the link stays the same. After each publish, run
+   `npx @skillsaw/cli tree publish-record <key> --url <link>` before the next one. Then go to
+   step 1. The first publish takes two passes: each breadcrumb links to the knowledge base,
+   which gets its link last.
+3. **If it has none:** tell the user that the pages are not published. The links use
+   `tracker.pagesUrl`, or relative paths.
+
+A page can go stale only because its breadcrumb changed. Publish it again: do not ask the user.

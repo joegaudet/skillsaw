@@ -73,8 +73,10 @@ describe('skillsaw', () => {
       quality: 'docs/quality',
       'design-review': 'docs/design-reviews',
       triage: 'docs/triage',
+      tree: 'docs',
     })
     expect(shown.err.join('\n')).toContain('adr: decisions (config)')
+    expect(shown.err.join('\n')).toContain('tree: docs (default)')
     expect(shown.err.join('\n')).toContain('prd: docs/prd (default)')
     const nested = run(['docs', 'set', '--adr', 'skillsaw/adr'])
     expect(await nested.code).toBe(0)

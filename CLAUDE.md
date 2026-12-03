@@ -103,6 +103,15 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   CLI never calls a tracker: the agent writes the items and their signals with `triage add`.
   The `applied` list of an item records each write to the tracker, so a continued run never
   writes twice.
+- The knowledge base (`tree build`) is one output page in the folder of `docs.tree` (default: the
+  common parent of the kind folders), with `tree.json`: groups, places and the claude.ai links.
+  `updateIndex` rebuilds it, so each `new` and `build` updates it. A page in a repo with no
+  pages is not written.
+- Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
+  `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
+  no `<body>` tag. `tree build` writes it; the checks of the
+  kinds ignore it. A crumb links to the claude.ai link of `published`, else under
+  `tracker.pagesUrl`, else a relative path. Never a GitHub blob URL: it shows the HTML source.
 - The chain: `review new --from-prd <dir> --decisions DEC-n` writes `p.review` on the card, and
   `--from-one-pager <dir>` writes `dd[data-meta="review"]` on the one-pager. `prd check` refuses
   the status In review or later while a linked review is not `applied`, and an "In review" line

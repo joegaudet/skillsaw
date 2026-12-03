@@ -96,6 +96,18 @@ describe('copyExamples', () => {
     assert.match(read('interviews/prd.json'), /"~\/dev\/app\/cli\.js"/, 'no home folder name')
   })
 
+  it('writes the config and the tree.json of the knowledge base, so a copy keeps them', () => {
+    const dest = join(mkdtempSync(join(tmpdir(), 'skillsaw-examples-out-')), 'examples')
+    copyExamples(fixture(), dest)
+    const config = JSON.parse(readFileSync(join(dest, '.skillsaw/config.json'), 'utf8'))
+    assert.equal(config.docs.prd, 'skillsaw/prd')
+    assert.equal(config.docs.tree, 'skillsaw')
+    assert.equal(config.livery.accent, '#4f46e5', 'the livery of the example pages')
+    const tree = JSON.parse(readFileSync(join(dest, 'skillsaw/tree.json'), 'utf8'))
+    assert.ok(tree.groups.length > 0)
+    assert.equal(tree.published, undefined, 'a claude.ai link is private: the site has none')
+  })
+
   it('copies the narrated walkthrough with its video, and not the work files of the video', () => {
     const dest = join(mkdtempSync(join(tmpdir(), 'skillsaw-examples-out-')), 'examples')
     copyExamples(fixture(), dest)
