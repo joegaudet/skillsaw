@@ -72,6 +72,7 @@ export function localPaths(repo: string): string[] {
     `${config.tree}/tree.json`,
   ]
   if (config.livery.logo) paths.push(config.livery.logo)
+  if (config.design.chrome) paths.push(config.design.chrome)
   if (existsSync(join(repo, 'AGENTS.md')) && !isTracked(repo, 'AGENTS.md')) paths.push('AGENTS.md')
   return [...new Set(paths)]
 }

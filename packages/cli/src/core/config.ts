@@ -31,10 +31,40 @@ export const DEFAULT_LIVERY: Livery = {
   fontsUrl: '',
 }
 
+/** The design system of the host app. The mock-ups of the skills use it; the livery does not. */
+export interface Design {
+  /** The name of the design system. */
+  system: string
+  /** Repo paths of the CSS files with the tokens (variables), in order. */
+  tokens: string[]
+  /** The component catalog: an https URL or a repo path. Empty for none. */
+  components: string
+  /** Repo paths of the design rule files. */
+  rules: string[]
+  /** A stylesheet URL for web fonts (https only). Empty for none. */
+  fontsUrl: string
+  /** Repo path of the HTML shell of the app, with one `<!-- skillsaw:content -->`. Empty for none. */
+  chrome: string
+  /** The claude.ai link of the design system. Empty for none. */
+  claude: string
+}
+
+export const DEFAULT_DESIGN: Design = {
+  system: '',
+  tokens: [],
+  components: '',
+  rules: [],
+  fontsUrl: '',
+  chrome: '',
+  claude: '',
+}
+
 export interface Config {
   /** True when `.skillsaw/config.json` is there. */
   exists: boolean
   livery: Livery
+  /** The design section, with empty values for the absent keys. `raw.design` tells if it is there. */
+  design: Design
   /** The folder of each artifact type, relative to the repo root. */
   docs: Record<Kind, string>
   /**
@@ -57,6 +87,7 @@ export type DocsSource = 'config' | 'parent' | 'default'
 export const CONFIG_PATH = '.skillsaw/config.json'
 const HEX = /^#[0-9a-fA-F]{6}$/
 const FONT = /^[\w\s"',.-]+$/
+const HTTPS_URL = /^https:\/\/[\w.-]+\/[\w\-./?=&:;,+@%~]*$/
 
 function fail(key: string, why: string): never {
   throw new UsageError(`${CONFIG_PATH}: ${key} ${why}`)
@@ -69,11 +100,55 @@ function checkLivery(l: Livery): Livery {
   for (const key of ['fontSans', 'fontSerif', 'fontMono'] as const) {
     if (!FONT.test(l[key])) fail(`livery.${key}`, 'must be a list of font names')
   }
-  if (l.fontsUrl && !/^https:\/\/[\w.-]+\/[\w\-./?=&:;,+@%~]*$/.test(l.fontsUrl)) {
+  if (l.fontsUrl && !HTTPS_URL.test(l.fontsUrl)) {
     fail('livery.fontsUrl', 'must be an https URL')
   }
   if (l.logo) checkInside('livery.logo', l.logo)
   return l
+}
+
+/** A repo path that ends with `ext`. */
+function checkFile(key: string, path: string, ext: string): string {
+  if (!path.toLowerCase().endsWith(ext)) fail(key, `must be a ${ext} file`)
+  return checkInside(key, path)
+}
+
+/** Checks the form of the design section. `design set` and the mock-ups check that the files exist. */
+export function checkDesign(value: unknown): Design {
+  if (value === undefined) return { ...DEFAULT_DESIGN }
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    fail('design', 'must be an object')
+  const d = { ...DEFAULT_DESIGN, ...value } as Record<keyof Design, unknown>
+  const text = (key: keyof Design): string => {
+    if (typeof d[key] !== 'string') fail(`design.${key}`, 'must be text')
+    return d[key]
+  }
+  const paths = (key: 'tokens' | 'rules', ext: string): string[] => {
+    const v = d[key]
+    if (!Array.isArray(v) || !v.every(p => typeof p === 'string'))
+      fail(`design.${key}`, 'must be a list of paths')
+    return v.map((p: string) => checkFile(`design.${key}`, p, ext))
+  }
+  const components = text('components')
+  if (/^https?:/i.test(components)) {
+    if (!HTTPS_URL.test(components))
+      fail('design.components', 'must be an https URL or a repo path')
+  } else if (components) checkInside('design.components', components)
+  const fontsUrl = text('fontsUrl')
+  if (fontsUrl && !HTTPS_URL.test(fontsUrl)) fail('design.fontsUrl', 'must be an https URL')
+  const claude = text('claude')
+  if (claude && !/^https:\/\/claude\.ai\/[^\s"'<>]*$/.test(claude))
+    fail('design.claude', 'must be a URL that starts with https://claude.ai/')
+  const chrome = text('chrome')
+  return {
+    system: text('system'),
+    tokens: paths('tokens', '.css'),
+    components,
+    rules: paths('rules', ''),
+    fontsUrl,
+    chrome: chrome && checkFile('design.chrome', chrome, '.html'),
+    claude,
+  }
 }
 
 function checkInside(key: string, path: string): string {
@@ -145,7 +220,13 @@ function docsFolders(
 export function loadConfig(root: string): Config {
   const raw = readRaw(root)
   const livery = checkLivery({ ...DEFAULT_LIVERY, ...strings(raw?.livery) })
-  return { exists: raw !== undefined, livery, ...docsFolders(strings(raw?.docs)), raw: raw ?? {} }
+  return {
+    exists: raw !== undefined,
+    livery,
+    design: checkDesign(raw?.design),
+    ...docsFolders(strings(raw?.docs)),
+    raw: raw ?? {},
+  }
 }
 
 /** The folder of an artifact type, relative to the repo root. */

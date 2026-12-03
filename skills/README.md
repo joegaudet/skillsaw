@@ -7,7 +7,7 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 
 | Skill | What it does | Artifact | CLI commands |
 |-------|--------------|----------|--------------|
-| `configure` | Configures skillsaw for a repo one time after the install: the livery, the folders and the issue tracker. | `.skillsaw/config.json` | `livery set`, `docs set`, `tracker set` |
+| `configure` | Configures skillsaw for a repo one time after the install: the livery, the folders, the issue tracker and the design system of the mock-ups. | `.skillsaw/config.json` | `livery set`, `docs set`, `tracker set`, `design set` |
 | `feature-one-pager` | Plans one feature at a high level, with UI mock-ups, release steps and rollback. It comes first. | `docs/one-pagers/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `one-pager new`, `ui`, `build`, `check` |
 | `prd` | Writes the low-level specification of the feature from the approved one-pager. | `docs/prd/YYYY-MM-DD-slug/index.html`, and Mermaid in `docs/prd/_assets/` | `prd new`, `build` (`--inline`), `check` |
 | `adr` | Records one architecture decision, with its options. It can link one PRD and one of its decision cards. | `docs/adr/NNNN-slug/index.html`, and Mermaid in `docs/adr/_assets/` | `adr new`, `build` (`--inline`), `check` |
@@ -71,6 +71,13 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `docs.walkthrough` | `docs/walkthroughs` | The folder of the walkthroughs. | CLI |
 | `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
 | `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
+| `design.system` | empty | The name of the design system of the app. The mock-ups use it, not the livery. | CLI: `src/commands/design.ts`. Write with `design set --system`. |
+| `design.tokens` | empty | The CSS files with the tokens of the app. `design mockup` puts them in each mock-up. | CLI. `design set --tokens`. |
+| `design.components` | empty | The component catalog: a path or an https URL. | Agent. `design set --components`. |
+| `design.rules` | empty | The design rule files of the repo. | Agent. `design set --rules`. |
+| `design.fontsUrl` | empty | An https stylesheet URL for the fonts of the app. | CLI. `design set --fonts-url`. |
+| `design.chrome` | empty | An HTML file with the frame of the app and one `<!-- skillsaw:content -->` slot. Each mock-up starts from it. | CLI. `design set --chrome`. |
+| `design.claude` | empty | A claude.ai design system. An agent with the Artifact tool reads it before each mock-up. | Agent. `design set --claude`. |
 | `tracker.kind` | empty | The issue tracker: `linear`, `github`, `jira` or `other`. | CLI: `src/commands/tracker.ts`. Write with `tracker set --kind`. |
 | `tracker.space` | empty | The team key, the repo (`owner/name`) or the project key where tickets go. | Agent: `ticket`, `tickets`. `tracker set --space`. |
 | `tracker.pagesUrl` | empty | The https URL where the pages are served. `tracker url` links a page under it; with no value, it gives the file on the GitHub remote. | CLI: `src/core/tracker.ts`. `tracker set --pages-url`. |

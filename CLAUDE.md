@@ -161,15 +161,28 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `interview` row of the findings file has a `source`; the old `assumed: true` reads as
   Assumption.
 
+## The design system of the mock-ups
+
+- The `design` section of the config gives the design system of the host app: `tokens`,
+  `components`, `rules`, `fontsUrl`, `chrome` and `claude`. The mock-ups of
+  `feature-one-pager`, `design-review` and `prd` use it; the livery is only the brand of the
+  skillsaw pages.
+- `design mockup` writes a screen from the chrome (one `<!-- skillsaw:content -->` slot), with
+  the tokens in a `<!-- skillsaw:design -->` block. The agent writes only between the content
+  markers. `design refresh` rebuilds a screen from the current chrome and tokens and keeps the
+  content byte for byte. `design check` finds a screen that is not current.
+
 ## A local install
 
 - `install --local` and `local` write `"local": true` into `.skillsaw/config.json`, and a
   block between `# skillsaw:local start` and `# skillsaw:local end` into `.git/info/exclude`
   (`git rev-parse --git-path`, so a worktree works). The block lists each path that skillsaw
   writes: the config folder, the copied skills, rules and agents, the docs folders, the
-  knowledge base files, the logo, and an `AGENTS.md` that git does not track.
+  knowledge base files, the logo, the design chrome, and an `AGENTS.md` that git does not
+  track.
 - A local install never changes an `AGENTS.md` that git tracks.
-- `docs set` and `livery set` write the block again in a local repo (`refreshLocal`).
+- `docs set`, `livery set` and `design set` write the block again in a local repo
+  (`refreshLocal`).
   `local --off` removes the block and the mark, and keeps the files.
 
 ## A CLI command

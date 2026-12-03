@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
+import { localPaths } from '../../src/core/local'
 import type { IO } from '../../src/core/command'
 
 function gitRepo(): string {
@@ -28,6 +29,18 @@ const config = (repo: string) =>
   JSON.parse(readFileSync(join(repo, '.skillsaw/config.json'), 'utf8')) as Record<string, unknown>
 /** The paths that git shows as new: none of them may come from skillsaw. */
 const untracked = (repo: string) => git(repo, 'status', '--porcelain', '--untracked-files=all')
+
+describe('localPaths', () => {
+  it('lists the design chrome when the config has one', async () => {
+    const repo = gitRepo()
+    await run(repo, 'install', '--local')
+    mkdirSync(join(repo, 'design'))
+    writeFileSync(join(repo, 'design/chrome.html'), '<body><!-- skillsaw:content --></body>')
+    expect((await run(repo, 'design', 'set', '--chrome', 'design/chrome.html')).code).toBe(0)
+    expect(localPaths(repo)).toContain('design/chrome.html')
+    expect(exclude(repo)).toMatch(/^\/design\/chrome\.html$/m)
+  })
+})
 
 describe('install --local', () => {
   it('copies the skills, marks the repo local, and git shows none of the files', async () => {

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { UsageError, type Command, type IO } from './core/command'
 import { repoRoot } from './core/repo'
 import { command as adr } from './commands/adr'
+import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
 import { command as hints } from './commands/hints'
 import { command as index } from './commands/index-cmd'
@@ -25,6 +26,7 @@ export const COMMANDS: Command[] = [
   local,
   livery,
   docs,
+  design,
   tracker,
   index,
   adr,

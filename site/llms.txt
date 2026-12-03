@@ -12,7 +12,7 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 ## Guide
 
 - [Start here](https://joegaudet.com/skillsaw/guide/): Install skillsaw as a Claude Code plugin or with npm, set the livery of your pages, and learn how the interviews work, where the pages go and how the skills make a chain.
-- [configure](https://joegaudet.com/skillsaw/guide/configure.html): The configure skill sets the livery, the folders and the issue tracker of a repo in one interview, one time after the install.
+- [configure](https://joegaudet.com/skillsaw/guide/configure.html): The configure skill sets the livery, the folders, the issue tracker and the design system of a repo in one interview, one time after the install.
 - [tree](https://joegaudet.com/skillsaw/guide/tree.html): The tree skill builds the knowledge base of a repo - each skillsaw page in one tree, with search, filters and a What's new feed - and gives each page a breadcrumb back to its parents.
 - [feature-one-pager](https://joegaudet.com/skillsaw/guide/feature-one-pager.html): The feature-one-pager skill plans one feature as an interactive page with clickable mock-ups, release steps and rollback. See a real interview and the real page.
 - [design-review](https://joegaudet.com/skillsaw/guide/design-review.html): The design-review skill collects the verdicts and notes of several reviewers on the alternatives of a plan, on one page. See a real review that is open now, its interview and what we learned.

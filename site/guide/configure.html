@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>configure · skillsaw guide</title>
-<meta name="description" content="The configure skill sets the livery, the folders and the issue tracker of a repo in one interview, one time after the install.">
+<meta name="description" content="The configure skill sets the livery, the folders, the issue tracker and the design system of a repo in one interview, one time after the install.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/configure.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="configure · skillsaw guide">
-<meta property="og:description" content="The configure skill sets the livery, the folders and the issue tracker of a repo in one interview, one time after the install.">
+<meta property="og:description" content="The configure skill sets the livery, the folders, the issue tracker and the design system of a repo in one interview, one time after the install.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/configure.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -78,11 +78,12 @@
 <main id="main" class="doc">
 <p class="eyebrow">Start</p>
 <h1><code>configure</code></h1>
-<p class="lead">One interview after the install: the livery, the folders and the issue tracker of your repo.</p>
+<p class="lead">One interview after the install: the livery, the folders, the issue tracker and the design system of your repo.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
   <li><a href="#commands">The commands</a></li>
+  <li><a href="#design">The design system</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -101,22 +102,40 @@
 <ol>
   <li><strong>Read.</strong> <code>livery show</code>, <code>docs show</code> and <code>tracker show</code>, the README, the package manifest, the design tokens, the logo files, <code>docs/</code> and the issue links.</li>
   <li><strong>Interview.</strong> A small task: 0 to 5 questions. The agent asks only for a value that the repo does not give.</li>
-  <li><strong>Save.</strong> <code>livery set</code>, <code>docs set</code> and <code>tracker set</code> write <code>.skillsaw/config.json</code>.</li>
+  <li><strong>Save.</strong> <code>livery set</code>, <code>docs set</code>, <code>tracker set</code> and <code>design set</code> write <code>.skillsaw/config.json</code>.</li>
   <li><strong>Report.</strong> Each value and its source. The agent builds the pages that exist again, so they get the new livery.</li>
 </ol>
 
 <h2 id="commands">The commands</h2>
 <div class="install" data-copy-block>
   <pre><code>npx @skillsaw/cli livery set --name "Acme" --accent "#0ea5e9" --logo assets/logo.svg
-npx @skillsaw/cli tracker set --kind github --space acme/shop --pages-url https://acme.example.com/shop/</code></pre>
+npx @skillsaw/cli tracker set --kind github --space acme/shop --pages-url https://acme.example.com/shop/
+npx @skillsaw/cli design set --system "Harbor UI" --tokens app/styles/tokens.css --components https://acme.example.com/storybook/ --chrome design/chrome.html</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the configure commands">Copy</button>
 </div>
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> and the folder keys are on the start page.</p>
+<h2 id="design">The design system of the mock-ups</h2>
+<p>
+  The livery is the brand of the skillsaw pages. The mock-ups are screens of your app, so they
+  use the design system of your app: its tokens, its components, its rules and its frame. The
+  chrome is one HTML file with the header, the navigation and the side bar of your app, and one
+  <code>&lt;!-- skillsaw:content --&gt;</code> slot. <code>design mockup</code> starts each screen
+  from it, and <code>design refresh</code> brings old screens up to date after a change. A team
+  with a claude.ai design system gives its link: an agent with the Artifact tool reads it again
+  before each mock-up.
+</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
+<tr><td><code>design.system</code></td><td>empty</td><td>The name of the design system of the app. The mock-ups use it, not the livery.</td><td>CLI: <code>src/commands/design.ts</code>. Write with <code>design set --system</code>.</td></tr>
+<tr><td><code>design.tokens</code></td><td>empty</td><td>The CSS files with the tokens of the app. <code>design mockup</code> puts them in each mock-up.</td><td>CLI. <code>design set --tokens</code>.</td></tr>
+<tr><td><code>design.components</code></td><td>empty</td><td>The component catalog: a path or an https URL.</td><td>Agent. <code>design set --components</code>.</td></tr>
+<tr><td><code>design.rules</code></td><td>empty</td><td>The design rule files of the repo.</td><td>Agent. <code>design set --rules</code>.</td></tr>
+<tr><td><code>design.fontsUrl</code></td><td>empty</td><td>An https stylesheet URL for the fonts of the app.</td><td>CLI. <code>design set --fonts-url</code>.</td></tr>
+<tr><td><code>design.chrome</code></td><td>empty</td><td>An HTML file with the frame of the app and one <code>&lt;!-- skillsaw:content --&gt;</code> slot. Each mock-up starts from it.</td><td>CLI. <code>design set --chrome</code>.</td></tr>
+<tr><td><code>design.claude</code></td><td>empty</td><td>A claude.ai design system. An agent with the Artifact tool reads it before each mock-up.</td><td>Agent. <code>design set --claude</code>.</td></tr>
 <tr><td><code>tracker.kind</code></td><td>empty</td><td>The issue tracker: <code>linear</code>, <code>github</code>, <code>jira</code> or <code>other</code>.</td><td>CLI: <code>src/commands/tracker.ts</code>. Write with <code>tracker set --kind</code>.</td></tr>
 <tr><td><code>tracker.space</code></td><td>empty</td><td>The team key, the repo (<code>owner/name</code>) or the project key where tickets go.</td><td>Agent: <code>ticket</code>, <code>tickets</code>. <code>tracker set --space</code>.</td></tr>
 <tr><td><code>tracker.pagesUrl</code></td><td>empty</td><td>The https URL where the pages are served. <code>tracker url</code> links a page under it; with no value, it gives the file on the GitHub remote.</td><td>CLI: <code>src/core/tracker.ts</code>. <code>tracker set --pages-url</code>.</td></tr>
