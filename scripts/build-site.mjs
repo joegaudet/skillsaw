@@ -6,7 +6,8 @@
 //           site/examples/interviews/   the interview record of each example run
 //           site/examples/pr/           the pull request text and the round comments
 //           skills/README.md            the table of the config keys
-// Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt
+// Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt,
+//           site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css)
 //
 // The output is committed, because GitHub Pages publishes site/ with no build step. The pages
 // use no `fetch`, so they also work from `file://`. Two runs give the same bytes.
@@ -14,10 +15,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { renderFooter } from './workbench-footer/footer.mjs'
+
 const ORIGIN = 'https://joegaudet.com/skillsaw/'
 const GITHUB = 'https://github.com/joegaudet/skillsaw'
 const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
-const WORKBENCH = 'https://joegaudet.com/ember-workbench/'
 
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
@@ -357,6 +359,7 @@ function head(page, up) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="${up}site.css">
+<link rel="stylesheet" href="${up}workbench-footer.css">
 <script src="${up}site.js"></script>
 </head>`
 }
@@ -374,17 +377,16 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 </div>
 </nav>`
 
-const footer = up => `<footer class="site-footer">
-<div class="container">
-<p class="foot-brand"><img src="${up}skillsaw.svg" alt="" width="24" height="24">skillsaw <span>MIT licence. A part of <a href="${WORKBENCH}">Ember Workbench</a>.</span></p>
-<ul>
-<li><a href="${up}guide/index.html">Guide</a></li>
-<li><a href="${GITHUB}">GitHub</a></li>
-<li><a href="${NPM}">npm</a></li>
-<li><a href="${WORKBENCH}">Ember Workbench</a></li>
-</ul>
-</div>
-</footer>`
+// The footer of each Workbench site comes from the Workbench footer kit. The copy of the kit
+// is in scripts/workbench-footer/ (do not edit it), and the settings of this site are in
+// workbench-footer.json.
+const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+const FOOTER = readJson('../workbench-footer.json')
+const FAMILY = readJson('./workbench-footer/family.json')
+const FOOTER_CSS = readFileSync(new URL('./workbench-footer/footer.css', import.meta.url), 'utf8')
+
+/** The footer of the page at `page` (a path in site/). `up` goes from the page to site/. */
+export const footer = (up, page) => renderFooter(FOOTER, FAMILY, { up, page })
 
 function guideMenu(pages, current) {
   const groups = GUIDE.map(([group, names]) => {
@@ -472,7 +474,7 @@ ${nav('')}
 <main id="main">
 ${expand(home.body).trim()}
 </main>
-${footer('')}
+${footer('', 'index.html')}
 </body>
 </html>
 `,
@@ -491,11 +493,13 @@ ${expand(page.body).trim()}
 ${pager(pages, name)}
 </main>
 </div>
-${footer('../')}
+${footer('../', `guide/${name}.html`)}
 </body>
 </html>
 `,
     )
+
+  out.set('workbench-footer.css', FOOTER_CSS)
 
   const all = [home, ...pages.values()]
   out.set(
@@ -527,7 +531,7 @@ ${[...pages.values()].map(p => `- [${p.title}](${ORIGIN}${p.url}): ${p.descripti
 
 - [Source](${GITHUB})
 - [npm package](${NPM})
-- [Ember Workbench](${WORKBENCH})
+- [Ember Workbench](${FAMILY.workbench.url})
 `,
   )
   return out

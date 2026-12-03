@@ -191,8 +191,7 @@ code {
   min-height: 3.5rem;
 }
 
-.site-nav ul,
-.site-footer ul {
+.site-nav ul {
   display: flex;
   align-items: center;
   gap: clamp(0.75rem, 2.5vw, 1.5rem);
@@ -1461,38 +1460,13 @@ tr:last-child td {
 
 /* ---------- footer ---------- */
 
-.site-footer {
-  padding-block: 2.5rem;
-  border-top: 1px solid var(--line);
-  background: var(--bg-soft);
-  font-size: 0.92rem;
-}
+/* ---------- the Workbench footer ----------
+   The footer and its CSS (workbench-footer.css) come from the Workbench footer kit in
+   scripts/workbench-footer/. Here the site gives only its accent and its width. */
 
-.site-footer .container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem 2rem;
-}
-
-.site-footer ul {
-  flex-wrap: wrap;
-}
-
-.foot-brand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.foot-brand span {
-  color: var(--muted);
-  font-weight: 400;
+.wb-footer {
+  --wb-accent: var(--accent);
+  --wb-max: 1200px;
 }
 
 /* ---------- the guide ---------- */
