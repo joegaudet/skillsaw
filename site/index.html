@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillsaw: skills that make your AI coding agent ask before it writes</title>
-<meta name="description" content="skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.">
+<meta name="description" content="skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only about what it cannot find, and makes an interactive HTML page in the colours of your project.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="skillsaw: skills that make your AI coding agent ask before it writes">
-<meta property="og:description" content="skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only the gaps, and makes an interactive HTML page in the colours of your project.">
+<meta property="og:description" content="skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only about what it cannot find, and makes an interactive HTML page in the colours of your project.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -43,6 +43,17 @@
 </nav>
 <main id="main">
 <header class="hero-band">
+  <div class="wood" aria-hidden="true"></div>
+  <script>
+    // A new wood grain on each load: a random seed and grain size.
+    ;(() => {
+      const wood = document.currentScript.previousElementSibling
+      const s = Math.floor(Math.random() * 10000)
+      const f = `${(0.0004 + Math.random() * 0.0004).toFixed(5)} ${(0.007 + Math.random() * 0.005).toFixed(4)}`
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='2' seed='${s}'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 0.83  0 0 0 0 0.64  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0'/></feComponentTransfer></filter><rect width='1600' height='900' filter='url(#g)'/></svg>`
+      wood.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
+    })()
+  </script>
   <svg class="blade" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
     <path
       d="M32 10.5L32.47 17.01Q38.98 10.53 47.2 16.8L42.93 21.73Q52.11 21.75 53.5 32L46.99 32.47Q53.47 38.98 47.2 47.2L42.27 42.93Q42.25 52.11 32 53.5L31.53 46.99Q25.02 53.47 16.8 47.2L21.07 42.27Q11.89 42.25 10.5 32L17.01 31.53Q10.53 25.02 16.8 16.8L21.73 21.07Q21.75 11.89 32 10.5ZM32 26a6 6 0 1 0 0 12a6 6 0 1 0 0 -12Z"
@@ -52,16 +63,9 @@
   </svg>
   <div class="container hero">
     <div class="hero-copy">
-      <p class="eyebrow">
-        <img src="skillsaw.svg" alt="The skillsaw gem: a white saw blade on a rose square" width="44" height="44">
-        Skills for AI coding agents
-      </p>
+      <p class="eyebrow">Skills for AI coding agents</p>
       <h1>Skills that make your agent <span class="gradient-text">ask before it writes</span>.</h1>
-      <p class="hero-sub">
-        Your agent writes code fast. skillsaw gives it a method for the work around the code: the
-        plan, the record of why, the review and the proof. Each skill reads your repo first and
-        asks only the gaps. Most skills make an interactive page in the colours of your project.
-      </p>
+      <p class="hero-sub">Your agent writes code fast. skillsaw gives it a method for the work around the code: the plan, the record of why, the review and the proof. Each skill reads your repo first and asks only about what it cannot find. Most skills make an interactive page in the colours of your project.</p>
       <div class="hero-actions">
         <a class="button" href="guide/index.html">Read the guide</a>
         <a class="button ghost" href="#examples">See real pages</a>
@@ -110,7 +114,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Why</p>
-      <h2 id="why-title">The code is fast. The work around the code is not.</h2>
+      <h2 id="why-title">Agents skip the slow work around the code</h2>
       <p>
         An agent writes a feature in minutes. The parts that make the feature safe to ship are
         slow, so teams skip them. Or the agent writes them as a wall of text that no person reads.
@@ -239,7 +243,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
     <div>
       <div class="section-head">
         <p class="eyebrow">The interview adapts</p>
-        <h2 id="interview-title">Read first. Ask only the gaps.</h2>
+        <h2 id="interview-title">Each skill reads the repo before it asks</h2>
         <p>
           A fixed list of questions is noise. Each skill has a question bank, and each question
           has a rule that says when to skip it.
@@ -381,7 +385,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
     <div>
       <div class="section-head">
         <p class="eyebrow">Collect input</p>
-        <h2 id="team-title">Ask the team, not only the agent</h2>
+        <h2 id="team-title">Collect the team's choices on one page</h2>
         <p>
           A plan often has two good options. <code>design-review</code> puts each open choice on
           one page: the mock-ups or the options side by side, the trade-off of each, and the
@@ -651,7 +655,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Start</p>
-      <h2 id="start-title">Give your agent the slow parts</h2>
+      <h2 id="start-title">Install the skills</h2>
       <p>
         Install the skills, then ask your agent for a plan of your next feature. The guide shows
         each skill with a real interview, the real page, and what the first runs got wrong.
