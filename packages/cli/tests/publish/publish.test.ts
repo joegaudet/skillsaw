@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
 import type { IO } from '../../src/core/command'
+import { updateIndex } from '../../src/core/index-page'
 import { buildReview } from '../../src/design-review/build'
 import { itemMarkdown, pageMarkdown } from '../../src/markdown/page'
 import { buildPage, EMPTY_SCRIPT, SCRIPT_BLOCK, syncVendor } from '../../src/prd/build'
@@ -150,6 +151,24 @@ describe('the links and the files of a page', () => {
     // The one-pager is not in the repo, so its link stays as it is.
     expect(html).toContain('href="../../one-pagers/2026-11-02-notebook-export/index.html"')
     expect(read(out.dir, 'index.md')).toContain(`](${url})`)
+  })
+
+  it('links each row of a kind index to the claude.ai link of its page', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    addAdr(root, ADR)
+    updateIndex(root, 'prd')
+    updateIndex(root, 'adr')
+    const url = 'https://claude.ai/artifact/PrdLink'
+    publishRecord(root, PRD, url)
+    const prds = publishFolder(root, 'prd/index')
+    const records = /<script type="application\/json" id="records">([\s\S]*?)<\/script>/.exec(
+      read(prds.dir, 'index.html'),
+    )![1]!
+    expect(JSON.parse(records).map((r: { href: string }) => r.href)).toEqual([url])
+    expect(read(prds.dir, 'index.md')).toContain(`](${url})`)
+    // The ADR has no claude.ai link, so its row keeps the relative link.
+    const adrs = read(publishFolder(root, 'adr/index').dir, 'index.html')
+    expect(adrs).toContain('"href":"0001-export-jobs-on-the-queue/index.html"')
   })
 
   it('copies the files of its own folder that the page uses, such as the mock-ups', () => {

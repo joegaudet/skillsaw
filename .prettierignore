@@ -1,6 +1,8 @@
 # Generated or vendored content
 pnpm-lock.yaml
 dist/
+# The publish folders of `skillsaw publish`: git ignores them with their own .gitignore
+.skillsaw/publish/
 site/examples/
 # Built by scripts/build-site.mjs, and the page sources that it reads byte for byte
 site/index.html

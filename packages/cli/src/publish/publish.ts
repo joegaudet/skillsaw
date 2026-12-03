@@ -15,6 +15,7 @@ import {
 import { dirname, join, posix, relative, resolve, sep } from 'node:path'
 import { UsageError } from '../core/command'
 import { parse } from '../core/html'
+import { inlineJson } from '../core/runtime'
 import { itemMarkdown, pageMarkdown } from '../markdown/page'
 import { TREE_KEY } from '../tree/core'
 import { hrefOf, kbPath, keyOf, linkedKey, readRepo, readTree } from '../tree/tree'
@@ -27,6 +28,7 @@ export const FULL_IN_ARTIFACT = 'the file `index.md` of the same artifact'
 
 const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
 const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
+const RECORDS = /(<script type="application\/json" id="records">)([\s\S]*?)(<\/script>)/
 const HTTP = /^https?:\/\//
 const TOP =
   /^\s*(?:<!doctype[^>]*>\s*)?(?:<html\b[^>]*>\s*)?(?:<head\b[^>]*>\s*)?(?:<meta\s+charset[^>]*>\n?)?/i
@@ -51,24 +53,42 @@ export interface Published {
 /**
  * Each link to a page of the repo that has a link outside the repo (its claude.ai link, or a URL
  * under `tracker.pagesUrl`) gets that link. The anchor stays. A link with no such URL stays as it is.
+ * The rows of a kind index are data (`script#records`), not links: each `href` there gets the same.
  */
 function relink(html: string, from: string, root: string): string {
   const repo = readRepo(root)
   const tree = readTree(root, repo.dir)
   const byPath = new Map([...repo.files].map(([k, p]) => [p, k]))
   byPath.set(kbPath(repo.dir), TREE_KEY)
-  return html.replace(
-    /(<a\b[^>]*?\shref=")([^"]*)(")/g,
-    (all, before: string, href: string, after: string) => {
-      const decoded = href.replaceAll('&amp;', '&')
-      const key = linkedKey(from, decoded, byPath)
-      if (!key) return all
-      const url = hrefOf(repo, tree, key, from)
-      if (!HTTP.test(url)) return all
-      const hash = decoded.includes('#') ? decoded.slice(decoded.indexOf('#')) : ''
-      return `${before}${url.replaceAll('&', '&amp;')}${hash.replaceAll('&', '&amp;')}${after}`
-    },
-  )
+  const outside = (href: string): string | undefined => {
+    const key = linkedKey(from, href, byPath)
+    if (!key) return undefined
+    const url = hrefOf(repo, tree, key, from)
+    if (!HTTP.test(url)) return undefined
+    return url + (href.includes('#') ? href.slice(href.indexOf('#')) : '')
+  }
+  return html
+    .replace(
+      /(<a\b[^>]*?\shref=")([^"]*)(")/g,
+      (all, before: string, href: string, after: string) => {
+        const url = outside(href.replaceAll('&amp;', '&'))
+        return url ? `${before}${url.replaceAll('&', '&amp;')}${after}` : all
+      },
+    )
+    .replace(RECORDS, (all, open: string, json: string, close: string) => {
+      let rows: unknown
+      try {
+        rows = JSON.parse(json)
+      } catch {
+        return all
+      }
+      if (!Array.isArray(rows)) return all
+      for (const row of rows as Record<string, unknown>[]) {
+        const url = typeof row?.href === 'string' ? outside(row.href) : undefined
+        if (url) row.href = url
+      }
+      return open + inlineJson(rows) + close
+    })
 }
 
 /**
