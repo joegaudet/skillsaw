@@ -1,5 +1,18 @@
 # @skillsaw/cli
 
+## 0.2.0
+
+### Minor Changes
+
+- ff2f397: Add the `configure`, `ticket` and `tickets` skills. Add the `tracker` command (`show`, `set`, `url`). `adr new` and `one-pager new` take `--epic <url>` or `--project <url>`, and `check` validates the optional tracker cell. `install` names the `configure` skill as the next step.
+- d056351: Add the `triage` skill. It reviews the projects and epics of the tracker one at a time, worst first, and gives each one a verdict. Add the `triage` command (`new`, `add`, `next`, `build`, `check`, `status`, `publish-record`) and the `triage` artifact kind.
+
+### Patch Changes
+
+- c076526: The skills are shorter. Each skill says each fact one time, in terse ASD-STE100, and is in a
+  word budget: 1500 words for `SKILL.md`, 1500 for each reference file and 5000 for the whole
+  skill. The STE rule has a new "Brevity" section. The behaviour of the skills does not change.
+
 ## 0.1.0
 
 ### Minor Changes
