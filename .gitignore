@@ -7,3 +7,6 @@ coverage/
 test-results/
 tmp/
 packages/cli/assets/payload/
+
+# skillsaw: the portable copy of a page (prd build --inline), not for a commit
+docs/**/index.inline.html

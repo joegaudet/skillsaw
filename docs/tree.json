@@ -1,0 +1,20 @@
+{
+  "title": "Knowledge base",
+  "owner": "skillsaw",
+  "groups": [],
+  "place": {},
+  "published": {
+    "prd/2026-12-03-live-story-mockups": {
+      "url": "https://claude.ai/artifact/W2wAo2jmkZ4v6tPW5gLxuf",
+      "hash": "67e30892647ff4c58d67c6cce615947c9b8573381263c1081bb2d04291f0bca5"
+    },
+    "prd/index": {
+      "url": "https://claude.ai/artifact/RNWpaqPym2bVnEuiXS5bZR",
+      "hash": "e3e1bd8e4498c384c21114130fdecd4e8120c61a0072d6cd2465ab3f92fb3930"
+    },
+    "tree": {
+      "url": "https://claude.ai/artifact/RsrnYVqfaoimLRu4tRkNLJ",
+      "hash": "f46f61bb71db2ffed6b001fcd786e1b857ee9704906de6fa4c614145aa4777b4"
+    }
+  }
+}
