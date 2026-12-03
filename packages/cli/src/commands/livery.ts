@@ -1,3 +1,4 @@
+import { refreshLocal } from '../core/local'
 import { flag, parseArgs } from '../core/args'
 import { UsageError, type Command } from '../core/command'
 import { loadConfig, saveConfig } from '../core/config'
@@ -52,6 +53,7 @@ export const command: Command = {
       if (!Object.keys(livery).length)
         throw new UsageError('livery set needs one flag or more, for example --accent')
       saveConfig(io.cwd, { livery })
+      refreshLocal(io.cwd)
       io.out(JSON.stringify(loadConfig(io.cwd).livery, null, 2))
       return 0
     }

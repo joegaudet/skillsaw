@@ -157,6 +157,17 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `interview` row of the findings file has a `source`; the old `assumed: true` reads as
   Assumption.
 
+## A local install
+
+- `install --local` and `local` write `"local": true` into `.skillsaw/config.json`, and a
+  block between `# skillsaw:local start` and `# skillsaw:local end` into `.git/info/exclude`
+  (`git rev-parse --git-path`, so a worktree works). The block lists each path that skillsaw
+  writes: the config folder, the copied skills, rules and agents, the docs folders, the
+  knowledge base files, the logo, and an `AGENTS.md` that git does not track.
+- A local install never changes an `AGENTS.md` that git tracks.
+- `docs set` and `livery set` write the block again in a local repo (`refreshLocal`).
+  `local --off` removes the block and the mark, and keeps the files.
+
 ## A CLI command
 
 One file in `src/commands/<name>.ts` exports `command: Command` (`src/core/command.ts`).
