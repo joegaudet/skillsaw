@@ -23,6 +23,8 @@ stays open. The reviews of all rounds are the review record of the pull request.
   (71) and CQ-NEST (6)".
 - A remediation says what you changed, not what you will do. With no change: "None." The
   review does not show "None.": it shows the state and the reason.
+- Write each `reason` as a full sentence with a capital letter, for example "Below the level of
+  this round." The reply shows it as a paragraph of its own.
 - Give counts for the gates (passed, failed). Do not paste the gate output.
 
 ## The record
@@ -96,16 +98,25 @@ The CLI checks the record. A bad record exits with code 2 and one message: corre
 The CLI writes it. Each location links to its line at `head`, and each SHA to its commit.
 
 ```markdown
-### Polish round 2 of 5 (level: medium)
+### 🪚 Polish round 2 of 5 · level medium
 
 Commit: `3f9c2ab`. Quality score: 71 before, 74 after (up).
 
-Simplify: no finding. Code quality: 1 finding. Code review: 1 finding. Security review: no finding.
+**🛠️ Fixable at a higher level**
+
+- 🟡 Nit `src/jobs/queue.ts:88` `nextJob` has the same logic as `peek`.
+
+To fix them: `/skillsaw:polish-once level=high`
+
+- 🧹 Simplify: no finding. Checked: the changed functions of `src/jobs/`.
+- 📏 Code quality: 1 finding (1 ⏸️).
+- 🔍 Code review: 1 finding (1 ✅).
+- 🛡️ Security review: no finding. Checked: the new shell calls.
 
 | # | Pass | Severity | Location | Finding | Remediation | State |
 |---|------|----------|----------|---------|-------------|-------|
-| 1 | Code review | Important | `src/jobs/retry.ts:42` | The retry count does not go back to zero after a success. | `finish()` now sets the count to zero. A new test shows the defect. | Fixed in `3f9c2ab` |
-| 2 | Code quality | Nit | `src/jobs/queue.ts:88` | `nextJob` has the same logic as `peek`. | None. | Not fixed: below the level |
+| 1 | 🔍 Code review | 🟠 Important | `src/jobs/retry.ts:42` | The retry count does not go back to zero after a success. | `finish()` now sets the count to zero. A new test shows the defect. | ✅ Fixed in `3f9c2ab` |
+| 2 | 📏 Code quality | 🟡 Nit | `src/jobs/queue.ts:88` | `nextJob` has the same logic as `peek`. |  | ⏸️ Not fixed: Below the level of this round. |
 
 2 findings are inline comments on their lines. 0 are only in this table.
 
@@ -116,11 +127,29 @@ Gates: `pnpm test` 212 passed, 0 failed.
 An AI agent wrote this review with the skillsaw `polish-once` skill.
 ```
 
+The inline comment (the call) and its reply (the response):
+
+```markdown
+🔍 **Code review** · 🟠 Important · level medium
+
+The retry count does not go back to zero after a success.
+```
+
+```markdown
+**✅ Fixed** in `3f9c2ab`
+
+`finish()` now sets the count to zero. A new test shows the defect.
+```
+
+A reply is `**✅ Fixed**`, `**🤝 Accepted**` or `**⏸️ Not fixed**`, then the remediation or
+the reason. A finding below the level adds `· 🛠️ level <x> fixes it`. The emoji: 🧹 Simplify,
+📏 Code quality, 🔍 Code review, 🛡️ Security review; 🔴 Critical, 🟠 Important, 🟡 Nit.
+
 - The table has 20 rows or fewer, sorted by severity, with the fixed rows first in each
   severity. One line below the table counts the other findings for each severity.
 - With no findings, the body says "The four passes found nothing".
-- The state is "Fixed in `<sha>`", "Fixed, not committed", "Accepted: <reason>" or
-  "Not fixed: <reason>".
+- The state is "✅ Fixed in `<sha>`", "✅ Fixed, not committed", "🤝 Accepted: <reason>" or
+  "⏸️ Not fixed: <reason>".
 
 ## The last review of a loop
 
