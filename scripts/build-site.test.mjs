@@ -15,6 +15,8 @@ import {
   inline,
   interviewView,
   markdown,
+  reviewThread,
+  reviewView,
 } from './build-site.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -207,6 +209,75 @@ describe('chatView', () => {
   it('says that the agent asked nothing when a caller gave each answer', () => {
     const quiet = chatView({ ...run, asked: [] })
     assert.match(quiet, /I asked nothing/)
+  })
+})
+
+describe('reviewView', () => {
+  const comment = (path, line, text) => ({
+    path,
+    line,
+    side: 'RIGHT',
+    body: `🧹 **Simplify** · 🟡 Nit · level medium\n\n${text}`,
+  })
+  const plan = {
+    review: {
+      commit_id: 'abc',
+      event: 'COMMENT',
+      body: [
+        '### 🪚 Polish round 1 of 2 · level medium',
+        '',
+        'The quality report: https://joegaudet.com/skillsaw/examples/q/index.html',
+      ].join('\n'),
+      comments: [1, 2, 3, 4, 5, 6].map(n => comment(`src/f${n}.ts`, n * 10, `Finding <${n}>.`)),
+    },
+    replies: [
+      { comment: 1, path: 'src/f2.ts', line: 20, body: '**✅ Fixed** in `d1`\n\nThe fix.' },
+      { comment: 0, path: 'src/f1.ts', line: 10, body: '**⏸️ Not fixed**\n\nBelow the level.' },
+    ],
+  }
+  const html = reviewView(plan)
+
+  it('renders the review body as Markdown, with the report as a link in the site', () => {
+    assert.match(html, /<h4>🪚 Polish round 1 of 2 · level medium<\/h4>/)
+    assert.match(html, /<a href="\.\.\/examples\/q\/index\.html">examples\/q\/index\.html<\/a>/)
+    assert.doesNotMatch(html, /href="https:/)
+  })
+
+  it('gives one thread for each comment, with its file, its line and its text', () => {
+    assert.equal(html.match(/<li class="thread">/g).length, 6)
+    assert.match(html, /<code>src\/f3\.ts<\/code> line 30/)
+    assert.match(html, /<strong>Simplify<\/strong> · 🟡 Nit/)
+    assert.match(html, /Finding &lt;3&gt;\./)
+  })
+
+  it('puts each reply below the comment that it answers', () => {
+    const first = html.slice(html.indexOf('src/f1.ts'), html.indexOf('src/f2.ts'))
+    assert.match(first, /class="thread-msg reply md"[\s\S]*Not fixed/)
+    const second = html.slice(html.indexOf('src/f2.ts'), html.indexOf('src/f3.ts'))
+    assert.match(second, /class="thread-msg reply md"[\s\S]*Fixed<\/strong> in <code>d1<\/code>/)
+    const third = html.slice(html.indexOf('src/f3.ts'), html.indexOf('src/f4.ts'))
+    assert.doesNotMatch(third, /reply/)
+  })
+
+  it('shows four threads, and the others in a details element', () => {
+    const [open, more] = html.split('<details')
+    assert.equal(open.match(/<li class="thread">/g).length, 4)
+    assert.match(more, /<summary>The other 2 comments<\/summary>/)
+    assert.match(more, /<ol class="threads" start="5">/)
+  })
+
+  it('gives one thread alone, for a page that shows one example', () => {
+    const one = reviewThread(plan, 1)
+    assert.equal(one.match(/<li class="thread">/g).length, 1)
+    assert.match(one, /src\/f2\.ts<\/code> line 20[\s\S]*Finding &lt;2&gt;[\s\S]*The fix\./)
+  })
+
+  it('has no details element with four comments or fewer', () => {
+    const short = {
+      ...plan,
+      review: { ...plan.review, comments: plan.review.comments.slice(0, 4) },
+    }
+    assert.doesNotMatch(reviewView(short), /<details/)
   })
 })
 

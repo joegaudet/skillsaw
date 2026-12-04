@@ -1438,6 +1438,86 @@ tr:last-child td {
   min-width: 17rem;
 }
 
+/* A polish round as a pull request review: the body, then one thread for each inline comment. */
+.review-body {
+  padding: 1rem 1.1rem 0.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.review-body p,
+.review-body li {
+  overflow-wrap: anywhere;
+}
+
+.review-body h4 {
+  margin-top: 0;
+}
+
+.threads {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.thread {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.thread-file {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.thread-msg {
+  padding: 0.75rem 1rem 0.1rem;
+}
+
+.thread-msg p {
+  margin: 0 0 0.65rem;
+}
+
+.thread-msg p:first-child {
+  font-size: 0.85rem;
+}
+
+.thread-msg.reply {
+  margin-left: 1rem;
+  border-top: 1px solid var(--line);
+  border-left: 3px solid var(--accent-line);
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.review-sample .threads {
+  margin-bottom: 1rem;
+}
+
+.threads-more {
+  margin: 0 0 1.25rem;
+}
+
+.threads-more > summary {
+  margin-bottom: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
 .term {
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;

@@ -457,8 +457,25 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <li>The <code>skillsaw-review</code> GitHub App posts the review with its own name and a bot badge.</li>
         <li><code>polish review</code> refuses a round whose text is not STE, so each comment is clear to each reader.</li>
       </ul>
-      <p><a class="button ghost" href="guide/pr.html#review">Read about pr</a></p>
+      <p class="review-actions">
+        <a class="button" href="guide/pr.html#artifact">Read the two reviews</a>
+        <a class="button ghost" href="guide/pr.html#review">Read about pr</a>
+      </p>
     </div>
+    <div class="review-sample">
+    <ol class="threads">
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 17</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟠 Important · level medium</p>
+<p>The page script had its own copy of the graph types and of the page data type. The copy had <code>type: string</code>, so the compiler did not check <code>=== 'parallel'</code>.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p>The three interfaces are gone. The page data type is now <code>Analysis</code> without the three fields that <code>page.ts</code> removes.</p>
+</div>
+</li>
+</ol>
     <div class="table-wrap" tabindex="0" role="group" aria-label="The marks of a finding in the review">
       <table>
         <thead><tr><th>Pass</th><th>Severity</th><th>State</th></tr></thead>
@@ -469,6 +486,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><td>🛡️ Security review</td><td></td><td>🛠️ A higher level fixes it</td></tr>
         </tbody>
       </table>
+    </div>
     </div>
   </div>
 </section>

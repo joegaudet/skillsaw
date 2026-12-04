@@ -330,6 +330,46 @@ function historyView(history) {
   )
 }
 
+// The site address of the example pages. A review links its quality report with it.
+const SITE = 'https://joegaudet.com/skillsaw/'
+
+/** Inline comment `i` of a review plan, with its reply, as one item of a list of threads. */
+export function reviewThread(plan, i) {
+  const c = plan.review.comments[i]
+  const reply = plan.replies.find(r => r.comment === i)
+  return `<li class="thread">
+<p class="thread-file"><code>${esc(c.path)}</code> line ${c.line}</p>
+<div class="thread-msg md">\n${markdown(c.body)}\n</div>${
+    reply ? `\n<div class="thread-msg reply md">\n${markdown(reply.body)}\n</div>` : ''
+  }
+</li>`
+}
+
+/**
+ * A plan of `polish review --out` as a pull request review: the body, then one thread for each
+ * inline comment, with the reply of the round below it. `base` is the way from the page to the
+ * site root. It makes the report link work in a local copy of the site.
+ */
+export function reviewView(plan, base = '../') {
+  const link = html =>
+    html.replaceAll(new RegExp(`${SITE.replace(/\./g, '\\.')}([^\\s<]+)`, 'g'), (_, path) => {
+      return `<a href="${base}${path}">${path}</a>`
+    })
+  const all = plan.review.comments.map((_, i) => reviewThread(plan, i))
+  const shown = all.slice(0, 4)
+  const rest = all.slice(4)
+  const more = rest.length
+    ? `\n<details class="threads-more"><summary>The other ${rest.length} comments</summary>
+<ol class="threads" start="5">\n${rest.join('\n')}\n</ol>
+</details>`
+    : ''
+  return `<div class="review">
+<div class="review-body md">\n${link(markdown(plan.review.body))}\n</div>
+<h4>The inline comments (${all.length}), each with its reply</h4>
+<ol class="threads">\n${shown.join('\n')}\n</ol>${more}
+</div>`
+}
+
 // The score of each round, what each round fixed, the pull request text and the comments.
 function polishView(loop, files, history) {
   const rounds = loop.result.rounds
@@ -373,8 +413,8 @@ ${fixed.join('\n')}`,
   ],
   ['Pull request text', `<div class="md">\n${markdown(files['pull-request.md'])}\n</div>`],
   ...rounds.map(r => [
-    `Round ${r.round} comment`,
-    `<div class="md">\n${markdown(files[`round-${r.round}.md`])}\n</div>`,
+    `Round ${r.round} review`,
+    reviewView(files[`round-${r.round}.review.json`]),
   ]),
 ])}
 </div>`
@@ -489,13 +529,24 @@ export function build(root) {
       polishView(
         interview('polish-loop'),
         Object.fromEntries(
-          ['pull-request.md', 'round-1.md', 'round-2.md'].map(n => [
-            n,
-            read(`site/examples/pr/${n}`),
-          ]),
+          [
+            'pull-request.md',
+            'round-1.md',
+            'round-2.md',
+            'round-1.review.json',
+            'round-2.review.json',
+          ].map(n => {
+            const text = read(`site/examples/pr/${n}`)
+            return [n, n.endsWith('.json') ? JSON.parse(text) : text]
+          }),
         ),
         history(),
       ),
+    thread: (round, i) =>
+      `<ol class="threads">\n${reviewThread(
+        JSON.parse(read(`site/examples/pr/round-${round}.review.json`)),
+        Number(i),
+      )}\n</ol>`,
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),
