@@ -1,7 +1,8 @@
 // The round record of a polish round: the JSON file that the agent writes.
 import { readFileSync } from 'node:fs'
-import { isAbsolute, normalize } from 'node:path'
+import { isAbsolute, normalize, posix } from 'node:path'
 import { UsageError } from '../core/command'
+import { textBlocks, type Block } from '../prose/prose'
 import { text } from '../quality/report-types'
 
 export const PASSES = ['Simplify', 'Code quality', 'Code review', 'Security review'] as const
@@ -61,6 +62,8 @@ export interface RoundRecord {
   report?: string
   notes?: string[]
   passes?: PassCheck[]
+  /** The review guides (`REVIEW.md`) that the code review read: paths in the repo. */
+  guides?: string[]
   verify?: Verify
   findings: RoundFinding[]
 }
@@ -73,6 +76,7 @@ const oneOf = (list: readonly string[]) => (v: unknown) => !list.includes(v as s
 const count = (v: unknown, min: number) => !(Number.isInteger(v) && (v as number) >= min)
 const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
 const lines = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(text))
+const inRepo = (v: unknown) => text(v) && !isAbsolute(v) && !normalize(v).startsWith('..')
 
 const goodAnchor = (a: unknown) =>
   isObject(a) &&
@@ -103,6 +107,10 @@ const RECORD_CHECKS: Check[] = [
   [r => !Array.isArray(r.findings), '"findings" must be a list'],
   [r => !lines(r.notes), '"notes" must be a list of lines'],
   [
+    r => r.guides !== undefined && !(Array.isArray(r.guides) && r.guides.every(inRepo)),
+    '"guides" must be a list of paths inside the repo',
+  ],
+  [
     r => r.passes !== undefined && !goodPasses(r.passes),
     `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASSES.join(', ')}, "checked" a text`,
   ],
@@ -116,10 +124,7 @@ const FINDING_CHECKS: Check[] = [
   [f => oneOf(PASSES)(f.pass), `"pass" must be one of ${PASSES.join(', ')}`],
   [f => oneOf(SEVERITIES)(f.severity), `"severity" must be one of ${SEVERITIES.join(', ')}`],
   [f => oneOf(STATES)(f.state), `"state" must be one of ${STATES.join(', ')}`],
-  [
-    f => !text(f.file) || isAbsolute(f.file) || normalize(f.file).startsWith('..'),
-    '"file" must be a path inside the repo',
-  ],
+  [f => !inRepo(f.file), '"file" must be a path inside the repo'],
   [f => f.line !== undefined && count(f.line, 1), '"line" must be a line number'],
   [f => !text(f.finding), '"finding" is necessary'],
   [f => !text(f.remediation), '"remediation" is necessary'],
@@ -190,7 +195,23 @@ export function readRecord(path: string): RoundRecord {
     ...(raw.report === undefined ? {} : { report: raw.report as string }),
     ...(raw.notes === undefined ? {} : { notes: raw.notes as string[] }),
     ...(raw.passes === undefined ? {} : { passes: raw.passes as PassCheck[] }),
+    ...(raw.guides === undefined
+      ? {}
+      : { guides: (raw.guides as string[]).map(g => posix.normalize(g)) }),
     ...(raw.verify === undefined ? {} : { verify: raw.verify as Verify }),
     findings,
   }
+}
+
+/** The text of the record that people read in the review, for the STE check. */
+export function recordBlocks(r: RoundRecord): Block[] {
+  const keys = ['finding', 'remediation', 'reason'] as const
+  return [
+    ...r.findings.flatMap((f, i) =>
+      keys.flatMap(k => textBlocks(`finding ${i + 1} (${f.file}) ${k}`, f[k])),
+    ),
+    ...(r.notes ?? []).flatMap((n, i) => textBlocks(`notes ${i + 1}`, n)),
+    ...(r.passes ?? []).flatMap(p => textBlocks(`passes ${p.pass}`, p.checked)),
+    ...(r.verify?.notes ?? []).flatMap((n, i) => textBlocks(`verify notes ${i + 1}`, n)),
+  ]
 }

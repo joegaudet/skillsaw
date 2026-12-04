@@ -18,7 +18,7 @@ CLI. The CLI writes `docs/adr/index.html` and `docs/adr/_assets/` (Mermaid); do 
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 | [reference/diagrams.md](reference/diagrams.md) | The markup contract of a diagram |
-| [reference/example.html](reference/example.html) | A complete ADR of an invented repo. Copy its patterns, not its paths and links. |
+| [reference/example.html](reference/example.html) | A complete ADR of an invented repo. Copy its patterns. Use the paths and links of your repo. |
 
 A page with empty runtime blocks (`<!-- skillsaw:style --><!-- /skillsaw:style -->` and
 `<!-- skillsaw:script --><!-- /skillsaw:script -->`) is a valid source; `build` fills them.
@@ -99,7 +99,7 @@ PRD card, or the user names one), read it (`npx @skillsaw/cli review summary <di
 under *Related*, give the reviewer choice and counts in `#decision` (and a split that the owner
 decided), and cite it where it gives a score ("4 of 5 reviewers chose OPT-2").
 
-Give facts: numbers, names, limits, `path:line`, commands. Do not write "robust" or "seamless".
+Give facts: numbers, names, limits, `path:line`, commands. Do not write `robust` or `seamless`.
 Write "Unknown" for a fact that you do not know, and ask the user. Open each file that you cite.
 
 ### 5. Build and check

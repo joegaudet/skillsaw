@@ -117,7 +117,14 @@ Do not leave it open, and do not change its level.
 
 ### 5. Code-review pass
 
-The command is `/code-review <level>`. Fix each real finding that the level includes.
+1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`). It prints each review
+   guide of the diff: the `REVIEW.md` of the root and of each folder above a changed file. Read
+   each guide.
+2. The command is `/code-review <level>`. Fix each real finding that the level includes.
+3. The command can miss a rule of a guide. Check the diff against each rule of each guide. A
+   break is `Important`, unless the guide gives a different level.
+4. Put their paths in `guides` of the round record. `polish review` refuses a record
+   that does not list each guide of the diff.
 
 ### 6. Security-review pass
 
@@ -150,8 +157,8 @@ A round saves exactly one report. At other times, use `quality measure --json` o
 
 ### 8. Round record
 
-Write the JSON record as `reference/round-comment.md` says, in your own words. Do not paste
-tool output. Add `passes` and the `anchor` of each finding. Then do the verify phase of
+Write the JSON record as `reference/round-comment.md` says, in your own words, in STE. Do not
+paste tool output. `polish review` refuses a record whose text fails `prose check`. Add `passes` and the `anchor` of each finding. Then do the verify phase of
 `reference/stack-and-verify.md`.
 
 ### 9. Commit and review (only with `comments=yes`)

@@ -17,7 +17,7 @@ own.
 The safety rules of `polish-once` apply, with these changes:
 
 - On the default branch, do not stop: ask for a branch name, make the branch, and continue.
-- The `comments=no` rule applies to the polish rounds only, not to step 4.
+- The `comments=no` rule applies only to the polish rounds.
 - Do not open the pull request before the confirmation of step 3.
 
 ## Arguments and config
@@ -171,6 +171,8 @@ Level medium, loop, 3 rounds, stable. Gates: `pnpm test` 212 passed, 0 failed.
 
 - Write only sections with real content. Do not write placeholder text, list each file, or
   paste tool output.
+- Run `npx @skillsaw/cli prose check <file>` on the title and the description. Fix each problem
+  before you open the pull request.
 - With `order=pr-first`, add the "Polish" section after step 6 (`gh pr edit --body-file
   <file>`, or into `pull-request.md` in case (b)).
 

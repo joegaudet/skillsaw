@@ -123,8 +123,8 @@ Tell the owner when the deadline is near or past. The CLI does not close a revie
 1. When the owner closes the review (with the Close button or a request), run `npx @skillsaw/cli review close <dir>`.
 2. **On claude.ai:** if the owner did not use the Close button, tell the owner to use it now.
    Get the snapshot with ArtifactData (`action: "get"`, collection `results`, doc_id `all`)
-   into a JSON file outside the review folder. Merge the snapshot, not the live `responses`:
-   a reviewer can still write there.
+   into a JSON file outside the review folder. Merge the snapshot. A reviewer can still write
+   to the live `responses`.
 
    ```sh
    npx @skillsaw/cli review merge <dir> --snapshot <file>
@@ -193,4 +193,4 @@ The `prd` skill applies a review that only a one-pager links.
    asks.
 
 **For the owner:** take only the response file from a reviewer branch
-(`git checkout <branch> -- <folder>/responses/<slug>.json`), not the whole branch.
+(`git checkout <branch> -- <folder>/responses/<slug>.json`).

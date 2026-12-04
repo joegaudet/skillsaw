@@ -109,7 +109,7 @@
   <li><strong>Check the scope.</strong> The agent finds the base and tells you the number of files and lines.</li>
   <li><strong>Simplify pass.</strong> Smaller and clearer code, with the same behaviour.</li>
   <li><strong>Code-quality pass.</strong> The Review role of <a href="code-quality.html"><code>code-quality</code></a>: measure, then fix the findings.</li>
-  <li><strong>Code-review pass.</strong> Defects. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
+  <li><strong>Code-review pass.</strong> Defects, and the rules of each <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish guides</code> lists them, and <code>polish review</code> refuses a round record that leaves one out. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
   <li><strong>Security-review pass.</strong> Input paths, links, dependencies and outside requests.</li>
   <li><strong>Gates.</strong> The lint, type and test commands of your repo, with the pass and fail counts. Then a second measurement.</li>
   <li><strong>Round record.</strong> With <code>comments=yes</code>: one commit and one pull request comment, or a file when there is no pull request.</li>
@@ -207,9 +207,9 @@
 </ol>
 <p>The loop stopped with the outcome <code>LIMIT</code>. The next step that the agent recommended: Add a browser test for the page script of a design, then run the loop again for packages/cli/src/design/player.ts.</p>
 <p class="callout">
-<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74,
-and the direction of the report changed from DOWN to UP between two runs with the same base.
-This was a defect in the base score: the set of functions for the score before changed with
+<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74.
+The direction of the report changed from DOWN to UP between two runs with the same base.
+This was a defect in the base score. The set of functions for the score before changed with
 each head, so the base was 70, 70 and 48. After the fix, the base score is 63 at each point,
 and the scores are 64, 69 and 74. The findings and the fixes are from the first rounds.
 </p>
@@ -419,7 +419,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
   <li class="fixed">
     <b>Fixed: the round comment made the format check of the repo fail.</b>
-    switchyard runs Prettier on each Markdown file, and the table of the comment is not in its
+    switchyard runs Prettier on each Markdown file. The table of the comment is not in its
     format. The skill now adds <code>.skillsaw/polish/</code> to the ignore file of the formatter.
   </li>
   <li class="fixed">

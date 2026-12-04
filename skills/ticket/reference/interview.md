@@ -18,8 +18,8 @@ The option that you recommend is first.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Is this work that the team plans now, a choice that stops other tickets, or a problem to keep for later? | **Build** (recommended when a plan or a work item names the work). **Decision**: other tickets wait for the answer. **Tracking**: nobody plans to fix it now. | The request or the source gives the kind. | The kind, and so the sections of the body. |
-| In which epic or project does the ticket go? | **The target that you found** (recommended): the target of the page, or of the parent ticket. **A different epic or project**: the user gives it. **None**: the ticket stays in the space. | The request or the page gives the target. | The epic or the project of the ticket. |
+| Is this work that the team plans now, a choice that stops other tickets, or a problem to keep for later? | **Build** (recommended when a plan or a work item names it). **Decision**: other tickets wait for the answer. **Tracking**: nobody plans to fix it now. | The request or the source gives the kind. | The kind, and so the sections of the body. |
+| In which epic or project does the ticket go? | **The target that you found** (recommended): the target of the page, or of the parent ticket. **Another epic or project**: the user gives it. **None**. The ticket stays in the space. | The request or the page gives the target. | The epic or the project of the ticket. |
 | Do you want options in this tracking ticket? | **No** (recommended): keep the problem only. **Yes**: the options that we agree now. | The kind is not Tracking. | If the body has options. |
 
 ## Record

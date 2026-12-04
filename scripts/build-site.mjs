@@ -252,9 +252,9 @@ export function configKeys(readme, prefixes) {
 
 // The first run had a defect in the base score. Each page that shows a score says so.
 const RECOMPUTED = `<p class="callout">
-<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74,
-and the direction of the report changed from DOWN to UP between two runs with the same base.
-This was a defect in the base score: the set of functions for the score before changed with
+<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74.
+The direction of the report changed from DOWN to UP between two runs with the same base.
+This was a defect in the base score. The set of functions for the score before changed with
 each head, so the base was 70, 70 and 48. After the fix, the base score is 63 at each point,
 and the scores are 64, 69 and 74. The findings and the fixes are from the first rounds.
 </p>`

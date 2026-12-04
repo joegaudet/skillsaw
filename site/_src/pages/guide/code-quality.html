@@ -36,7 +36,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 <ol>
   <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured".</li>
   <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files, and joins their output.</li>
-  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see: an implicit state machine, a string comparison where an enum is necessary, a query in a loop, a change of behaviour with no test.</li>
+  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. Examples: an implicit state machine, a string comparison where an enum is necessary, a query in a loop, a change of behaviour with no test.</li>
   <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
   <li><strong>Build the report.</strong> <code>quality report</code> writes the page, adds one point to the history, and writes the index.</li>
 </ol>
@@ -152,7 +152,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 </ul>
 <p>
   Still open: the linter step for Go, Java, Kotlin and C# is not verified against a real tool
-  run, and a finding of the level Good can replace a measured limit in the report.
+  run. Also, a finding of the level Good can replace a measured limit in the report.
 </p>
 
 <h2 id="config">Config keys</h2>

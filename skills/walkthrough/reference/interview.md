@@ -59,7 +59,7 @@ Ask these only when the repo has no profile. Save the answers with `profile set`
 | Which command starts the app? | The dev script of the repo (name it); a different command; the user starts the app | The repo has one clear start script | `--start-command`, `capture --start`. No shell (SKILL.md, section 2). |
 | What is the address of the app? | The address that the dev script prints (name it); a staging address; a different address | The config or the README gives it | `--base-url` |
 | How does the capture sign in? | Through the form, with the password in an environment variable; a storage state file (for SSO or 2FA); no sign-in | The flow needs no account | `--sign-in`, `--storage-state`, the first steps |
-| Which environment variables hold the name and the password of the test account? | `WALKTHROUGH_USER` and `WALKTHROUGH_PASSWORD`; the variables of the end-to-end tests; names that the user gives | Sign-in is `none` or `storage-state` | The `env` names. Ask for names, not values. |
+| Which environment variables hold the name and the password of the test account? | `WALKTHROUGH_USER` and `WALKTHROUGH_PASSWORD`; the variables of the end-to-end tests; names that the user gives | Sign-in is `none` or `storage-state` | The `env` names. Do not ask for the values. |
 | How does the seed data get into the app? | The seed command of the repo (name it); it is there; the steps make it | The flow needs no data | `--seed` |
 | Which viewport and language? | 1280×800 at scale 2 in `en-US`; a different size or locale | The user did not ask | `--viewport`, `--scale`, `--locale` |
 

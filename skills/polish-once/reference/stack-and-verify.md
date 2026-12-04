@@ -61,7 +61,7 @@ A GitHub App posts the review, as `skillsaw-review` with a bot badge. So the rev
 look like the person who runs it.
 
 1. Run `npx @skillsaw/cli polish app`. It tells which account posts.
-2. If no app is set up, it prints the five setup steps. Give them to the user. The user makes
+2. If no app is configured, it prints the five setup steps. Give them to the user. The user makes
    the app one time, and installs it on each repo or organization.
 3. The private key stays out of the repo: in `SKILLSAW_APP_KEY` (the PEM text or a path), or in
    `~/.config/skillsaw/skillsaw-review.pem`. `SKILLSAW_APP_ID` gives the app ID with no config.

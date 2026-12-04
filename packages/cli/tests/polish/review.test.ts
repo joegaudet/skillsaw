@@ -167,7 +167,7 @@ describe('buildPlan: the body', () => {
     delete r.findings[0]!.sha
     const b = plan(r).review.body
     expect(b).toContain('No commit: the round changed nothing.')
-    expect(b).toContain('| ✅ Fixed, not committed |')
+    expect(b).toContain('| ✅ Fixed in the working tree |')
   })
 
   it('has 20 rows or fewer, and counts the rest for each severity', () => {

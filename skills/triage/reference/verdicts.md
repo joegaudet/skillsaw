@@ -57,7 +57,7 @@ Triage page: <tracker url of the run>
 
 The `describe` verdict writes this description. It is short: a reader must know in one minute
 what the item is, why it is there, and when it is done. It is not a PRD. When you cannot write
-*Done when* from the facts, the verdict is `prd`, not `describe`.
+*Done when* from the facts, the verdict is `prd`.
 
 ```markdown
 <one sentence: the outcome for the user or the system>

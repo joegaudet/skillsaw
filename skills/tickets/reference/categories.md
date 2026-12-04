@@ -28,7 +28,7 @@ contract.
 ## Split or bundle
 
 **Split by default.** When a unit of work has two tasks that can land alone, make two tickets.
-A reviewer wants three small pull requests, not one large one.
+A reviewer wants small pull requests.
 
 Split when one of these is true:
 

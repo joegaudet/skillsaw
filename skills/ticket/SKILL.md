@@ -25,12 +25,14 @@ so a reader can open the one-pager, the PRD and the ADR from the ticket.
 4. Find the kind of the ticket (below). Write the body in the structure of its kind.
 5. Get the link of each page with `npx @skillsaw/cli tracker url <page folder>`.
 6. Do the checklist at the end of this file.
-7. Show the title, the body and the fields to the user. Do not file the ticket before the user
+7. Run `npx @skillsaw/cli prose check -` with the title and the body on the standard input. Fix
+   each problem.
+8. Show the title, the body and the fields to the user. Do not file the ticket before the user
    says yes.
-8. File the ticket:
+9. File the ticket:
    - If the agent has a tool for the tracker (an MCP server, or a CLI such as `gh`), use it.
    - If it has none, give the user the title, the body and the fields as text to paste.
-9. Tell the user the URL of the ticket. If the ticket comes from a PRD work item, write the URL
+10. Tell the user the URL of the ticket. If the ticket comes from a PRD work item, write the URL
    into `data-issue` of its card, then run `prd build` and `prd check`.
 
 ## Write for a reader who was not there
@@ -38,8 +40,8 @@ so a reader can open the one-pager, the PRD and the ADR from the ticket.
 The reader was not in the investigation and can open the ticket months later. The ticket must
 be clear alone.
 
-- **Write the general problem.** The reader must know what is broken, not guess it from one
-  example. You can start with one incident, but then write the general statement.
+- **Write the general problem.** The text must tell the reader what is broken. You can start
+  with one incident, then write the general statement.
 - **Give only the context that the reader needs.** Remove your own details. Add the background
   that the conversation did not need.
 - **Explain the words of the team and the mechanism.** Say what the failure looks like to a
@@ -63,7 +65,7 @@ can have options.
 **Decision.** Use this kind when you cannot write the scope or the size of a build ticket
 before somebody answers a question. Do not put that question into *Open questions* of a build
 ticket: its tasks and its size are then guesses. The tickets that wait for the decision are
-relations in the tracker, not a list in the body. When the decision is an architecture
+relations in the tracker. When the decision is an architecture
 decision, the ticket links the ADR (the `adr` skill) when it exists.
 
 **Tracking.** Give the problem, how it shows, and the mechanism: why the system cannot do the
@@ -75,14 +77,14 @@ reviewed them, and they become old while the ticket waits.
 
 - **One ticket is one unit of work.**
 - **In scope** is a list of tasks. Start each item with a verb. A fact about the system goes in
-  the context, not in this list.
+  the context.
 - **Out of scope** only stops a real misreading: work that a reader thinks is in the ticket, or
   an obvious fix that you do not make.
 - **Do not write options alone.** Outside a decision ticket, add options only when the user
-  wants them. A user often wants to keep a problem, not to decide it now.
-- **Dependencies are relations.** Set *blocked by* and *blocks* in the tracker, not in the body.
-  Text in the body becomes wrong when a ticket changes.
-- **Estimate and priority are fields.** Set them on the ticket, not in the body.
+  wants them. A user often wants to keep a problem and decide it later.
+- **Dependencies are relations.** Set *blocked by* and *blocks* in the tracker. Text in the body
+  becomes wrong when a ticket changes.
+- **Estimate and priority are fields.** Set them on the ticket.
 - **Open questions** hold each thing that nobody decided.
 
 ## Structure
@@ -114,8 +116,8 @@ there only when it stops a real misreading.
 - …
 ```
 
-- **Pages** links the skillsaw pages that the ticket comes from. Use `tracker url`, not a
-  relative path: a relative path does not open from the tracker. Leave out a line with no page.
+- **Pages** links the skillsaw pages that the ticket comes from. Use `tracker url`. A relative
+  path does not open from the tracker. Leave out a line with no page.
   Leave out the heading when no page applies.
 - **Suggested skills** is a contract. The person or the agent that does the ticket loads each
   skill before the work. Use the exact skill names: the skillsaw skills, and the skills in
@@ -167,13 +169,13 @@ that it comes from (`dd[data-meta="tracker"]` of the one-pager or the ADR).
 Before you file one ticket:
 
 - [ ] No history, no story of how the ticket changed.
-- [ ] The general problem is in the text, not only one example.
+- [ ] The text gives the general problem.
 - [ ] A reader who did not do the investigation can understand the full ticket.
 - [ ] The kind is clear, and the body agrees: `## Implementation` only on a build ticket.
 - [ ] No options, unless it is a decision ticket or the user asked for them.
 - [ ] One unit of work. In scope is a list of tasks; on a build ticket it fits one pull request.
 - [ ] Out of scope only where it stops a real misreading.
-- [ ] Dependencies are *blocked by* and *blocks* relations, not text in the body.
+- [ ] Dependencies are *blocked by* and *blocks* relations.
 - [ ] Open questions hold each thing that nobody decided.
 - [ ] An estimate (1, 2, 3, 5) and a priority (Medium when not sure).
 - [ ] The correct epic or project.

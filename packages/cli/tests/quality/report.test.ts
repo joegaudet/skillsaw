@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { parse } from '../../src/core/html'
+import { proseErrors } from '../../src/prose/prose'
 import { measure } from '../../src/quality/measure'
 import { checkReport, readFindings, writeReport } from '../../src/quality/report'
 import { fakeRun, pyRepo, write } from './helpers'
@@ -121,6 +122,24 @@ describe('writeReport', () => {
 
   it('passes its own check', () => {
     expect(checkReport(r.path)).toEqual([])
+  })
+
+  it('writes the text of its own sections in STE', () => {
+    const doc = parse(readFileSync(r.path, 'utf8'))
+    for (const id of ['summary', 'glossary', 'trend', 'coupling'])
+      expect(proseErrors(doc.byId(id)!), id).toEqual([])
+  })
+
+  it('finds text that is not STE in the fix of a finding, and skips the evidence', () => {
+    const own = report()
+    const page = readFileSync(own.path, 'utf8').replace(
+      /("fix":")[^"]*(")/,
+      '$1Use a lookup table, not a switch.$2',
+    )
+    writeFileSync(own.path, page)
+    const problems = checkReport(own.path)
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatch(/^quality-data finding \d+ fix: STE-CONTRAST/)
   })
 
   it('joins the findings of the review with the limits that the tools found', () => {

@@ -107,13 +107,13 @@
   <li><strong>Read.</strong> The request, the ADRs near the decision, and the code. The agent collects <code>path:line</code> references.</li>
   <li><strong>Interview.</strong> One decision is a medium task: 4 to 10 questions, and fewer when a PRD gives the context.</li>
   <li><strong>Make the page.</strong> <code>adr new</code> gives the next number, from 0001. With <code>--prd</code>, it links the PRD in the two directions.</li>
-  <li><strong>Write the page.</strong> The context, the drivers, the options with advantages and disadvantages, a matrix of drivers and options, the decision, the consequences, and how the team confirms it.</li>
+  <li><strong>Write the page.</strong> The context, the drivers, and the options with advantages and disadvantages. A matrix of drivers and options, the decision, the consequences, and how the team confirms it.</li>
   <li><strong>Build and check.</strong> <code>check</code> finds fewer than two options, an option with no disadvantage, and a matrix cell with no score.</li>
   <li><strong>Status.</strong> Proposed, then Accepted or Rejected. A later decision gets a new ADR that supersedes this one.</li>
 </ol>
 <p>
-  An ADR starts no review of its own. When a closed <a href="design-review.html">design review</a>
-  compared the options, the agent cites it as evidence: the link in the Related cell, and the
+  An ADR starts no review of its own. A closed <a href="design-review.html">design review</a> can
+  compare the options. Then the agent cites it as evidence: the link in the Related cell, and the
   result in the drivers or the matrix. ADR-0001 below has no review: the maintainer chose its
   option in the interview.
 </p>
@@ -246,7 +246,7 @@
   </li>
   <li class="fixed">
     <b>Fixed: the title rule and its example did not agree.</b>
-    The skill said "a short name, not a sentence", and its example was a sentence. The skill
+    The skill asked for a short name, and its example was a sentence. The skill
     now says that the title states the decision in a few words.
   </li>
 </ul>

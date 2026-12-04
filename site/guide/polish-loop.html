@@ -91,7 +91,7 @@
 
 <h2 id="why">Why this skill exists</h2>
 <p>
-  One review round is not always sufficient: a fix can make a new problem, and a large function
+  One review round is not always sufficient. A fix can make a new problem, and a large function
   that the agent splits can still be too large. But "repeat until it is good" has no end, and
   each round costs time and money. This skill gives the loop a number to watch and three stop
   conditions. You know why it stopped.
@@ -193,9 +193,9 @@
 </ol>
 <p>The loop stopped with the outcome <code>LIMIT</code>. The next step that the agent recommended: Add a browser test for the page script of a design, then run the loop again for packages/cli/src/design/player.ts.</p>
 <p class="callout">
-<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74,
-and the direction of the report changed from DOWN to UP between two runs with the same base.
-This was a defect in the base score: the set of functions for the score before changed with
+<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74.
+The direction of the report changed from DOWN to UP between two runs with the same base.
+This was a defect in the base score. The set of functions for the score before changed with
 each head, so the base was 70, 70 and 48. After the fix, the base score is 63 at each point,
 and the scores are 64, 69 and 74. The findings and the fixes are from the first rounds.
 </p>
@@ -380,7 +380,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
     <b>The loop did not get to "stable".</b>
     It stopped at the round limit of 2. The report after round 2 has 5 Important findings and
     16 accepted findings, each with a reason. The largest one: no test runs the page script of a design in a browser, so a
-    refactor of that script has no check. This needs a decision of the maintainer, not a third round.
+    refactor of that script has no check. The maintainer must decide this. A third round cannot.
   </li>
   <li>
     <b>The score went up while the count of broken limits went up.</b>
@@ -390,8 +390,8 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
   <li class="fixed">
     <b>Fixed: a measurement that ran while the tests ran was wrong.</b>
-    In the first run, the first baseline gave 21 broken limits and not 33: the linter output was not readable,
-    and the file list had temporary test folders. The agent measured again with a quiet tree.
+    In the first run, the first baseline gave 21 broken limits in place of 33.
+    The linter output was not readable, and the file list had temporary test folders. The agent measured again with a quiet tree.
     The skill now says to measure only when no gate runs, and the JSON has a list of warnings.
   </li>
 </ul>

@@ -22,7 +22,7 @@ The option that you recommend is first.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Which items must this run review? | **All open projects and epics of the space** (recommended). **One team or one project**: the user names it. **Only items with no update for 30 days**. | The user named the scope. | `--scope` of `triage new`, and the items of step 2. |
+| Which items must this run review? | **All open projects and epics of the space** (recommended). **One team or project**: the user names it. **Only items with no update for 30 days**. | The user named the scope. | `--scope` of `triage new`, and the items of step 2. |
 | Do you want to continue the open run, or start a new run? | **Continue** (recommended): the run keeps its verdicts. **New run**: the open run stays as it is. | There is no open run. | Which folder the run uses. |
 | For the PRD verdict, which mode do you want by default? | **Later** (recommended): note it and continue. **Inline**: stop the run and write the one-pager and the PRD. **Ask each time**. | The user said the mode. | The first option of the PRD mode question. |
 

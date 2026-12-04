@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { UsageError } from '../core/command'
 import { parse } from '../core/html'
 import { pageRow } from '../core/index-page'
+import { fieldErrors } from '../prose/prose'
 import type { Measurement } from './measure'
 import { LEVELS, SECTIONS, text, type Level } from './report-types'
 
@@ -50,6 +51,17 @@ function rowProblems(path: string): string[] {
   return problems
 }
 
+/** The STE problems of the fix and the reason of each finding. The evidence is tool output: not in scope. */
+function findingProse(findings: Record<string, unknown>[]): string[] {
+  const str = (v: unknown) => (typeof v === 'string' ? v : undefined)
+  return fieldErrors(
+    findings.flatMap((f, i): [string, string | undefined][] => [
+      [`quality-data finding ${i + 1} fix`, str(f.fix)],
+      [`quality-data finding ${i + 1} reason`, str(f.reason)],
+    ]),
+  )
+}
+
 function findingProblems(f: Record<string, unknown>, i: number): string[] {
   const problems: string[] = []
   const missing = ['id', 'file', 'evidence'].filter(k => !text(f[k]))
@@ -83,5 +95,6 @@ function valueProblems(value: DataValue): string[] {
   if (!Array.isArray(value.history)) problems.push('quality-data: "history" must be a list')
   if (Array.isArray(value.findings)) problems.push(...value.findings.flatMap(findingProblems))
   else problems.push('quality-data: "findings" must be a list')
+  if (Array.isArray(value.findings)) problems.push(...findingProse(value.findings))
   return problems
 }

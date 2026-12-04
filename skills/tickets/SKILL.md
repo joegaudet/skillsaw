@@ -85,16 +85,18 @@ The path is the order in which the tickets can land. Each ticket that needs anot
 
 ### 5. File the set
 
-1. Show the path, then wait for a yes from the user. Do not file a ticket with no yes.
-2. File the tickets in the order of the path, so that each relation points to a ticket that
+1. Run `npx @skillsaw/cli prose check -` with the title and the body of each ticket on the
+   standard input. Fix each problem.
+2. Show the path, then wait for a yes from the user. Do not file a ticket with no yes.
+3. File the tickets in the order of the path, so that each relation points to a ticket that
    exists. Use the tool for the tracker. With no tool, give the user the text of each ticket to
    paste, in order, with its relations.
-3. Put each ticket into the target.
-4. Add the links: each body gets `## Pages` with `npx @skillsaw/cli tracker url <page folder>`
+4. Put each ticket into the target.
+5. Add the links: each body gets `## Pages` with `npx @skillsaw/cli tracker url <page folder>`
    for the one-pager, the PRD and the ADRs.
-5. For a PRD: write the URL of each ticket into `data-issue` of its work item card. Add a
+6. For a PRD: write the URL of each ticket into `data-issue` of its work item card. Add a
    changelog row, then run `prd build` and `prd check`.
-6. Tell the user the URL of each ticket, and the relations that cross a target.
+7. Tell the user the URL of each ticket, and the relations that cross a target.
 
 ## Change the path later
 

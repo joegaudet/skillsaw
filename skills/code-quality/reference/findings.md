@@ -64,9 +64,9 @@ example.
 - The report adds each broken limit as an `Important` finding. Add one only with a better reason
   or fix: an `Important` or `Nit` finding with the same `id`, `file` and `line` replaces it.
 - A `Good` finding never replaces a measured limit; the report shows the two. To keep the code
-  of a broken limit, accept it. For praise, use the smell name as the `id`, not the metric ID.
+  of a broken limit, accept it. For praise, use the smell name as the `id`. Do not use the metric ID.
 - A finding of a linter rule that skillsaw adds and the repo ESLint config does not enable is a
-  `Nit` ("Rule from skillsaw, not from the repo config"). Other linters give `Important`.
+  `Nit` ("A skillsaw rule that the repo config does not set"). Other linters give `Important`.
 - Findings of one rule on overlapping lines are one finding.
 - A file that is not correct stops the command with exit code 2 and one message.
 - `--findings` takes a repo or absolute path. Do not commit the findings file.

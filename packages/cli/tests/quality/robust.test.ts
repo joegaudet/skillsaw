@@ -248,7 +248,7 @@ describe('a linter rule that the config of the repo does not have', () => {
 
   it('says so in the table', () => {
     expect(table(m)).toContain(
-      '  CQ-SIMP a.ts:1 no-nested-ternary (rule from skillsaw, not from the repo config)',
+      '  CQ-SIMP a.ts:1 no-nested-ternary (a skillsaw rule that the repo config does not set)',
     )
   })
 
@@ -262,7 +262,9 @@ describe('a linter rule that the config of the repo does not have', () => {
       'Important no-else-return',
       'Nit no-nested-ternary',
     ])
-    expect(data.findings[1]!.evidence).toContain('Rule from skillsaw, not from the repo config.')
+    expect(data.findings[1]!.evidence).toContain(
+      'A skillsaw rule that the repo config does not set.',
+    )
   })
 
   it('keeps Important when the config of the repo is not readable', () => {

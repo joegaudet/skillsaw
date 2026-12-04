@@ -94,7 +94,7 @@ Gantt chart of the cards in `figure.work-graph`.
 
 ## Future work (`#future-work`)
 
-Spikes and stretch goals, each an `article.future` (`FW-n`, `span.future-id`), not work items.
+Spikes and stretch goals, each an `article.future` (`FW-n`, `span.future-id`), separate from the work items.
 `data-kind` is `spike` or `stretch`. A spike needs `data-timebox` (`5d`, `2w`) and `p.decides`.
 `data-reqs` and `data-depends` are optional. With no future work, say so in one sentence and
 remove the card.

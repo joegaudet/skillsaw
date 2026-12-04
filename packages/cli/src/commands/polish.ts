@@ -1,16 +1,19 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { flag, parseArgs, required, type Args } from '../core/args'
+import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
 import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
 import { diffLines } from '../polish/diff'
 import { realExec, type Exec } from '../polish/exec'
+import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
-import { readRecord, type RoundFinding } from '../polish/record'
+import { readRecord, recordBlocks, type RoundFinding } from '../polish/record'
 import { moveFinding, type Move } from '../polish/remap'
 import { buildPlan } from '../polish/review'
 import { readStack } from '../polish/stack'
+import { formatProblem, lintBlocks } from '../prose/prose'
 
 const USAGE = `skillsaw polish <action>
 
@@ -18,6 +21,8 @@ const USAGE = `skillsaw polish <action>
                        Build the GitHub review of one polish round from its round record: the round
                        table in the body, one inline comment for each finding on a line of the diff,
                        and one reply to each comment with the state and the remediation.
+                       Exit code 1: the text of the record is not STE (\`prose check\`), or "guides"
+                       does not list a review guide of the diff (\`polish guides\`); nothing posts.
 
   --record FILE        The round record, as JSON (polish-once/reference/round-comment.md).
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
@@ -28,6 +33,11 @@ const USAGE = `skillsaw polish <action>
                        App of \`polish app\`; with no app, posts as you with a skillsaw line.
   --out FILE           With no --post: write the plan (the review and the replies) as JSON to FILE.
                        Default: print it.
+
+  guides (--pr NUMBER | --base REF) [--repo OWNER/NAME]
+                       Print the review guides of the diff, one path on each line: each REVIEW.md, in
+                       any case, in the root of the repo and in each folder above a changed file. The
+                       changed files include the changes that are not committed and the new files.
 
   remap --record FILE (--pr NUMBER | --head REF) [--repo OWNER/NAME] [--write]
                        After a rebase: find the line of each finding at the new head by its anchor
@@ -78,6 +88,38 @@ function diff(exec: Exec, s: DiffSource): string {
 }
 
 const NO_APP = 'polish: no GitHub App is set up, so the review posts as you. See "polish app".'
+const GUIDE_PROBLEM =
+  'a review guide of the diff. Read it, check the diff against it, then add its path to "guides".'
+
+const checkPr = (pr: string | undefined) => {
+  if (pr !== undefined && !/^[1-9]\d*$/.test(pr))
+    throw new UsageError('--pr must be a pull request number')
+}
+
+/** The output of a git command in the repo, or '' when it fails. */
+function git(exec: Exec, cwd: string, args: string[]): string {
+  const res = exec('git', ['-C', cwd, '-c', 'core.quotePath=false', ...args])
+  return res && res.code === 0 ? res.stdout : ''
+}
+
+/** Prints the review guides of the diff, of the changes that are not committed and of new files. */
+function guides(exec: Exec, args: Args, io: IO): number {
+  const pr = flag(args, 'pr')
+  checkPr(pr)
+  const base = flag(args, 'base')
+  if (!pr && !base) throw new UsageError('polish guides needs --pr NUMBER or --base REF')
+  const repo = pr ? (flag(args, 'repo') ?? resolveRepo(exec, io.cwd)) : undefined
+  const files = [
+    ...changedFiles(diff(exec, { cwd: io.cwd, pr, base, head: 'HEAD', repo })),
+    ...changedFiles(git(exec, io.cwd, ['diff', '--no-color', '--no-ext-diff', 'HEAD'])),
+    ...git(exec, io.cwd, ['ls-files', '--others', '--exclude-standard'])
+      .split('\n')
+      .filter(Boolean),
+  ]
+  const found = reviewGuides(io.cwd, files)
+  io.out(found.length ? found.join('\n') : 'No REVIEW.md applies to this diff.')
+  return 0
+}
 
 /** The installation token of the app of the config, or undefined when there is no app. */
 async function token(deps: AppDeps, io: IO, repo: string): Promise<string | undefined> {
@@ -122,16 +164,29 @@ function writePlan(io: IO, json: string, out: string | undefined): number {
 
 function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
   const pr = flag(args, 'pr')
-  if (pr !== undefined && !/^[1-9]\d*$/.test(pr))
-    throw new UsageError('--pr must be a pull request number')
+  checkPr(pr)
   if (args.flags.post && !pr) throw new UsageError('--post needs --pr NUMBER')
   const file = required(args, 'record')
   const record = readRecord(isAbsolute(file) ? file : join(io.cwd, file))
+  // People read this text on the pull request: it must be STE before the plan or the post.
+  const prose = lintBlocks(recordBlocks(record)).map(formatProblem)
+  if (prose.length) return printCheck(io, file, prose) ? 1 : 0
   const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
   if (args.flags.post && !repo)
     throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
   const source = { cwd: io.cwd, pr, base: flag(args, 'base'), head: record.head, repo }
-  const lines = diffLines(diff(exec, source))
+  const text = diff(exec, source)
+  // The code review must read each review guide of the diff before the review posts.
+  const missing = missingGuides(reviewGuides(io.cwd, changedFiles(text)), record.guides)
+  if (missing.length)
+    return printCheck(
+      io,
+      file,
+      missing.map(g => `${g}: ${GUIDE_PROBLEM}`),
+    )
+      ? 1
+      : 0
+  const lines = diffLines(text)
   if (args.flags.post) return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr) })
   return writePlan(
     io,
@@ -144,8 +199,8 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
 function newHead(exec: Exec, args: Args, cwd: string): string {
   const pr = flag(args, 'pr')
   const ref = flag(args, 'head')
+  checkPr(pr)
   if (pr !== undefined) {
-    if (!/^[1-9]\d*$/.test(pr)) throw new UsageError('--pr must be a pull request number')
     const repo = flag(args, 'repo') ?? resolveRepo(exec, cwd)
     if (!repo) throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
     const r = exec('gh', ['api', `repos/${repo}/pulls/${pr}`, '--jq', '.head.sha'])
@@ -269,13 +324,13 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     name: 'polish',
     usage: USAGE,
     summary:
-      'Post the findings of a polish round as a GitHub review, remap them after a rebase, list a stack, show who posts',
+      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack, show who posts',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write'] })
-      const action = { review, remap, stack, app }[args.positionals[0] ?? '']
+      const action = { review, guides, remap, stack, app }[args.positionals[0] ?? '']
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
-        'use `polish review`, `polish remap`, `polish stack` or `polish app`; run `skillsaw polish --help` for the arguments',
+        'use `polish review`, `polish guides`, `polish remap`, `polish stack` or `polish app`; run `skillsaw polish --help` for the arguments',
       )
     },
   }

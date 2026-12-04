@@ -81,7 +81,7 @@ function stateLabel(
   const label = bold ? `**${name}**` : name
   if (f.state !== 'fixed') return label
   const fix = f.sha ?? commit
-  return fix ? `${label} in ${sha(fix)}` : `${label}, not committed`
+  return fix ? `${label} in ${sha(fix)}` : `${label} in the working tree`
 }
 
 /** The state cell of the table. */
@@ -205,6 +205,7 @@ function body(r: RoundRecord, l: ReturnType<typeof links>, inline: number): stri
   else if (r.passes) parts.push(passLines(r))
   if (r.report)
     parts.push(`The quality report: ${/^https:\/\//.test(r.report) ? r.report : `\`${r.report}\``}`)
+  if (r.guides?.length) parts.push(`Review guides: ${r.guides.map(g => `\`${g}\``).join(', ')}.`)
   parts.push(...(r.notes ?? []))
   if (r.gates.length)
     parts.push(`Gates: ${r.gates.map(g => `\`${g.command}\` ${g.result}.`).join(' ')}`)

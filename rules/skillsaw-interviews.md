@@ -44,11 +44,11 @@ arguments, use the recommended option for each gap and list the assumptions in t
   Answer with the number and the letter, for example "1a 2c".
   ```
 
-Each question must be clear alone: the user sees the question, not your notes.
+Each question must be clear alone: the user does not see your notes.
 
 ## 5. Record the interview
 
-When the skill makes an artifact, record each question (by its text, not a number), its
+When the skill makes an artifact, record the text of each question, its
 answer and its source in the table of `section#interview`. Also record each assumption. `check`
 needs one row or more with the three cells.
 
@@ -114,11 +114,11 @@ at the repo root.
    | Only a subfolder of `docs/` is published or generated, and the publish step ignores the others. | Use `docs/<kind>`, and say which folder is published. Ask nothing. |
    | All of `docs/` is published or generated. | Ask the question below. Recommend `skillsaw/<kind>`. |
    | The instructions name a folder for decisions, specifications or plans. | Ask the question below. Recommend that folder. |
-   | The repo keeps its decisions in one file, not a folder. | Keep the folders of the other rows. Ask: "The decisions of this repo are in `<file>`. Do you want a line in that file that links each ADR?" **Yes** (recommended): one line for each ADR, with its number, title and path. **No**: the ADR pages are the only record. |
+   | The repo keeps its decisions in one file. | Keep the folders of the other rows. Ask: "The decisions of this repo are in `<file>`. Do you want a line in that file that links each ADR?" **Yes** (recommended). Write one line for each ADR, with its number, title and path. **No**: the ADR pages are the only record. |
 
    | Question | Options | Skip when | Changes |
    |----------|---------|-----------|---------|
-   | In which folders do you want the skillsaw pages? | **`skillsaw/<kind>` at the repo root, or the place that the repo names** (recommended): name the folder of each artifact type. **The defaults in `docs/`**: say what publishes or generates them. **Other folders**: the user gives them. | The `docs` key of the config has all six kinds, the repo has an artifact folder, or the table says "ask nothing". | All six `docs` keys of `.skillsaw/config.json`: `docs.adr`, `docs.prd`, `docs.one-pager`, `docs.walkthrough`, `docs.quality` and `docs.design-review`. |
+   | In which folders do you want the skillsaw pages? | **`skillsaw/<kind>` at the repo root, or the place that the repo names** (recommended). Name the folder of each artifact type. **The defaults in `docs/`**: say what publishes or generates them. **Other folders**: the user gives them. | The `docs` key of the config has all six kinds, the repo has an artifact folder, or the table says "ask nothing". | All six `docs` keys of `.skillsaw/config.json`: `docs.adr`, `docs.prd`, `docs.one-pager`, `docs.walkthrough`, `docs.quality` and `docs.design-review`. |
 
 4. If the folders are not the defaults, set all six keys with one command, also when you make
    only one artifact today:
@@ -186,8 +186,8 @@ A page can go stale only because its breadcrumb changed. Publish it again: do no
 ## 10. Design system: before each mock-up
 
 `feature-one-pager`, `design-review` and `prd` do this before they draw a screen. A mock-up
-uses the design system and the application chrome of the host app, never the livery: the
-livery is the brand of the skillsaw page, not of the app.
+uses the design system and the application chrome of the host app. The livery is the brand
+of the skillsaw page: do not use it in a mock-up.
 
 1. Run `npx @skillsaw/cli design show`. With exit code 0, go to step 4.
 2. Exit code 1: find the values. Read, in this order:

@@ -82,7 +82,7 @@ Replace each `{{…}}` placeholder by the rules of [reference/sections.md](refer
 - Take the problem, users, scope, risks and release steps from the one-pager unchanged.
 - Open each file that you cite.
 - An agent writes changelog rows as "<owner> (agent)".
-- Give facts: numbers, names, limits, `path:line`, flags. No words such as "robust". No sentence
+- Give facts: numbers, names, limits, `path:line`, flags. No words such as `robust`. No sentence
   that only introduces a section.
 - Write "Unknown" for a fact that is not known, and add it to *Open questions*.
 

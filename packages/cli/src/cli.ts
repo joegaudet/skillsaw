@@ -14,6 +14,7 @@ import { command as livery } from './commands/livery'
 import { command as onePager } from './commands/one-pager'
 import { command as polish } from './commands/polish'
 import { command as prd } from './commands/prd'
+import { command as prose } from './commands/prose'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
 import { command as tracker } from './commands/tracker'
@@ -35,6 +36,7 @@ export const COMMANDS: Command[] = [
   quality,
   polish,
   hints,
+  prose,
   walkthrough,
   review,
   triage,
