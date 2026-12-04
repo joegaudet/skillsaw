@@ -264,7 +264,7 @@ export function ladderContext(root: string): {
 export function writeLadders(
   root: string,
   change: (ladders: Record<string, Ladder>) => Record<string, Ladder>,
-): string {
+): { json: string; kb?: string } {
   const dir = loadConfig(root).tree
   const json = join(root, dir, TREE_FILE)
   const tree = readTree(root, dir)
@@ -277,7 +277,8 @@ export function writeLadders(
   mkdirSync(join(root, dir), { recursive: true })
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
   refreshTree(root)
-  return posix.join(dir, TREE_FILE)
+  const kb = kbPath(dir)
+  return { json: posix.join(dir, TREE_FILE), ...(existsSync(join(root, kb)) ? { kb } : {}) }
 }
 
 // ---- links ----

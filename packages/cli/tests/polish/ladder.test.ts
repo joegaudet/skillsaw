@@ -73,6 +73,7 @@ describe('polish ladder add', () => {
       'polish/wi-3-export-dialog: round 2 of 5, health 71 → 74',
       `parent: ${PRD}#WI-3 (from the PR body of #219)`,
       'docs/tree.json: written',
+      'docs/index.html: built',
     ])
     expect(treeJson(root).artifacts).toEqual({
       'polish/wi-3-export-dialog': {
@@ -274,6 +275,7 @@ describe('polish ladder sync', () => {
       '#215 closed 2026-11-20',
       '#219 open',
       'docs/tree.json: written',
+      'docs/index.html: built',
     ])
     const a = treeJson(root).artifacts!
     expect([a['polish/b-212']!.state, a['polish/b-212']!.closed]).toEqual(['merged', '2026-11-12'])

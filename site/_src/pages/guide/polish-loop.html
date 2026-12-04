@@ -61,6 +61,11 @@ description: The polish-loop skill repeats polish-once. It stops when a round ch
   each round. The quality score went from 64 to 69 to 74, against a base score of 63. Each
   round tab shows the pull request review that the current CLI writes from the record.
 </p>
+<p>
+  Each round adds its rung to the ladder of the branch, in the commit of the round. After the
+  last round, the loop runs <code>polish ladder sync</code>. Then it publishes the
+  <a href="tree.html">knowledge base</a> one time.
+</p>
 <!--@polish-->
 <p>
   The quality report of each point is on the

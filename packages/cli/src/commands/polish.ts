@@ -72,6 +72,7 @@ const USAGE = `skillsaw polish <action>
                        --parent, else the first link of the PR body to a page of the repo, else the
                        work item whose data-issue is the ticket of the PR. No parent: the
                        Maintenance group. A later rung keeps the parent, unless it gives --parent.
+                       Prints each file that it wrote: the commit of the round stages them.
 
   ladder sync [--repo OWNER/NAME]
                        Read the state of the pull request of each open ladder with gh, and write

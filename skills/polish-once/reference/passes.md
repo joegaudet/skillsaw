@@ -59,6 +59,19 @@ sentence that says what to do. Before you record a finding, make sure that it is
 - Name the input, the state or the caller that shows the problem. If you cannot, do not record it.
 - Do not record a problem in code that the diff does not change, unless the change makes it worse.
 
+## Accepted findings
+
+Accept a finding of the code-quality pass to keep its code. Do not leave it open, and do
+not change its level.
+
+- Give a reason that a reviewer can check: the complexity is part of the problem, a rule of
+  the repo permits the code, or the fix makes the code harder to read. "No time" is no reason.
+- Add `{ "id", "file", "name", "reason", "by" }` to the `accepted` list of `accepted.json`
+  (`code-quality/reference/findings.md`). `by` is the name of the user who decided, or
+  "AI agent (polish-once)".
+- The round record shows "Accepted: <reason>". To refuse it, the user removes the entry.
+- Do not fix an accepted finding in a later round.
+
 ## Simplify
 
 This pass does not look for defects. It makes the changed code smaller and clearer, with the

@@ -26,6 +26,9 @@ with the sections of the page under it.
 - Each `new` and `build` of each kind rebuilds the tree. This skill is for the parts that the
   CLI cannot know: the groups, the order, and the parents of pages with no link.
 - The page is in the folder of `docs.tree` (`npx @skillsaw/cli docs show`), with `tree.json`.
+- The Polish row of a project shows the polish ladders: one for each pull request, with one
+  rung for each round of `polish-once`. Each rung links the quality report of its round.
+  `polish ladder add` writes them. Pull requests with no plan go in the Maintenance group.
 
 ## Procedure
 
@@ -41,7 +44,8 @@ with the sections of the page under it.
 ## Where is a document?
 
 When the user asks for a document, run `tree show` and give the link of the page from
-`tree.json` (`published`), or its path.
+`tree.json` (`published`), or its path. The report of a polish round is the `url` of its rung
+in `artifacts`.
 
 ## Checklist
 

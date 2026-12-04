@@ -211,9 +211,15 @@
 <h2 id="artifact">The artifact from that run</h2>
 <p>
   The artifact of a round is its record. <code>polish review</code> makes a pull request
-  review from it. The review body has the score, the gates and a link to the quality report.
-  Each finding with a line is an inline comment. The reply under it says what the round did.
-  The threads stay open for the people who review the pull request.
+  review from it. The review body has the order and the words of the quality report: the
+  header, Health, Passes and Findings of the round. The notes and the gates are in a details
+  block. Each finding with a line is an inline comment. The reply under it gives the state and
+  the remediation. The threads stay open for the people who review the pull request.
+</p>
+<p>
+  <code>polish ladder add</code> adds the round to the ladder of the branch in the
+  <a href="tree.html">knowledge base</a>. The review and the report then show the crumbs of the
+  round: the group, the plan, the work item, the pull request and the round.
 </p>
 <p>
   The run of 2026-12-02 had no pull request. The current CLI wrote the reviews below from the

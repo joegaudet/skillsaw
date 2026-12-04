@@ -120,12 +120,18 @@ export function ladderAdd(exec: Exec, args: Args, io: IO, now: () => number): nu
   }
   const author = `${git(exec, io.cwd, ['config', 'user.name']) || 'unknown'} (agent)`
   const rung = rungOf(record, { date: today(new Date(now())), author })
-  const path = writeLadders(io.cwd, ladders => ({ ...ladders, [key]: putRung(ladder, rung) }))
+  const paths = writeLadders(io.cwd, ladders => ({ ...ladders, [key]: putRung(ladder, rung) }))
   const of = rung.rounds ? ` of ${rung.rounds}` : ''
   io.out(`${key}: round ${rung.round}${of}, ${healthText(rung.health)}`)
   io.out(parentLine(ladder))
-  io.out(`${path}: written`)
+  written(io, paths)
   return 0
+}
+
+/** The files that a ladder command wrote: the round commit stages them. */
+function written(io: IO, paths: ReturnType<typeof writeLadders>) {
+  io.out(`${paths.json}: written`)
+  if (paths.kb) io.out(`${paths.kb}: built`)
 }
 
 /** The state of a pull request from `gh pr view --json state,mergedAt,closedAt`. */
@@ -179,11 +185,11 @@ export function ladderSync(exec: Exec, args: Args, io: IO): number {
     io.out(`#${l.pr} ${s.state}${s.closed ? ` ${s.closed}` : ''}`)
     changes.set(key, s)
   }
-  const path = writeLadders(io.cwd, ladders => {
+  const paths = writeLadders(io.cwd, ladders => {
     for (const [key, s] of changes)
       ladders[key] = orderLadder({ ...ladders[key]!, closed: s.closed, state: s.state })
     return ladders
   })
-  io.out(`${path}: written`)
+  written(io, paths)
   return failed ? 1 : 0
 }
