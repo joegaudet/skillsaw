@@ -120,6 +120,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   no `<body>` tag. `tree build` writes it; the checks of the
   kinds ignore it. A crumb links to the claude.ai link of `published`, else under
   `tracker.pagesUrl`, else a relative path. Never a GitHub blob URL: it shows the HTML source.
+  When `tree.json` has `up` (`{ title, url }`), the first crumb of each page, of each kind index
+  and of the knowledge base page links to that URL: the page above the knowledge base.
 - The chain: `review new --from-prd <dir> --decisions DEC-n` writes `p.review` on the card, and
   `--from-one-pager <dir>` writes `dd[data-meta="review"]` on the one-pager. `prd check` refuses
   the status In review or later while a linked review is not `applied`, and an "In review" line

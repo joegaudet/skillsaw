@@ -1,11 +1,13 @@
 name: pages
 
-# Publishes site/ to GitHub Pages: the marketing page, the guide and the example artifacts.
+# Publishes site/ to GitHub Pages: the marketing page, the guide and the example artifacts. It also
+# copies the knowledge base of the repo (docs/) to site/docs/, the URL of tracker.pagesUrl.
 on:
   push:
     branches: [main]
     paths:
       - 'site/**'
+      - 'docs/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -27,6 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v5
+      - name: Copy the knowledge base into the site
+        run: mkdir -p site/docs && cp -R docs/design-reviews docs/index.html site/docs/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
