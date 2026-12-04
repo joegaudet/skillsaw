@@ -11,6 +11,7 @@ const BROWSER = [
   'tests/share/kinds.test.ts',
   'tests/share/share.test.ts',
   'tests/tree/frame.test.ts',
+  'tests/tree/viewer.test.ts',
   'tests/walkthrough/page-runtime.test.ts',
   'tests/walkthrough/playwright.test.ts',
   'tests/walkthrough/video/commands.test.ts',

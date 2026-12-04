@@ -385,6 +385,7 @@
   // parent window, and from the origin of the page when that origin is not opaque.
   const decode = (text) => { try { return decodeURIComponent(text); } catch (e) { return text; } };
   const heads = () => [...document.querySelectorAll('main.sheet section[id] > h2')];
+  let quiet = false; // true while the page changes its hash for the viewer
 
   // The section in view, for the tree of the viewer.
   function spy() {
@@ -410,6 +411,14 @@
       document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: isDark() ? 'dark' : 'light' }));
     }
     if (typeof d.go === 'string') {
+      // The hash of the page follows the viewer, so a script that reads the hash (the panes of the
+      // knowledge base page) shows the part. The viewer knows of the change: no nav goes back.
+      if (decode(location.hash.slice(1)) !== d.go) {
+        history.replaceState(history.state, '', d.go ? '#' + encodeURIComponent(d.go) : location.pathname + location.search);
+        quiet = true;
+        dispatchEvent(new HashChangeEvent('hashchange'));
+        quiet = false;
+      }
       const el = d.go && document.getElementById(d.go);
       const fold = el && el.closest('details');
       if (fold) fold.open = true;
@@ -427,8 +436,8 @@
   }
 
   // A link to another page goes to the viewer, which swaps the page. A link to another site opens
-  // in a new tab from the viewer: a page cannot leave the frame. A part of this page changes the
-  // hash, and the viewer hears of it from the hashchange.
+  // in a new tab from the viewer: a page cannot leave the frame. A link to a part of this page also
+  // goes to the viewer: the viewer adds the history entry and sends go, so Back takes one press.
   function onClick(e) {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -440,8 +449,9 @@
       tell({ type: 'open', href: url.href });
       return;
     }
-    if (url.protocol !== location.protocol || url.pathname === location.pathname) return;
-    if (!/(\.html?|\/)$/i.test(url.pathname)) return; // a file of the page, such as an image
+    if (url.protocol !== location.protocol) return;
+    if (url.pathname === location.pathname && a.classList.contains('sk-part-link')) return; // share.js
+    if (url.pathname !== location.pathname && !/(\.html?|\/)$/i.test(url.pathname)) return; // a file, such as an image
     e.preventDefault();
     tell({ type: 'nav', path: decode(url.pathname), part: decode(url.hash.slice(1)) });
   }
@@ -449,8 +459,9 @@
   function embedMode() {
     addEventListener('message', onMessage);
     document.addEventListener('click', onClick, true);
-    addEventListener('hashchange', () =>
-      tell({ type: 'nav', path: decode(location.pathname), part: decode(location.hash.slice(1)) }));
+    addEventListener('hashchange', () => {
+      if (!quiet) tell({ type: 'nav', path: decode(location.pathname), part: decode(location.hash.slice(1)) });
+    });
     // Ready when the fonts are in, so the viewer can show the page at once with no reflow.
     const send = () => {
       tell({ type: 'ready', path: decode(location.pathname), part: decode(location.hash.slice(1)),

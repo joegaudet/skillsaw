@@ -45,6 +45,8 @@ export interface ViewerData {
   team?: string
   /** The address of the viewer under `tracker.pagesUrl` (the public link). */
   public?: string
+  /** tracker.pagesUrl: the share control puts the public link first on the public site. */
+  publicBase?: string
   /** The knowledge base page, which the viewer shows as its overview. */
   overview: string
   groups: {

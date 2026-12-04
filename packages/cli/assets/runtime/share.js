@@ -211,7 +211,9 @@
       const first = links()[0];
       const name = nameOf(a.parentElement) || id;
       const copied = first ? copy(withPart(first.url, id)) : Promise.resolve(null);
-      if (location.hash !== '#' + id) location.hash = id;
+      // In the viewer, replace: the viewer adds the history entry when it hears of the hashchange.
+      const inViewer = document.documentElement.hasAttribute('data-sk-embed');
+      if (location.hash !== '#' + id) inViewer ? location.replace('#' + id) : (location.hash = id);
       const ok = await copied;
       if (ok === null) toast('This page has no link yet. Open Share to see why.');
       else if (ok) toast('The link to ' + name + ' is copied.');

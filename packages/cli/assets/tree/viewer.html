@@ -12,9 +12,29 @@
   </head>
   <body class="kbv">
     <!-- `skillsaw publish tree` writes this page from the pages and tree.json. Do not edit it. -->
-    <div class="kbv-shell">
-      <nav class="kbv-tree" aria-label="Pages"></nav>
-      <main class="kbv-stage" aria-live="polite">
+    <header class="sk-top">
+      <a class="brand-logo" href="#" aria-label="__TITLE__: overview" hidden></a>
+      <div class="sk-id">
+        <a class="sk-wordmark" href="#">__TITLE__</a>
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><ol></ol></nav>
+      </div>
+      <div class="sk-tools">
+        <button type="button" class="md-toggle kbv-md" aria-expanded="false">Markdown</button>
+        <button type="button" class="theme-toggle"></button>
+        <button type="button" class="theme-toggle kbv-pages" aria-expanded="false" aria-controls="kbv-tree">Pages</button>
+      </div>
+    </header>
+    <div class="kbv-view">
+      <nav class="toc kbv-tree" id="kbv-tree" aria-label="Pages">
+        <input class="kbv-search" type="search" placeholder="Search all pages" aria-label="Search all pages" autocomplete="off" />
+        <p class="kbv-said" role="status"></p>
+        <ul class="kbv-results" hidden></ul>
+        <ul class="sk-tree"></ul>
+      </nav>
+      <main class="kbv-stage" aria-label="Page">
+        <h1 class="kbv-h1">__TITLE__</h1>
+        <div class="kbv-bar" hidden></div>
+        <p class="kbv-missing" role="status" hidden></p>
         <noscript><p class="kbv-note">The viewer needs JavaScript. The map of the pages is in <a href="index.md">index.md</a>.</p></noscript>
       </main>
     </div>

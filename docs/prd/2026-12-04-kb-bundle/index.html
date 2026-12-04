@@ -1102,13 +1102,13 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       <thead><tr><th>Message</th><th>From</th><th>To</th><th>Data</th></tr></thead>
       <tbody>
         <tr><td><code>ready</code></td><td>Page</td><td>Viewer</td><td>Path, part, title and sections, when the fonts are in</td></tr>
-        <tr><td><code>nav</code></td><td>Page</td><td>Viewer</td><td>Path and part of a link to another page of the bundle, or the new part of this page</td></tr>
+        <tr><td><code>nav</code></td><td>Page</td><td>Viewer</td><td>Path and part of a link to another page of the bundle, or of a link to a part of this page. The viewer adds the history entry, so the frame adds none.</td></tr>
         <tr><td><code>at</code></td><td>Page</td><td>Viewer</td><td>The id of the section in view, for the tree</td></tr>
         <tr><td><code>open</code></td><td>Page</td><td>Viewer</td><td>An https address to open in a new tab</td></tr>
         <tr><td><code>save</code></td><td>Page</td><td>Viewer</td><td>A file name and the Markdown, for Download .md</td></tr>
         <tr><td><code>md</code></td><td>Page</td><td>Viewer</td><td>Whether the Markdown view is open</td></tr>
         <tr><td><code>theme</code></td><td>Viewer</td><td>Page</td><td><code>light</code>, <code>dark</code> or empty</td></tr>
-        <tr><td><code>go</code></td><td>Viewer</td><td>Page</td><td>The id of a part to show</td></tr>
+        <tr><td><code>go</code></td><td>Viewer</td><td>Page</td><td>The id of a part to show. The page puts it in its own hash with no history entry. So a script that reads the hash shows the part, such as a pane of the overview.</td></tr>
         <tr><td><code>share</code></td><td>Viewer</td><td>Page</td><td>The title, the team link and the public link of the page</td></tr>
         <tr><td><code>markdown</code></td><td>Viewer</td><td>Page</td><td>Open or close the Markdown view of the page</td></tr>
         <tr><td><code>said</code></td><td>Viewer</td><td>Page</td><td>The result of a save, for the Markdown view</td></tr>
@@ -1423,6 +1423,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       <tr><td>Can a page in the claude.ai viewer show other files of its artifact in frames?</td><td>Yes. The prototype framed its own files, and <code>postMessage</code> worked between the frames.</td><td>Prototype run in the claude.ai viewer, 2026-12-04</td></tr>
       <tr><td>Does a page link open the page and the section?</td><td>Yes. <code>#adr-0010-row-models--decision</code> opened that page at that section, the address followed each click, and Back worked.</td><td>Prototype run in the claude.ai viewer, 2026-12-04</td></tr>
       <tr><td>How many blank frames does a click show?</td><td>8 of 48 with one frame, and 0 of 50 with the two-frame swap.</td><td>Prototype run in the claude.ai viewer, 2026-12-04</td></tr>
+      <tr><td>How many blank frames does the viewer of WI-3 show for 10 clicks?</td><td>0 of 75. The bundle of the skillsaw knowledge base, with <code>--assets files</code>, showed no console error.</td><td>Screencast in the artifact emulator, 2026-12-04</td></tr>
       <tr><td>Can a page copy a link to the clipboard in the claude.ai viewer?</td><td>Yes. The artifact frame has <code>allow="clipboard-write"</code>. <code>writeText</code> worked in the artifact frame and in a frame of its own file.</td><td>Clipboard probe in the claude.ai viewer, 2026-12-04</td></tr>
       <tr><td>Which hash reaches the artifact?</td><td>Only a plain <code>#name</code>, and Copy link keeps it. claude.ai keeps some names for itself.</td><td>claude.ai artifact guide</td></tr>
       <tr><td>Can an artifact load a frame or a request of another site?</td><td>No. The rules of the artifact block them, and a link to another site opens outside the page.</td><td>claude.ai artifact guide</td></tr>
@@ -1448,7 +1449,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the prototype of the viewer and the clipboard probe in the claude.ai viewer.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-6 built. A page alone has no claude.ai link in it, because a publish must not change the page that it published (FR-6, DEC-9). The part link of a page alone is <code>#part</code> (FR-5), and the redirect of FR-9 keeps the part. <code>tracker url --part</code> checks that the page has the part.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-2 built. Three new messages: <code>markdown</code> and <code>said</code> from the viewer, and <code>md</code> from the page, for the Markdown view of FR-11. <code>nav</code> also tells the viewer the new part of the same page. The theme comes from a script in the head, so the first paint has it. The overview of the viewer is the knowledge base page in a frame.</td></tr>
-    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-1, WI-4 and WI-5 built, with a first viewer for WI-3. The knowledge base page goes to <code>overview.html</code>, because the viewer is <code>index.html</code>. The style of a page is split into its files, so <code>base.css</code> is in the bundle one time. With <code>--assets cdn</code>, the styles and scripts of skillsaw and Mermaid come from jsDelivr, as DEC-8 says. A new page also changes <code>overview.html</code> and its kind index (FR-8, the metric). The digest of a page covers each file of its folder. A page that is not built stops the command with code 2. <code>tree stale</code> does not list a page that the bundle has.</td></tr></tbody>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-1, WI-4 and WI-5 built, with a first viewer for WI-3. The knowledge base page goes to <code>overview.html</code>, because the viewer is <code>index.html</code>. The style of a page is split into its files, so <code>base.css</code> is in the bundle one time. With <code>--assets cdn</code>, the styles and scripts of skillsaw and Mermaid come from jsDelivr, as DEC-8 says. A new page also changes <code>overview.html</code> and its kind index (FR-8, the metric). The digest of a page covers each file of its folder. A page that is not built stops the command with code 2. <code>tree stale</code> does not list a page that the bundle has.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-3 built. A link to a part of a page in a frame goes to the viewer as <code>nav</code>, so Back takes one press. <code>go</code> also puts the part in the hash of the page, so an old anchor of the overview shows its pane. The viewer has the Share control of the pages and <code>publicBase</code> in its data, and a hidden <code>h1</code> for a screen reader. The screencast in the artifact emulator had 0 blank frames of 75 for 10 clicks.</td></tr></tbody>
   </table></div>
 </section>
 
@@ -1846,6 +1848,7 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http
   // parent window, and from the origin of the page when that origin is not opaque.
   const decode = (text) => { try { return decodeURIComponent(text); } catch (e) { return text; } };
   const heads = () => [...document.querySelectorAll('main.sheet section[id] > h2')];
+  let quiet = false; // true while the page changes its hash for the viewer
 
   // The section in view, for the tree of the viewer.
   function spy() {
@@ -1871,6 +1874,14 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http
       document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: isDark() ? 'dark' : 'light' }));
     }
     if (typeof d.go === 'string') {
+      // The hash of the page follows the viewer, so a script that reads the hash (the panes of the
+      // knowledge base page) shows the part. The viewer knows of the change: no nav goes back.
+      if (decode(location.hash.slice(1)) !== d.go) {
+        history.replaceState(history.state, '', d.go ? '#' + encodeURIComponent(d.go) : location.pathname + location.search);
+        quiet = true;
+        dispatchEvent(new HashChangeEvent('hashchange'));
+        quiet = false;
+      }
       const el = d.go && document.getElementById(d.go);
       const fold = el && el.closest('details');
       if (fold) fold.open = true;
@@ -1888,8 +1899,8 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http
   }
 
   // A link to another page goes to the viewer, which swaps the page. A link to another site opens
-  // in a new tab from the viewer: a page cannot leave the frame. A part of this page changes the
-  // hash, and the viewer hears of it from the hashchange.
+  // in a new tab from the viewer: a page cannot leave the frame. A link to a part of this page also
+  // goes to the viewer: the viewer adds the history entry and sends go, so Back takes one press.
   function onClick(e) {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1901,8 +1912,9 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http
       tell({ type: 'open', href: url.href });
       return;
     }
-    if (url.protocol !== location.protocol || url.pathname === location.pathname) return;
-    if (!/(\.html?|\/)$/i.test(url.pathname)) return; // a file of the page, such as an image
+    if (url.protocol !== location.protocol) return;
+    if (url.pathname === location.pathname && a.classList.contains('sk-part-link')) return; // share.js
+    if (url.pathname !== location.pathname && !/(\.html?|\/)$/i.test(url.pathname)) return; // a file, such as an image
     e.preventDefault();
     tell({ type: 'nav', path: decode(url.pathname), part: decode(url.hash.slice(1)) });
   }
@@ -1910,8 +1922,9 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http
   function embedMode() {
     addEventListener('message', onMessage);
     document.addEventListener('click', onClick, true);
-    addEventListener('hashchange', () =>
-      tell({ type: 'nav', path: decode(location.pathname), part: decode(location.hash.slice(1)) }));
+    addEventListener('hashchange', () => {
+      if (!quiet) tell({ type: 'nav', path: decode(location.pathname), part: decode(location.hash.slice(1)) });
+    });
     // Ready when the fonts are in, so the viewer can show the page at once with no reflow.
     const send = () => {
       tell({ type: 'ready', path: decode(location.pathname), part: decode(location.hash.slice(1)),
@@ -3461,7 +3474,9 @@ return { textOf, escapeText, dedent, toMarkdown };
       const first = links()[0];
       const name = nameOf(a.parentElement) || id;
       const copied = first ? copy(withPart(first.url, id)) : Promise.resolve(null);
-      if (location.hash !== '#' + id) location.hash = id;
+      // In the viewer, replace: the viewer adds the history entry when it hears of the hashchange.
+      const inViewer = document.documentElement.hasAttribute('data-sk-embed');
+      if (location.hash !== '#' + id) inViewer ? location.replace('#' + id) : (location.hash = id);
       const ok = await copied;
       if (ok === null) toast('This page has no link yet. Open Share to see why.');
       else if (ok) toast('The link to ' + name + ' is copied.');

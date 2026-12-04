@@ -59,8 +59,8 @@ export async function kbRepo(): Promise<string> {
   writeFileSync(
     prd,
     readFileSync(prd, 'utf8').replace(
-      '<main class="sheet">',
-      '<main class="sheet"><p class="kb-test-link"><a href="../../adr/0001-example/index.html#decision">The ADR</a></p>',
+      /(<main class="sheet">[\s\S]*?<\/header>)/,
+      '$1<p class="kb-test-link"><a href="../../adr/0001-example/index.html#decision">The ADR</a></p>',
     ),
   )
 

@@ -1,105 +1,540 @@
 // The viewer of the knowledge base bundle. `skillsaw publish tree` puts this file in the bundle.
-// It draws the tree from script#sk-viewer, and shows one page in a frame, by the hash:
-// #<page link> opens a page, and #<page link>--<id> opens a part of it. An empty hash opens the
-// overview. A page in the frame runs in embed mode (?kb=1) and tells the viewer where it is.
+// It draws the tree and the crumbs from script#sk-viewer, and shows each page in a frame:
+//   #<page link>          a page, such as #adr-0003-scaled-scroll
+//   #<page link>--<id>    a part of the page: a section or a card
+//   #<kind>               a kind index, such as #prd
+//   no hash               the overview: the knowledge base page
+//   #p-…, #group-…        an old link of the knowledge base page: the overview at that place
+// A page in a frame runs in embed mode (?kb=1, base.js) and talks to the viewer with postMessage.
+// A click loads the next page in a second frame under the page on show, and the viewer swaps the
+// two frames when the next page says that it is ready: the reader never sees an empty frame.
 ;(() => {
-  const el = document.getElementById('sk-viewer')
+  const source = document.getElementById('sk-viewer')
   let data
   try {
-    data = JSON.parse(el ? el.textContent : '')
+    data = JSON.parse(source ? source.textContent : '')
   } catch (e) {
     return
   }
   const root = document.documentElement
-  const docs = []
-  for (const g of data.groups) for (const p of g.projects) for (const d of p.docs) docs.push(d)
-  const pages = docs.concat(data.indexes)
-  const byPath = new Map(pages.map(p => [p.path, p]))
+  const SK = window.SKILLSAW || {}
+  const opaque = location.origin === 'null' || location.protocol === 'file:'
+  const target = opaque ? '*' : location.origin
   const make = (tag, cls, text) => {
-    const n = document.createElement(tag)
-    if (cls) n.className = cls
-    if (text) n.textContent = text
-    return n
+    const el = document.createElement(tag)
+    if (cls) el.className = cls
+    if (text) el.textContent = text
+    return el
   }
-  const theme = () => (root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light')
+  const decode = text => {
+    try {
+      return decodeURIComponent(text)
+    } catch (e) {
+      return text
+    }
+  }
 
-  // The route of a hash: the page with the longest link that the hash starts with, and the part.
-  function route(hash) {
-    const h = decodeURIComponent(hash.replace(/^#/, ''))
-    if (!h) return { page: null, part: '' }
+  // ---------- the pages and the routes ----------
+  const OVERVIEW = { key: 'tree', link: '', path: data.overview, title: data.title, overview: true }
+  const docs = []
+  for (const g of data.groups)
+    for (const p of g.projects)
+      p.docs.forEach((d, i) => docs.push(Object.assign({}, d, { group: g, project: p, first: i === 0 })))
+  const indexes = data.indexes.map(i => Object.assign({ index: true, sections: [] }, i))
+  const pages = docs.concat(indexes)
+  // The anchors of the overview: the old links of the knowledge base page.
+  const anchors = new Set(['whats-new'])
+  for (const g of data.groups) {
+    anchors.add('group-' + (g.id || 'not-placed'))
+    for (const p of g.projects) anchors.add(p.pane)
+  }
+
+  // The route of a hash: the page with the longest link at the start of the hash, and the part.
+  function parse(hash) {
+    const h = decode(hash.replace(/^#/, ''))
+    if (!h) return { page: OVERVIEW, part: '' }
     let best = null
     for (const p of pages)
       if ((h === p.link || h.startsWith(p.link + '--')) && (!best || p.link.length > best.link.length)) best = p
     if (best) return { page: best, part: h.slice(best.link.length + 2) }
-    return { page: null, part: h, missing: true }
+    if (anchors.has(h)) return { page: OVERVIEW, part: h }
+    return { page: OVERVIEW, part: '', missing: h }
+  }
+  const hashOf = (page, part) =>
+    page.overview ? (part ? '#' + part : '') : '#' + page.link + (part ? '--' + part : '')
+
+  // The page at a path of a frame, such as /docs/adr/0003-scaled-scroll/index.html.
+  // A path that ends in / is the index.html of its folder.
+  const full = path => (path.endsWith('/') ? path + 'index.html' : path)
+  function pageAt(path) {
+    path = full(path)
+    if (path === full(decode(location.pathname))) return OVERVIEW
+    let best = null
+    for (const p of pages.concat(OVERVIEW))
+      if (path.endsWith('/' + p.path) && (!best || p.path.length > best.path.length)) best = p
+    return best
   }
 
+  // ---------- the top bar ----------
+  const brand = make('template')
+  brand.innerHTML = SK.brand || ''
+  const mark = brand.content.querySelector('.brand-mark')
+  const logo = document.querySelector('.brand-logo')
+  if (mark) {
+    logo.append(mark)
+    logo.hidden = false
+  }
+  const word = document.querySelector('.sk-wordmark')
+  if (SK.name) word.textContent = SK.name
+  const crumbs = document.querySelector('.sk-crumbs ol')
+  const h1 = document.querySelector('.kbv-h1')
+  const mdBtn = document.querySelector('.kbv-md')
+  const themeBtn = document.querySelector('.theme-toggle:not(.kbv-pages)')
+  const pagesBtn = document.querySelector('.kbv-pages')
+
+  // ---------- the tree ----------
   const nav = document.querySelector('.kbv-tree')
-  const stage = document.querySelector('.kbv-stage')
-  const links = new Map()
+  const list = nav.querySelector('.sk-tree')
+  const links = new Map() // key -> <a>
+  const folds = []
+  const link = (page, cls, label) => {
+    const a = make('a', cls)
+    a.href = hashOf(page, '') || '#'
+    if (label) a.append(make('b', '', label))
+    a.append(document.createTextNode(page.title))
+    links.set(page.key, a)
+    return a
+  }
   function drawTree() {
+    const fixed = make('li', 'sk-group')
+    const top = make('ul', 'kbv-fixed')
+    const li = make('li')
+    li.append(Object.assign(link(OVERVIEW, 'sk-project-link'), { textContent: 'Overview' }))
+    const news = make('li')
+    const a = make('a', 'sk-project-link', "What's new")
+    a.href = '#whats-new'
+    news.append(a)
+    top.append(li, news)
+    fixed.append(top)
+    list.append(fixed)
     for (const g of data.groups) {
       if (!g.projects.length) continue
-      const box = make('div', 'kbv-group')
-      box.append(make('p', 'kbv-group-title', g.title || 'Not placed'))
-      const list = make('ul')
+      const gi = make('li', 'sk-group')
+      gi.append(make('div', 'sk-group-title', g.title || 'Not placed'))
+      const projects = make('ul')
       for (const p of g.projects) {
-        const stack = [list]
-        for (const d of p.docs) {
-          while (stack.length > d.depth + 1) stack.pop()
-          const li = make('li')
-          const a = make('a', '', d.title)
-          a.href = '#' + d.link
-          links.set(d.key, a)
-          li.append(a)
-          stack[stack.length - 1].append(li)
-          const sub = make('ul')
-          li.append(sub)
-          stack.push(sub)
+        const first = docs.find(d => d.key === p.docs[0].key)
+        const pi = make('li', 'sk-project')
+        pi.append(link(first, 'sk-project-link'))
+        const under = make('ul')
+        // A kind with more than four pages folds into one row, so 27 ADRs take one line.
+        const rest = docs.filter(d => d.project === p && !d.first)
+        const count = {}
+        for (const d of rest) count[d.label] = (count[d.label] || 0) + 1
+        const byKind = {}
+        for (const d of rest) {
+          const di = make('li', 'sk-doc')
+          di.append(link(d, '', d.label))
+          if (count[d.label] <= 4) {
+            under.append(di)
+            continue
+          }
+          if (!byKind[d.label]) {
+            const fold = make('li', 'kbv-kind')
+            const btn = make('button')
+            btn.type = 'button'
+            btn.setAttribute('aria-expanded', 'false')
+            btn.append(document.createTextNode(d.label + 's'), make('span', '', String(count[d.label])))
+            const ul = make('ul')
+            ul.hidden = true
+            btn.addEventListener('click', () => {
+              const open = ul.hidden
+              ul.hidden = !open
+              btn.setAttribute('aria-expanded', String(open))
+            })
+            fold.append(btn, ul)
+            under.append(fold)
+            byKind[d.label] = { btn, ul }
+            folds.push(byKind[d.label])
+          }
+          byKind[d.label].ul.append(di)
+        }
+        if (under.children.length) pi.append(under)
+        projects.append(pi)
+      }
+      gi.append(projects)
+      list.append(gi)
+    }
+    if (indexes.length) {
+      const gi = make('li', 'sk-group')
+      gi.append(make('div', 'sk-group-title', 'Indexes'))
+      const ul = make('ul')
+      for (const i of indexes) {
+        const ii = make('li', 'sk-doc')
+        ii.append(link(i, ''))
+        ul.append(ii)
+      }
+      gi.append(ul)
+      list.append(gi)
+    }
+  }
+
+  // The tree marks the page and lists its sections. The row of the page stays where it was on the
+  // screen, so the tree does not jump when the sections of the last page close above it.
+  function highlight(page, sections) {
+    const a = links.get(page.key)
+    const seen = a && a.offsetParent ? a.getBoundingClientRect().top : null
+    for (const [, x] of links) x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')
+    if (sections) {
+      for (const old of nav.querySelectorAll('.sk-sections')) old.remove()
+      if (a && sections.length && !page.overview) {
+        const box = make('div', 'sk-sections kbv-sections')
+        for (const s of sections) {
+          const sa = make('a', '', s.text)
+          sa.href = hashOf(page, s.id)
+          sa.dataset.section = s.id
+          box.append(sa)
+        }
+        a.after(box)
+      }
+    }
+    if (!a) return
+    const fold = folds.find(f => f.ul.contains(a))
+    if (fold && fold.ul.hidden) fold.btn.click()
+    if (seen !== null) nav.scrollTop += a.getBoundingClientRect().top - seen
+    const box = nav.getBoundingClientRect()
+    const at = a.getBoundingClientRect()
+    if (at.top < box.top || at.bottom > box.bottom) a.scrollIntoView({ block: 'nearest' })
+  }
+
+  // The crumbs: the page above the knowledge base, the group, the project, then the page.
+  function crumb(page) {
+    crumbs.textContent = ''
+    const add = (text, href) => {
+      const li = make('li')
+      if (href !== undefined) {
+        const a = make('a', '', text)
+        a.href = href
+        li.append(a)
+      } else li.textContent = text
+      crumbs.append(li)
+      return li
+    }
+    if (data.up) add(data.up.title, data.up.url)
+    if (!page.overview) {
+      add('Overview', '#')
+      if (page.index) add('Indexes')
+      else {
+        add(page.group.title || 'Not placed')
+        if (!page.first) {
+          const top = docs.find(d => d.project === page.project && d.first)
+          add(top.title, hashOf(top, ''))
         }
       }
-      box.append(list)
-      nav.append(box)
+      const last = add(page.title)
+      last.setAttribute('aria-current', 'page')
     }
-    for (const n of nav.querySelectorAll('ul:empty')) n.remove()
+    document.title = page.overview ? data.title : page.title + ' · ' + data.title
+    h1.textContent = page.title
   }
 
-  const frame = make('iframe')
-  frame.title = data.title
-  stage.append(frame)
-  let shown = ''
-  function show() {
-    const r = route(location.hash)
-    const path = r.page ? r.page.path : data.overview
-    const src = path + '?kb=1&theme=' + theme() + (r.part ? '#' + encodeURIComponent(r.part) : '')
-    for (const [key, a] of links) {
-      if (r.page && key === r.page.key) a.setAttribute('aria-current', 'page')
-      else a.removeAttribute('aria-current')
-    }
-    document.title = r.page ? r.page.title + ' · ' + data.title : data.title
-    if (src === shown) return
-    shown = src
-    frame.src = src
+  // ---------- the share links ----------
+  // The team link is the claude.ai link of the bundle, and the public link is the viewer under
+  // tracker.pagesUrl. Each has the page link in its hash.
+  function shareOf(page) {
+    const at = (url) => (page.link ? url + '#' + page.link : url)
+    const out = []
+    if (data.team) out.push({ kind: 'team', url: at(data.team) })
+    if (data.public) out.push({ kind: 'public', url: at(data.public) })
+    return Object.assign({ key: page.key, title: page.title, links: out }, data.publicBase ? { publicBase: data.publicBase } : {})
   }
 
-  // A message counts only from the frame of the viewer.
+  // ---------- the frames ----------
+  const stage = document.querySelector('.kbv-stage')
+  const bar = stage.querySelector('.kbv-bar')
+  const missing = stage.querySelector('.kbv-missing')
+  let current = null
+  let pending = null
+  let pendingPage = null
+  let shownPage = null
+  let timer = 0
+  let barTimer = 0
+  const tell = (f, msg) => {
+    try {
+      if (f && f.contentWindow) f.contentWindow.postMessage(Object.assign({ skillsawKb: 1 }, msg), target)
+    } catch (e) {}
+  }
+  const theme = () => (root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : '')
+
+  function route() {
+    const r = parse(location.hash)
+    close(false)
+    missing.hidden = !r.missing
+    if (r.missing) missing.textContent = 'No page has the link #' + r.missing + '. This is the overview.'
+    if (shownPage && !pending && shownPage === r.page) {
+      // The same page: go to the part, with no load.
+      tell(current, { go: r.part })
+      return
+    }
+    load(r.page, r.part)
+  }
+
+  // The next page loads in a new frame under the page on show. A frame that is made with its src
+  // adds no entry to the history, so Back and Forward follow the hash of the viewer only.
+  function load(page, part) {
+    if (pending) pending.remove()
+    const f = make('iframe', 'kbv-frame')
+    f.title = page.title
+    f.setAttribute('allow', 'clipboard-write')
+    const t = theme()
+    f.src = page.path + '?kb=1' + (t ? '&theme=' + t : '') + (part ? '#' + encodeURIComponent(part) : '')
+    stage.append(f)
+    pending = f
+    pendingPage = page
+    clearTimeout(timer)
+    clearTimeout(barTimer)
+    // A thin bar shows when the next page takes more than 150 ms.
+    barTimer = setTimeout(() => {
+      if (pending === f) bar.hidden = false
+    }, 150)
+    // A page that never says that it is ready still shows.
+    timer = setTimeout(() => {
+      if (pending === f) swap(f, null)
+    }, 6000)
+  }
+
+  function swap(f, ready) {
+    clearTimeout(timer)
+    clearTimeout(barTimer)
+    bar.hidden = true
+    f.dataset.ready = '1'
+    f.classList.add('on')
+    if (current) current.remove()
+    current = f
+    pending = null
+    shownPage = pendingPage
+    highlight(shownPage, ready && Array.isArray(ready.sections) ? ready.sections : shownPage.sections || [])
+    crumb(shownPage)
+    mdBtn.setAttribute('aria-expanded', 'false')
+    const share = shareOf(shownPage)
+    tell(current, { share })
+    if (window.SkillsawShare) window.SkillsawShare.render(share)
+  }
+
   addEventListener('message', e => {
-    const m = e.data
-    if (e.source !== frame.contentWindow || !m || m.skillsawKb !== 1 || typeof m.type !== 'string') return
-    if (m.type === 'nav' && typeof m.path === 'string') {
-      const page = [...byPath.values()].find(p => m.path.endsWith('/' + p.path))
-      if (!page && !m.path.endsWith('/' + data.overview)) return
-      const part = typeof m.part === 'string' ? m.part : ''
-      const next = page ? '#' + page.link + (part ? '--' + part : '') : part ? '#' + part : ''
-      if (next !== location.hash) location.hash = next
-    } else if (m.type === 'open' && typeof m.href === 'string' && /^https?:/.test(m.href)) {
-      window.open(m.href, '_blank', 'noopener')
+    const d = e.data
+    if (!d || typeof d !== 'object' || d.skillsawKb !== 1 || typeof d.type !== 'string') return
+    if (!opaque && e.origin !== location.origin) return
+    if (pending && e.source === pending.contentWindow) {
+      if (d.type === 'ready') swap(pending, d)
+      return
+    }
+    if (!current || e.source !== current.contentWindow) return
+    if (d.type === 'nav' && typeof d.path === 'string') {
+      const part = typeof d.part === 'string' ? d.part : ''
+      const page = pageAt(d.path)
+      if (!page) {
+        missing.textContent = 'No page of this knowledge base has the link ' + d.path + '.'
+        missing.hidden = false
+        return
+      }
+      const next = hashOf(page, part)
+      if (next === location.hash || (!next && !location.hash)) {
+        if (part) tell(current, { go: part })
+        return
+      }
+      location.hash = next
+    } else if (d.type === 'at' && typeof d.id === 'string') {
+      for (const a of nav.querySelectorAll('.kbv-sections a')) a.classList.toggle('on', a.dataset.section === d.id)
+    } else if (d.type === 'md') {
+      mdBtn.setAttribute('aria-expanded', String(d.open === true))
+    } else if (d.type === 'open' && typeof d.href === 'string' && /^https?:\/\//.test(d.href)) {
+      const a = make('a')
+      a.href = d.href
+      a.target = '_blank'
+      a.rel = 'noopener'
+      document.body.append(a)
+      a.click()
+      a.remove()
+    } else if (d.type === 'save' && typeof d.filename === 'string' && typeof d.data === 'string') {
+      save(d.filename, d.data)
     }
   })
-  document.addEventListener('skillsaw:theme', () => {
-    if (frame.contentWindow) frame.contentWindow.postMessage({ skillsawKb: 1, type: 'theme', theme: theme() }, '*')
+
+  // claude.ai saves a file for the page with the downloads capability; a plain browser downloads it.
+  async function save(filename, text) {
+    const said = (msg) => tell(current, { said: msg })
+    try {
+      if (window.claude && typeof window.claude.use === 'function') {
+        const dl = await window.claude.use('downloads')
+        if (!dl) return said('This view cannot save the file. Use Copy.')
+        await dl.save({ filename, data: text })
+        return said('Saved.')
+      }
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }))
+      const a = make('a')
+      a.href = url
+      a.download = filename
+      document.body.append(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      said('Saved.')
+    } catch (e) {
+      said(e && e.code === 'declined' ? 'Not saved.' : 'This view cannot save the file. Use Copy.')
+    }
+  }
+
+  // ---------- the theme: the viewer owns it, and each page gets it before it draws ----------
+  const KEY = 'skillsaw-theme'
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+  const label = () => {
+    themeBtn.textContent = isDark() ? '☀ Light' : '☾ Dark'
+    themeBtn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode')
+  }
+  themeBtn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark'
+    try {
+      localStorage.setItem(KEY, root.dataset.theme)
+    } catch (e) {}
   })
-  addEventListener('hashchange', show)
+  new MutationObserver(() => {
+    label()
+    tell(current, { theme: theme() })
+    tell(pending, { theme: theme() })
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label)
+  label()
+
+  mdBtn.addEventListener('click', () => tell(current, { markdown: true }))
+
+  // ---------- the drawer on a narrow screen ----------
+  const top = document.querySelector('.sk-top')
+  if ('ResizeObserver' in window)
+    new ResizeObserver(() => root.style.setProperty('--top', top.offsetHeight + 'px')).observe(top)
+  function close(focus) {
+    if (!nav.classList.contains('open')) return
+    nav.classList.remove('open')
+    pagesBtn.setAttribute('aria-expanded', 'false')
+    if (focus) pagesBtn.focus()
+  }
+  pagesBtn.addEventListener('click', () => {
+    const open = !nav.classList.contains('open')
+    nav.classList.toggle('open', open)
+    pagesBtn.setAttribute('aria-expanded', String(open))
+    if (open) setTimeout(() => search.focus(), 0)
+  })
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) close(true)
+  })
+
+  // ---------- the search: titles, leads and sections at once, then the text of each page ----------
+  const search = nav.querySelector('.kbv-search')
+  const results = nav.querySelector('.kbv-results')
+  const said = nav.querySelector('.kbv-said')
+  const texts = new Map() // key -> the Markdown of the page, in lower case
+  let loading = null
+  const loadTexts = () =>
+    loading ||
+    (loading = Promise.all(
+      pages
+        .filter(p => p.md)
+        .map(async p => {
+          try {
+            const res = await fetch(p.md)
+            if (res.ok) texts.set(p.key, (await res.text()).replace(/\s+/g, ' '))
+          } catch (e) {}
+        }),
+    ))
+  const hasAll = (text, terms) => {
+    const t = text.toLowerCase()
+    return terms.every(w => t.includes(w))
+  }
+  function hit(href, label, title, sub, fromText) {
+    const li = make('li')
+    const a = make('a')
+    a.href = href || '#'
+    if (fromText) a.dataset.text = '1'
+    if (label) a.append(make('b', '', label))
+    a.append(document.createTextNode(title))
+    if (sub) a.append(sub)
+    li.append(a)
+    results.append(li)
+  }
+  function snippet(text, word) {
+    const at = text.toLowerCase().indexOf(word)
+    const from = Math.max(0, at - 40)
+    const s = make('span')
+    s.append(
+      document.createTextNode((from ? '…' : '') + text.slice(from, at)),
+      make('mark', '', text.slice(at, at + word.length)),
+      document.createTextNode(text.slice(at + word.length, at + word.length + 60) + '…'),
+    )
+    return s
+  }
+  let asked = 0
+  async function find() {
+    const value = search.value.trim()
+    const terms = value.toLowerCase().split(/\s+/).filter(Boolean)
+    const n = ++asked
+    results.textContent = ''
+    list.hidden = terms.length > 0
+    results.hidden = !terms.length
+    if (!terms.length) {
+      said.textContent = ''
+      return
+    }
+    const shown = new Set()
+    for (const p of pages)
+      if (hasAll([p.label, p.title, p.lead].filter(Boolean).join(' '), terms)) {
+        shown.add(p.key)
+        hit(hashOf(p, ''), p.label, p.title)
+      }
+    let sections = 0
+    for (const p of pages)
+      for (const s of p.sections || [])
+        if (sections < 30 && hasAll(s.text, terms)) {
+          sections++
+          hit(hashOf(p, s.id), '', p.title + ' › ' + s.text)
+        }
+    const count = () => {
+      const k = results.children.length
+      said.textContent = k ? k + (k === 1 ? ' result' : ' results') : 'No page has this text.'
+    }
+    count()
+    if (value.length < 3) return
+    await loadTexts()
+    if (n !== asked) return
+    let more = 0
+    for (const p of pages) {
+      const text = texts.get(p.key)
+      if (shown.has(p.key) || !text || more >= 30 || !hasAll(text, terms)) continue
+      more++
+      hit(hashOf(p, ''), p.label, p.title, snippet(text, terms[0]), true)
+    }
+    count()
+  }
+  search.addEventListener('input', find)
+  search.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const first = results.querySelector('a')
+      if (!first) return
+      e.preventDefault()
+      const href = first.getAttribute('href')
+      search.value = ''
+      find()
+      if (href === location.hash || (href === '#' && !location.hash)) route()
+      else location.hash = href
+    } else if (e.key === 'Escape' && search.value) {
+      e.stopPropagation()
+      search.value = ''
+      find()
+    }
+  })
+  // A result opens its page, and the search stays for the next result.
+  results.addEventListener('click', () => close(false))
+
   drawTree()
-  show()
+  addEventListener('hashchange', route)
+  route()
 })()

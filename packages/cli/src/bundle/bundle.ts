@@ -347,21 +347,21 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     cli,
     mode,
     ...(team && HTTP.test(team) ? { team } : {}),
-    ...(base ? { public: `${base}/${kbPath(repo.dir)}` } : {}),
+    ...(base ? { public: `${base}/${kbPath(repo.dir)}`, publicBase: base } : {}),
     overview: OVERVIEW,
     groups: viewerGroups,
     indexes,
   }
   const viewer = readFileSync(assetDir('tree', 'viewer.html'), 'utf8')
     .replace('__MARK__', () => BUNDLE_MARK)
-    .replace('__TITLE__', () => escapeHtml(tree.title))
+    .replaceAll('__TITLE__', () => escapeHtml(tree.title))
     .replace('__DATA__', () => inlineJson(data))
     .replace('__EXAMPLE__', () => escapeHtml(docsOf(data).find(d => d.md)?.md ?? 'adr/0001-slug/index.md'))
   const page = buildText(viewer, {
     root,
     markdown: false,
     css: [readFileSync(assetDir('tree', 'viewer.css'), 'utf8')],
-    js: [readFileSync(assetDir('tree', 'viewer.js'), 'utf8')],
+    js: [readFileSync(assetDir('tree', 'viewer.js'), 'utf8'), readFileSync(assetDir('runtime', 'share.js'), 'utf8')],
   })
   put('index.html', externalize(page, 'index.html', join(root, repo.dir)))
   put('tree.json', JSON.stringify(data, null, 2) + '\n')
