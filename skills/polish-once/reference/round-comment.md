@@ -3,8 +3,11 @@
 The round record is the result of one round: a JSON file that you write.
 `npx @skillsaw/cli polish review` makes one GitHub review from it:
 
-- The body: the passes, a table of the findings that have no inline comment (only those), the
-  report link, the gates and the line about the AI agent.
+- The body: the passes with their counts, the count of the inline comments, the report link,
+  the stop line of a loop and the line about the AI agent. Keep it short.
+- The report (`quality report --record`) has the rest: the table of all findings, the checks
+  of each pass, the notes, the guides, the gates and the verify result.
+- With no published report (no `https` link in `report`), the body has the rest too.
 - One inline comment (the call) for each finding on a line of the diff: the pass, the
   severity, the metric ID and the finding.
 - One reply (the response) to each inline comment: the remediation and the state.
@@ -40,10 +43,11 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `level`    | `low`, `medium` or `high`.                                                                                                                                           |
 | `commit`   | The short SHA of the commit of the round, or `null` when the round changed nothing or did not commit.                                                                |
 | `head`     | The full SHA of the pull request head after the push (`git rev-parse HEAD`).                                                                                         |
-| `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 7. A round compares two heads; do not use `score.before` of the JSON. |
+| `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 8. A round compares two heads; do not use `score.before` of the JSON. |
 | `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
 | `report`   | Optional. The claude.ai link of the quality report of the round. The review gives the link only.                                                                     |
-| `notes`    | Optional. Lines in your own words, for example the stop line of `polish-loop`.                                                                                       |
+| `notes`    | Optional. Lines in your own words for the report, for example why two scores do not compare.
+| `stop`     | Optional. The stop line of `polish-loop`. It stays in the comment.                                                                                       |
 | `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
 | `guides`   | The paths that `polish guides` printed: the review guides that the code-review pass read. `polish review` refuses a record that does not list each guide of the diff. The body names them. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
@@ -60,6 +64,8 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `anchor`      | Optional. `{ "symbol", "snippet" }`: the function and a short unique part of the line. `polish remap` uses it after a rebase. |
 
 Do not add a finding that an earlier round accepted. Give their count in `notes`.
+
+Put each explanation in `notes`. The report shows it.
 
 ```json
 {
@@ -111,16 +117,11 @@ Commit: `3f9c2ab`. Quality score: 71 before, 74 after (up).
 
 To fix them: `/skillsaw:polish-once level=high`
 
-- 🧹 Simplify: no finding. Checked: the changed functions of `src/jobs/`.
-- 📏 Code quality: 1 finding (1 ⏸️).
-- 🔍 Code review: 1 finding (1 ✅).
-- 🛡️ Security review: no finding. Checked: the new shell calls.
+🧹 Simplify: no finding · 📏 Code quality: 1 finding (1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding
 
 2 findings are inline comments on their lines.
 
-The quality report: https://claude.ai/artifact/…
-
-Gates: `pnpm test` 212 passed, 0 failed.
+The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/…
 
 An AI agent wrote this review with the skillsaw `polish-once` skill.
 ```
@@ -143,15 +144,15 @@ A reply is `**✅ Fixed**`, `**🤝 Accepted**` or `**⏸️ Not fixed**`, then 
 the reason. A finding below the level adds `· 🛠️ level <x> fixes it`. The emoji: 🧹 Simplify,
 📏 Code quality, 🔍 Code review, 🛡️ Security review; 🔴 Critical, 🟠 Important, 🟡 Nit.
 
-- The table has 20 rows or fewer, sorted by severity, with the fixed rows first in each
-  severity. One line below the table counts the other findings for each severity.
+- With no published report, the body also has a table of the findings with no inline comment.
+  It has 20 rows or fewer, sorted by severity, with the fixed rows first in each severity.
 - With no findings, the body says "The four passes found nothing".
 - The state is "✅ Fixed in `<sha>`", "✅ Fixed in the working tree", "🤝 Accepted: <reason>" or
   "⏸️ Not fixed: <reason>".
 
 ## The last review of a loop
 
-`polish-loop` adds its stop line to `notes` of the last round:
+`polish-loop` puts its stop line in `stop` of the last round. The comment shows it:
 
 ```markdown
 The loop stopped after round 3: the round changed nothing.
