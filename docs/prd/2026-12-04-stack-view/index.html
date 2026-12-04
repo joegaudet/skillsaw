@@ -489,10 +489,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <ul>
     <li>An author opens Created. Stack #12 of <code>joegaudet/ember-lattice</code> says "needs restack" on #226. The author restacks it, then merges up to #226.</li>
     <li>A reviewer opens Review requests. #142 of <code>joegaudet/harnessed</code> says Re-review. The reviewer reads "Since your last review", adds a suggestion on two lines, resolves a thread, and approves. The to-do line of the stack changes.</li>
-    <li>A reviewer opens a pull request that changes the Lattice plan. Documents shows the plan with WI-8 marked Changed and DEC-2 marked Added. The reviewer comments on DEC-2, and the comment goes on its HTML lines.</li>
+    <li>#142 changes the PRD "Playwright driver". Documents shows the PRD with FR-2 marked Changed and FR-5 marked Added. The reviewer comments on FR-5, and the comment goes on its HTML lines.</li>
     <li>An author selects the account acme-joe. Stack #7 of <code>acme/billing-api</code> is green: #510 and #512 are approved, and their checks pass. The author clicks Collapse stack and confirms. <code>main</code> gets 2 squash commits, #510 first.</li>
     <li>In stack #12 of <code>joegaudet/ember-lattice</code>, Collapse stack is off and says "1/4 green". The author selects it, and it lists the reasons: #231 is a draft, #229 has a failing check and #226 needs a restack.</li>
-    <li>A reviewer opens Polish: round 2 went from 71 to 84, with one accepted finding. The reviewer opens the report in situ.</li>
+    <li>A reviewer opens Polish on #142: round 1 went from 7.9 to 8.4, with one accepted finding. The reviewer opens the report in situ.</li>
     <li>Error case: a pull request from another person changes a page and adds a script to it. The script runs in the sandbox of the viewer frame. It cannot read the session token, call the local server or read the app.</li>
   </ul>
 </section>
@@ -689,17 +689,182 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     </script>
   </figure>
 </section>
-
 <section id="ui">
   <h2>User interface and prior art</h2>
-  <p>All screens are new: the command adds an app. The screens are the mock-ups of the one-pager, with the same invented data.</p>
-  <a class="walkthrough" href="">Walkthrough <span>Open the list, review a stack in place, read the plan in situ, then merge up to here.</span></a>
-  <figure class="screen" id="ui-list" data-title="The stack list" data-new data-reqs="FR-2 FR-3 FR-5" data-where="The first screen of skillsaw stacks on 127.0.0.1. Each user of the command.">
+  <p>All screens are new: the command adds an app. Each screen is a screenshot of a mock-up of the one-pager, 1280 or 390 pixels wide. The data is invented, and it is the same data as in the mock-ups.</p>
+  <a class="walkthrough" href="">Walkthrough <span>Open the list, review a stack in place, read the plan in situ, then restack, merge and collapse the stack.</span></a>
+
+  <figure class="screen" id="ui-list" data-title="The stack list" data-new data-reqs="FR-1 FR-2 FR-3 FR-4 FR-5 FR-22" data-where="The first screen of skillsaw stacks on 127.0.0.1. The author of each stack sees it in the Created list.">
     <span class="screen-title">The stack list</span>
     <div class="screen-states">
-      <div class="screen-state" data-state="proposed"><iframe src="../../one-pagers/2026-12-04-stack-view/ui/stack-list.html" title="The stack list in the Tree view" loading="lazy"></iframe></div>
+      <div class="screen-state" data-state="proposed"><img src="screens/list-tree.png" alt="The Created list of the account joegaudet in the Tree view. Stack #12 of joegaudet/ember-lattice shows 4 pull requests, top first, with the trunk main at the bottom. Each row shows the review, the checks, the restack need and the state. The stack row says Ready to merge: #224, and Collapse stack is off with 1/4 green."></div>
     </div>
-    <ol class="pins"><li>The groups, top first, with the merge line.</li></ol>
+    <ol class="pins">
+      <li>The account switch, the view switch (Tree, Cards and Graph) and Refresh, with the time of the last read.</li>
+      <li>Each stack is one group, top first, with the trunk at the bottom. The merge line is next to the name of the stack.</li>
+      <li>The chips link each pull request to its issue, its work item and its ADR. The plan line names the PRD and the project.</li>
+      <li>Collapse stack is off and shows "1/4 green", because three pull requests are not green.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-list-phone" data-title="The stack list on a phone" data-new data-reqs="FR-3 FR-6 NFR-5" data-where="The same list on a phone, 390 pixels wide. Each user of the command can open it.">
+    <span class="screen-title">The stack list on a phone</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/list-phone.png" alt="Review requests in the Tree view, 390 pixels wide. The controls wrap into rows. Stack #5 of joegaudet/harnessed shows its merge line, Collapse stack, its plan and its to-do line. Each pull request takes three lines: the title, the number and branch with the chips, and the signals."></div>
+    </div>
+    <ol class="pins">
+      <li>The account, the view and Refresh wrap into rows.</li>
+      <li>Each pull request takes three lines. The signals move under the title.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-review-requests" data-title="Review requests, with your part" data-new data-reqs="FR-6" data-where="The Review requests list. Each reviewer sees it.">
+    <span class="screen-title">Review requests, with your part</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/review-requests.png" alt="The Review requests list with the summary 3 to do, 1 waits for the author and 1 approved by you. Stack #5 of joegaudet/harnessed by dokafor says The merge waits for you at #142. Its to-do line says re-review #142, then review #144. #144 has the mark To review, #142 has Re-review: 2 commits, and #141 has You approved."></div>
+    </div>
+    <ol class="pins">
+      <li>The count of the list: what is to do, what waits for the author, and what you approved.</li>
+      <li>The to-do line of each stack names the next reviews, bottom first.</li>
+      <li>Your part on each pull request: To review, Re-review with the count of commits, You approved, or Waits for author.</li>
+      <li>A pull request that needs nothing from you is dim.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-pr" data-title="The PR frame: Files changed" data-new data-reqs="FR-7 FR-10 FR-11 FR-12 FR-14" data-where="The PR frame. A click on a pull request in the list opens it in place. Each user who can read the repo sees it.">
+    <span class="screen-title">The PR frame: Files changed</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/pr-files.png" alt="Pull request #142 Add the driver interface of joegaudet/harnessed, stack #5, 2 of 4, on the Files changed tab. The stack rail is on the left and the plan of #142 is on the right. The range menu selects Since your last review (2 commits). The file list shows Viewed: 3 of 7. The diff of packages/core/src/driver.ts has an outdated thread. The Review button shows 2 pending."></div>
+    </div>
+    <ol class="pins">
+      <li>The stack rail shows the stack of #142, top first, with your part on each pull request and the to-do line.</li>
+      <li>Since your last review shows the 2 commits after your review. It leaves out the restack onto #141.</li>
+      <li>The Viewed marks, with the count 3 of 7, and the keys j, k, n and p.</li>
+      <li>An outdated thread shows where its lines changed.</li>
+      <li>Review counts the pending comments and opens the review dialog.</li>
+      <li>The plan panel shows the issue, the work item, the ADR, the polish round and the project. Each link opens in Documents.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-pr-phone" data-title="The PR frame on a phone" data-new data-reqs="FR-7 FR-10 NFR-5" data-where="The PR frame on a phone, 390 pixels wide.">
+    <span class="screen-title">The PR frame on a phone</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/pr-phone.png" alt="Files changed of #142, 390 pixels wide. A stack menu says Stack #5, 2 of 4. The header, the signals and the chips are above the tabs, which wrap into two rows. The range buttons wrap. The diff of driver.ts fills the width. A bar at the bottom says #142, Re-review, and Review with 2 pending."></div>
+    </div>
+    <ol class="pins">
+      <li>A stack menu replaces the stack rail.</li>
+      <li>The tabs wrap into two rows.</li>
+      <li>The Review bar stays at the bottom, so the count of pending comments is always visible.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-checks" data-title="The Checks tab" data-new data-reqs="FR-9 FR-19" data-where="The Checks tab of the PR frame.">
+    <span class="screen-title">The Checks tab</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/pr-checks.png" alt="The Checks tab of #142 says 1 failing, 17 passed, with Re-run failed jobs and Open on GitHub. The failed job test / unit (node 24) shows the annotation packages/core/tests/driver.test.ts:40 with an AssertionError and a link Show in the diff. The last lines of its log follow. The passed jobs are below it."></div>
+    </div>
+    <ol class="pins">
+      <li>The failed job comes first, with its annotation and the last 200 lines of its log.</li>
+      <li>The annotation links to its line in Files changed.</li>
+      <li>Re-run failed jobs, and a link to the run on GitHub.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-polish" data-title="The Polish tab" data-new data-reqs="FR-17 FR-18" data-where="The Polish tab of the PR frame. It has one card for each polish round of the pull request.">
+    <span class="screen-title">The Polish tab</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/pr-polish.png" alt="The Polish tab of #142 shows Polish round 1, level medium, by dokafor. Health goes from 7.9 to 8.4. Three gates passed, the verify phase confirmed the findings, and the counts are 2 fixed, 1 accepted and 1 not fixed. Four findings follow, each with its file and line, its state and Show in the diff. Open the report and Copy the team link are at the bottom."></div>
+    </div>
+    <ol class="pins">
+      <li>One card for each round, from the marker of its polish review.</li>
+      <li>The health score before and after, the gates, the verify result and the counts of the findings.</li>
+      <li>Each finding with its pass, its file and line, its state, and a link to its line in the diff.</li>
+      <li>Open the report opens it in situ. The report is in the knowledge base at <code>docs/quality/2026-12-03-pw-interface</code>.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-documents" data-title="Documents in situ" data-new data-reqs="FR-15 FR-16" data-where="The Documents tab of the PR frame. It opens each page at the head of the pull request.">
+    <span class="screen-title">Documents in situ</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/doc-head.png" alt="The Documents tab of #142. The list on the left has Changed in #142 (Playwright driver, Polish round 1) and Linked to #142 (WI-2, ADR 0011). The viewer frame shows the PRD Playwright Driver at the head of #142, with the version switch Base, Head and Side by side. FR-2 has the mark Changed and FR-5 has the mark Added, each with Comment on this part."></div>
+    </div>
+    <ol class="pins">
+      <li>The pages that #142 changes, then the pages of its links.</li>
+      <li>The version switch: Base, Head and Side by side.</li>
+      <li>The count of each mark, and Next change.</li>
+      <li>Each changed part has its mark and Comment on this part.</li>
+      <li>Share copies the team link. Open in the knowledge base opens the published page.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-documents-side" data-title="Documents side by side" data-new data-reqs="FR-16" data-where="The Documents tab, with the version Side by side.">
+    <span class="screen-title">Documents side by side</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/doc-side.png" alt="The PRD Playwright Driver side by side. The base pw/core is on the left and the head pw/interface is on the right. In the head, FR-2 has the mark Changed with the new text timeoutMs, in milliseconds, and FR-5 has the mark Added."></div>
+    </div>
+    <ol class="pins">
+      <li>The base is on the left and the head is on the right, part by part.</li>
+      <li>Only the head has the marks and Comment on this part.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-documents-phone" data-title="Documents on a phone" data-new data-reqs="FR-15 NFR-5" data-where="The Documents tab on a phone, 390 pixels wide.">
+    <span class="screen-title">Documents on a phone</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/doc-phone.png" alt="The Documents tab of #142, 390 pixels wide. A row of page buttons replaces the list. The viewer frame has the breadcrumb, the version buttons, Next change, Share and Open in the knowledge base. The counts of the marks are above the PRD Playwright Driver."></div>
+    </div>
+    <ol class="pins">
+      <li>A row of page buttons replaces the list of pages.</li>
+      <li>The controls of the viewer wrap above the page.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-merge" data-title="Restack and merge" data-new data-reqs="FR-20 FR-21 FR-22" data-where="The Created list, on a stack that needs a restack. The author of the stack sees the actions.">
+    <span class="screen-title">Restack and merge</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/merge-off.png" alt="Stack #12 of joegaudet/ember-lattice in the Created list, with the actions Restack, Merge #224, Collapse stack (off, 1/4 green) and Open stack. A box says Collapse stack is off, and lists each pull request: #231 draft, checks run; #229 1 failing check, review required; #226 needs a restack; #224 green."></div>
+    </div>
+    <ol class="pins">
+      <li>Restack opens a dialog with the checkout and the two commands of gh stack.</li>
+      <li>Merge #224 is the merge line. Merge up to here takes its place when more pull requests are ready.</li>
+      <li>Collapse stack is off. Its reasons name what is not green in each pull request.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-collapse" data-title="Collapse stack" data-new data-reqs="FR-22" data-where="The Created list, on a stack where each pull request is green. The author of the stack sees it. The same action is in the stack rail and the merge box.">
+    <span class="screen-title">Collapse stack</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/collapse-dialog.png" alt="The dialog Collapse Stack #12 into main? over the list. It says GitHub lands each pull request on main, from the bottom up, and each one becomes one squash commit. It lists Add the virtual package (#224), Port the virtualizer test file (#226), Measure rows with ResizeObserver (#229) and Add row pinning to the virtualizer (#231). Then: Trunk main, method squash, account joegaudet. A failure stops the collapse. The buttons are Cancel and Collapse 4 pull requests."></div>
+    </div>
+    <ol class="pins">
+      <li>Collapse stack is on, because each pull request of Stack #12 is green.</li>
+      <li>The dialog lists each commit that lands, bottom first, by title.</li>
+      <li>The trunk, the method and the account, and what a failure does.</li>
+      <li>The button gives the count: "Collapse 4 pull requests".</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-collapse-failed" data-title="A collapse that stops" data-new data-reqs="FR-22" data-where="The Created list, after a collapse that failed. The author of the stack sees it.">
+    <span class="screen-title">A collapse that stops</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/collapse-failed.png" alt="Stack #12 says The collapse stopped at #229: 2 of 4 merged. #224 and #226 show Merged, #229 shows Failed with 1 failing check, and #231 shows Open. The panel Collapse of Stack #12 into main lists #224 Merged as 3f1a2b9, #226 Merged as 8c04d1e, #229 Failed: test / unit (node 24) failed on main, and #231 Stays open. A notice says what to do next."></div>
+    </div>
+    <ol class="pins">
+      <li>The line of the stack says where the collapse stopped and how many pull requests merged.</li>
+      <li>The progress shows Merged with its commit, Failed with the cause, and Stays open.</li>
+      <li>The notice names the check, the pull requests on <code>main</code> and the pull requests that stay open. It says to fix #229, then collapse again.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-collapse-phone" data-title="Collapse stack on a phone" data-new data-reqs="FR-22 NFR-5" data-where="The Created list on a phone, 390 pixels wide, with a green stack.">
+    <span class="screen-title">Collapse stack on a phone</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/collapse-phone.png" alt="Stack #12 on a phone, 390 pixels wide. The stack row says All green: ready to collapse, with the buttons Collapse stack and Open stack. Each of the 4 pull requests shows Approved, 14/14 and Ready."></div>
+    </div>
+    <ol class="pins">
+      <li>The stack line says "All green: ready to collapse".</li>
+      <li>Collapse stack is the first action of the stack row.</li>
+    </ol>
   </figure>
   <h3 id="ui-prior">Prior art</h3>
   <p>The review page of GitHub is the model for the PR frame. The stack map of GitHub is the model for the stack rail. Two standards give the keyboard and the contrast rules.</p>
@@ -894,8 +1059,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <h3><span class="req-id">FR-16</span>The rendered diff of a page, and a comment on a part</h3>
     <p>A changed skillsaw page opens as a rendered diff. Each part is marked Added, Changed or Removed, and a removed part shows as a stub. A switch shows Base, Head or Side by side. Next change goes to the next marked part. "Comment on this part" makes a review comment on the HTML lines of the part when they are in the diff. Else it makes a file-level comment that quotes the part and its page link.</p>
     <ul class="ac">
-      <li><b>Given</b> a pull request that changes WI-8 and adds DEC-2 in the Lattice plan<br><b>When</b> the user opens the plan in Documents<br><b>Then</b> WI-8 has the mark Changed, DEC-2 has the mark Added, and the other parts have no mark<br></li>
-      <li><b>Given</b> the part DEC-2, with its lines 812 to 840 in the diff<br><b>When</b> the user comments on it<br><b>Then</b> GitHub has a review comment on lines 812 to 840 of <code>docs/prd/2026-12-01-lattice-plan/index.html</code><br></li>
+      <li><b>Given</b> #142 of <code>joegaudet/harnessed</code>, which changes FR-2 and adds FR-5 in the PRD "Playwright driver"<br><b>When</b> the user opens the PRD in Documents<br><b>Then</b> FR-2 has the mark Changed and FR-5 has the mark Added<br><b>And</b> FR-1, which did not change, has no mark<br></li>
+      <li><b>Given</b> the part FR-5, with its lines 212 to 226 in the diff<br><b>When</b> the user comments on it<br><b>Then</b> GitHub has a review comment on lines 212 to 226 of <code>docs/prd/2026-11-20-playwright-driver/index.html</code><br></li>
       <li><b>Given</b> the part <code>#goals</code>, which the pull request did not change<br><b>When</b> the user comments on it<br><b>Then</b> GitHub has a file-level comment that starts with "On #goals" and has the page link<br></li>
     </ul>
   </article>
@@ -904,8 +1069,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <h3><span class="req-id">FR-17</span>The Polish tab shows each polish round</h3>
     <p>The server finds each polish review of the pull request by its marker. The tab shows one card for each round. A card has the round, the level, the score before and after, the gates and the verify result. It also counts the findings by pass, severity and state. The open findings show in the diff. "Open the report" opens the report in situ.</p>
     <ul class="ac">
-      <li><b>Given</b> #144 with two polish reviews that have the marker<br><b>When</b> the user opens Polish<br><b>Then</b> the tab shows round 1 and round 2, and round 2 shows "71 → 84"<br></li>
-      <li><b>Given</b> a polish finding with the state not-fixed on line 88 of <code>src/harness.ts</code><br><b>When</b> the user opens Files changed<br><b>Then</b> line 88 has a polish mark with the finding and the remediation<br></li>
+      <li><b>Given</b> #142 with one polish review that has the marker<br><b>When</b> the user opens Polish<br><b>Then</b> the tab shows round 1 with "7.9 → 8.4"<br><b>And</b> the findings show as 2 fixed, 1 accepted and 1 not fixed<br></li>
+      <li><b>Given</b> a polish finding with the state not-fixed on line 12 of <code>packages/core/src/driver.ts</code><br><b>When</b> the user opens Files changed<br><b>Then</b> line 12 has a polish mark with the finding and the remediation<br></li>
       <li><b>Given</b> a polish review of a version before WI-6, with no marker<br><b>When</b> the server reads the reviews<br><b>Then</b> the tab shows the round from its title, with the text "Old polish review: open it on GitHub"<br></li>
     </ul>
   </article>
@@ -951,9 +1116,9 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p>Collapse stack lands each pull request of a stack on the trunk, bottom first. Each pull request becomes one squash commit. The action is in the three views of the list, in the stack rail and in the merge box. It is on only when each pull request of the stack is green. Otherwise the button is off, shows the count of green pull requests, and lists what is not green for each pull request.</p>
     <p>The dialog lists each commit that lands, with its title, and the trunk, the method and the account. The button gives the count. The progress shows each pull request in order: Merging, then Merged. A failure stops the run. The progress names the pull request and the cause, and the pull requests above it stay open.</p>
     <ul class="ac">
-      <li><b>Given</b> stack #7 of <code>acme/billing-api</code>, with #510 and #512 green, and the account acme-joe<br><b>When</b> the user clicks Collapse stack<br><b>Then</b> the dialog lists "Add the export table (#510)" and "Add the invoice export job (#512)", the trunk <code>main</code>, the method squash and the account<br><b>And</b> the button says "Collapse 2 pull requests"<br><b>And</b> after the confirm, <code>main</code> gets 2 squash commits, #510 first, then #512<br></li>
-      <li><b>Given</b> stack #12 of <code>joegaudet/ember-lattice</code>, where only #224 is green<br><b>When</b> the user selects Collapse stack<br><b>Then</b> the button stays off and says "1/4 green"<br><b>And</b> the list gives the reasons for each pull request: #231 "draft, checks run", #229 "review required, 1 failing check" and #226 "needs a restack"<br></li>
-      <li><b>Given</b> a collapse of a stack of 4 that runs<br><b>When</b> the merge of the pull request at position 2 fails<br><b>Then</b> the run stops, and the progress names that pull request and the cause<br><b>And</b> the pull request at position 1 shows Merged, and the pull requests at positions 2, 3 and 4 stay open<br></li>
+      <li><b>Given</b> stack #12 of <code>joegaudet/ember-lattice</code>, with each of its 4 pull requests green<br><b>When</b> the user clicks Collapse stack<br><b>Then</b> the dialog lists the 4 commits by title, bottom first, with the trunk <code>main</code>, the method squash and the account joegaudet<br><b>And</b> the button says "Collapse 4 pull requests"<br><b>And</b> after the confirm, <code>main</code> gets 4 squash commits in the order #224, #226, #229, #231<br></li>
+      <li><b>Given</b> stack #12 of <code>joegaudet/ember-lattice</code>, where only #224 is green<br><b>When</b> the user selects Collapse stack<br><b>Then</b> the button stays off and says "1/4 green"<br><b>And</b> the list gives the reasons for each pull request: #231 "draft, checks run", #229 "1 failing check, review required" and #226 "needs a restack"<br></li>
+      <li><b>Given</b> a collapse of stack #12 that runs, with #224 and #226 merged<br><b>When</b> the required check <code>test / unit (node 24)</code> fails on #229 after its retarget to <code>main</code><br><b>Then</b> the run stops at #229, and the progress names #229 and the check<br><b>And</b> #224 and #226 stay on <code>main</code>, and #229 and #231 stay open<br></li>
       <li><b>Given</b> a branch chain with a fork, where #90 and #91 both stand on #88<br><b>When</b> the user selects Collapse stack<br><b>Then</b> the button stays off with the reason "A collapse needs one line of pull requests"<br></li>
     </ul>
   </article>
