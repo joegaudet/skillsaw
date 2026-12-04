@@ -13,6 +13,8 @@ import { loadSpec } from './spec'
 import { healthLine } from './table'
 import { joinFindings } from './report-findings'
 import { pageFill } from './report-page'
+import type { RoundRecord } from '../polish/record'
+import { roundSection } from '../polish/round-section'
 import {
   HISTORY_PATH,
   type Accepted,
@@ -159,6 +161,8 @@ export interface ReportOptions {
    * and not into the repo. The page is `<out>/index.html`; the quality index does not change.
    */
   out?: string
+  /** The round record of a polish round: the page gets a section for the round. */
+  round?: RoundRecord
 }
 
 /**
@@ -203,7 +207,10 @@ export function writeReport(
   })
   const runs = history.runs.filter(r => r.branch === m.branch)
   const health = healthLine(m.score)
-  const fill = pageFill({ spec, m, review, findings, runs, owner, date, counts, health })
+  const fill = {
+    ...pageFill({ spec, m, review, findings, runs, owner, date, counts, health }),
+    ROUND: roundSection(opts.round),
+  }
   if (opts.out !== undefined) {
     writeFiles(root, opts.out, fill, history, false)
     const path = join(opts.out, 'index.html')

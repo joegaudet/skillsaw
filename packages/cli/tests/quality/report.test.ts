@@ -6,6 +6,8 @@ import { parse } from '../../src/core/html'
 import { proseErrors } from '../../src/prose/prose'
 import { measure } from '../../src/quality/measure'
 import { checkReport, readFindings, writeReport } from '../../src/quality/report'
+import type { RoundRecord } from '../../src/polish/record'
+import { record } from '../polish/helpers'
 import { fakeRun, pyRepo, write } from './helpers'
 
 const FINDINGS = {
@@ -259,5 +261,58 @@ describe('checkReport', () => {
   })
   it('refuses a file that is absent', () => {
     expect(() => checkReport('/no/such.html')).toThrow(UsageError)
+  })
+})
+
+describe('writeReport with a round record', () => {
+  const root = pyRepo()
+  const round = {
+    ...(record() as RoundRecord),
+    notes: ['The branch is now on the new head of its parent.'],
+    guides: ['REVIEW.md'],
+    passes: [{ pass: 'Simplify', checked: 'The new helpers.' }],
+    verify: { by: 'a read-only subagent', result: 'corrected', notes: ['One count was false.'] },
+  } as RoundRecord
+  const m = measure(root, { base: 'main', run: fakeRun(root) })
+  const { path } = writeReport(root, m, undefined, {
+    now: new Date('2026-12-02T10:00:00Z'),
+    owner: 'Dev',
+    round,
+  })
+  const page = readFileSync(path, 'utf8')
+  const section = parse(page).byId('round')!
+
+  it('has a section for the round, and still passes its own check', () => {
+    expect(section.tag).toBe('section')
+    expect(checkReport(path)).toEqual([])
+  })
+
+  it('has each finding of the round with its state, also the fixed and the inline ones', () => {
+    const text = section.text()
+    expect(text).toContain('Polish round 2 of 5 · level medium')
+    expect(text).toContain('The retry count does not go back to zero after a success.')
+    expect(text).toContain('Fixed in 3f9c2ab')
+    expect(text).toContain('Accepted: each branch is one job state.')
+    expect(text).toContain('Not fixed: below the level')
+  })
+
+  it('has the checks, the notes, the guides, the gates and the verify result', () => {
+    const text = section.text()
+    for (const part of [
+      'Simplify: no finding. Checked: The new helpers.',
+      'The branch is now on the new head of its parent.',
+      'REVIEW.md',
+      'pnpm test: 212 passed, 0 failed',
+      'a read-only subagent found errors, and the round corrected them. One count was false.',
+    ])
+      expect(text, part).toContain(part)
+  })
+
+  it('writes its own text in STE', () => {
+    expect(proseErrors(section)).toEqual([])
+  })
+
+  it('has no round section with no record', () => {
+    expect(report().path && parse(readFileSync(report().path, 'utf8')).byId('round')).toBeFalsy()
   })
 })
