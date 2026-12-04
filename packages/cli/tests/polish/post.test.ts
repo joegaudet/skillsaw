@@ -93,15 +93,12 @@ describe('postReview', () => {
     )
   })
 
-  it('resolves the thread of each fixed or accepted finding, and leaves a not-fixed thread open', () => {
+  it('resolves no thread, so that each finding stays open and expanded on the pull request', () => {
     const r = rec()
     r.findings[1] = { ...r.findings[1]!, state: 'not-fixed' }
     const g = github()
     post(g.exec, r)
-    const resolved = g.calls
-      .filter(c => JSON.stringify(c.input ?? '').includes('resolveReviewThread'))
-      .map(c => (c.input as { variables: { id: string } }).variables.id)
-    expect(resolved).toEqual(['T11'])
+    expect(g.calls.some(c => c.args.includes('graphql'))).toBe(false)
   })
 
   it('refuses a record whose head is not the head of the pull request', () => {
@@ -180,11 +177,8 @@ describe('postReview: the identity', () => {
   it('runs each gh call with the app token in GH_TOKEN, and adds no skillsaw line', () => {
     const g = github()
     post(g.exec, rec(), 'ghs_secret')
-    expect(g.calls.length).toBeGreaterThan(5)
+    expect(g.calls.length).toBe(5)
     expect(g.calls.every(c => c.env?.GH_TOKEN === 'ghs_secret')).toBe(true)
-    expect(g.calls.some(c => JSON.stringify(c.input ?? '').includes('resolveReviewThread'))).toBe(
-      true,
-    )
     const review = g.calls.find(c => is(c, 'POST', `${API}/reviews`))!.input as { body: string }
     expect(review.body).toMatch(/^### 🪚 Polish round/)
   })

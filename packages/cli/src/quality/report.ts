@@ -41,6 +41,7 @@ function writeFiles(
   dir: string,
   fill: Record<string, string>,
   history: { schema: 1; runs: HistoryRun[] },
+  index = true,
 ): void {
   // One pass over the template: the text of a finding cannot become a token.
   const page = asset('template.html').replace(
@@ -54,7 +55,7 @@ function writeFiles(
   )
   mkdirSync(join(root, '.skillsaw'), { recursive: true })
   writeFileSync(join(root, HISTORY_PATH), JSON.stringify(history, null, 2) + '\n')
-  updateIndex(root, 'quality')
+  if (index) updateIndex(root, 'quality')
 }
 
 /** The name that git gives for the branch of a detached HEAD. */
@@ -153,6 +154,11 @@ export interface ReportOptions {
   save?: boolean
   /** The accepted findings of `--accepted`, on top of the list in the findings file. */
   accepted?: Accepted[]
+  /**
+   * A folder outside the quality folder, for a page that goes to a link (a claude.ai artifact)
+   * and not into the repo. The page is `<out>/index.html`; the quality index does not change.
+   */
+  out?: string
 }
 
 /**
@@ -198,6 +204,11 @@ export function writeReport(
   const runs = history.runs.filter(r => r.branch === m.branch)
   const health = healthLine(m.score)
   const fill = pageFill({ spec, m, review, findings, runs, owner, date, counts, health })
+  if (opts.out !== undefined) {
+    writeFiles(root, opts.out, fill, history, false)
+    const path = join(opts.out, 'index.html')
+    return { path, summary: summaryLines(m, findings, path) }
+  }
   writeFiles(root, join(docs, id), fill, history)
   const path = join(docs, id, 'index.html')
   return { path, summary: summaryLines(m, findings, reportPlace(root, path, m)) }

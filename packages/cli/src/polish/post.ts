@@ -126,35 +126,15 @@ interface Review {
   html_url: string
 }
 
-/** The node id of the review thread of each review comment, by the database id of its first comment. */
-function threads(exec: Exec, repo: string, pr: number): Map<number, string> {
-  const [owner, name] = repo.split('/')
-  // shortcut: the last 100 threads only. A round adds its threads last, so they are in it.
-  const query = `query($owner: String!, $name: String!, $pr: Int!) {
-  repository(owner: $owner, name: $name) { pullRequest(number: $pr) {
-    reviewThreads(last: 100) { nodes { id comments(first: 1) { nodes { databaseId } } } } } } }`
-  const r = api(exec, 'POST', 'graphql', { query, variables: { owner, name, pr } }) as {
-    data: {
-      repository: {
-        pullRequest: {
-          reviewThreads: { nodes: { id: string; comments: { nodes: { databaseId: number }[] } }[] }
-        }
-      }
-    }
-  }
-  const nodes = r.data.repository.pullRequest.reviewThreads.nodes
-  return new Map(nodes.map(t => [t.comments.nodes[0]?.databaseId ?? 0, t.id]))
-}
-
 /**
- * Posts the review, a reply to each inline comment, and resolves the thread of each finding that
- * is fixed or accepted. Prints the review URL when the review exists. Returns the URL.
+ * Posts the review and a reply to each inline comment. It resolves no thread, so that each
+ * finding stays open and expanded on the pull request. Prints the review URL. Returns the URL.
  *
  * @throws UsageError when the record head is not the head of the pull request.
  */
 export function postReview(given: PostInput): string {
   const { token } = given
-  // Each gh call, also the resolve of a thread, posts as the app when there is a token.
+  // Each gh call posts as the app when there is a token.
   const exec: Exec = token
     ? (cmd, args, stdin) => given.exec(cmd, args, stdin, { GH_TOKEN: token })
     : given.exec
@@ -177,16 +157,6 @@ export function postReview(given: PostInput): string {
   for (const reply of plan.replies) {
     const id = comments[reply.comment]
     if (id !== undefined) api(exec, 'POST', `${base}/comments/${id}/replies`, { body: reply.body })
-  }
-  const toResolve = plan.replies.filter(r => r.resolve).map(r => comments[r.comment])
-  if (toResolve.length) {
-    const byComment = threads(exec, repo, pr)
-    const mutation =
-      'mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { id } } }'
-    for (const c of toResolve) {
-      const id = c === undefined ? undefined : byComment.get(c)
-      if (id) api(exec, 'POST', 'graphql', { query: mutation, variables: { id } })
-    }
   }
   return review.html_url
 }

@@ -68,6 +68,28 @@ describe('two reports of one branch on one day', () => {
   })
 })
 
+describe('a report with an out folder', () => {
+  const root = pyRepo()
+  const out = join(root, '..', `out-${Date.now()}`)
+  const m = measure(root, { base: 'main', run: fakeRun(root) })
+  const r = writeReport(root, m, undefined, { now: at(10), owner: 'Dev', out })
+
+  it('writes the page into the out folder only, so that the repo gets no report page', () => {
+    expect(r.path).toBe(join(out, 'index.html'))
+    expect(checkReport(r.path)).toEqual([])
+    expect(existsSync(join(root, 'docs/quality'))).toBe(false)
+  })
+
+  it('still adds one history point, so that the next page shows the trend', () => {
+    const history = JSON.parse(readFileSync(join(root, '.skillsaw/quality-history.json'), 'utf8'))
+    expect(history.runs).toHaveLength(1)
+  })
+
+  it('gives the out path in the summary', () => {
+    expect(r.summary.join('\n')).toContain(join(out, 'index.html'))
+  })
+})
+
 describe('an accepted finding', () => {
   const ACCEPTED = [
     {
