@@ -499,7 +499,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <ul>
     <li><code>tree build</code> also writes <code>links.json</code> next to <code>tree.json</code>, from the work item cards, the decision cards and the header cells of the pages. The knowledge base bundle copies it.</li>
     <li>Step 8 of polish-once runs <code>quality report</code> with no <code>--out</code>, and step 9 commits the page with the round. <code>report</code> holds the page key. <code>polish review</code> writes the team link and the polish marker.</li>
-    <li>With <code>polish.app.kiln</code>, <code>polish review --post</code> asks the auth worker for an installation token. The worker URL comes from <code>polish.app.worker</code>, else it is the hosted Kiln worker.</li>
+    <li>With <code>polish.app.kiln</code>, <code>polish review --post</code> asks the auth worker for an installation token. The worker URL comes from <code>polish.app.worker</code>, else it is the hosted Kiln worker, <code>https://kiln-auth.ember-workbench.dev</code>.</li>
     <li>The <code>stacks</code> command leaves skillsaw. The Kiln PRD has the stack list, the pull request pages and the server.</li>
   </ul>
   <figure class="uml" id="fig-parts" data-title="What skillsaw writes for Kiln" data-default="proposed">
@@ -625,7 +625,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-4">
     <h3><span class="req-id">FR-4</span>The review links the report with a team link</h3>
-    <p>When <code>report</code> is a page key, <code>polish review</code> writes the team link of the page. With no bundle link, it writes the public link. With neither, it writes the path in the repo. The body keeps the table of the findings, so the review is full before the bundle has the page.</p>
+    <p>When <code>report</code> is a page key, <code>polish review</code> writes the team link of the page. With no bundle link, it writes the public link. With neither, it writes the path in the repo. The body keeps the table of the findings, so the review is full before the bundle has the page. The bundle gets the page at the next publish from the default branch. polish-once does not publish it after a round.</p>
     <ul class="ac">
       <li><b>Given</b> <code>published.tree.url</code> <code>https://claude.ai/artifact/abc</code> in <code>tree.json</code><br><b>And</b> a record with <code>"report": "quality/2026-12-04-feat-row-pinning"</code><br><b>When</b> the agent runs <code>polish review --record round-1.json --pr 226 --post</code><br><b>Then</b> the body has the line "The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning"<br><b>And</b> the body has the table of the findings<br></li>
       <li><b>Given</b> no bundle link and <code>tracker.pagesUrl</code> <code>https://joegaudet.com/skillsaw</code><br><b>When</b> the agent runs <code>polish review</code><br><b>Then</b> the link is <code>https://joegaudet.com/skillsaw/docs/index.html#quality-2026-12-04-feat-row-pinning</code><br></li>
@@ -1074,7 +1074,7 @@ Authorization: Bearer gho_… (the token of gh)
   <article class="future" id="FW-1" data-kind="spike" data-timebox="3d" data-reqs="NFR-1">
     <h3><span class="future-id">FW-1</span>Can the CLI send a token of the Kiln app in place of the gh token?</h3>
     <p>Try the device flow of the Kiln app through the auth worker: <code>polish app login</code> gets a user token of the app and keeps it on the computer. Measure the steps for the user and the scopes of the token.</p>
-    <p class="decides"><b>Decides:</b> If the worker gets a token with the scopes of the Kiln app only. Joe Gaudet decides.</p>
+    <p class="decides"><b>Decides:</b> If a later release sends a token with the scopes of the Kiln app only. The first release sends the gh token, as the owner chose. Joe Gaudet decides.</p>
   </article>
   <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-3">
     <h3><span class="future-id">FW-2</span>Each report under the plan of its work item</h3>
@@ -1141,7 +1141,7 @@ Authorization: Bearer gho_… (the token of gh)
   </article>
   <article class="decision" id="DEC-5" data-kind="technical" data-reqs="FR-5">
     <h3><span class="decision-id">DEC-5</span>How does Kiln find the polish rounds of a pull request?</h3>
-    <p>Kiln reads the reviews of a pull request, and must know which ones are polish rounds.</p>
+    <p>Kiln reads the reviews of a pull request, and must know which ones are polish rounds. The marker holds only the round and the page key of the report. Kiln reads the level, the score and the head from the report page.</p>
     <div class="table-wrap"><table class="options">
       <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
       <tbody>
@@ -1172,10 +1172,7 @@ Authorization: Bearer gho_… (the token of gh)
 <section id="open-questions">
   <h2>Open questions</h2>
   <ul>
-    <li>What is the URL of the hosted Kiln worker? The Kiln PRD picks the host, and Vercel functions are the proposal. Joe Gaudet answers before WI-5 starts.</li>
-    <li>Does polish-once send each new report page into the bundle after its round? The other choice is the next publish from the default branch. Joe Gaudet answers before WI-3 starts.</li>
-    <li>Does the marker also hold the level, the score and the head, as the example of the Kiln one-pager shows? Joe Gaudet answers before WI-4 starts.</li>
-    <li>Is the gh token good enough for the worker, or must the CLI use a token of the Kiln app (FW-1)? Joe Gaudet answers before the status is Approved.</li>
+    <li>Joe Gaudet approves this PRD. Before skillsaw WI-1 starts.</li>
   </ul>
 </section>
 
@@ -1200,6 +1197,10 @@ Authorization: Bearer gho_… (the token of gh)
       <tr><td>Which files does a round commit?</td><td>The report folder and 3 other files or fewer, because the side tree leaves out the reports (DEC-4).</td><td>Assumption, from <code>packages/cli/src/tree/tree.ts:236</code></td></tr>
       <tr><td>Can a worker URL from the repo config get the token of the user?</td><td>Only the hosted worker, or a URL in the trust file of the user.</td><td>Assumption</td></tr>
       <tr><td>Who does the work, and in which unit?</td><td>The skillsaw maintainers, in points.</td><td>Assumption</td></tr>
+      <tr><td>What is the URL of the hosted Kiln worker?</td><td><code>kiln-auth.ember-workbench.dev</code>, on Vercel functions.</td><td>User</td></tr>
+      <tr><td>When does a report page join the knowledge base bundle?</td><td>"Next publish from main".</td><td>User</td></tr>
+      <tr><td>What does the polish marker hold?</td><td>"Round and report only". Kiln reads the level, the score and the head from the report page.</td><td>User</td></tr>
+      <tr><td>Which token does the CLI send to the worker?</td><td>"The gh token". The worker checks that the user can write to the repo.</td><td>User</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1210,6 +1211,7 @@ Authorization: Bearer gho_… (the token of gh)
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the Kiln brief: <code>links.json</code>, the polish reports in the knowledge base, the marker and the Kiln app option. The <code>stacks</code> command leaves the skillsaw plans. The worker URL of a self-hosted Kiln is in the config.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>The Kiln PRD and the Kiln one-pager moved to the repo joegaudet/kiln. The Related cell links their artifacts and the repo.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Recorded the answers of the owner. The hosted worker is at kiln-auth.ember-workbench.dev. The bundle gets a report at the next publish. The marker holds the round and the report only. The CLI sends the gh token.</td></tr>
   </tbody>
   </table></div>
 </section>
