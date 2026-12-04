@@ -43,6 +43,7 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `report`   | Optional. The claude.ai link of the quality report of the round (`published` in `tree.json`), else its path.                                                         |
 | `notes`    | Optional. Lines in your own words, for example the stop line of `polish-loop`.                                                                                       |
 | `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
+| `guides`   | The paths that `polish guides` printed: the review guides that the code-review pass read. `polish review` refuses a record that does not list each guide of the diff. The body names them. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
 | `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
 

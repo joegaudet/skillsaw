@@ -7,8 +7,10 @@ import { formatProblem, lintText } from './prose'
 
 export { ghTexts } from './gh'
 
-// The tools that write text for people: save_issue, create_comment, notion-update-page and others.
-export const WRITE_TOOL = /^mcp__.+__(?:[\w-]*[_-])?(?:save|create|update|add|post)[_-]/i
+// The tools that write text for people: save_issue, create_comment, notion-update-page, and the
+// GitHub tools that end in _write (issue_write, pull_request_review_write).
+export const WRITE_TOOL =
+  /^mcp__.+__(?:(?:[\w-]*[_-])?(?:save|create|update|add|post)[_-]|\w*(?:issue|pull_request|review|comment)\w*_write$)/i
 // Mail, chat and calendar tools send messages. They are not in scope.
 const MESSAGE_TOOL = /mail|outlook|slack|teams|discord|chat|calendar/i
 // A Composio call runs other tools. Only the writes to a tracker or a document tool are in scope.
@@ -42,7 +44,8 @@ const record = (v: Json): Record<string, Json> =>
 
 /**
  * The texts that the tool call writes, or none when the tool is not a write. A Bash call writes
- * when it runs `gh pr` or `gh issue` with a title, a body or a body file (relative to `cwd`).
+ * when it runs `gh pr` or `gh issue` with a title, a body or a body file (relative to `cwd`), or a
+ * `gh api` call that writes to a pull request or an issue.
  */
 export function writtenTexts(toolName: string, input: Json, cwd = '.'): string[] {
   if (toolName === 'Bash') return ghTexts(String(record(input).command ?? ''), cwd)

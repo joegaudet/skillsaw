@@ -1,5 +1,6 @@
-// Reads the text that a `gh pr` or `gh issue` command writes to GitHub: the title, the body and
-// the body file. This is a small shell reader for the hook. It knows quotes, escapes and heredocs.
+// Reads the text that a `gh pr`, `gh issue` or `gh api` command writes to GitHub: the title, the
+// body, the body file and the fields of a review. This is a small shell reader for the hook. It
+// knows quotes, escapes and heredocs.
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -12,6 +13,28 @@ const FILE_FLAGS = new Set(['--body-file', '-F'])
 // A token that ends one command: the next command can use the same flags.
 const END = ';'
 const HOLE = '\u0000'
+
+// gh api: the flags that take a value, the field flags, and the endpoints of pull requests and issues.
+const API_VALUE_FLAGS = new Set([
+  '-H',
+  '--header',
+  '-q',
+  '--jq',
+  '-t',
+  '--template',
+  '--hostname',
+  '--cache',
+  '-p',
+  '--preview',
+])
+const API_FIELDS = new Set(['-f', '--raw-field', '-F', '--field'])
+const API_TYPED = new Set(['-F', '--field'])
+const API_ENDPOINT = /^\/?repos\/[^/]+\/[^/]+\/(?:pulls|issues)(?:\/|$)/
+/** A field key that holds text: `body`, `title`, or the last part of `comments[][body]`. */
+const API_TEXT_KEY = /(?:^|\[)(?:body|title)\]?$/
+const JSON_TEXT_KEYS = new Set(['body', 'title'])
+
+type Reader = (file: string) => string | undefined
 
 /** `$(cat <<'EOF' … EOF)`: a body in a command substitution. */
 const SUBSTITUTION =
@@ -84,11 +107,7 @@ function parse(command: string): Parsed {
 }
 
 /** The text of the flags of one gh command, from the word after its action to the end of the command. */
-function flagTexts(
-  tokens: string[],
-  from: number,
-  read: (file: string) => string | undefined,
-): string[] {
+function flagTexts(tokens: string[], from: number, read: Reader): string[] {
   const out: string[] = []
   for (let i = from; i < tokens.length && tokens[i] !== END; i++) {
     const [flag, inline] = tokens[i]!.startsWith('--') ? tokens[i]!.split(/=(.*)/s) : [tokens[i]!]
@@ -101,21 +120,73 @@ function flagTexts(
   return out
 }
 
+/** Each `body` and `title` in a JSON text, at any depth. Text that is not JSON gives none. */
+function jsonTexts(json: string): string[] {
+  const walk = (value: unknown, key = ''): string[] => {
+    if (typeof value === 'string') return JSON_TEXT_KEYS.has(key) ? [value] : []
+    if (Array.isArray(value)) return value.flatMap(v => walk(v, key))
+    if (typeof value !== 'object' || value === null) return []
+    return Object.entries(value).flatMap(([k, v]) => walk(v, k))
+  }
+  try {
+    return walk(JSON.parse(json))
+  } catch {
+    return []
+  }
+}
+
+/** The text of one field flag of gh api (`body=…`, `-F body=@file`), or undefined. */
+function fieldText(flag: string, field: string | undefined, read: Reader): string | undefined {
+  const eq = field?.indexOf('=') ?? -1
+  if (!field || eq < 1 || !API_TEXT_KEY.test(field.slice(0, eq))) return undefined
+  const value = field.slice(eq + 1)
+  return API_TYPED.has(flag) && value.startsWith('@') ? read(value.slice(1)) : value
+}
+
+/** The text that one `gh api` call writes to a pull request or an issue. A GET call writes none. */
+function apiTexts(tokens: string[], from: number, read: Reader): string[] {
+  let endpoint: string | undefined
+  let method: string | undefined
+  const out: string[] = []
+  for (let i = from; i < tokens.length && tokens[i] !== END; i++) {
+    const token = tokens[i]!
+    const [flag, inline] = token.startsWith('--') ? token.split(/=(.*)/s) : [token]
+    const value = () => {
+      if (inline !== undefined) return inline
+      if (tokens[i + 1] === undefined || tokens[i + 1] === END) return undefined
+      return tokens[++i]
+    }
+    if (flag === '-X' || flag === '--method') method = value()?.toUpperCase()
+    else if (flag === '--input') {
+      const json = read(value() ?? '')
+      if (json) out.push(...jsonTexts(json))
+    } else if (API_FIELDS.has(flag!)) {
+      const text = fieldText(flag!, value(), read)
+      if (text) out.push(text)
+    } else if (API_VALUE_FLAGS.has(flag!)) value()
+    else if (!token.startsWith('-')) endpoint ??= token
+  }
+  return endpoint && API_ENDPOINT.test(endpoint) && method !== 'GET' ? out : []
+}
+
 /**
- * The texts that each `gh pr` or `gh issue` command of a shell command writes: titles, bodies,
- * comments and body files. A body file is relative to `cwd`; `-` is a heredoc on the standard input.
+ * The texts that each `gh pr`, `gh issue` or `gh api` command of a shell command writes: titles,
+ * bodies, comments, body files and review fields. A file is relative to `cwd`; `-` is a heredoc on
+ * the standard input. A `gh api` call counts only when it writes to a pull request or an issue.
  */
 export function ghTexts(command: string, cwd: string): string[] {
   const { tokens, stdin } = parse(command)
-  const read = (file: string) => {
+  const read: Reader = file => {
+    if (!file) return undefined
     if (file === '-') return stdin
     const path = resolve(cwd, file)
     return existsSync(path) ? readFileSync(path, 'utf8') : undefined
   }
   const out: string[] = []
   tokens.forEach((t, i) => {
-    const writes = WRITES[tokens[i + 1] ?? '']
-    if ((t === 'gh' || t.endsWith('/gh')) && writes?.includes(tokens[i + 2] ?? ''))
+    if (t !== 'gh' && !t.endsWith('/gh')) return
+    if (tokens[i + 1] === 'api') out.push(...apiTexts(tokens, i + 2, read))
+    else if (WRITES[tokens[i + 1] ?? '']?.includes(tokens[i + 2] ?? ''))
       out.push(...flagTexts(tokens, i + 3, read))
   })
   return out

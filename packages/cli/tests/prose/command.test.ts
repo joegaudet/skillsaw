@@ -108,9 +108,17 @@ describe('writtenTexts', () => {
       'mcp__github__add_issue_comment',
       'mcp__Notion__notion-update-page',
       'mcp__atlassian__create_jira_issue',
+      'mcp__github__pull_request_review_write',
+      'mcp__github__issue_write',
     ])
       expect(WRITE_TOOL.test(name), name).toBe(true)
-    for (const name of ['mcp__Linear__list_issues', 'mcp__Linear__get_issue', 'Bash', 'Edit'])
+    for (const name of [
+      'mcp__Linear__list_issues',
+      'mcp__Linear__get_issue',
+      'mcp__claude-artifacts__db_write',
+      'Bash',
+      'Edit',
+    ])
       expect(WRITE_TOOL.test(name), name).toBe(false)
   })
 
@@ -174,6 +182,49 @@ describe('ghTexts', () => {
     expect(ghTexts('gh pr review 7 --approve --body "Good." && echo --body "x"', '/')).toEqual([
       'Good.',
     ])
+  })
+
+  it('reads the fields of a gh api call that writes to a pull request or an issue', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    const review = { event: 'COMMENT', body: 'Top.', comments: [{ path: 'a.ts', body: 'Inline.' }] }
+    writeFileSync(join(cwd, 'review.json'), JSON.stringify(review))
+    writeFileSync(join(cwd, 'reply.md'), 'From the file.')
+    expect(ghTexts('gh api repos/o/r/pulls/7/reviews --input review.json', cwd)).toEqual([
+      'Top.',
+      'Inline.',
+    ])
+    expect(
+      ghTexts(
+        `gh api -X POST repos/o/r/pulls/7/comments -f body='One.' -f path=a.ts -F line=3`,
+        cwd,
+      ),
+    ).toEqual(['One.'])
+    expect(ghTexts('gh api repos/o/r/issues/7/comments -F body=@reply.md', cwd)).toEqual([
+      'From the file.',
+    ])
+    expect(
+      ghTexts(`gh api repos/{owner}/{repo}/pulls -f title=Cache -f 'body=Fast.' -f head=b`, cwd),
+    ).toEqual(['Cache', 'Fast.'])
+    expect(
+      ghTexts(`gh api /repos/o/r/pulls/7/reviews --raw-field 'comments[][body]=Two.'`, cwd),
+    ).toEqual(['Two.'])
+    expect(
+      ghTexts(`gh api repos/o/r/pulls/7/reviews --input - <<'EOF'\n{"body":"Stdin."}\nEOF`, cwd),
+    ).toEqual(['Stdin.'])
+  })
+
+  it('skips a gh api call that reads, or that writes to a different place', () => {
+    expect(ghTexts('gh api repos/o/r/pulls/7/comments --jq ".[].body"', '/')).toEqual([])
+    expect(ghTexts('gh api -X GET repos/o/r/issues -f body=x', '/')).toEqual([])
+    expect(ghTexts(`gh api graphql -f query='a, not b'`, '/')).toEqual([])
+    expect(ghTexts(`gh api user/repos -f name=x -f description='a, not b'`, '/')).toEqual([])
+  })
+
+  it('stops a gh api review whose text is not STE', async () => {
+    const command = `gh api repos/o/r/pulls/7/comments -f body='The retry stops, not the job.'`
+    const r = await run(['prose', 'hook'], { stdin: event('Bash', { command }) })
+    expect(r.code).toBe(2)
+    expect(r.err.join('\n')).toMatch(/STE-CONTRAST "The retry stops, not the job\."/)
   })
 
   it('stops a Bash call of gh with text that is not STE', async () => {

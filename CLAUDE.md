@@ -73,7 +73,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   (`buildText` in `src/core/runtime.ts`).
 - `skillsaw <kind> check <file>` validates the markup contract of the kind. The check of each kind
   also runs the prose check (`src/prose/`) on the text of the page or the record. A design
-  review, a triage run and a quality report check their text fields. It skips code, quotes, Mermaid, the interview record and `[data-ste="off"]`. Each kind prints
+  review, a triage run and a quality report check their text fields. `polish review` also refuses
+  a round record whose `guides` leaves out a `REVIEW.md` of the diff (`src/polish/guides.ts`). It skips code, quotes, Mermaid, the interview record and `[data-ste="off"]`. Each kind prints
   the same form (`printCheck` in `src/core/check.ts`): `<path>: ok`, or `<path>: N problems`
   and one indented line for each problem, with exit code 1.
 - Each `new` and `build` also runs `updateIndex(root, kind)`, so the index is always current.

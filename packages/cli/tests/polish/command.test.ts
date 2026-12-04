@@ -170,12 +170,68 @@ describe('polish review', () => {
     expect(g.calls.some(c => c.args.includes('repos/acme/widget/pulls/7/reviews'))).toBe(false)
   })
 
+  it('refuses a record that does not list a review guide of the diff, and posts nothing', async () => {
+    const root = repo()
+    mkdirSync(join(root, 'src/jobs'), { recursive: true })
+    mkdirSync(join(root, 'docs'))
+    for (const f of ['REVIEW.md', 'src/jobs/Review.md', 'docs/REVIEW.md'])
+      writeFileSync(join(root, f), '# Review\n')
+    const g = remote()
+    const r = await run(['review', '--record', 'round.json', '--pr', '7', '--post'], g.exec, root)
+    expect(r.code).toBe(1)
+    expect(r.out.split('\n')).toEqual([
+      'round.json: 2 problems',
+      '  - REVIEW.md: a review guide of the diff. Read it, check the diff against it, then add its path to "guides".',
+      '  - src/jobs/Review.md: a review guide of the diff. Read it, check the diff against it, then add its path to "guides".',
+    ])
+    expect(g.calls.some(c => c.args.includes('repos/acme/widget/pulls/7/reviews'))).toBe(false)
+
+    writeFileSync(
+      join(root, 'round.json'),
+      JSON.stringify({ ...record(), guides: ['REVIEW.md', './src/jobs/Review.md'] }),
+    )
+    const ok = await run(['review', '--record', 'round.json', '--pr', '7'], remote().exec, root)
+    expect(ok.code).toBe(0)
+    expect(JSON.parse(ok.out).review.body).toContain(
+      'Review guides: `REVIEW.md`, `src/jobs/Review.md`.',
+    )
+  })
+
   it('refuses a bad record with one message', async () => {
     const root = repo({ ...record(), level: 'max' })
     await expect(
       run(['review', '--record', 'round.json', '--pr', '7'], remote().exec, root),
     ).rejects.toThrow(/round\.json: "level" must be one of low, medium, high/)
     expect(existsSync(join(root, 'plan.json'))).toBe(false)
+    await expect(
+      run(
+        ['review', '--record', 'round.json', '--pr', '7'],
+        remote().exec,
+        repo({ ...record(), guides: ['../REVIEW.md'] }),
+      ),
+    ).rejects.toThrow(/round\.json: "guides" must be a list of paths inside the repo/)
+  })
+})
+
+describe('polish guides', () => {
+  it('lists the review guides of the diff, the changes that are not committed and new files', async () => {
+    const root = repo()
+    for (const d of ['src/jobs', 'lib', 'docs']) mkdirSync(join(root, d), { recursive: true })
+    for (const f of ['REVIEW.md', 'src/jobs/REVIEW.md', 'lib/REVIEW.md', 'docs/REVIEW.md'])
+      writeFileSync(join(root, f), '# Review\n')
+    const g = remote(c => (c.args.includes('ls-files') ? { stdout: 'lib/new.ts\n' } : undefined))
+    const r = await run(['guides', '--base', 'main'], g.exec, root)
+    expect(r.code).toBe(0)
+    expect(r.out.split('\n')).toEqual(['REVIEW.md', 'lib/REVIEW.md', 'src/jobs/REVIEW.md'])
+    expect(g.calls.some(c => c.args.includes('main...HEAD'))).toBe(true)
+  })
+
+  it('uses the diff of the pull request, and says when no guide applies', async () => {
+    const g = remote()
+    const r = await run(['guides', '--pr', '7'], g.exec)
+    expect(r.out).toBe('No REVIEW.md applies to this diff.')
+    expect(g.calls.some(c => c.args[0] === 'pr' && c.args[1] === 'diff')).toBe(true)
+    await expect(run(['guides'], g.exec)).rejects.toThrow(UsageError)
   })
 })
 

@@ -19,8 +19,12 @@ When a caller (for example `polish-once`) gives the role and the base, ask nothi
 ## 2. Rules first
 
 Read the rules for the paths of the task, usually `state-machines.md` and
-`enum-comparisons.md`. A rule wins over a metric; say so in the finding. A repo review guide
-(`REVIEW.md`, `CONTRIBUTING.md`) sets the levels.
+`enum-comparisons.md`. A rule wins over a metric; say so in the finding.
+
+Read each review guide of the repo: each `REVIEW.md` that
+`npx @skillsaw/cli polish guides --base <base>` prints (the root and each folder above a changed
+file), and `CONTRIBUTING.md`. A guide sets the levels and adds rules. A break of a guide rule is a
+finding with the id `REVIEW`.
 
 ## 3. Metrics
 
@@ -123,7 +127,8 @@ change. Give no time estimates.
 Do not change source files (`polish-once` fixes the findings).
 
 1. Run `quality measure --json`, unless the caller gives its output.
-2. Read `git diff <base>...HEAD` and `git diff` for the review metrics and the smells.
+2. Read `git diff <base>...HEAD` and `git diff` for the review metrics, the smells and the
+   rules of each review guide (section 2).
 3. Levels: `Important` (a broken limit or rule, or the review guide says so), `Nit` (a small
    step down), `Good` (a step up, no fix). When a rule gives `Important` and the cost is small,
    keep the level and give the cost in the evidence. Only the team accepts a finding.

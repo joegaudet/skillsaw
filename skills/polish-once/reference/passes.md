@@ -93,8 +93,8 @@ A simplify finding is not Critical: a defect belongs to the code-review pass.
 ## Code review
 
 1. Read the rules that apply: the agent instructions of the repo (`CLAUDE.md`, `AGENTS.md`),
-   each `REVIEW.md` above a changed file, and the skillsaw rules (`state-machines.md`,
-   `enum-comparisons.md`). `SKILL.md` says where the rules are.
+   each review guide that `polish guides` prints (`SKILL.md`, step 5), and the skillsaw rules
+   (`state-machines.md`, `enum-comparisons.md`). `SKILL.md` says where the rules are.
 2. For each changed function, check:
    - Correctness: empty input, a null value, the first and the last item, an error from a
      call, two callers at the same time.

@@ -91,9 +91,9 @@ claude plugin install skillsaw@skillsaw
 
 The plugin gives the skills, the optional subagents, the structure hints hook and the STE hook.
 The STE hook stops a write to Linear, GitHub, Jira or Notion while its text is not STE. It also
-reads `gh pr` and `gh issue` commands in the shell. A skill is
-then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`. After the install, run
-`/skillsaw:configure` one time: it sets the livery, the folders and the issue tracker.
+reads `gh pr`, `gh issue` and `gh api` commands in the shell, so a code review comment is STE
+too. A skill is then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`. After the
+install, run `/skillsaw:configure` one time: it sets the livery, the folders and the issue tracker.
 
 ### Any agent, with npm
 

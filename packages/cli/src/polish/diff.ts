@@ -8,7 +8,7 @@ function newPath(header: string): string | undefined {
 }
 
 /** Decodes a path that git quotes: `\303\251` is the UTF-8 bytes of "é". */
-function unquote(s: string): string {
+export function unquote(s: string): string {
   const named: Record<string, number> = { n: 10, t: 9, '"': 34, '\\': 92 }
   const bytes: number[] = []
   for (let i = 0; i < s.length; i++) {

@@ -52,8 +52,10 @@ describe('the skills and rules of this repo', () => {
       })
     const gh = call('gh pr create --title T --body B')
     expect([gh.status, gh.stdout.trim()]).toEqual([2, 'called @skillsaw/cli prose hook'])
-    const ls = call('ls -la')
-    expect([ls.status, ls.stdout]).toEqual([0, ''])
+    const api = call('gh api repos/o/r/pulls/7/comments -f body=B')
+    expect([api.status, api.stdout.trim()]).toEqual([2, 'called @skillsaw/cli prose hook'])
+    for (const command of ['ls -la', 'gh api user'])
+      expect([call(command).status, call(command).stdout], command).toEqual([0, ''])
   })
 
   it('have a plugin hook that matches the write tools of the prose hook', () => {
@@ -66,6 +68,8 @@ describe('the skills and rules of this repo', () => {
       'mcp__Linear__save_issue',
       'mcp__Notion__notion-update-page',
       'mcp__github__add_issue_comment',
+      'mcp__github__pull_request_review_write',
+      'mcp__claude-artifacts__db_write',
       'mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL',
       'mcp__Linear__list_issues',
       'Bash',
