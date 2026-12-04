@@ -72,15 +72,24 @@ description: The polish-once skill runs one polish round on the current diff: si
 <h2 id="artifact">The artifact from that run</h2>
 <p>
   The artifact of a round is its record. <code>polish review</code> makes a pull request
-  review from it. Each finding with a line is an inline comment. The reply under it says what
-  the round did. The threads stay open for the people who review the pull request.
+  review from it. The review body has the order and the words of the quality report: the
+  header, Health, Passes and Findings of the round. The notes and the gates are in a details
+  block. Each finding with a line is an inline comment. The reply under it gives the state and
+  the remediation. The threads stay open for the people who review the pull request.
 </p>
 <p>
-  The review body is short. It has the score, the count of findings of each pass, and the
-  count of inline comments. It also has the link to the published quality report. The report
-  has the table of all the findings, the notes and the gates. With no published report, the
-  body has the full table.
+  <code>polish ladder add</code> adds the round to the ladder of the branch in the
+  <a href="tree.html">knowledge base</a>. The review and the report then show the crumbs of the
+  round: the group, the plan, the work item, the pull request and the round.
 </p>
+<p>
+  The example knowledge base has the ladder of the two rounds below. It is under the first
+  report of the branch. <a href="../examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">Open the ladder</a>.
+</p>
+<div class="shots">
+  <figure><img src="../images/tree-ladder-light.png" alt="The Polish row of the branch feat/design-skill in the knowledge base: the pull request, the rungs R1 69 and R2 74, and 2 rounds, health 64 to 74" width="1280" height="800" loading="lazy"><figcaption>The ladder of the example branch</figcaption></figure>
+  <figure><img src="../images/tree-ladder-dark.png" alt="The same ladder in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark</figcaption></figure>
+</div>
 <p>
   The run of 2026-12-02 had no pull request. The current CLI wrote the reviews below from the
   records of its two rounds. It also added the section of each round to the example reports.

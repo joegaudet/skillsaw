@@ -1,0 +1,3 @@
+:root{--accent:#4f46e5;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#818cf8}}
+:root[data-theme="dark"]{--accent:#818cf8}

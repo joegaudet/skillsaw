@@ -447,6 +447,76 @@ describe('publish tree: the options and the checks', () => {
     expect(plan.data.public).toBe('https://example.com/site/docs/index.html')
   })
 
+  it('gives the viewer the polish ladders: under the project of their page, and in Maintenance', () => {
+    const root = copy(fixture)
+    const tree = JSON.parse(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
+    const rung = (round: number, url: string) => ({
+      round,
+      rounds: 3,
+      date: '2026-12-02',
+      author: 'Dana (agent)',
+      url,
+      head: 'abc1234',
+      health: [70, 72],
+      open: {},
+    })
+    tree.artifacts = {
+      'polish/fix-typo': {
+        title: 'Fix a typo',
+        branch: 'fix-typo',
+        state: 'merged',
+        rungs: [rung(1, 'https://claude.ai/r/3')],
+      },
+      'polish/wi-1-api': {
+        title: 'The API',
+        branch: 'wi-1-api',
+        pr: 12,
+        state: 'open',
+        parent: 'prd/2026-12-01-example',
+        parentFrom: 'flag',
+        rungs: [rung(1, 'https://claude.ai/r/1'), rung(2, 'https://claude.ai/r/2')],
+      },
+    }
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(tree))
+    const plan = planBundle(root)
+    const project = plan.data.groups
+      .flatMap(g => g.projects)
+      .find(p => p.docs.some(d => d.key === 'prd/2026-12-01-example'))!
+    expect(project.prs).toEqual([
+      {
+        key: 'polish/wi-1-api',
+        title: '#12 The API',
+        state: 'open',
+        href: 'https://claude.ai/r/2',
+      },
+    ])
+    expect(plan.data.maintenance).toEqual({
+      title: 'Maintenance',
+      project: 'Pull requests with no plan',
+      pane: 'p-maintenance',
+      prs: [
+        {
+          key: 'polish/fix-typo',
+          title: 'Fix a typo',
+          state: 'merged',
+          href: 'https://claude.ai/r/3',
+        },
+      ],
+    })
+    // The overview has the Polish row and the Maintenance pane, with the links of the reports.
+    const overview = plan.files.get('overview.html')!
+    expect(overview).toContain('href="https://claude.ai/r/2"')
+    expect(overview).toContain('id="p-maintenance"')
+    // The map gives an agent the same links, with no Markdown link: a report is not in the bundle.
+    const map = plan.files.get('index.md')!
+    expect(map).toContain(
+      '  - Pull request #12 The API: open · last polish report https://claude.ai/r/2',
+    )
+    expect(map).toContain(
+      '## Maintenance\n\n- Pull request Fix a typo: merged · last polish report https://claude.ai/r/3',
+    )
+  })
+
   it('warns on a srcdoc frame and on an AVIF image, and names the file', async () => {
     const root = copy(fixture)
     const prd = join(root, PRD, 'index.html')

@@ -30,7 +30,16 @@ import { itemMarkdown, pageMarkdown } from '../markdown/page'
 import { ownFiles, PUBLISH_DIR, TOP } from '../publish/publish'
 import { pageLink } from '../share/links'
 import { TREE_KEY, type Page, type TreeNode } from '../tree/core'
-import { kbPath, linkedKey, overviewText, readRepo, readTree, treeGroups } from '../tree/tree'
+import {
+  kbPath,
+  linkedKey,
+  MAINTENANCE,
+  overviewText,
+  readRepo,
+  readTree,
+  treeGroups,
+  viewerLadders,
+} from '../tree/tree'
 import { Assets, CDN, cliVersion, integrity, vendorVersion, type AssetMode } from './assets'
 import { docsOf, type ViewerData, type ViewerDoc, type ViewerIndex } from './data'
 import { mapText } from './map'
@@ -328,15 +337,21 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     }
     return [doc, ...n.children.flatMap(c => docs(c, depth + 1))]
   }
+  // The pull requests of the polish ladders: each opens the report of its last round.
+  const ladders = viewerLadders(repo, tree, exclude)
   const viewerGroups: ViewerData['groups'] = groups.map(g => ({
     id: g.id,
     title: g.title,
-    projects: g.nodes.map(n => ({
-      key: n.key,
-      title: n.page.title,
-      pane: `p-${n.key.replace(/[^A-Za-z0-9-]+/g, '-')}`,
-      docs: docs(n, 0),
-    })),
+    projects: g.nodes.map(n => {
+      const prs = ladders.project(n)
+      return {
+        key: n.key,
+        title: n.page.title,
+        pane: `p-${n.key.replace(/[^A-Za-z0-9-]+/g, '-')}`,
+        docs: docs(n, 0),
+        ...(prs.length ? { prs } : {}),
+      }
+    }),
   }))
 
   // The kind indexes, and the knowledge base page as the overview.
@@ -371,6 +386,16 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     ...(base ? { public: `${base}/${kbPath(repo.dir)}`, publicBase: base } : {}),
     overview: OVERVIEW,
     groups: viewerGroups,
+    ...(ladders.maintenance.length
+      ? {
+          maintenance: {
+            title: MAINTENANCE.title,
+            project: MAINTENANCE.pane,
+            pane: MAINTENANCE.id,
+            prs: ladders.maintenance,
+          },
+        }
+      : {}),
     indexes,
   }
   const viewer = readFileSync(assetDir('tree', 'viewer.html'), 'utf8')

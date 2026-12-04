@@ -23,6 +23,20 @@ const PAGES = {
   walkthrough: 'examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html',
   tree: 'examples/skillsaw/index.html',
   'tree-crumbs': 'examples/skillsaw/prd/2026-12-02-coverage-command/index.html',
+  // The project of the example branch, with the Polish row of its ladder.
+  'tree-ladder': 'examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill',
+  // The bundle viewer with the PRD in its frame.
+  bundle: 'examples/bundle/index.html#prd-2026-12-02-coverage-command',
+}
+// What a shot does after the load, before the picture.
+const PREPARE = {
+  bundle: page => page.waitForSelector('.kbv-stage iframe.on[data-ready="1"]'),
+  // The heading of the pane under the top bar.
+  'tree-ladder': page =>
+    page.evaluate(() => {
+      document.getElementById('p-quality-2026-12-02-feat-design-skill').scrollIntoView()
+      window.scrollBy(0, -110)
+    }),
 }
 // The design review copy runs in file mode. The page asks for a name and a role before the
 // steps, so each shot of a step types "Guide reader" first. No shot gives an answer.
@@ -39,7 +53,11 @@ const VIEWS = {
   phone: { viewport: { width: 390, height: 844 }, colorScheme: 'light' },
 }
 
-const url = path => pathToFileURL(join(site, path)).href
+// The hash stays a hash: pathToFileURL would encode it as a part of the file name.
+const url = path => {
+  const [file, hash] = path.split('#')
+  return pathToFileURL(join(site, file)).href + (hash ? `#${hash}` : '')
+}
 mkdirSync(join(site, 'images'), { recursive: true })
 const browser = await chromium.launch()
 
@@ -64,7 +82,7 @@ await shot(
 )
 for (const [name, path] of Object.entries(PAGES))
   for (const [view, options] of Object.entries(VIEWS))
-    await shot(path, `images/${name}-${view}.png`, options)
+    await shot(path, `images/${name}-${view}.png`, options, undefined, PREPARE[name])
 
 async function openStep(page, step) {
   if (step === 'intro') return

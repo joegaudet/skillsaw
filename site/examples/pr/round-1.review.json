@@ -2,157 +2,157 @@
   "review": {
     "commit_id": "c70d6f5dda588c6bf2271873027ce5d9b4c23077",
     "event": "COMMENT",
-    "body": "### 🪚 Polish round 1 of 2 · level medium\n\nCommit: `debe71e`. Quality score: 64 before, 69 after (up).\n\n🛠️ 8 Nit are fixable at a higher level: `/skillsaw:polish-once level=high`\n\n🧹 Simplify: 4 findings (1 ✅, 3 ⏸️) · 📏 Code quality: 18 findings (7 ✅, 11 ⏸️) · 🔍 Code review: 3 findings (2 ✅, 1 ⏸️) · 🛡️ Security review: 2 findings (1 ✅, 1 ⏸️)\n\n25 findings are inline comments on their lines. 2 are only in the report.\n\nThe quality report has the table of the findings, the gates and the notes: https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html\n\nAn AI agent wrote this review with the skillsaw `polish-once` skill.",
+    "body": "### 🪚 Polish round 1 of 2 · level medium\n\n| Status | Health | Commit | Base | Date | Report |\n|--------|--------|--------|------|------|--------|\n| ▲ UP · 69 | 64 → 69 | `debe71e` | `050e9da61` | 2026-12-02 | [Round 1](https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html) |\n\n#### Health\n\n**64 → 69** (▲ UP, +5). The loop continues: round 2 of 2.\n\n🛠️ 8 Nit are fixable at a higher level: `/skillsaw:polish-once level=high`\n\n#### Passes\n\n| Pass | Result |\n|------|--------|\n| 🧹 Simplify | 4 findings: 1 ✅ 3 ⏸️ |\n| 📏 Code quality | 18 findings: 7 ✅ 11 ⏸️ |\n| 🔍 Code review | 3 findings: 2 ✅ 1 ⏸️ |\n| 🛡️ Security review | 2 findings: 1 ✅ 1 ⏸️ |\n\n#### Findings of the round\n\n| # | Severity | Pass | Location | Finding | State |\n|---|----------|------|----------|---------|-------|\n| 1 | 🟠 Important | 🧹 Simplify | `packages/cli/src/design/player.ts:17` 💬 | The page script had its own copy of the graph types and of the page data type. The copy had `type: string`, so the compiler did not check `=== 'parallel'`. | ✅ Fixed in `debe71e` |\n| 2 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:717` 💬 | `analyzeDesign` did nine jobs in one body: complexity 115, 232 code lines, 7 nested levels, and too many statements for the linter. | ✅ Fixed in `debe71e` |\n| 3 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:637` 💬 | The step function of a tour had complexity 19. | ✅ Fixed in `debe71e` |\n| 4 | 🟠 Important | 📏 Code quality | `packages/cli/src/index.ts:192` 💬 | `run` went from complexity 15 and 46 lines on the base to 21 and 67, because the `design` branch was in the same body. | ✅ Fixed in `debe71e` |\n| 5 | 🟠 Important | 📏 Code quality | `docs-app/designs/order/design.ts:8` 💬 | The timeline had its own list of the four fulfilment values as strings. A changed value in `machine.ts` gave no error and a timeline with no marks. | ✅ Fixed in `debe71e` |\n| 6 | 🟠 Important | 📏 Code quality | `packages/cli/src/design.ts:88` 💬 | The three statuses of a design were in two places: the type, and a list in the check. | ✅ Fixed in `debe71e` |\n| 7 | 🟠 Important | 📏 Code quality | `docs-app/designs/order/design.ts:16` 💬 | The `Balance` text was a ternary chain with five levels over the payment state. The linter gave four findings for it. | ✅ Fixed in `debe71e` |\n| 8 | 🟠 Important | 📏 Code quality | `packages/interop/src/orm.ts:64` 💬 | `visit` in `tableOf` was one step above the complexity limit (11). | ✅ Fixed in `debe71e` |\n| 9 | 🟠 Important | 🔍 Code review | `packages/cli/src/design/analyze.ts:705` 💬 | When `design.ts` threw as it loaded, `switchyard design check` gave a stack trace from a cache file. The other commands print one message. | ✅ Fixed in `debe71e` |\n| 10 | 🟠 Important | 🔍 Code review | `packages/interop/src/orm.ts:171` 💬 | `toDrizzle` with the option `table: '2024_orders'` wrote source with a constant name that starts with a digit. That source does not compile. | ✅ Fixed in `debe71e` |\n| 11 | 🟠 Important | 🛡️ Security review | `packages/cli/src/design/analyze.ts:314` 💬 | `isSafeLink` accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical. | ✅ Fixed in `debe71e` |\n| 12 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:145` 💬 | `visit` in `readDocs` reads five kinds of code in one function: complexity 47, 63 code lines, 12 nested levels. | ⏸️ Not fixed |\n| 13 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:257` 💬 | `body` in `scxml` has complexity 14. | ⏸️ Not fixed |\n| 14 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:222` 💬 | Two ternaries with two levels (lines 222 and 286). | ⏸️ Not fixed |\n| 15 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts` | The file has more than 400 code lines (575 before the round, 678 after it: the new functions have signatures and comments). | ⏸️ Not fixed: A split of the file is a move of code that round 2 must decide. |\n| 16 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/commands.ts:20` 💬 | `newDesign` has complexity 12. Each branch is one check of an input. | ⏸️ Not fixed |\n| 17 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/player.ts:148` 💬 | Four functions of the page script are above the complexity limit: `send` (14, and 7 nested levels), `drawUi` (11), `showNote` (19) and `drawXml` (11). The file has 635 code lines. | ⏸️ Not fixed |\n| 18 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/player.ts:148` 💬 | No test loads the page. The page script can break with a green test run. | ⏸️ Not fixed |\n| 19 | 🟠 Important | 📏 Code quality | `docs-app/designs/order/design.ts:95` 💬 | Three ternaries with two levels in the order design (lines 95, 97, 105) and two in the text editor design (`docs-app/designs/text-editor/design.ts:118`). | ⏸️ Not fixed |\n| 20 | 🟡 Nit | 🧹 Simplify | `packages/cli/src/design/page.ts:15` 💬 | The change has three functions that escape HTML text, in `analyze.ts`, `page.ts` and `player.ts`. Only one of them escapes the single quote. | ⏸️ Not fixed · 🛠️ level high |\n\n7 more findings are not in the table: 7 Nit. Each one is in the quality report.\n\n💬 25 findings are inline comments on their lines. The reply to each one has the remediation and the reason.\n\n<details><summary>Notes (1) · Gates (5)</summary>\n\n#### Notes\n\n- The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.\n\n#### Gates\n\n| Command | Result |\n|---------|--------|\n| `pnpm format:check` | passed |\n| `pnpm lint` | passed |\n| `pnpm build` | passed |\n| `pnpm typecheck` | passed |\n| `vitest run (the two changed packages)` | 101 passed, 0 failed |\n\n</details>\n\n---\n\n<sub>An AI agent wrote this review with the skillsaw `polish-once` skill. The [quality report](https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html) also has the metrics by file, the coupling of the modules and the glossary.</sub>",
     "comments": [
       {
         "path": "packages/cli/src/design/player.ts",
         "line": 17,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟠 Important · level medium\n\nThe page script had its own copy of the graph types and of the page data type. The copy had `type: string`, so the compiler did not check `=== 'parallel'`."
+        "body": "🟠 **Important** · 🧹 Simplify · finding 1 of 27 · round 1 · level medium\n\nThe page script had its own copy of the graph types and of the page data type. The copy had `type: string`, so the compiler did not check `=== 'parallel'`."
       },
       {
         "path": "packages/cli/src/design/page.ts",
         "line": 15,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟡 Nit · level medium\n\nThe change has three functions that escape HTML text, in `analyze.ts`, `page.ts` and `player.ts`. Only one of them escapes the single quote."
+        "body": "🟡 **Nit** · 🧹 Simplify · finding 20 of 27 · round 1 · level medium\n\nThe change has three functions that escape HTML text, in `analyze.ts`, `page.ts` and `player.ts`. Only one of them escapes the single quote."
       },
       {
         "path": "packages/cli/src/design/commands.ts",
         "line": 63,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟡 Nit · level medium\n\nThe text of a design with problems is made in two places, here and in `page.ts:110`."
+        "body": "🟡 **Nit** · 🧹 Simplify · finding 21 of 27 · round 1 · level medium\n\nThe text of a design with problems is made in two places, here and in `page.ts:110`."
       },
       {
         "path": "packages/cli/src/design/player.ts",
         "line": 617,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟡 Nit · level medium\n\nThe close button of a note clears `noted` and then shows a note for a path that no state has, which sets `noted` again."
+        "body": "🟡 **Nit** · 🧹 Simplify · finding 22 of 27 · round 1 · level medium\n\nThe close button of a note clears `noted` and then shows a note for a path that no state has, which sets `noted` again."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 717,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`analyzeDesign` did nine jobs in one body: complexity 115, 232 code lines, 7 nested levels, and too many statements for the linter."
+        "body": "🟠 **Important** · 📏 Code quality · finding 2 of 27 · round 1 · level medium\n\n`analyzeDesign` did nine jobs in one body: complexity 115, 232 code lines, 7 nested levels, and too many statements for the linter."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 637,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nThe step function of a tour had complexity 19."
+        "body": "🟠 **Important** · 📏 Code quality · finding 3 of 27 · round 1 · level medium\n\nThe step function of a tour had complexity 19."
       },
       {
         "path": "packages/cli/src/index.ts",
         "line": 192,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`run` went from complexity 15 and 46 lines on the base to 21 and 67, because the `design` branch was in the same body."
+        "body": "🟠 **Important** · 📏 Code quality · finding 4 of 27 · round 1 · level medium\n\n`run` went from complexity 15 and 46 lines on the base to 21 and 67, because the `design` branch was in the same body."
       },
       {
         "path": "docs-app/designs/order/design.ts",
         "line": 8,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nThe timeline had its own list of the four fulfilment values as strings. A changed value in `machine.ts` gave no error and a timeline with no marks."
+        "body": "🟠 **Important** · 📏 Code quality · finding 5 of 27 · round 1 · level medium\n\nThe timeline had its own list of the four fulfilment values as strings. A changed value in `machine.ts` gave no error and a timeline with no marks."
       },
       {
         "path": "packages/cli/src/design.ts",
         "line": 88,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nThe three statuses of a design were in two places: the type, and a list in the check."
+        "body": "🟠 **Important** · 📏 Code quality · finding 6 of 27 · round 1 · level medium\n\nThe three statuses of a design were in two places: the type, and a list in the check."
       },
       {
         "path": "docs-app/designs/order/design.ts",
         "line": 16,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nThe `Balance` text was a ternary chain with five levels over the payment state. The linter gave four findings for it."
+        "body": "🟠 **Important** · 📏 Code quality · finding 7 of 27 · round 1 · level medium\n\nThe `Balance` text was a ternary chain with five levels over the payment state. The linter gave four findings for it."
       },
       {
         "path": "packages/interop/src/orm.ts",
         "line": 64,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`visit` in `tableOf` was one step above the complexity limit (11)."
+        "body": "🟠 **Important** · 📏 Code quality · finding 8 of 27 · round 1 · level medium\n\n`visit` in `tableOf` was one step above the complexity limit (11)."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 145,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`visit` in `readDocs` reads five kinds of code in one function: complexity 47, 63 code lines, 12 nested levels."
+        "body": "🟠 **Important** · 📏 Code quality · finding 12 of 27 · round 1 · level medium\n\n`visit` in `readDocs` reads five kinds of code in one function: complexity 47, 63 code lines, 12 nested levels."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 257,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`body` in `scxml` has complexity 14."
+        "body": "🟠 **Important** · 📏 Code quality · finding 13 of 27 · round 1 · level medium\n\n`body` in `scxml` has complexity 14."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 222,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nTwo ternaries with two levels (lines 222 and 286)."
+        "body": "🟠 **Important** · 📏 Code quality · finding 14 of 27 · round 1 · level medium\n\nTwo ternaries with two levels (lines 222 and 286)."
       },
       {
         "path": "packages/cli/src/design/commands.ts",
         "line": 20,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`newDesign` has complexity 12. Each branch is one check of an input."
+        "body": "🟠 **Important** · 📏 Code quality · finding 16 of 27 · round 1 · level medium\n\n`newDesign` has complexity 12. Each branch is one check of an input."
       },
       {
         "path": "packages/cli/src/design/player.ts",
         "line": 148,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nFour functions of the page script are above the complexity limit: `send` (14, and 7 nested levels), `drawUi` (11), `showNote` (19) and `drawXml` (11). The file has 635 code lines."
+        "body": "🟠 **Important** · 📏 Code quality · finding 17 of 27 · round 1 · level medium\n\nFour functions of the page script are above the complexity limit: `send` (14, and 7 nested levels), `drawUi` (11), `showNote` (19) and `drawXml` (11). The file has 635 code lines."
       },
       {
         "path": "packages/cli/src/design/player.ts",
         "line": 148,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nNo test loads the page. The page script can break with a green test run."
+        "body": "🟠 **Important** · 📏 Code quality · finding 18 of 27 · round 1 · level medium\n\nNo test loads the page. The page script can break with a green test run."
       },
       {
         "path": "docs-app/designs/order/design.ts",
         "line": 95,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nThree ternaries with two levels in the order design (lines 95, 97, 105) and two in the text editor design (`docs-app/designs/text-editor/design.ts:118`)."
+        "body": "🟠 **Important** · 📏 Code quality · finding 19 of 27 · round 1 · level medium\n\nThree ternaries with two levels in the order design (lines 95, 97, 105) and two in the text editor design (`docs-app/designs/text-editor/design.ts:118`)."
       },
       {
         "path": "packages/interop/src/orm.ts",
         "line": 238,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟡 Nit · level medium\n\n`toRowCodec` has 69 code lines. Most of them are the template of the source text that it generates."
+        "body": "🟡 **Nit** · 📏 Code quality · finding 24 of 27 · round 1 · level medium\n\n`toRowCodec` has 69 code lines. Most of them are the template of the source text that it generates."
       },
       {
         "path": "packages/cli/src/design/page.ts",
         "line": 70,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟡 Nit · level medium\n\nThe status key goes into the page with no escape. It is safe only because the check refuses an unknown status."
+        "body": "🟡 **Nit** · 📏 Code quality · finding 25 of 27 · round 1 · level medium\n\nThe status key goes into the page with no escape. It is safe only because the check refuses an unknown status."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 705,
         "side": "RIGHT",
-        "body": "🔍 **Code review** · 🟠 Important · level medium\n\nWhen `design.ts` threw as it loaded, `switchyard design check` gave a stack trace from a cache file. The other commands print one message."
+        "body": "🟠 **Important** · 🔍 Code review · finding 9 of 27 · round 1 · level medium\n\nWhen `design.ts` threw as it loaded, `switchyard design check` gave a stack trace from a cache file. The other commands print one message."
       },
       {
         "path": "packages/interop/src/orm.ts",
         "line": 171,
         "side": "RIGHT",
-        "body": "🔍 **Code review** · 🟠 Important · level medium\n\n`toDrizzle` with the option `table: '2024_orders'` wrote source with a constant name that starts with a digit. That source does not compile."
+        "body": "🟠 **Important** · 🔍 Code review · finding 10 of 27 · round 1 · level medium\n\n`toDrizzle` with the option `table: '2024_orders'` wrote source with a constant name that starts with a digit. That source does not compile."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 644,
         "side": "RIGHT",
-        "body": "🔍 **Code review** · 🟡 Nit · level medium\n\nA tour step that needs the page for its arguments gets a failure, and then the check calls the arguments function with no page. One cause can give two failures."
+        "body": "🟡 **Nit** · 🔍 Code review · finding 26 of 27 · round 1 · level medium\n\nA tour step that needs the page for its arguments gets a failure, and then the check calls the arguments function with no page. One cause can give two failures."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 314,
         "side": "RIGHT",
-        "body": "🛡️ **Security review** · 🟠 Important · level medium\n\n`isSafeLink` accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical."
+        "body": "🟠 **Important** · 🛡️ Security review · finding 11 of 27 · round 1 · level medium\n\n`isSafeLink` accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 314,
         "side": "RIGHT",
-        "body": "🛡️ **Security review** · 🟡 Nit · level medium\n\nA link that starts with `//` passes as a relative path, but it goes to a different host."
+        "body": "🟡 **Nit** · 🛡️ Security review · finding 27 of 27 · round 1 · level medium\n\nA link that starts with `//` passes as a relative path, but it goes to a different host."
       }
     ]
   },
@@ -161,151 +161,151 @@
       "comment": 0,
       "path": "packages/cli/src/design/player.ts",
       "line": 17,
-      "body": "**✅ Fixed** in `debe71e`\n\nThe three interfaces are gone. The page data type is now `Analysis` without the three fields that `page.ts` removes."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** The three interfaces are gone. The page data type is now `Analysis` without the three fields that `page.ts` removes."
     },
     {
       "comment": 1,
       "path": "packages/cli/src/design/page.ts",
       "line": 15,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 2,
       "path": "packages/cli/src/design/commands.ts",
       "line": 63,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 3,
       "path": "packages/cli/src/design/player.ts",
       "line": 617,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 4,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 717,
-      "body": "**✅ Fixed** in `debe71e`\n\nEach job is now one function (`readNotes`, `readReasons`, `checkEvents`, `checkActions`, `checkUi`, `checkHeader`, `checkedScxml`, `readTargets`, `runTours`). `analyzeDesign` calls them in the same order, so the list of problems has the same order. It is now at complexity 13 and 57 lines, which is still above the limits. The fix is in part."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** Each job is now one function (`readNotes`, `readReasons`, `checkEvents`, `checkActions`, `checkUi`, `checkHeader`, `checkedScxml`, `readTargets`, `runTours`). `analyzeDesign` calls them in the same order, so the list of problems has the same order. It is now at complexity 13 and 57 lines, which is still above the limits. The fix is in part."
     },
     {
       "comment": 5,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 637,
-      "body": "**✅ Fixed** in `debe71e`\n\n`expectFailures` now checks the `expect` of one step. The step function is at complexity 11. The fix is in part."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** `expectFailures` now checks the `expect` of one step. The step function is at complexity 11. The fix is in part."
     },
     {
       "comment": 6,
       "path": "packages/cli/src/index.ts",
       "line": 192,
-      "body": "**✅ Fixed** in `debe71e`\n\n`runDesign` (`packages/cli/src/index.ts:171`) has the branch. `run` is at 17 and 54. The fix is in part."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** `runDesign` (`packages/cli/src/index.ts:171`) has the branch. `run` is at 17 and 54. The fix is in part."
     },
     {
       "comment": 7,
       "path": "docs-app/designs/order/design.ts",
       "line": 8,
-      "body": "**✅ Fixed** in `debe71e`\n\nThe list is made from the members of `Fulfilment`."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** The list is made from the members of `Fulfilment`."
     },
     {
       "comment": 8,
       "path": "packages/cli/src/design.ts",
       "line": 88,
-      "body": "**✅ Fixed** in `debe71e`\n\n`DESIGN_STATUSES` is the one list. The type and the check (`packages/cli/src/design/analyze.ts:338`) use it."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** `DESIGN_STATUSES` is the one list. The type and the check (`packages/cli/src/design/analyze.ts:338`) use it."
     },
     {
       "comment": 9,
       "path": "docs-app/designs/order/design.ts",
       "line": 16,
-      "body": "**✅ Fixed** in `debe71e`\n\n`balance()` has one `if` and one `return` for each state."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** `balance()` has one `if` and one `return` for each state."
     },
     {
       "comment": 10,
       "path": "packages/interop/src/orm.ts",
       "line": 64,
-      "body": "**✅ Fixed** in `debe71e`\n\nThe state path is now a join of the parts that are not empty. The function is in the limit."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** The state path is now a join of the parts that are not empty. The function is in the limit."
     },
     {
       "comment": 11,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 145,
-      "body": "**⏸️ Not fixed**\n\nThe round limit of one sitting; it is the first item of round 2."
+      "body": "**State** ⏸️ Not fixed: The round limit of one sitting; it is the first item of round 2."
     },
     {
       "comment": 12,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 257,
-      "body": "**⏸️ Not fixed**\n\nLeft for round 2."
+      "body": "**State** ⏸️ Not fixed: Left for round 2."
     },
     {
       "comment": 13,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 222,
-      "body": "**⏸️ Not fixed**\n\nLeft for round 2."
+      "body": "**State** ⏸️ Not fixed: Left for round 2."
     },
     {
       "comment": 14,
       "path": "packages/cli/src/design/commands.ts",
       "line": 20,
-      "body": "**⏸️ Not fixed**\n\nLeft for round 2."
+      "body": "**State** ⏸️ Not fixed: Left for round 2."
     },
     {
       "comment": 15,
       "path": "packages/cli/src/design/player.ts",
       "line": 148,
-      "body": "**⏸️ Not fixed**\n\nNo test runs the page script, so a refactor has no check (see row 18)."
+      "body": "**State** ⏸️ Not fixed: No test runs the page script, so a refactor has no check (see row 18)."
     },
     {
       "comment": 16,
       "path": "packages/cli/src/design/player.ts",
       "line": 148,
-      "body": "**⏸️ Not fixed**\n\nThe repo has no browser test for a built page; this needs a decision of the maintainer."
+      "body": "**State** ⏸️ Not fixed: The repo has no browser test for a built page; this needs a decision of the maintainer."
     },
     {
       "comment": 17,
       "path": "docs-app/designs/order/design.ts",
       "line": 95,
-      "body": "**⏸️ Not fixed**\n\nEach one is short and reads well. The rule comes from the linter rules of skillsaw, and the linter config of the repo does not have it."
+      "body": "**State** ⏸️ Not fixed: Each one is short and reads well. The rule comes from the linter rules of skillsaw, and the linter config of the repo does not have it."
     },
     {
       "comment": 18,
       "path": "packages/interop/src/orm.ts",
       "line": 238,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 19,
       "path": "packages/cli/src/design/page.ts",
       "line": 70,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 20,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 705,
-      "body": "**✅ Fixed** in `debe71e`\n\n`loadDesign` now gives a `DesignError` with the path and the message. A new test (`packages/cli/tests/design.test.ts:132`) failed before the change."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** `loadDesign` now gives a `DesignError` with the path and the message. A new test (`packages/cli/tests/design.test.ts:132`) failed before the change."
     },
     {
       "comment": 21,
       "path": "packages/interop/src/orm.ts",
       "line": 171,
-      "body": "**✅ Fixed** in `debe71e`\n\nThe constant name now goes through `identifier()`, which throws a clear error. A new test (`packages/interop/tests/orm.test.ts:313`) failed before the change."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** The constant name now goes through `identifier()`, which throws a clear error. A new test (`packages/interop/tests/orm.test.ts:313`) failed before the change."
     },
     {
       "comment": 22,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 644,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 23,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 314,
-      "body": "**✅ Fixed** in `debe71e`\n\nThe function refuses each link with a tab or a line break. A new test (`packages/cli/tests/design.test.ts:255`) failed before the change."
+      "body": "**State** ✅ Fixed in `debe71e`\n\n**Remediation** The function refuses each link with a tab or a line break. A new test (`packages/cli/tests/design.test.ts:255`) failed before the change."
     },
     {
       "comment": 24,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 314,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     }
   ]
 }

@@ -1,0 +1,806 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>(function(){if(window.parent!==window||/[?&]kb=1(&|$)/.test(location.search))return;var p=location.hash.slice(1);location.replace("../../index.html"+"#prd-2026-12-02-coverage-command"+(p?'--'+p:''))})()</script>
+<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">
+<!-- For an LLM: the file index.md of this folder is the text of this page as Markdown, with the Mermaid source of each diagram. The context of one work item is items/<id>.md, for example items/WI-1.md. The file index.md at the root of the bundle lists each page. -->
+<title>Switchyard Coverage Command</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="prd:version" content="1">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+c3dpdGNoeWFyZDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNGY0NmU1OyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzMTJlODE7IH0KICAgIC5kIHsgY29sb3I6ICMxNzE1M2Y7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTMyIDM4QzMyIDI3IDIwIDI4IDIwIDE3IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNS4yNSIgZmlsbD0idXJsKCNmKSIvPjwvZz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQ5LjUiIHI9IjUuMjUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogICAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjE2IiByPSI1LjI1IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0OS41IiByPSI1LjI1IiBmaWxsPSJ1cmwoI2YpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTYiIHI9IjUuMjUiIGZpbGw9InVybCgjZikiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuMiAxNmEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaTTM0LjIgNDkuNWEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPg=="><script src="../../assets/30d6d64e029c.js"></script><link rel="stylesheet" href="../../assets/386f9b9f2c7d.css"><link rel="stylesheet" href="../../assets/095d88ab397c.css"><link rel="stylesheet" href="../../assets/cf0857cb4a15.css"><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Product requirements</div>
+  <h1>Switchyard Coverage Command</h1>
+  <p class="lead">A test run writes the coverage of each machine to report files, from each test runner. The new command <code>switchyard coverage</code> reads the files, prints the states and transitions that no test reached, and can write one HTML page with the chart of each machine. The roadmap deferred this command because no test run writes its report to a file.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-12-02</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-02</time></dd></div>
+    <div><dt>One-pager</dt><dd data-meta="one-pager"><a href="../../one-pagers/2026-12-02-coverage-command/index.html">switchyard coverage: see what the tests did not reach</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0001-coverage-data-transport/index.html">ADR-0001 Coverage Data Goes to the CLI Through an Explicit Write Call</a></dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>The coverage recorder of <code>@switchyard-ts/test</code> keeps its data in the memory of the test process, so no tool can read it after the run. This PRD adds a JSON form of the report, a writer that works in Node runners and in browser runners, and the command <code>switchyard coverage</code> with a text report and an HTML page. It has 9 functional requirements, 4 non-functional requirements, 5 work items and 5 decisions. The part with the most risk is parallel test workers: two processes record the same machine class at the same time, and the merged counts must lose no data (<a href="#NFR-2">NFR-2</a>).</p>
+</section>
+
+<section id="glossary">
+  <h2>Glossary</h2>
+  <dl class="glossary">
+    <div><dt>Coverage object</dt><dd>The object that <code>coverage(Class)</code> returns, with <code>track()</code> and <code>report()</code> (<code class="path">packages/test/src/index.ts:142</code>).</dd></div>
+    <div><dt>Report data</dt><dd>The JSON form of one coverage object, with the type name <code>CoverageData</code>: the full lists, the reached parts and the graph.</dd></div>
+    <div><dt>Report file</dt><dd>One JSON file that holds one report data, with the name <code>&lt;machine&gt;.&lt;id&gt;.json</code>.</dd></div>
+    <div><dt>Report folder</dt><dd>The folder that holds the report files: <code>coverage/switchyard/</code> below the working directory, unless the developer gives a different folder.</dd></div>
+    <div><dt>Reached, taken</dt><dd>A state is reached when a tracked machine was in it. A transition is taken when a tracked machine did it. These are the words of the text report of today.</dd></div>
+    <div><dt>Merged report</dt><dd>The union of the report files of one machine: a part is reached when one file or more says so.</dd></div>
+    <div><dt>Same graph</dt><dd>Two report files have the same graph when their <code>states.all</code> lists are equal and their <code>transitions.all</code> lists are equal.</dd></div>
+    <div><dt>Node runner</dt><dd>A test runner whose tests run in a Node process: Vitest, Jest, <code>node --test</code>.</dd></div>
+    <div><dt>Browser runner</dt><dd>A test runner whose tests run in a browser page: QUnit through testem, as <code>test-app</code> does.</dd></div>
+    <div><dt>Hand-off</dt><dd>The step in which a browser page gives report data to the Node side of its runner, which writes the report file.</dd></div>
+  </dl>
+</section>
+
+<section id="problem">
+  <h2>Problem and context</h2>
+  <p>A developer who tests a machine can ask which states and transitions the tests did not reach. The answer exists only while the test process runs: the test must call <code>report()</code> and print the result itself. No command shows the result for all machines of a project after the run, and CI logs do not have it.</p>
+  <p>The roadmap has the command. Decision 35 lists the CLI as <code>switchyard diagram|export|import|coverage</code> (<code class="path">SWITCHYARD_PLAN.md:116</code>), and the acceptance list of Phase 9 names <code>coverage</code> (<code class="path">PHASES.md:150</code>). Phase 9 deferred it, because the command "needs reports serialized from test runs" (<code class="path">SWITCHYARD_PLAN.md:242</code>). The README lists the CLI without it (<code class="path">README.md:41</code>).</p>
+  <p>The repo has no number for how many developers ask for the command: GitHub has no open issue for it. The evidence is the roadmap and the deferred note. The <a href="../../one-pagers/2026-12-02-coverage-command/index.html">feature one-pager</a> is the plan that this PRD gives the details of.</p>
+</section>
+
+<section id="goals">
+  <h2>Goals and non-goals</h2>
+  <h3 id="goals-in">Goals</h3>
+  <ul>
+    <li>Same counts: for each machine in the test suite of switchyard, the command prints the same state and transition counts as <code>coverage().report()</code> in the test process. The target is 100% agreement, and a test proves it (<a href="#FR-4">FR-4</a>).</li>
+    <li>Each test runner can write report files: Node runners with no extra part, browser runners through a hand-off (<a href="#FR-2">FR-2</a>, <a href="#FR-3">FR-3</a>).</li>
+    <li>Parallel workers lose no data: the merged counts of N processes are the union of the N reports (<a href="#NFR-2">NFR-2</a>).</li>
+    <li>The writer adds 5% or less to the time of <code>pnpm test</code> (<a href="#NFR-1">NFR-1</a>).</li>
+    <li>The roadmap item closes: the "Deferred" note of Phase 9 goes away.</li>
+  </ul>
+  <h3 id="goals-out">Non-goals</h3>
+  <ul>
+    <li>A minimum coverage that fails CI, for example a <code>--min</code> option. It is a stretch goal (<a href="#FW-2">FW-2</a>).</li>
+    <li>A change to how <code>coverage()</code> counts states and transitions.</li>
+    <li>Line coverage of the code. Istanbul and V8 do that job.</li>
+    <li>Tracking with no call in the test code. It is a stretch goal (<a href="#FW-3">FW-3</a>).</li>
+  </ul>
+</section>
+
+<section id="customers">
+  <h2>Customers</h2>
+  <ul class="customers">
+    <li>Developers who test machines with a Node runner: one new line in a test file gives report files, and one command gives the report.</li>
+    <li>Developers of Ember apps who test with QUnit in a browser: the same line, plus one entry in the testem config.</li>
+    <li>Readers of CI logs: the text report is in the log of the test job.</li>
+  </ul>
+</section>
+
+<section id="stakeholders">
+  <h2>Internal stakeholders</h2>
+  <p>None. The project has one maintainer, Joe Gaudet, who owns and approves this PRD. The repo has no code owners file.</p>
+</section>
+
+<section id="users">
+  <h2>Users and scenarios</h2>
+  <p>One role uses the feature: a developer who writes tests for a machine. A CI job does the same steps with no person.</p>
+  <ol>
+    <li><b>Find the missing tests.</b> The developer runs the tests, then runs <code>switchyard coverage</code>. The report names the transition <code>loading -&gt; done: resolve</code>. The developer adds a test and runs the two commands again.</li>
+    <li><b>Look at the chart.</b> The developer runs <code>switchyard coverage --html</code> and opens the page. The chart shows the parts that no test reached. A click on a transition shows its line.</li>
+    <li><b>Error case: no report files.</b> The developer runs the command before the tests wrote a file. The command says what is missing and how to get it, with exit code 1 (<a href="#FR-7">FR-7</a>).</li>
+  </ol>
+  <figure class="uml" id="fig-use-cases" data-title="Use cases of the coverage command">
+    <script type="text/x-mermaid">
+      flowchart LR
+        D([Developer]) --> U1((Write report files in a test run))
+        D --> U2((Read the text report))
+        D --> U3((Open the coverage page))
+        D --> U4((Delete old report files))
+        CI([CI job]) --> U1
+        CI --> U2
+        U2 --> E{Report files found?}
+        U3 --> E
+        E -- no --> X[Message and exit code 1]
+    </script>
+    <script type="application/json" class="uml-details">
+      {"D": {"title": "Developer", "summary": "Writes tests for a machine.", "body": "Uses a Node runner or a browser runner. Wants to know which states and transitions have no test."},
+       "CI": {"title": "CI job", "summary": "Runs the gate with no person.", "body": "Runs the tests and then the command. The text report stays in the log of the job."},
+       "U1": {"title": "Write report files in a test run", "summary": "One call in the test code.", "body": "The test code calls writeCoverage() after the tests. A Node process writes the files. A browser page gives the data to its runner.", "reqs": ["FR-1", "FR-2", "FR-3"]},
+       "U2": {"title": "Read the text report", "summary": "switchyard coverage", "body": "The command prints the counts and the missing parts of each machine.", "reqs": ["FR-4", "FR-5", "FR-6"]},
+       "U3": {"title": "Open the coverage page", "summary": "switchyard coverage --html", "body": "The command writes one HTML file with the chart of each machine.", "reqs": ["FR-8", "NFR-3"]},
+       "U4": {"title": "Delete old report files", "summary": "switchyard coverage --clean", "body": "The developer deletes the report files before a run, so that a test that is gone does not count.", "reqs": ["FR-9"]},
+       "E": {"title": "Report files found?", "summary": "The error case that must work.", "body": "The command looks in the report folder. With no file, it does not print an empty report.", "reqs": ["FR-7"]},
+       "X": {"title": "Message and exit code 1", "summary": "The command says how to get report files.", "body": "The message names the folder and the call that writes the files.", "reqs": ["FR-7"]}}
+    </script>
+  </figure>
+</section>
+
+<section id="current-state">
+  <h2 data-state="current">Current state</h2>
+  <p><code>coverage(Class)</code> reads the graph of the class and makes the list of states and the list of transition labels (<code class="path">packages/test/src/index.ts:143</code>, <code class="path">packages/test/src/index.ts:148</code>). It keeps what the tests reached in two <code>Set</code> objects in the closure (<code class="path">packages/test/src/index.ts:155</code>). <code>track(machine)</code> listens to the microsteps and the snapshots of one machine (<code class="path">packages/test/src/index.ts:160</code>). <code>report()</code> returns the counts and the missing parts, and <code>toString()</code> gives the text (<code class="path">packages/test/src/index.ts:185</code>, <code class="path">packages/test/src/index.ts:201</code>).</p>
+  <p>Nothing writes the report. The package imports no file module (<code class="path">packages/test/src/index.ts:3</code>). The guide tells the developer to print the report in the test (<code class="path">docs-app/app/templates/testing.gts:17</code>).</p>
+  <p>The CLI has the commands <code>diagram</code>, <code>export</code>, <code>import</code> and <code>design</code> (<code class="path">packages/cli/src/index.ts:153</code>). <code>run()</code> prints the usage text and returns 1 for each other command (<code class="path">packages/cli/src/index.ts:212</code>). So <code>switchyard coverage</code> prints the usage text today.</p>
+  <p>The tests of the repo run in two runners. Vitest runs each package as a project (<code class="path">vitest.config.ts:6</code>). <code>test-app</code> runs QUnit in Chrome through testem (<code class="path">test-app/package.json:15</code>, <code class="path">test-app/testem.cjs:5</code>). Git and Prettier ignore the folder <code>coverage/</code> (<code class="path">.gitignore:6</code>, <code class="path">.prettierignore:4</code>).</p>
+  <figure class="uml" id="fig-current-flow" data-title="Coverage of today: all in the test process">
+    <script type="text/x-mermaid">
+      sequenceDiagram
+        participant T as Test
+        participant C as Coverage object
+        participant M as Machine
+        T->>C: coverage(Fetch)
+        T->>C: track(machine)
+        C->>M: inspect() and subscribe()
+        T->>M: fetch(), reject(), retry()
+        M-->>C: microsteps and snapshots
+        T->>C: report()
+        C-->>T: counts and missing parts
+        Note over T,M: The process stops. The data is gone.
+    </script>
+    <script type="application/json" class="uml-details">
+      {"T": {"title": "Test", "summary": "One test file in one process.", "body": "The test makes the coverage object, tracks its machines and reads the report.", "paths": ["packages/test/tests/test.test.ts:104"]},
+       "C": {"title": "Coverage object", "summary": "The return value of coverage(Class).", "body": "It holds the reached states and the taken transitions in two Set objects. No other process can read them.", "paths": ["packages/test/src/index.ts:142", "packages/test/src/index.ts:155"]},
+       "M": {"title": "Machine", "summary": "One instance of the machine class.", "body": "It streams its microsteps to inspect() listeners and its snapshots to subscribers.", "paths": ["packages/core/src/machine.ts:895"]},
+       "1": {"title": "coverage(Fetch)", "summary": "Reads the graph of the class.", "body": "The call makes the list of the 7 states and the 6 transition labels of Fetch.", "paths": ["packages/test/src/index.ts:143"]},
+       "2": {"title": "track(machine)", "summary": "Starts the record of one machine.", "body": "The test calls it one time for each machine that it makes.", "paths": ["packages/test/src/index.ts:160"]},
+       "3": {"title": "inspect() and subscribe()", "summary": "Two listeners on the machine.", "body": "inspect() gives the transitions of each microstep. subscribe() gives the active states.", "paths": ["packages/test/src/index.ts:167", "packages/test/src/index.ts:177"]},
+       "4": {"title": "The events of the test", "summary": "The test drives the machine.", "body": "The example is the test of the repo: fetch, reject, retry.", "paths": ["packages/test/tests/test.test.ts:108"]},
+       "5": {"title": "Microsteps and snapshots", "summary": "The recorder adds to its sets.", "body": "Each transition label and each active state goes into a Set.", "paths": ["packages/test/src/index.ts:171"]},
+       "6": {"title": "report()", "summary": "The test asks for the result.", "body": "The test must do this itself, in each file.", "paths": ["packages/test/src/index.ts:185"]},
+       "7": {"title": "Counts and missing parts", "summary": "states 4/7, transitions 3/6", "body": "The text of the report is the counts, then one line for each missing part.", "paths": ["packages/test/tests/test.test.ts:119"]}}
+    </script>
+  </figure>
+</section>
+
+<section id="proposed">
+  <h2 data-state="proposed">Proposed state</h2>
+  <p>The coverage object gets a JSON form (<a href="#FR-1">FR-1</a>). The test code calls <code>writeCoverage()</code> one time after the tests. In a Node process the function writes one report file for each coverage object (<a href="#FR-2">FR-2</a>). In a browser page it gives the data to the runner, and the Node side of the runner writes the same files (<a href="#FR-3">FR-3</a>).</p>
+  <p><code>switchyard coverage</code> reads the report folder, merges the files of each machine as a union and prints the text report (<a href="#FR-4">FR-4</a>, <a href="#FR-5">FR-5</a>). With <code>--html</code> it also writes the coverage page (<a href="#FR-8">FR-8</a>). The command does not load the machine module: a report file has the full lists and the graph. <a href="#DEC-5">DEC-5</a> gives the reason.</p>
+  <figure class="uml" id="fig-flow" data-title="From the test run to the report" data-default="proposed">
+    <script type="text/x-mermaid" data-state="current">
+      flowchart LR
+        T[Test] --> C[Coverage object] --> R[Report in the test process]
+    </script>
+    <script type="text/x-mermaid" data-state="proposed">
+      flowchart LR
+        T[Test] --> C[Coverage object]:::changed
+        C --> R[Report in the test process]
+        C --> W[writeCoverage]:::added
+        W -- Node process --> F[(Report files)]:::added
+        W -- browser page --> H[Hand-off to the runner]:::added
+        H --> F
+        F --> CMD[switchyard coverage]:::added
+        CMD --> TXT[Text report]:::added
+        CMD --> PG[Coverage page]:::added
+    </script>
+    <script type="application/json" class="uml-details">
+      {"T": {"title": "Test", "summary": "Gets one new line.", "body": "The test tracks its machines as it does today. After the tests, it calls writeCoverage() one time.", "reqs": ["FR-2"]},
+       "C": {"title": "Coverage object", "summary": "Gets toJSON().", "body": "track() and report() do not change. toJSON() returns the report data.", "reqs": ["FR-1"], "paths": ["packages/test/src/index.ts:142"]},
+       "R": {"title": "Report in the test process", "summary": "No change.", "body": "report() and its text stay as they are. The change does not touch them.", "paths": ["packages/test/src/index.ts:185"]},
+       "W": {"title": "writeCoverage", "summary": "The explicit write call.", "body": "A new function of @switchyard-ts/test. It takes coverage objects and writes or sends their report data.\n\nADR-0001 records why the call is explicit.", "reqs": ["FR-2", "FR-3", "NFR-1", "NFR-4"]},
+       "F": {"title": "Report files", "summary": "coverage/switchyard/*.json", "body": "One file for each coverage object of each process. No process changes the file of a different process.", "reqs": ["FR-2", "NFR-2"]},
+       "H": {"title": "Hand-off to the runner", "summary": "For a browser page.", "body": "The page gives the report data to a send function. For testem, a receiver in the testem config writes the files.", "reqs": ["FR-3"]},
+       "CMD": {"title": "switchyard coverage", "summary": "Reads, merges, reports.", "body": "A new command of @switchyard-ts/cli. It reads only report files.", "reqs": ["FR-4", "FR-5", "FR-6", "FR-7", "FR-9"], "paths": ["packages/cli/src/index.ts:171"]},
+       "TXT": {"title": "Text report", "summary": "The lines of report().toString().", "body": "One block for each machine, then one line with the count of machines and files.", "reqs": ["FR-4"]},
+       "PG": {"title": "Coverage page", "summary": "One HTML file.", "body": "The chart of each machine with marks on the parts that no test reached.", "reqs": ["FR-8", "NFR-3"]}}
+    </script>
+  </figure>
+</section>
+
+<section id="ui">
+  <h2>User interface and prior art</h2>
+  <p>Three surfaces change: the report folder after a test run, the terminal output of the command and the coverage page. Each proposed state is the mock-up page of the one-pager. The feature is not built, so no walkthrough exists: the link is empty while the status is Draft.</p>
+  <a class="walkthrough" href="">Walkthrough <span>Run the tests, run the command, open the page. To come after work item 5.</span></a>
+
+  <figure class="screen" id="ui-files" data-new data-title="Report files after a test run" data-reqs="FR-1 FR-2 FR-3" data-where="The project folder of a developer, after pnpm test or pnpm test:ember. Each developer who calls writeCoverage() sees the files in coverage/switchyard/.">
+    <span class="screen-title">A test run writes the report files</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><iframe src="../../one-pagers/2026-12-02-coverage-command/ui/write-report.html#run=done" title="A test file with the writeCoverage call, a terminal, and the report folder with one file for each worker" loading="lazy"></iframe></div>
+    </div>
+    <ol class="pins">
+      <li>One new line in the test file calls the writer after the tests. The line is the same in Vitest and in QUnit.</li>
+      <li>The report folder gets one file for each coverage object of each worker, so two workers do not write the same file.</li>
+      <li>The output of the tests does not change: the writer prints nothing.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-text" data-title="Text report in the terminal" data-reqs="FR-4 FR-5 FR-7" data-where="A terminal in the project folder, or the log of a CI job. The developer runs switchyard coverage after the tests.">
+    <span class="screen-title">switchyard coverage in the terminal</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="current"><img src="screens/coverage-today.png" alt="The terminal of today: switchyard coverage prints the usage text with the commands diagram, export, import and design, and the exit code is 1."></div>
+      <div class="screen-state" data-state="proposed"><iframe src="../../one-pagers/2026-12-02-coverage-command/ui/text-report.html#step=first" title="The terminal with the text report: Fetch states 4/7, transitions 3/6 and six lines for the missing parts" loading="lazy"></iframe></div>
+    </div>
+    <ol class="pins">
+      <li>The command is known: it prints a report and not the usage text.</li>
+      <li>Each machine has one block: its name, the counts, and one line for each missing part. The lines are the text of <code>report().toString()</code>.</li>
+      <li>The last line gives the count of machines and report files, so the developer can see that the command read the expected files.</li>
+    </ol>
+  </figure>
+
+  <figure class="screen" id="ui-page" data-new data-title="Coverage page" data-reqs="FR-8 NFR-3" data-where="The file coverage/switchyard/index.html, which switchyard coverage --html writes. The developer opens it in a browser from the disk.">
+    <span class="screen-title">The coverage page of one machine</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><iframe src="../../one-pagers/2026-12-02-coverage-command/ui/coverage-page.html#pick=resolve" title="The coverage page: the chart of Fetch with three red dashed transitions, the list of missing parts and the line of the selected transition" loading="lazy"></iframe></div>
+    </div>
+    <ol class="pins">
+      <li>One button for each machine shows its counts. A machine with a missing part has a red mark.</li>
+      <li>The chart is the SVG of <code>toSvg()</code>. A part that no test reached has a red dashed line, so the mark does not depend on colour only.</li>
+      <li>Each transition that no test took is also a button in a list, for keyboard users. A click shows the line of the text report.</li>
+    </ol>
+  </figure>
+
+  <h3 id="ui-prior">Prior art</h3>
+  <p>Two coverage tools and one accessibility standard give the patterns. The agent found them by web search on 2026-12-02.</p>
+  <div class="priors">
+    <article class="prior" data-kind="competitor">
+      <h3>nyc, the command line of Istanbul</h3>
+      <p class="prior-where">The temp directory <code>.nyc_output</code>, and the commands <code>nyc report</code> and <code>nyc merge</code></p>
+      <div class="prior-shot"><img src="screens/prior-raw-then-report.svg" alt="A sketch: three processes each write a raw file, one report command merges the files and gives a text report and an HTML report."></div>
+      <p>nyc writes raw coverage data to a temp directory. A report command reads the data after the run. <code>nyc merge</code> makes one file from the results of many test runs.</p>
+      <p><b>Take:</b> Raw files during the tests, then one command that merges and reports. A folder below the project root that git ignores.</p>
+      <p><b>Avoid:</b> The <code>--check-coverage</code> thresholds in the first release. A gate is not in scope (<a href="#FW-2">FW-2</a>).</p>
+      <p><a class="source" href="https://github.com/istanbuljs/nyc">Source</a></p>
+    </article>
+    <article class="prior" data-kind="competitor">
+      <h3>@xstate/test, version 4</h3>
+      <p class="prior-where">The method <code>testModel.testCoverage()</code></p>
+      <div class="prior-shot"><img src="screens/prior-in-process.svg" alt="A sketch of a test file: one test calls testModel.testCoverage() after the tests of the paths."></div>
+      <p>The test model checks the coverage of the state nodes in the test process. A <code>filter</code> option limits which state nodes count.</p>
+      <p><b>Take:</b> The unit of coverage is the state and the transition of the machine, not the line of code.</p>
+      <p><b>Avoid:</b> A check that exists only in the test process. It gives no file and no report for all machines of a project.</p>
+      <p><a class="source" href="https://xstate.js.org/docs/packages/xstate-test/">Source</a></p>
+    </article>
+    <article class="prior" data-kind="standard">
+      <h3>WCAG 2.2: Use of Color</h3>
+      <p class="prior-where">Success criterion 1.4.1, level A</p>
+      <div class="prior-shot"><img src="screens/prior-not-colour-only.svg" alt="A sketch: a reached state with a solid outline, a state that is not reached with a dashed outline, and a text line that names the missing parts."></div>
+      <p>Colour must not be the only means that gives a piece of information.</p>
+      <p><b>Take:</b> A dashed line for each part that no test reached, and a text list of the same parts (<a href="#NFR-3">NFR-3</a>).</p>
+      <p><b>Avoid:</b> A chart that shows coverage with red and green only.</p>
+      <p><a class="source" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">Source</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+  <p>A functional requirement is <code>FR-n</code>. A non-functional requirement is <code>NFR-n</code>. Each has Given/When/Then acceptance criteria, which become the first tests. "The Fetch run" is the test of the repo at <code>packages/test/tests/test.test.ts:104</code>: one <code>Fetch</code> machine, then <code>fetch()</code>, <code>reject()</code>, <code>retry()</code>.</p>
+
+  <article class="req" id="FR-1">
+    <h3><span class="req-id">FR-1</span>A coverage object gives its report as data</h3>
+    <p><code>coverage(Class).toJSON()</code> returns a <code>CoverageData</code> object that is safe for JSON. It has <code>version: 1</code>, the machine name, an id, the full and the reached lists of states, the full and the taken lists of transitions, and the graph of <code>toGraph(Class)</code>. <code>track()</code> and <code>report()</code> do not change.</p>
+    <ul class="ac">
+      <li><b>Given</b> the Fetch run<br><b>When</b> the test calls <code>cov.toJSON()</code><br><b>Then</b> <code>states.all</code> has 7 names and <code>states.reached</code> has 4 names<br><b>And</b> <code>transitions.all</code> has 6 labels and <code>transitions.taken</code> has 3 labels<br><b>And</b> <code>machine</code> is <code>"Fetch"</code> and <code>version</code> is 1<br></li>
+      <li><b>Given</b> the Fetch run<br><b>When</b> the test parses <code>JSON.stringify(cov)</code><br><b>Then</b> the result is equal to <code>cov.toJSON()</code><br></li>
+      <li><b>Given</b> the Fetch run<br><b>When</b> the test calls <code>cov.report()</code><br><b>Then</b> the text starts with <code>states 4/7, transitions 3/6</code>, as it does today<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-2">
+    <h3><span class="req-id">FR-2</span>In a Node process, the writer writes one report file for each coverage object</h3>
+    <p><code>writeCoverage(...coverages)</code> writes each report data to <code>&lt;folder&gt;/&lt;machine&gt;.&lt;id&gt;.json</code> and returns the paths. The folder is the <code>dir</code> option, then the variable <code>SWITCHYARD_COVERAGE_DIR</code>, then <code>coverage/switchyard</code>. The function makes the folder. The id is random and belongs to one coverage object, so a second call for the same object replaces its own file.</p>
+    <ul class="ac">
+      <li><b>Given</b> the Fetch run in a Node process and no report folder<br><b>When</b> the test calls <code>await writeCoverage(cov)</code><br><b>Then</b> the folder <code>coverage/switchyard</code> exists<br><b>And</b> it has one file with a name that starts with <code>Fetch.</code> and ends with <code>.json</code><br><b>And</b> the file content is equal to <code>cov.toJSON()</code><br></li>
+      <li><b>Given</b> a report file of <code>cov</code><br><b>When</b> the machine takes one more transition and the test calls <code>writeCoverage(cov)</code> again<br><b>Then</b> the folder has one file for <code>cov</code>, with the new transition<br></li>
+      <li><b>Given</b> the variable <code>SWITCHYARD_COVERAGE_DIR=tmp/cov</code><br><b>When</b> the test calls <code>writeCoverage(cov)</code> with no <code>dir</code> option<br><b>Then</b> the file is in <code>tmp/cov</code><br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-3">
+    <h3><span class="req-id">FR-3</span>In a browser page, the writer gives the data to the runner</h3>
+    <p>A browser page has no file system. <code>writeCoverage(...coverages, { send })</code> calls <code>send</code> with the list of report data. With no <code>send</code> option, the function uses the hand-off of the runner that it finds on the page: testem in the first release. With no <code>send</code> and no known runner, it rejects with a message. The entry <code>@switchyard-ts/test/testem</code> gives the Node side for testem: it writes the report files of <a href="#FR-2">FR-2</a>.</p>
+    <ul class="ac">
+      <li><b>Given</b> a browser page and the Fetch run<br><b>When</b> the test calls <code>writeCoverage(cov, { send })</code><br><b>Then</b> <code>send</code> gets a list with one item<br><b>And</b> the item is equal to <code>cov.toJSON()</code><br></li>
+      <li><b>Given</b> <code>test-app</code> with the receiver in <code>testem.cjs</code> and a QUnit test that tracks a machine<br><b>When</b> the developer runs <code>pnpm test:ember</code><br><b>Then</b> <code>test-app/coverage/switchyard</code> has one report file for the machine class<br><b>And</b> <code>switchyard coverage test-app/coverage/switchyard</code> prints its counts<br></li>
+      <li><b>Given</b> a browser page with no testem client and no <code>send</code> option<br><b>When</b> the test calls <code>writeCoverage(cov)</code><br><b>Then</b> the promise rejects with a message that names the <code>send</code> option<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-4">
+    <h3><span class="req-id">FR-4</span>The command prints the text report</h3>
+    <p><code>switchyard coverage [dir]</code> reads each <code>*.json</code> report file of the folder. The default folder is <code>coverage/switchyard</code>. For each machine, in the order of the names, it prints <code>&lt;machine&gt;: </code> and the text of <code>report().toString()</code>. The last line is <code>N machines, M report files in &lt;dir&gt;</code>. The exit code is 0. The usage text lists the command.</p>
+    <ul class="ac">
+      <li><b>Given</b> the report file of the Fetch run<br><b>When</b> the developer runs <code>switchyard coverage</code><br><b>Then</b> the output has the line <code>Fetch: states 4/7, transitions 3/6</code><br><b>And</b> the lines after it are equal to the lines of <code>String(cov.report())</code> in the test process<br><b>And</b> the last line is <code>1 machines, 1 report files in coverage/switchyard</code><br><b>And</b> the exit code is 0<br></li>
+      <li><b>Given</b> each test file of <code>packages/*/tests</code> that makes a coverage object, with a <code>writeCoverage</code> call<br><b>When</b> <code>pnpm test</code> completes and the command runs<br><b>Then</b> for each machine, the counts of the command are equal to the counts of <code>report()</code> in the test process<br></li>
+      <li><b>Given</b> the built CLI<br><b>When</b> the developer runs <code>switchyard --help</code><br><b>Then</b> the usage text has a line for <code>coverage [dir]</code><br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-5">
+    <h3><span class="req-id">FR-5</span>The command merges the files of one machine as a union</h3>
+    <p>Report files with the same machine name and the same graph are one group. A state is reached, and a transition is taken, when one file or more of the group says so.</p>
+    <ul class="ac">
+      <li><b>Given</b> one report file of <code>Fetch</code> from the events fetch, reject, retry<br><b>And</b> a second report file of <code>Fetch</code> from the events fetch, resolve<br><b>When</b> the developer runs <code>switchyard coverage</code><br><b>Then</b> the output has the line <code>Fetch: states 5/7, transitions 4/6</code><br><b>And</b> the last line says <code>1 machines, 2 report files</code><br></li>
+      <li><b>Given</b> a report folder with a copy of each report file<br><b>When</b> the developer runs the command<br><b>Then</b> the counts are the same as with no copies<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-6">
+    <h3><span class="req-id">FR-6</span>The command refuses files that it cannot merge</h3>
+    <p>When the files of one machine name have different graphs, the command uses the group with the newest file. It reads the modification time of each file. It ignores the other files of that name and prints their count. A file that is not valid JSON, or that has an unknown <code>version</code>, stops the command with exit code 1 and a message that names the file.</p>
+    <ul class="ac">
+      <li><b>Given</b> a report file of <code>Fetch</code> with 6 transitions, written today<br><b>And</b> a report file of <code>Fetch</code> with 5 transitions, written one day before<br><b>When</b> the developer runs the command<br><b>Then</b> the counts come from the file of today only<br><b>And</b> the output has the line <code>Fetch: ignored 1 report file of an older graph</code><br></li>
+      <li><b>Given</b> a report file with <code>"version": 2</code><br><b>When</b> the developer runs the command<br><b>Then</b> the exit code is 1<br><b>And</b> the message names the file and the version<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-7">
+    <h3><span class="req-id">FR-7</span>With no report file, the command says how to get one</h3>
+    <p>When the folder does not exist or has no report file, the command prints one message and returns exit code 1. It does not print an empty report.</p>
+    <ul class="ac">
+      <li><b>Given</b> a project with no <code>coverage/switchyard</code> folder<br><b>When</b> the developer runs <code>switchyard coverage</code><br><b>Then</b> the output is <code>switchyard: no report files in coverage/switchyard. Call writeCoverage() in your tests, then run the tests.</code><br><b>And</b> the exit code is 1<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-8">
+    <h3><span class="req-id">FR-8</span>The command writes the coverage page</h3>
+    <p><code>switchyard coverage --html</code> prints the text report and writes <code>&lt;dir&gt;/index.html</code>, or the file of <code>--out</code>. The page is one file with no outside requests. For each machine it has the counts, the chart of <code>toSvg(graph)</code> with a mark on each part that no test reached, and the lists of the missing parts. A click on a transition that no test took shows its line of the text report.</p>
+    <ul class="ac">
+      <li><b>Given</b> the report file of the Fetch run<br><b>When</b> the developer runs <code>switchyard coverage --html</code><br><b>Then</b> the file <code>coverage/switchyard/index.html</code> exists<br><b>And</b> the chart has 3 states and 3 transitions with the mark "not reached"<br><b>And</b> the page has the text <code>states 4/7, transitions 3/6</code><br></li>
+      <li><b>Given</b> the page in a browser with no network<br><b>When</b> the developer clicks the transition <code>resolve</code> in the chart<br><b>Then</b> the page shows <code>transition not taken: loading -&gt; done: resolve</code><br><b>And</b> the browser made no request<br></li>
+      <li><b>Given</b> a machine with each state reached and each transition taken<br><b>When</b> the developer selects it on the page<br><b>Then</b> the page says that no part is missing<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="FR-9">
+    <h3><span class="req-id">FR-9</span>The command can delete the report files</h3>
+    <p><code>switchyard coverage --clean [dir]</code> deletes the report files and the coverage page of the folder, prints the count and returns exit code 0. It deletes only files with the name pattern of a report file, and <code>index.html</code>. It does not go into folders.</p>
+    <ul class="ac">
+      <li><b>Given</b> a report folder with 3 report files and a file <code>notes.txt</code><br><b>When</b> the developer runs <code>switchyard coverage --clean</code><br><b>Then</b> the output is <code>deleted 3 report files in coverage/switchyard</code><br><b>And</b> <code>notes.txt</code> is there<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="NFR-1">
+    <h3><span class="req-id">NFR-1</span>The writer adds 5% or less to the test time</h3>
+    <p>The limit is for the test suite of switchyard. The measure is the median time of 5 runs of <code>pnpm test</code> with the <code>writeCoverage</code> calls, divided by the median of 5 runs with no calls, on one machine.</p>
+    <ul class="ac">
+      <li><b>Given</b> the test suite of switchyard with a <code>writeCoverage</code> call in each test file that makes a coverage object<br><b>When</b> the maintainer measures 5 runs with the calls and 5 runs with no calls<br><b>Then</b> the median with the calls is 1.05 times the other median, or less<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="NFR-2">
+    <h3><span class="req-id">NFR-2</span>Parallel processes lose no data</h3>
+    <p>No process reads or changes the report file of a different process. The merged report of N processes is the union of the N reports.</p>
+    <ul class="ac">
+      <li><b>Given</b> 8 Node processes that each track one <code>Fetch</code> machine with different events<br><b>When</b> the 8 processes call <code>writeCoverage</code> at the same time<br><b>Then</b> the folder has 8 report files of <code>Fetch</code><br><b>And</b> the counts of the command are equal to the counts of one process that does all the events<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="NFR-3">
+    <h3><span class="req-id">NFR-3</span>The coverage page does not depend on colour or on a mouse</h3>
+    <p>The page obeys WCAG 2.2 criterion 1.4.1. Each part that no test reached has a dashed line in the chart and a text entry in a list. Each transition that no test took has a button that the keyboard can reach.</p>
+    <ul class="ac">
+      <li><b>Given</b> the page of the Fetch run<br><b>When</b> a user presses Tab to the entry <code>loading -&gt; done: resolve</code> and presses Enter<br><b>Then</b> the page shows the line of that transition<br></li>
+      <li><b>Given</b> the page with all colours removed<br><b>When</b> a user looks at the chart<br><b>Then</b> the 3 states and the 3 transitions that no test reached have a dashed line<br></li>
+    </ul>
+  </article>
+
+  <article class="req" id="NFR-4">
+    <h3><span class="req-id">NFR-4</span>The test package stays safe for a browser bundle</h3>
+    <p>The main entry of <code>@switchyard-ts/test</code> has no static import of a Node module and no new runtime dependency. <code>writeCoverage</code> loads <code>node:fs</code> only when it runs in a Node process. The package keeps <code>"sideEffects": false</code>.</p>
+    <ul class="ac">
+      <li><b>Given</b> the built file <code>packages/test/dist/index.js</code><br><b>When</b> a test reads its static imports<br><b>Then</b> no import starts with <code>node:</code><br></li>
+      <li><b>Given</b> <code>test-app</code> with an import of <code>writeCoverage</code><br><b>When</b> the developer runs <code>pnpm test:ember</code><br><b>Then</b> the Vite build has no error<br></li>
+      <li><b>Given</b> <code>packages/test/package.json</code> after the change<br><b>When</b> a reviewer compares <code>dependencies</code> with the version of today<br><b>Then</b> the list has no new package<br></li>
+    </ul>
+  </article>
+</section>
+
+<section id="data-api">
+  <h2>Data model and API changes</h2>
+  <div class="data-model">
+    <h3 id="data-model">Data model</h3>
+    <p>The library has no database. The data model is the types of the report: one new type goes to disk, and one new type is in the memory of the command. A click on an entity shows why it is there.</p>
+    <figure class="uml" id="fig-model" data-title="The types of a coverage report" data-default="proposed">
+      <script type="text/x-mermaid" data-state="current">
+        erDiagram
+          COVERAGE_REPORT {
+            object states
+            object transitions
+          }
+          GRAPH {
+            string name
+            object root
+            array transitions
+          }
+      </script>
+      <script type="text/x-mermaid" data-state="proposed">
+        erDiagram
+          COVERAGE_DATA ||--|| GRAPH : contains
+          MERGED_REPORT ||--|{ COVERAGE_DATA : merges
+          MERGED_REPORT ||--|| COVERAGE_REPORT : gives
+          COVERAGE_REPORT {
+            object states
+            object transitions
+          }
+          GRAPH {
+            string name
+            object root
+            array transitions
+          }
+          COVERAGE_DATA {
+            int version
+            string machine
+            string id
+            array states_all
+            array states_reached
+            array transitions_all
+            array transitions_taken
+          }
+          MERGED_REPORT {
+            string machine
+            int files
+            int ignored
+            array reached
+            array taken
+          }
+      </script>
+      <script type="application/json" class="uml-details">
+        {"COVERAGE_REPORT": {"title": "CoverageReport", "summary": "No change.", "body": "The return type of report(): the counts, the missing parts and toString(). The command makes the same type from a merged report, so the text is the same.", "paths": ["packages/test/src/index.ts:123"]},
+         "GRAPH": {"title": "Graph", "summary": "No change.", "body": "The states and transitions of a machine class, as toGraph() reads them. It is plain data, so it can go into a JSON file.", "paths": ["packages/graph/src/graph.ts:43"]},
+         "COVERAGE_DATA": {"title": "CoverageData (new)", "summary": "The content of one report file.", "body": "version is 1. machine is the class name. id is a random string for one coverage object.\n\nIn the file, the lists are states.all, states.reached, transitions.all and transitions.taken. A transition is its label, as report() prints it.", "why": "The report of today has no form that leaves the process. The file must have the full lists and the graph, so that the command needs no machine code.", "reqs": ["FR-1", "FR-2"]},
+         "MERGED_REPORT": {"title": "MergedReport (new)", "summary": "One machine, all its files.", "body": "The command makes it in memory. files is the count of merged files. ignored is the count of files with an older graph.", "why": "Parallel workers give many files for one machine. The command needs one place that holds their union before it prints.", "reqs": ["FR-5", "FR-6", "NFR-2"]}}
+      </script>
+    </figure>
+    <p>No migration and no backfill. A report file is new data in a folder that git ignores (<code class="path">.gitignore:6</code>). The <code>version</code> field is the way to change the format later: the command refuses a version that it does not know (<a href="#FR-6">FR-6</a>).</p>
+  </div>
+  <div class="api">
+    <h3 id="api">API</h3>
+    <p class="no-change">No HTTP endpoint changes: the feature is a library function and a CLI command, and the library has no server.</p>
+    <p>The contract of the feature is these signatures and this command line.</p>
+<pre><code>// @switchyard-ts/test
+interface CoverageData {
+  version: 1
+  machine: string
+  id: string
+  states: { all: string[]; reached: string[] }
+  transitions: { all: string[]; taken: string[] }
+  graph: Graph
+}
+coverage(Class).toJSON(): CoverageData
+writeCoverage(...coverages, options?: { dir?: string; send?: (data: CoverageData[]) =&gt; void | Promise&lt;void&gt; }): Promise&lt;string[]&gt;
+
+// @switchyard-ts/test/testem (Node only)
+switchyardCoverage(config: TestemConfig, options?: { dir?: string }): TestemConfig
+
+// @switchyard-ts/cli
+switchyard coverage [dir] [--html] [--out &lt;file&gt;] [--clean]</code></pre>
+    <p>The classes below are the modules behind that contract. A click on a class shows why it is there.</p>
+    <figure class="uml" id="fig-backend" data-layer="backend" data-title="Modules of the test package and the CLI" data-default="proposed">
+      <script type="text/x-mermaid" data-state="current">
+        classDiagram
+          class Coverage {
+            +track(machine) stop
+            +report() CoverageReport
+          }
+          class Cli {
+            +run(argv, out) number
+            +render(file, format) string
+            +design(sub, dir, flags) string
+          }
+      </script>
+      <script type="text/x-mermaid" data-state="proposed">
+        classDiagram
+          class Coverage {
+            +track(machine) stop
+            +report() CoverageReport
+            +toJSON() CoverageData
+          }
+          class Writer {
+            +writeCoverage(coverages, options) paths
+            -writeFiles(data, dir) paths
+            -findSend() send
+          }
+          class TestemReceiver {
+            +switchyardCoverage(config, options) config
+            -onCoverage(data)
+          }
+          class Cli {
+            +run(argv, out) number
+            +render(file, format) string
+            +design(sub, dir, flags) string
+            +coverage(dir, flags) string
+          }
+          class CoverageCommand {
+            +readReports(dir) files
+            +mergeReports(files) merged
+            +textReport(merged) string
+            +cleanReports(dir) number
+          }
+          class CoveragePage {
+            +coveragePage(merged) html
+          }
+          Writer --> Coverage : reads toJSON
+          TestemReceiver ..> Writer : same file format
+          Cli --> CoverageCommand
+          CoverageCommand --> CoveragePage
+      </script>
+      <script type="application/json" class="uml-details">
+        {"Coverage": {"title": "The coverage object", "summary": "Gets toJSON().", "body": "The object that coverage(Class) returns. toJSON() reads the two sets and the graph that the closure has already.", "why": "Only the closure of coverage() can read the sets of reached states and taken transitions. The data form must come from it.", "reqs": ["FR-1"], "paths": ["packages/test/src/index.ts:142"]},
+         "Writer": {"title": "writeCoverage (new)", "summary": "Writes files or sends data.", "body": "A function of packages/test/src/index.ts. In a Node process it loads node:fs with a dynamic import and writes one file for each coverage object. In a browser page it calls the send function.", "why": "The decision of ADR-0001 is one explicit call that works in each runner. One function hides the difference between Node and a browser.", "reqs": ["FR-2", "FR-3", "NFR-1", "NFR-4"]},
+         "TestemReceiver": {"title": "The testem receiver (new)", "summary": "The Node side of a browser run.", "body": "A new entry of the package, packages/test/src/testem.ts. It wraps the testem config, gets the report data from the page and writes the files. It checks the machine name and the size of the data.", "why": "A browser page cannot write a file. The receiver is an entry of the test package, not a new package, because a new package cannot publish through OIDC the first time.", "reqs": ["FR-3"], "paths": ["test-app/testem.cjs:4", "CONTRIBUTING.md:77"]},
+         "Cli": {"title": "The CLI entry", "summary": "Gets the coverage branch.", "body": "run() gets a branch for coverage before the check of the file argument, as design has. The usage text gets the command.", "why": "The check of today needs a file argument for each command. The folder of coverage is optional.", "reqs": ["FR-4"], "paths": ["packages/cli/src/index.ts:196", "packages/cli/src/index.ts:212"]},
+         "CoverageCommand": {"title": "The coverage command (new)", "summary": "Reads, merges, prints, deletes.", "body": "A new folder, packages/cli/src/coverage/. Pure functions: the tests give them fixture files from packages/cli/tests/fixtures.", "why": "The CLI keeps each command in its own module, as design/commands.ts does. The merge has rules that need unit tests.", "reqs": ["FR-4", "FR-5", "FR-6", "FR-7", "FR-9", "NFR-2"], "paths": ["packages/cli/src/design/commands.ts:57"]},
+         "CoveragePage": {"title": "The page builder (new)", "summary": "Makes the HTML file.", "body": "It calls toSvg() for each graph, adds the marks and fills the page template. It escapes each name from a report file.", "why": "The page has its own template and script. The text report must not depend on them.", "reqs": ["FR-8", "NFR-3"], "paths": ["packages/graph/src/svg.ts:29", "packages/cli/src/design/page.ts:56"]}}
+      </script>
+    </figure>
+  </div>
+  <div class="frontend">
+    <h3 id="frontend">Frontend</h3>
+    <p>The coverage page is the only frontend. It is a static template with a small script, in the manner of the design page. The design page does not change.</p>
+    <figure class="uml" id="fig-frontend" data-layer="frontend" data-title="Parts of the coverage page" data-default="proposed">
+      <script type="text/x-mermaid" data-state="current">
+        classDiagram
+          class DesignPage {
+            +template player_html
+            +page(dir, result, bundle) string
+          }
+      </script>
+      <script type="text/x-mermaid" data-state="proposed">
+        classDiagram
+          class DesignPage {
+            +template player_html
+            +page(dir, result, bundle) string
+          }
+          class CoveragePageTemplate {
+            +slot TITLE
+            +slot MACHINES
+            +slot CHARTS
+            +slot DATA
+          }
+          class CoveragePageScript {
+            +selectMachine(name)
+            +selectTransition(key)
+            +clearSelection()
+          }
+          CoveragePageTemplate --> CoveragePageScript : includes
+      </script>
+      <script type="application/json" class="uml-details">
+        {"DesignPage": {"title": "The design page", "summary": "No change.", "body": "The page of switchyard design build: a template with placeholders that page() fills in one pass. The coverage page uses the same method and shares no code with it.", "paths": ["packages/cli/src/design/page.ts:56", "packages/cli/src/design/page.ts:91"]},
+         "CoveragePageTemplate": {"title": "The page template (new)", "summary": "packages/cli/assets/coverage/page.html", "body": "The styles, the list of machines, one chart block for each machine and the data of the missing parts. It follows the light or dark theme of the browser.", "why": "The page must be one file with no outside requests, so its styles and its script are in the template.", "reqs": ["FR-8", "NFR-3"]},
+         "CoveragePageScript": {"title": "The page script (new)", "summary": "The selection, and no other logic.", "body": "It shows one machine at a time, and it shows the line of the selected transition. It reads the data that the builder put into the page.", "why": "The reader selects a machine and a transition. Static HTML cannot keep that selection.", "reqs": ["FR-8", "NFR-3"]}}
+      </script>
+    </figure>
+  </div>
+</section>
+
+<section id="security">
+  <h2>Security and permissions</h2>
+  <ul>
+    <li>The feature has no user accounts and no permissions. The command reads and writes only in the folder that the developer names.</li>
+    <li>A report file is input that the command does not trust. The page builder escapes each machine name, state name and label before it writes HTML, as <code>page()</code> does for a design (<code class="path">packages/cli/src/design/page.ts:15</code>, <code class="path">packages/cli/src/design/page.ts:88</code>).</li>
+    <li>The machine name goes into a file name. The writer and the testem receiver replace each character that is not a letter, a digit, <code>_</code> or <code>-</code>, so a name cannot leave the report folder.</li>
+    <li>The testem receiver gets data from a browser page. It accepts only report data of version 1, and it refuses data that is larger than 5 MB.</li>
+    <li><code>--clean</code> deletes only files with the name pattern of a report file, and <code>index.html</code>, in one folder (<a href="#FR-9">FR-9</a>).</li>
+    <li>No data goes to a different party. The page makes no request (<a href="#FR-8">FR-8</a>).</li>
+    <li>The feature touches no personal data and no sensitive data. A report file has the state names and the transition labels of the machine code of the developer. It stays on the disk of the developer or of the CI job.</li>
+  </ul>
+</section>
+
+<section id="observability">
+  <h2>Observability and success metrics</h2>
+  <p>The library sends no telemetry, and this feature adds none. These signals show that the feature works.</p>
+  <ul>
+    <li><b>Same counts: 100%.</b> The test of <a href="#FR-4">FR-4</a> compares the counts of the command with the counts of <code>report()</code> for each machine of the test suite. It runs in <code>pnpm test</code>, so each pull request proves the metric.</li>
+    <li><b>Test time: 5% or less.</b> The maintainer measures <a href="#NFR-1">NFR-1</a> one time before the release of work item 2 and writes the two medians into the pull request.</li>
+    <li><b>The last line of the report.</b> <code>N machines, M report files</code> shows in each CI log that the command read files. The line <code>ignored K report files</code> shows old files.</li>
+    <li><b>The gate.</b> <code>pnpm test:ember</code> writes report files from <code>test-app</code> after work item 3. A browser hand-off that stops shows as a failed test.</li>
+  </ul>
+</section>
+
+<section id="rollout">
+  <h2>Rollout and migration</h2>
+  <p>The release steps are the four steps of the one-pager. The repo has no feature flag. Each step is a pull request with a changeset, and a release is a tag that the maintainer pushes (<code class="path">CONTRIBUTING.md:58</code>). There is no migration and no backfill.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Step</th><th>Work items</th><th>Package version</th><th>Way back</th></tr></thead>
+    <tbody>
+      <tr><td>1. Node runners write the report files</td><td>WI-1, WI-2</td><td><code>@switchyard-ts/test</code>, minor</td><td>Revert, publish a patch version, run <code>npm deprecate</code> on the bad version.</td></tr>
+      <tr><td>2. Browser runners write the same files</td><td>WI-3</td><td><code>@switchyard-ts/test</code>, minor</td><td>Revert, publish a patch version. Remove the receiver from <code>test-app/testem.cjs</code>.</td></tr>
+      <tr><td>3. The command prints the text report</td><td>WI-4</td><td><code>@switchyard-ts/cli</code>, minor</td><td>Revert, publish a patch version. The report files stay valid.</td></tr>
+      <tr><td>4. The coverage page</td><td>WI-5</td><td><code>@switchyard-ts/cli</code>, minor</td><td>Revert, publish a patch version. The text report continues to work.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Each step has a way back. A version that is on npm stays there. After the release of step 1, the report format of version 1 is public.</p>
+</section>
+
+<section id="work-items">
+  <h2>Work items</h2>
+  <p>Proposed issues for the tracker. One item or more covers each requirement. The chart below comes from the cards. Click an item for its scope. The repo has one team, the maintainer. The estimates are points.</p>
+  <figure class="work-graph" id="fig-work-items" data-title="Work item dependencies"></figure>
+  <article class="work" id="WI-1" data-depends="" data-reqs="FR-1" data-estimate="2" data-team="Maintainer" data-issue="">
+    <h3><span class="work-id">WI-1</span>The coverage object gives its report as data</h3>
+    <p>Step 1. <code>coverage(Class).toJSON()</code> and the type <code>CoverageData</code> are in <code>packages/test/src/index.ts</code>. The three criteria of FR-1 are tests in <code>packages/test/tests/test.test.ts</code>. <code>report()</code> gives the same text as before. No changeset release yet: this item ships with WI-2.</p>
+  </article>
+  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="FR-2 NFR-1 NFR-2 NFR-4" data-estimate="3" data-team="Maintainer" data-issue="">
+    <h3><span class="work-id">WI-2</span>writeCoverage writes report files in Node runners</h3>
+    <p>Step 1. <code>writeCoverage</code> writes one file for each coverage object, with the folder rules of FR-2. A test starts 8 processes and proves NFR-2. A test reads the static imports of the built file for NFR-4. The pull request has the two medians of NFR-1, a changeset for a minor version, and the new text of <code>packages/test/README.md</code>.</p>
+  </article>
+  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-3 NFR-4" data-estimate="5" data-team="Maintainer" data-issue="">
+    <h3><span class="work-id">WI-3</span>Browser runs give their data to the runner, with testem first</h3>
+    <p>Step 2. The <code>send</code> option, the testem hand-off and the entry <code>@switchyard-ts/test/testem</code> exist. <code>test-app</code> has the receiver in <code>testem.cjs</code> and one QUnit test that calls <code>writeCoverage</code>, so <code>pnpm test:ember</code> proves FR-3. The spike <a href="#FW-1">FW-1</a> comes before this item.</p>
+  </article>
+  <article class="work" id="WI-4" data-depends="WI-1" data-reqs="FR-4 FR-5 FR-6 FR-7 FR-9" data-estimate="5" data-team="Maintainer" data-issue="">
+    <h3><span class="work-id">WI-4</span>switchyard coverage reads, merges and prints</h3>
+    <p>Step 3. The command, its usage line and <code>--clean</code> are in <code>@switchyard-ts/cli</code>. The tests in <code>packages/cli/tests</code> use fixture report files for the merge, the older graph, the unknown version and the empty folder. The same-counts test of FR-4 runs in <code>pnpm test</code>. The pull request changes the guide page, the two READMEs, the agent skill line and the "Deferred" note of <code>SWITCHYARD_PLAN.md</code>.</p>
+  </article>
+  <article class="work" id="WI-5" data-depends="WI-4" data-reqs="FR-8 NFR-3" data-estimate="5" data-team="Maintainer" data-issue="">
+    <h3><span class="work-id">WI-5</span>switchyard coverage --html writes the coverage page</h3>
+    <p>Step 4. The template is in <code>packages/cli/assets/coverage/</code>. A test with jsdom builds the page of the Fetch run and proves the marks, the click and the text of FR-8. A test proves the dashed lines and the buttons of NFR-3. The page has no outside request.</p>
+  </article>
+</section>
+
+<section id="future-work">
+  <h2>Future work and research</h2>
+  <p>One spike comes before work item 3. Two stretch goals are not a part of this PRD.</p>
+  <article class="future" id="FW-1" data-kind="spike" data-timebox="2d" data-reqs="FR-3">
+    <h3><span class="future-id">FW-1</span>How does a page give data to testem in <code>testem ci</code>?</h3>
+    <p>The spike tries two ways in <code>test-app</code>: an event from the testem client on the page to a listener in the testem config, and an HTTP request to a middleware that the config adds. The measure is one report file on disk after <code>pnpm test:ember</code>, in headless Chrome, with no change to the test output.</p>
+    <p class="decides"><b>Decides:</b> the default hand-off of <code>writeCoverage</code> for testem, and the shape of <code>switchyardCoverage(config)</code>. Joe Gaudet decides.</p>
+  </article>
+  <article class="future" id="FW-2" data-kind="stretch">
+    <h3><span class="future-id">FW-2</span>A minimum coverage that fails CI</h3>
+    <p>An option such as <code>--min 90</code> makes the exit code 1 when a machine is below the limit. The maintainer did not ask for it, so this PRD does not commit to it. The exit code of FR-4 leaves space for it.</p>
+  </article>
+  <article class="future" id="FW-3" data-kind="stretch">
+    <h3><span class="future-id">FW-3</span>Tracking with no call in the test code</h3>
+    <p>A setup file for one runner tracks each machine that a test makes and writes the files when the run stops. It needs a process-wide hook in <code>@switchyard-ts/core</code>. It can use the same report files, so it adds to the explicit call and does not replace it.</p>
+  </article>
+</section>
+
+<section id="alternatives">
+  <h2>Alternatives considered</h2>
+  <p>Two product decisions and three technical decisions had more than one good answer.</p>
+  <h3>Product decisions</h3>
+  <article class="decision" id="DEC-1" data-kind="product" data-reqs="FR-4 FR-8">
+    <h3><span class="decision-id">DEC-1</span>What does the developer see when the command runs?</h3>
+    <p>The roadmap names the command but no screen. Text is sufficient for CI. A chart shows where in the machine the tests stop.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Text and a page</td><td>10 points: WI-4 and WI-5</td><td>The maintainer chose it. The text works in CI, and the page shows the chart. <a href="#ui">The three screens</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: the report stays in the test process</td><td>The roadmap item stays open</td><td>No report for all machines, and none in CI logs.</td></tr>
+        <tr><td>Terminal text only</td><td>5 points: WI-4</td><td>Less work, but the reader must find each transition in the code.</td></tr>
+        <tr><td>A Coverage tab on the design page</td><td>Approximately 8 points</td><td>It works only for a machine that has a design folder.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> developers use the text report and nobody opens the page.</p>
+  </article>
+  <article class="decision" id="DEC-2" data-kind="product" data-reqs="FR-2 FR-3">
+    <h3><span class="decision-id">DEC-2</span>Which test runners does the first release support?</h3>
+    <p>The agent recommended Vitest only, to keep the feature small. The repo itself uses two runners, and the main users of Switchyard are Ember apps, which test in a browser.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>All test runners</td><td>5 points more: WI-3 and the spike FW-1</td><td>The answer of the maintainer: "Should support all test runners". <a href="#FR-3">FR-3</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: no runner writes a file</td><td>No command is possible</td><td>The reason for the deferred note stays.</td></tr>
+        <tr><td>Node runners only, browser runners later</td><td>0 points more</td><td>The Ember apps that use Switchyard get no report.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> the spike FW-1 finds no hand-off for testem in 2 days.</p>
+  </article>
+  <h3>Technical decisions</h3>
+  <article class="decision" id="DEC-3" data-kind="technical" data-reqs="FR-2 FR-3">
+    <h3><span class="decision-id">DEC-3</span>How does the coverage data go from a test run to the command?</h3>
+    <p>The data is in a closure of the test process. Three methods can get it to disk. They differ in the change to the tests, the runners that they support and the new code in <code>@switchyard-ts/core</code>.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>An explicit write call in the test code</td><td>One line in each test file that makes a coverage object</td><td>It works in each runner and adds no code to core. <a href="#FR-2">FR-2</a>, <a href="#FR-3">FR-3</a></td></tr>
+        <tr><td>A Vitest setup file and reporter</td><td>A process-wide hook in core, and one reporter for each runner</td><td>No change to tests, but Vitest only. It does not agree with DEC-2.</td></tr>
+        <tr><td>The CLI runs the test command</td><td>A write when a process stops, in core or in the test package</td><td>A browser page does not know when the process stops.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> a GitHub issue asks for coverage from a runner that the explicit call does not support.</p>
+    <p class="adr">Recorded in <a href="../../adr/0001-coverage-data-transport/index.html">ADR-0001 Coverage Data Goes to the CLI Through an Explicit Write Call</a>.</p>
+  </article>
+  <article class="decision" id="DEC-4" data-kind="technical" data-reqs="FR-2 FR-5 NFR-2">
+    <h3><span class="decision-id">DEC-4</span>How many files does a test run write?</h3>
+    <p>Vitest runs the packages in parallel workers (<code>vitest.config.ts:6</code>). Two workers can track the same machine class at the same time.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>One file for each coverage object of each process; the command merges</td><td>Many small files, and a merge step in the command</td><td>No process reads the file of a different process, so no lock is necessary. <a href="#NFR-2">NFR-2</a></td></tr>
+        <tr><td>One file for each machine; each process reads, merges and writes it</td><td>A file lock, or lost data</td><td>Two writes at the same time lose one result. This is the largest risk.</td></tr>
+        <tr><td>One file for the run; each process adds a line</td><td>An append that is safe on each platform</td><td>A browser hand-off and a Node process then need the same lock.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> a project has more than 1000 report files and the command takes more than 2 seconds.</p>
+    <p class="review" data-state="in-review">In review: <a href="../../design-reviews/2026-12-02-coverage-choices/index.html">switchyard coverage choices</a>.</p>
+  </article>
+  <article class="decision" id="DEC-5" data-kind="technical" data-reqs="FR-1 FR-4 FR-8">
+    <h3><span class="decision-id">DEC-5</span>Does the command load the machine module?</h3>
+    <p>The command needs the full lists of states and transitions, and the graph for the chart. It can read them from the class, as <code>diagram</code> does, or from the report file.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>No: the report file has the full lists and the graph</td><td>Approximately 1.6 kB more in each file, for a machine such as Fetch</td><td>The command needs no module path, no esbuild compile and no <code>--legacy</code> option. The counts are the counts of the test run. <a href="#data-model">Data model</a></td></tr>
+        <tr><td>Yes: the developer gives the module, and the command loads the class</td><td>A module argument for each machine, and <code>--legacy</code> for Ember apps</td><td>The class of today can differ from the class that the tests ran.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> the graph of a real machine makes a report file larger than 1 MB.</p>
+  </article>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Parallel test workers: two processes record one machine class, and the merge loses data. The maintainer named this risk as the largest.</td><td>High with no mitigation: the root config runs each package as a project.</td><td>High: the counts are too low, and nobody trusts the report.</td><td>One file for each coverage object of each process (DEC-4). The merge is a union (FR-5). The test of NFR-2 runs 8 processes.</td></tr>
+      <tr><td>Report files of an older run stay in the folder.</td><td>High</td><td>Medium: a test that is gone continues to count.</td><td><code>--clean</code> (FR-9). The guide shows <code>switchyard coverage --clean</code> before the tests. The last line gives the count of files.</td></tr>
+      <tr><td>The folder has files from two versions of one class.</td><td>Medium</td><td>Medium: wrong counts.</td><td>The command merges only files with the same graph and uses the newest group (FR-6).</td></tr>
+      <tr><td>testem gives no way to send data from the page to Node in <code>testem ci</code>.</td><td>Low</td><td>High for step 2: browser runs need a different hand-off.</td><td>The spike FW-1, with a limit of 2 days, tries two ways before WI-3. The <code>send</code> option works with no adapter.</td></tr>
+      <tr><td>The report format is public after step 1.</td><td>High</td><td>Medium: a later change breaks other tools.</td><td>The <code>version</code> field. The command refuses an unknown version (FR-6).</td></tr>
+      <tr><td>The writer makes the tests slower.</td><td>Low: one write for each coverage object.</td><td>Medium: developers remove the call.</td><td>The limit and the measure of NFR-1.</td></tr>
+      <tr><td>A static import of <code>node:fs</code> breaks browser builds that import the test package.</td><td>Medium</td><td>High: <code>pnpm test:ember</code> fails.</td><td>A dynamic import in the Node branch only, and the tests of NFR-4.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="open-questions">
+  <h2>Open questions</h2>
+  <ul>
+    <li>Does the maintainer approve the feature one-pager? It has the status In review. Joe Gaudet answers. This PRD stays a Draft until then.</li>
+    <li>Which hand-off does testem permit in <code>testem ci</code>? The spike FW-1 answers it, before work item 3. Joe Gaudet decides.</li>
+    <li>Are <code>toJSON</code>, <code>writeCoverage</code>, <code>SWITCHYARD_COVERAGE_DIR</code> and <code>--clean</code> the correct names? The agent proposed them. Joe Gaudet answers in the review of this PRD.</li>
+    <li>The release has no date. Joe Gaudet sets one if a date becomes necessary.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>The questions of the interview, with the answer and the source of each. An assumption had no question. The user is Joe Gaudet, the maintainer. The one-pager answered most questions of the bank.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Which result shows, with a number, that the <code>switchyard coverage</code> command of switchyard works?</td><td>"Same counts" (the recommended option): for each machine in the test suite of switchyard, the command prints the same counts as <code>coverage().report()</code> in the test process. 100% agreement, and a test proves it.</td><td>User</td></tr>
+      <tr><td>Which limit must the <code>switchyard coverage</code> feature of switchyard keep?</td><td>"Test time" (the recommended option): the writer adds 5% or less to the time of <code>pnpm test</code>, measured on the test suite of switchyard.</td><td>User</td></tr>
+      <tr><td>Is the one-pager approved?</td><td>No. The one-pager has the status In review, not Approved. The skill recommends approval before the PRD. The agent continued, because the task of this run said so. That is not an approval: this PRD stays a Draft.</td><td>Assumption</td></tr>
+      <tr><td>Is this a change to a thing that exists, or a new thing?</td><td>Standard. <code>coverage()</code> and the CLI exist.</td><td>Code: <code>packages/test/src/index.ts:142</code>, <code>packages/cli/src/index.ts:153</code></td></tr>
+      <tr><td>Who owns the PRD and approves it?</td><td>Joe Gaudet.</td><td>One-pager: the owner cell</td></tr>
+      <tr><td>Which customers is this for?</td><td>Developers who test machines with <code>@switchyard-ts/test</code>.</td><td>One-pager: section 1</td></tr>
+      <tr><td>Which persons in the company must review this?</td><td>None. The git history has one author, and the repo has no code owners file.</td><td>Code: <code>git log</code></td></tr>
+      <tr><td>What does a reader expect that this PRD does not do?</td><td>The "Not in scope" list of the one-pager. The <code>--min</code> gate is out of scope as an assumption of the one-pager, not as an answer of the maintainer.</td><td>One-pager</td></tr>
+      <tr><td>Which scenario is most important, and which error case must work?</td><td>The main flow of the mock-ups of the one-pager. The error case "no report files" is a choice of the agent.</td><td>One-pager. The error case: Assumption</td></tr>
+      <tr><td>Where does the new logic go in the code?</td><td>In the parts that the "Parts of the codebase" table of the one-pager names.</td><td>One-pager</td></tr>
+      <tr><td>Which data does the feature add or change?</td><td>One new file format, with no migration.</td><td>One-pager: section 6</td></tr>
+      <tr><td>Which endpoints change?</td><td>None: the feature has no HTTP API.</td><td>Code</td></tr>
+      <tr><td>Which personal or sensitive data does the feature touch?</td><td>None (the recommended option). Nobody asked the maintainer. <code>prd.regimes</code> of the config is empty, so this PRD has no compliance section: <a href="#security">Security and permissions</a> says which data the feature touches.</td><td>Assumption</td></tr>
+      <tr><td>Which screens change?</td><td>The three <code>ui/</code> mock-ups of the one-pager. The "before" picture of the terminal is the real output of the CLI of today.</td><td>One-pager</td></tr>
+      <tr><td>Which product or UX standard is the best example?</td><td>nyc, <code>@xstate/test</code> and WCAG 2.2 criterion 1.4.1, from a web search by the agent on 2026-12-02. Nobody asked the maintainer.</td><td>Assumption</td></tr>
+      <tr><td>Is there a walkthrough?</td><td>Not yet. The feature is not built. The repo has no walkthrough folder.</td><td>Code</td></tr>
+      <tr><td>How does the feature go to users, and how do we go back?</td><td>With the four release steps of the one-pager.</td><td>One-pager</td></tr>
+      <tr><td>Which teams do the work?</td><td>One team, the maintainer. The estimates are points.</td><td>Code: <code>git log</code></td></tr>
+      <tr><td>What needs research, and what do we want but not commit to?</td><td>FW-1, FW-2 and FW-3. They come from the risks and the scope of the one-pager.</td><td>One-pager</td></tr>
+      <tr><td>Which decisions had a second good answer?</td><td>DEC-1 and DEC-2 are answers of the maintainer in the one-pager interview. DEC-3 is the answer of the maintainer in the ADR interview ("Explicit write call"); ADR-0001 records it. DEC-4 and DEC-5 are choices of the agent from the code.</td><td>One-pager, ADR-0001. DEC-4 and DEC-5: Assumption</td></tr>
+      <tr><td>Which risk is the largest?</td><td>"Parallel test workers". It is the answer of the maintainer in the one-pager interview.</td><td>One-pager</td></tr>
+      <tr><td>Which names and limits does the feature use?</td><td>The names <code>toJSON</code>, <code>writeCoverage</code>, <code>CoverageData</code>, <code>switchyardCoverage</code>, <code>SWITCHYARD_COVERAGE_DIR</code>, the file name pattern, the 5 MB limit and the <code>--clean</code> option are proposals of the agent. See the open questions.</td><td>Assumption</td></tr>
+      <tr><td>Which livery and which folders do the pages get?</td><td>The livery and the folders of <code>.skillsaw/config.json</code>, which the one-pager skill wrote. The interview record of the one-pager has their sources.</td><td>One-pager</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-12-02</td><td>Joe Gaudet (agent)</td><td>First draft, from the one-pager in review: 9 FR, 4 NFR, 5 work items, 5 decisions.</td></tr>
+      <tr><td class="num">2026-12-02</td><td>Joe Gaudet (agent)</td><td>Linked ADR-0001 from DEC-3 and from Related.</td></tr>
+      <tr><td class="num">2026-12-02</td><td>Joe Gaudet (agent)</td><td>Moved the page from <code>plans/</code> to <code>skillsaw/</code>, the default folder when <code>docs/</code> has a different use. Built again with the current CLI. The interview record is one table with the source of each answer. The compliance section is gone: <code>prd.regimes</code> is empty, and Security and permissions has the sentence about personal data. Each mock-up frame opens in the state that its title names.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>prd</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- mermaid 11.17.2: its licence is in ../../assets/c283cf60b06a-mermaid.LICENSE.txt -->
+<script src="../../assets/581ed7d74bd9-mermaid.min.js"></script><script src="../../assets/9349850fe70e.js"></script>
+<script src="../../assets/1b9d5723857f.js"></script>
+<script src="../../assets/bc979852e5af.js"></script>
+<script src="../../assets/2b7f5973927f.js"></script>
+<script src="../../assets/077982ba9d15.js"></script><!-- /skillsaw:script -->

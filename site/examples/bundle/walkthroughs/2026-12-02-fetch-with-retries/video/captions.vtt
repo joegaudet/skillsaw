@@ -1,0 +1,113 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.115
+This video shows the Fetch, with retries example of the switchyard guide.
+
+2
+00:00:04.115 --> 00:00:06.507
+A fetch fails, and then Retry makes it succeed.
+
+3
+00:00:07.823 --> 00:00:10.313
+Open the Getting started page of the guide.
+
+4
+00:00:10.313 --> 00:00:12.455
+Find the example Fetch, with retries.
+
+5
+00:00:12.455 --> 00:00:13.498
+The state is Idle.
+
+6
+00:00:13.498 --> 00:00:17.088
+The checkbox The API is down is selected, so each fetch fails.
+
+7
+00:00:17.876 --> 00:00:18.583
+Select Fetch.
+
+8
+00:00:18.583 --> 00:00:21.682
+The state will show Loading for approximately one second.
+
+9
+00:00:21.682 --> 00:00:24.401
+Then it will show Failed, because the API is down.
+
+10
+00:00:27.268 --> 00:00:29.608
+The fetch fails, because the API is down.
+
+11
+00:00:29.608 --> 00:00:31.548
+Now you can select Retry or Reset.
+
+12
+00:00:31.548 --> 00:00:32.290
+Select Retry.
+
+13
+00:00:32.290 --> 00:00:35.999
+The retries number will go to one, and the fetch will fail again.
+
+14
+00:00:38.890 --> 00:00:40.376
+The retries number is one.
+
+15
+00:00:40.376 --> 00:00:42.377
+Clear the checkbox The API is down.
+
+16
+00:00:42.377 --> 00:00:43.691
+The API can now answer.
+
+17
+00:00:43.691 --> 00:00:46.320
+The state does not change until you try again.
+
+18
+00:00:48.213 --> 00:00:49.423
+The checkbox is clear.
+
+19
+00:00:49.423 --> 00:00:50.468
+Select Retry again.
+
+20
+00:00:50.468 --> 00:00:55.144
+After approximately one second, the state will show Done, with the user Ada Lovelace.
+
+21
+00:00:57.865 --> 00:00:58.932
+The fetch succeeds.
+
+22
+00:00:58.932 --> 00:01:01.180
+The example shows the user Ada Lovelace.
+
+23
+00:01:01.180 --> 00:01:02.753
+Select Reset to start again.
+
+24
+00:01:04.665 --> 00:01:07.833
+The state is Idle again, and the retries number is zero.
+
+25
+00:01:07.833 --> 00:01:11.794
+The checkbox stays clear, so the next fetch succeeds at the first try.
+
+26
+00:01:13.397 --> 00:01:15.601
+The fetch failed while the API was down.
+
+27
+00:01:15.601 --> 00:01:17.639
+Retry continued it, and it succeeded.
+
+28
+00:01:17.639 --> 00:01:19.678
+After Reset, the state is Idle again.

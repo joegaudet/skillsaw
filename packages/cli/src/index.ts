@@ -43,6 +43,8 @@ export {
   type Findings,
 } from './quality/report'
 export { realRun, type Run } from './quality/run'
+export type { Ladder, Rung } from './tree/core'
+export { ladderKey, orderLadder, rungOf } from './tree/ladders'
 export { table } from './quality/table'
 export { capture, type CaptureOptions, type Driver } from './walkthrough/capture'
 export {

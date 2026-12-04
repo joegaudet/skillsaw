@@ -31,6 +31,9 @@ at that part. Each page has a **Share** button that copies its links.
 - Each `new` and `build` of each kind rebuilds the tree. This skill is for the parts that the
   CLI cannot know: the groups, the order, and the parents of pages with no link.
 - The page is in the folder of `docs.tree` (`npx @skillsaw/cli docs show`), with `tree.json`.
+- The Polish row of a project shows the polish ladders: one for each pull request, with one
+  rung for each round of `polish-once`. Each rung links the quality report of its round.
+  `polish ladder add` writes them. Pull requests with no plan go in the Maintenance group.
 
 ## Procedure
 
@@ -48,6 +51,7 @@ at that part. Each page has a **Share** button that copies its links.
 When the user asks for a document, run `tree show` to find it. Then give its link: run
 `npx @skillsaw/cli tracker url <page> --team` for the claude.ai link, or with no `--team` for
 the public link. With no published link, give its path.
+The report of a polish round is the `url` of its rung in `artifacts`.
 
 ## Checklist
 

@@ -3,14 +3,10 @@
 The round record is the result of one round: a JSON file that you write.
 `npx @skillsaw/cli polish review` makes one GitHub review from it:
 
-- The body: the passes with their counts, the count of the inline comments, the report link,
-  the stop line of a loop and the line about the AI agent. Keep it short.
-- The report (`quality report --record`) has the rest: the table of all findings, the checks
-  of each pass, the notes, the guides, the gates and the verify result.
-- With no published report (no `https` link in `report`), the body has the rest too.
-- One inline comment (the call) for each finding on a line of the diff: the pass, the
-  severity, the metric ID and the finding.
-- One reply (the response) to each inline comment: the remediation and the state.
+- The body, in the order and the words of the quality report, with or without a published
+  report. The notes, the guides, the gates and the verify result are in one `<details>` block.
+- One inline comment (the call) for each finding on a line of the diff.
+- One reply (the response) to each inline comment: the state and the remediation.
 
 The CLI resolves no thread. Each finding stays open and expanded on the pull request, so that
 a reader sees each call and its response with no click. The reviews of all rounds are the
@@ -29,7 +25,7 @@ review record of the pull request.
 - A remediation says what you changed. With no change: "None." The
   review does not show "None.": it shows the state and the reason.
 - Write each `reason` as a full sentence with a capital letter, for example "Below the level of
-  this round." The reply shows it as a paragraph of its own.
+  this round." The reply shows it after the state.
 - Give counts for the gates (passed, failed). Do not paste the gate output.
 
 ## The record
@@ -45,11 +41,11 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `head`     | The full SHA of the pull request head after the push (`git rev-parse HEAD`).                                                                                         |
 | `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 8. A round compares two heads; do not use `score.before` of the JSON. |
 | `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
-| `report`   | Optional. The claude.ai link of the quality report of the round. The review gives the link only.                                                                     |
+| `report`   | Optional. The claude.ai link of the quality report of the round. The header table and the AI line link it.                                                           |
 | `notes`    | Optional. Lines in your own words for the report, for example why two scores do not compare.
-| `stop`     | Optional. The stop line of `polish-loop`. It stays in the comment.                                                                                       |
+| `stop`     | Optional. The stop line of `polish-loop`. The Health section shows it.                                                                                   |
 | `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
-| `guides`   | The paths that `polish guides` printed: the review guides that the code-review pass read. `polish review` refuses a record that does not list each guide of the diff. The body names them. |
+| `guides`   | The paths that `polish guides` printed: the review guides that the code-review pass read. `polish review` refuses a record that does not list each guide of the diff. The details block names them. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
 | `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
 
@@ -105,51 +101,88 @@ The CLI checks the record. A bad record exits with code 2 and one message: corre
 ## The body
 
 The CLI writes it. Each location links to its line at `head`, and each SHA to its commit.
+The crumbs and the history come from the ladder of the branch in `docs/tree.json`. The base is
+`--base`, else the base of the last quality report of the branch.
 
 ```markdown
 ### 🪚 Polish round 2 of 5 · level medium
 
-Commit: `3f9c2ab`. Quality score: 71 before, 74 after (up).
+<sub>Jobs › Retry of failed jobs › PRD › WI-3 › #7 › Round 2</sub>
+
+| Status | Health | Commit | Base | Date | Report |
+|--------|--------|--------|------|------|--------|
+| ▲ UP · 74 | 71 → 74 | `3f9c2ab` | `main` at `118c42c5b` | 2026-12-02 | [Round 2](https://claude.ai/artifact/…) |
+
+#### Health
+
+**71 → 74** (▲ UP, +3). The loop continues: round 3 of 5.
 
 🛠️ 1 Nit is fixable at a higher level: `/skillsaw:polish-once level=high`
 
-🧹 Simplify: no finding · 📏 Code quality: 1 finding (1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding
+#### Passes
 
-2 findings are inline comments on their lines.
+| Pass | Result | Checked |
+|------|--------|---------|
+| 🧹 Simplify | No finding | The round 1 fixes. |
+| 📏 Code quality | 1 finding: 1 ⏸️ | The changed functions. |
+| 🔍 Code review | 1 finding: 1 ✅ | The retry. |
+| 🛡️ Security review | No finding | The new input. |
 
-The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/…
+#### Findings of the round
 
-An AI agent wrote this review with the skillsaw `polish-once` skill.
+| # | Severity | Pass | Location | Finding | State |
+|---|----------|------|----------|---------|-------|
+| 1 | 🟠 Important | 🔍 Code review | `src/jobs/retry.ts:42` 💬 | The retry count does not go back to zero after a success. | ✅ Fixed in `3f9c2ab` |
+| 2 | 🟡 Nit | 📏 Code quality | `src/jobs/old.ts:3` | The docstring is not in the package style. | ⏸️ Not fixed: Below the level. · 🛠️ level high |
+
+💬 1 finding is an inline comment on its line. Its reply has the remediation and the reason.
+
+<details><summary>Notes (1) · Review guides (1) · Gates (1) · Verify: confirmed</summary>
+
+#### Notes
+
+- One finding of round 1 is accepted.
+
+…the guides, the gates and the verify result…
+
+</details>
+
+#### History of the branch
+
+Round 1 · 71 ▲ → **Round 2 · 74 ▲** · Knowledge base: WI-3
+
+---
+
+<sub>An AI agent wrote this review with the skillsaw `polish-once` skill. The [quality report](…) also has the metrics by file, the coupling of the modules and the glossary.</sub>
 ```
 
 The inline comment (the call) and its reply (the response):
 
 ```markdown
-🔍 **Code review** · 🟠 Important · level medium
+🟠 **Important** · 🔍 Code review · finding 1 of 2 · round 2 · level medium
 
 The retry count does not go back to zero after a success.
 ```
 
 ```markdown
-**✅ Fixed** in `3f9c2ab`
+**State** ✅ Fixed in `3f9c2ab`
 
-`finish()` now sets the count to zero. A new test shows the defect.
+**Remediation** `finish()` now sets the count to zero. A new test shows the defect.
 ```
 
-A reply is `**✅ Fixed**`, `**🤝 Accepted**` or `**⏸️ Not fixed**`, then the remediation or
-the reason. A finding below the level adds `· 🛠️ level <x> fixes it`. The emoji: 🧹 Simplify,
-📏 Code quality, 🔍 Code review, 🛡️ Security review; 🔴 Critical, 🟠 Important, 🟡 Nit.
+A metric ID comes after the severity: "🟠 **Important** · `CQ-CC` · 📏 Code quality". A
+reply starts with `**State**`: "✅ Fixed in `<sha>`", "🤝 Accepted: <reason>" or "⏸️ Not
+fixed: <reason>", and "🛠️ Level <x> fixes it." below the level.
 
-- With no published report, the body also has a table of the findings with no inline comment.
-  It has 20 rows or fewer, sorted by severity, with the fixed rows first in each severity.
-- With no findings, the body says "The four passes found nothing".
-- The state is "✅ Fixed in `<sha>`", "✅ Fixed in the working tree", "🤝 Accepted: <reason>" or
-  "⏸️ Not fixed: <reason>".
+- The table has 20 rows or fewer, by severity. One line names the other findings.
+- 💬 marks an inline comment. A finding with no inline comment has its reason and its
+  remediation in its row.
 
 ## The last review of a loop
 
-`polish-loop` puts its stop line in `stop` of the last round. The comment shows it:
+`polish-loop` puts its stop line in `stop` of the last round. The Health section shows it in
+the place of "The loop continues":
 
 ```markdown
-The loop stopped after round 3: the round changed nothing.
+**74 → 74** (No change). The loop stopped after round 3: the round changed nothing.
 ```

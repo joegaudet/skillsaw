@@ -1,0 +1,192 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>(function(){if(window.parent!==window||/[?&]kb=1(&|$)/.test(location.search))return;var p=location.hash.slice(1);location.replace("../../index.html"+"#adr-0001-coverage-data-transport"+(p?'--'+p:''))})()</script>
+<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">
+<!-- For an LLM: the file index.md of this folder is the text of this page as Markdown, with the Mermaid source of each diagram. The file index.md at the root of the bundle lists each page. -->
+<title>ADR-0001 Coverage Data Goes to the CLI Through an Explicit Write Call</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="adr:number" content="0001">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+c3dpdGNoeWFyZDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNGY0NmU1OyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzMTJlODE7IH0KICAgIC5kIHsgY29sb3I6ICMxNzE1M2Y7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTMyIDM4QzMyIDI3IDIwIDI4IDIwIDE3IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNS4yNSIgZmlsbD0idXJsKCNmKSIvPjwvZz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQ5LjUiIHI9IjUuMjUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogICAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjE2IiByPSI1LjI1IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0OS41IiByPSI1LjI1IiBmaWxsPSJ1cmwoI2YpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTYiIHI9IjUuMjUiIGZpbGw9InVybCgjZikiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuMiAxNmEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaTTM0LjIgNDkuNWEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPg=="><script src="../../assets/30d6d64e029c.js"></script><link rel="stylesheet" href="../../assets/386f9b9f2c7d.css"><link rel="stylesheet" href="../../assets/095d88ab397c.css"><link rel="stylesheet" href="../../assets/cf0857cb4a15.css"><link rel="stylesheet" href="../../assets/6fb2b9e72d2d.css"><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Architecture decision record · ADR-0001</div>
+  <h1>Coverage Data Goes to the CLI Through an Explicit Write Call</h1>
+  <p class="lead">The test code calls <code>writeCoverage()</code> after the tests. In a Node process the call writes report files, and in a browser page it gives the JSON to the reporter side of the test runner, which writes the same files for <code>switchyard coverage</code>.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="proposed"><span class="tag">Proposed</span></dd></div>
+    <div><dt>Deciders</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-12-02</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-02</time></dd></div>
+    <div><dt>PRD</dt><dd data-meta="prd"><a href="../../prd/2026-12-02-coverage-command/index.html">Switchyard Coverage Command</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+  </dl>
+</header>
+
+<section id="context">
+  <h2>Context</h2>
+  <p>The roadmap deferred the command <code>switchyard coverage</code>, because it "needs reports serialized from test runs" (<code class="path">SWITCHYARD_PLAN.md:242</code>). The coverage recorder keeps its data in two <code>Set</code> objects in a closure of the test process (<code class="path">packages/test/src/index.ts:155</code>). A test reads the data with <code>report()</code> in the same process (<code class="path">packages/test/src/index.ts:185</code>). No code writes it to a file. The CLI is a different process, and it starts after the tests stop.</p>
+  <p>Three forces act on the choice of the transport.</p>
+  <ul>
+    <li>The tests run in two types of runner. Vitest runs each package as a project, in parallel worker processes (<code class="path">vitest.config.ts:6</code>). <code>test-app</code> runs QUnit in Chrome through testem (<code class="path">test-app/package.json:15</code>). A browser page cannot write a file.</li>
+    <li>The maintainer put no runner out of scope: "Should support all test runners". The PRD records this as <a href="../../prd/2026-12-02-coverage-command/index.html#DEC-2">DEC-2</a>.</li>
+    <li>A test tracks a machine only when it calls <code>track(machine)</code> (<code class="path">packages/test/src/index.ts:160</code>). The process-wide hooks of core are <code>reactivity</code>, <code>clock</code>, <code>track</code> for promises and <code>messages</code> (<code class="path">packages/core/src/machine.ts:490</code>). Core has no hook that sees each new machine.</li>
+  </ul>
+  <p>The decision is only about the transport. The format of a report file, the merge and the page are in the PRD. Each option below writes the same report files.</p>
+  <figure class="uml" id="fig-transport" data-title="Where the coverage data is, and how it gets to the CLI" data-default="proposed">
+    <script type="text/x-mermaid" data-state="current">
+      flowchart LR
+        subgraph node [Node test process]
+          C1[Coverage object]
+        end
+        subgraph page [Browser page]
+          C2[Coverage object]
+        end
+        CLI[switchyard CLI]
+    </script>
+    <script type="text/x-mermaid" data-state="proposed">
+      flowchart LR
+        subgraph node [Node test process]
+          C1[Coverage object] --> W1[writeCoverage]:::added
+        end
+        subgraph page [Browser page]
+          C2[Coverage object] --> W2[writeCoverage]:::added
+        end
+        W1 -- writes --> F[(Report files)]:::added
+        W2 -- JSON --> RR[Reporter side of the runner]:::added
+        RR -- writes --> F
+        F --> CLI[switchyard CLI]:::changed
+    </script>
+    <script type="application/json" class="uml-details">
+      {"node": {"title": "Node test process", "summary": "A Vitest worker, Jest or node --test.", "body": "One process for each worker. It has a file system. It stops when its tests are done.", "paths": ["vitest.config.ts:6"]},
+       "page": {"title": "Browser page", "summary": "QUnit in Chrome, through testem.", "body": "The tests of an Ember app run here. The page has no file system and does not know when the Node side stops.", "paths": ["test-app/testem.cjs:5", "test-app/tests/test-helper.ts:12"]},
+       "C1": {"title": "Coverage object in a Node process", "summary": "The data is in memory.", "body": "Two Set objects in the closure of coverage(). Today they are gone when the process stops.", "paths": ["packages/test/src/index.ts:155"]},
+       "C2": {"title": "Coverage object in a browser page", "summary": "The same code, in a page.", "body": "The recorder has no Node import, so it works in a page. Today its data stays in the page.", "paths": ["packages/test/src/index.ts:3"]},
+       "W1": {"title": "writeCoverage in Node", "summary": "Writes one file for each coverage object.", "body": "The test code calls it one time, after the tests. Each process writes only its own files. PRD: FR-2, NFR-2."},
+       "W2": {"title": "writeCoverage in a page", "summary": "Gives the JSON to the runner.", "body": "The same call. It passes the report data to a send function. For testem, the default send function uses the connection that the page has to the testem server. PRD: FR-3."},
+       "RR": {"title": "Reporter side of the runner", "summary": "A Node process that the runner owns.", "body": "For testem, a receiver in testem.cjs gets the JSON and writes the report files. A runner with no receiver can use a send function that the developer writes. PRD: FR-3.", "paths": ["test-app/testem.cjs:4"]},
+       "F": {"title": "Report files", "summary": "coverage/switchyard/*.json", "body": "The only contract between the test run and the CLI. Git ignores the folder. PRD: FR-1, FR-2.", "paths": [".gitignore:6"]},
+       "CLI": {"title": "switchyard CLI", "summary": "Gets the coverage command.", "body": "Today it has no coverage command. After the decision, it reads the report files. It starts no test and loads no machine module. PRD: FR-4.", "paths": ["packages/cli/src/index.ts:153"]}}
+    </script>
+  </figure>
+</section>
+
+<section id="drivers">
+  <h2>Decision drivers</h2>
+  <p>The agent found the four drivers in the code and in the PRD. The maintainer said which one wins: D-1.</p>
+  <ol class="drivers">
+    <li id="D-1">The method works in each runner. The measure is 3 cases of 3: Vitest, QUnit in a browser through testem, and a runner that Switchyard has no adapter for.</li>
+    <li id="D-2">Tests that exist need no change. The measure is 0 new lines in a test file. The repo has 1 test file that makes a coverage object today.</li>
+    <li id="D-3">No new code in <code>@switchyard-ts/core</code>. The measure is 0 changed lines in <code>packages/core/src</code>.</li>
+    <li id="D-4">The counts are correct with parallel workers. The measure is: the merged counts of N processes are equal to the union of the N reports.</li>
+  </ol>
+</section>
+
+<section id="options">
+  <h2>Options considered</h2>
+  <article class="option" id="OPT-1">
+    <h3><span class="option-id">OPT-1</span>An explicit write call in the test code</h3>
+    <p>The test code calls <code>writeCoverage(cov)</code> after the tests. In Node the call writes the files. In a browser page it gives the JSON to the reporter side of the runner.</p>
+    <ul class="pros"><li>One method for Node runners and browser runners</li><li>A runner with no adapter works with a <code>send</code> function</li><li>No code in core: the call uses the coverage object that the test has</li><li>Each process writes its own files, so workers do not share a file</li></ul>
+    <ul class="cons"><li>One new line in each test file that makes a coverage object</li><li>A test file with no call gives no data, and no warning</li><li>Each browser runner needs a receiver on its Node side; testem is the first</li></ul>
+  </article>
+  <article class="option" id="OPT-2">
+    <h3><span class="option-id">OPT-2</span>A Vitest setup file and reporter</h3>
+    <p>A setup file of <code>@switchyard-ts/test</code> tracks each machine that a test makes. A Vitest reporter gets the data of each worker and writes one merged file.</p>
+    <ul class="pros"><li>No change to a test file: one line in the Vitest config</li><li>The reporter merges the workers in one process</li></ul>
+    <ul class="cons"><li>Vitest only: QUnit in a browser gets nothing</li><li>Core needs a new process-wide hook that sees each new machine</li><li>The reporter depends on the reporter API of one Vitest major version (the repo uses <code>^5.0.4</code>)</li><li>The run tracks each machine, also the machines that a test uses only as a helper</li></ul>
+  </article>
+  <article class="option" id="OPT-3">
+    <h3><span class="option-id">OPT-3</span>The CLI runs the test command</h3>
+    <p><code>switchyard coverage -- pnpm test</code> sets an environment variable. Each test process tracks its machines and writes a file when it stops. The CLI then merges and prints.</p>
+    <ul class="pros"><li>One command for the tests and the report</li><li>No reporter for a Node runner</li><li>Each process writes its own file</li></ul>
+    <ul class="cons"><li>A browser page gets no environment variable and has no event for the stop of the process</li><li>Automatic tracking needs the same new hook in core as OPT-2</li><li>A run in watch mode does not stop, so it writes no file</li></ul>
+  </article>
+  <div class="table-wrap"><table class="matrix">
+    <thead><tr><th>Driver</th><th data-option="OPT-1">OPT-1 Explicit call</th><th data-option="OPT-2">OPT-2 Vitest reporter</th><th data-option="OPT-3">OPT-3 CLI runs tests</th></tr></thead>
+    <tbody>
+      <tr data-driver="D-1"><th>D-1 each runner</th><td data-score="good">3 of 3 cases</td><td data-score="bad">1 of 3: Vitest only</td><td data-score="bad">1 of 3: Node runners only</td></tr>
+      <tr data-driver="D-2"><th>D-2 no test change</th><td data-score="bad">1 line in each test file</td><td data-score="good">0 lines; 1 config line</td><td data-score="good">0 lines; a new command line</td></tr>
+      <tr data-driver="D-3"><th>D-3 no core code</th><td data-score="good">0 lines</td><td data-score="bad">A new hook</td><td data-score="bad">The same new hook</td></tr>
+      <tr data-driver="D-4"><th>D-4 parallel workers</th><td data-score="good">A file for each process; union</td><td data-score="good">The reporter merges</td><td data-score="good">A file for each process; union</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="decision">
+  <h2>Decision</h2>
+  <p class="chosen" data-option="OPT-1">Chosen: OPT-1, an explicit write call in the test code. It is the only option that is good on D-1, the driver that wins, and it is good on D-3 and D-4. It gives away D-2: each test file that makes a coverage object gets one new line. The repo has 1 such file today, and a test that calls <code>track()</code> has the coverage object already.</p>
+  <p>The maintainer chose this option in the interview. The status stays Proposed until the maintainer reads this page and accepts it.</p>
+</section>
+
+<section id="consequences">
+  <h2>Consequences</h2>
+  <ul class="consequences">
+    <li data-kind="good">One method works for Vitest, for QUnit in a browser and for a runner with no adapter. The report file is the only contract between the test run and the CLI.</li>
+    <li data-kind="good"><code>@switchyard-ts/core</code> does not change. The new code is in <code>@switchyard-ts/test</code> and <code>@switchyard-ts/cli</code>.</li>
+    <li data-kind="good">Parallel workers need no lock: each process writes its own files, and the CLI makes the union.</li>
+    <li data-kind="bad">Each test file that makes a coverage object needs the call. A file with no call gives no data, and the report does not show that a machine is absent. The last line of the report gives the count of machines, and the guide shows the call.</li>
+    <li data-kind="bad">Each browser runner needs a receiver on its Node side. The first release has a receiver for testem only. Other browser runners use the <code>send</code> option.</li>
+    <li data-kind="bad"><code>writeCoverage</code> is public API after its release. Its removal needs a major version of <code>@switchyard-ts/test</code>.</li>
+    <li data-kind="neutral">The way back is to add, not to remove. A setup file with automatic tracking (OPT-2) can write the same report files later, as the PRD says in FW-3.</li>
+    <li data-kind="neutral">The team looks at this decision again at the first GitHub issue that asks for coverage from a runner that the explicit call does not support.</li>
+    <li data-kind="neutral"><code>SWITCHYARD_PLAN.md</code> holds the design decisions of the repo. The pull request of the command adds one line there that names this ADR.</li>
+  </ul>
+</section>
+
+<section id="confirmation">
+  <h2>Confirmation</h2>
+  <ul>
+    <li>A test in <code>packages/cli/tests</code>: a fixture test calls <code>writeCoverage</code>, then <code>run(['coverage', dir])</code> prints the same counts as <code>report()</code>. This is the first criterion of FR-4 in the PRD.</li>
+    <li>The gate: <code>pnpm test:ember</code> writes a report file from <code>test-app</code>, so the browser path fails the gate when it stops (<code class="path">CONTRIBUTING.md:17</code>).</li>
+    <li>A test starts 8 Node processes that write for one machine class and compares the merged counts with the union (NFR-2 of the PRD).</li>
+    <li>Review check: a pull request of this feature changes no file in <code>packages/core/src</code>.</li>
+    <li>The signal for a new look: the count of GitHub issues that ask for a runner that the explicit call does not support. The count is 0 today.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>The questions of the interview, with the answer and the source of each. An assumption had no question. The user is Joe Gaudet, the maintainer.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>For the switchyard decision on how coverage data goes from a test run to <code>switchyard coverage</code>: which property is most important when two properties disagree?</td><td>"Works in each runner" (the recommended option, after the scope answer "Should support all test runners"). It is D-1.</td><td>User</td></tr>
+      <tr><td>Which option does switchyard choose to get coverage data from a test run to <code>switchyard coverage</code>?</td><td>"Explicit write call" (the recommended option): the test code calls a write function after the run. In Node it writes a file. In a browser it gives the JSON to the reporter of the runner.</td><td>User</td></tr>
+      <tr><td>After switchyard publishes the coverage report format, what makes you look at this decision again?</td><td>"A runner request" (the recommended option): the first GitHub issue that asks for coverage from a runner that the chosen option does not support.</td><td>User</td></tr>
+      <tr><td>Is this an architecture decision or a product decision?</td><td>Architecture: the PRD links it as the technical decision DEC-3.</td><td>PRD</td></tr>
+      <tr><td>Is this ADR for a PRD?</td><td>Yes, the PRD "Switchyard Coverage Command". The request names it.</td><td>User</td></tr>
+      <tr><td>What makes the decision necessary now?</td><td>The deferred note of Phase 9, and the recorder that keeps its data in memory.</td><td>Code: <code>SWITCHYARD_PLAN.md:242</code>, <code>packages/test/src/index.ts:155</code></td></tr>
+      <tr><td>Which drivers does the decision have?</td><td>The four drivers and their measures are what the agent found in the code and the PRD. The maintainer saw them as the options of the first question and added none.</td><td>Code, PRD</td></tr>
+      <tr><td>Which options do we compare?</td><td>OPT-1, OPT-2 and OPT-3. The code of today uses none of them: it writes no file.</td><td>PRD: DEC-3. Code</td></tr>
+      <tr><td>What becomes harder, slower or more expensive?</td><td>The disadvantages in the option cards and the bad consequences. The agent found them in the code. Nobody asked the maintainer.</td><td>Code</td></tr>
+      <tr><td>How does the team confirm that the code obeys the decision?</td><td>A test (the recommended option). Nobody asked the maintainer. The repo does each phase with tests first (<code>CLAUDE.md</code>).</td><td>Assumption</td></tr>
+      <tr><td>Who decides?</td><td>Joe Gaudet, the only maintainer.</td><td>Code: <code>git log</code></td></tr>
+      <tr><td>Does this ADR replace an older one?</td><td>No. This is the first ADR of the repo.</td><td>Code</td></tr>
+      <tr><td>How does testem give the JSON to its Node side?</td><td>That is not known. The spike FW-1 of the PRD finds it. The decision does not depend on the result: the <code>send</code> option works with each way.</td><td>Assumption</td></tr>
+      <tr><td>Which livery and which folders do the pages get?</td><td>The livery and the folders of <code>.skillsaw/config.json</code>, which the one-pager skill wrote.</td><td>One-pager</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-12-02</td><td>Joe Gaudet (agent)</td><td>Proposed, with the answers of the maintainer.</td></tr>
+      <tr><td class="num">2026-12-02</td><td>Joe Gaudet (agent)</td><td>Moved the page from <code>plans/</code> to <code>skillsaw/</code>, the default folder when <code>docs/</code> has a different use. Built again with the current CLI. The interview record is one table with the source of each answer.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>adr</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- mermaid 11.17.2: its licence is in ../../assets/c283cf60b06a-mermaid.LICENSE.txt -->
+<script src="../../assets/581ed7d74bd9-mermaid.min.js"></script><script src="../../assets/9349850fe70e.js"></script>
+<script src="../../assets/1b9d5723857f.js"></script>
+<script src="../../assets/bc979852e5af.js"></script>
+<script src="../../assets/2b7f5973927f.js"></script>
+<script src="../../assets/077982ba9d15.js"></script><!-- /skillsaw:script -->

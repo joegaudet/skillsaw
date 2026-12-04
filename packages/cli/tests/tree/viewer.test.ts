@@ -109,6 +109,33 @@ describe(`the viewer of the bundle${reason}`, () => {
     writeFileSync(config, JSON.stringify({ ...now, tracker: { pagesUrl: PUBLIC } }))
     const tree = JSON.parse(readFileSync(join(repo, 'docs/tree.json'), 'utf8'))
     tree.published = { tree: { url: TEAM, hash: 'x' } }
+    // Two polish ladders: one on the PRD, and one with no plan (Maintenance).
+    const rung = (round: number, url: string) => ({
+      round,
+      date: '2026-12-02',
+      author: 'Dana (agent)',
+      url,
+      head: 'abc1234',
+      health: [70, 72],
+      open: {},
+    })
+    tree.artifacts = {
+      'polish/fix-typo': {
+        title: 'Fix a typo',
+        branch: 'fix-typo',
+        state: 'merged',
+        rungs: [rung(1, 'https://claude.ai/r/3')],
+      },
+      'polish/wi-1-api': {
+        title: 'The API',
+        branch: 'wi-1-api',
+        pr: 12,
+        state: 'open',
+        parent: 'prd/2026-12-01-example',
+        parentFrom: 'flag',
+        rungs: [rung(1, 'https://claude.ai/r/1'), rung(2, 'https://claude.ai/r/2')],
+      },
+    }
     writeFileSync(join(repo, 'docs/tree.json'), JSON.stringify(tree))
     const dir = mkdtempSync(join(tmpdir(), 'skillsaw-viewer-'))
     const res = await run(repo, 'publish', 'tree', '--assets', 'files', '--out', dir)
@@ -255,6 +282,40 @@ describe(`the viewer of the bundle${reason}`, () => {
     expect(await page.evaluate<string>('location.hash')).toBe('#prd-2026-12-01-example')
     await page.close()
   })
+
+  it.skipIf(!found)(
+    'lists the pull requests of the polish ladders under their project, and in Maintenance',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const prs = await page.evaluate<{ text: string; href: string; target: string }[]>(
+        `[...document.querySelectorAll('.kbv-tree a.kbv-pr')].map(a => ({ text: a.textContent, href: a.href, target: a.target }))`,
+      )
+      expect(prs).toEqual([
+        { text: 'PR#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
+        { text: 'PRFix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
+      ])
+      // The pull request of the PRD is under the project of the PRD.
+      expect(
+        await page.evaluate<string>(
+          `document.querySelector('a.kbv-pr').closest('.sk-project').querySelector('.sk-project-link').getAttribute('href')`,
+        ),
+      ).toBe('#prd-2026-12-01-example')
+      // Maintenance comes after the groups and before the indexes. Its project shows its pane.
+      expect(
+        await page.evaluate<string>(
+          `[...document.querySelectorAll('.kbv-tree .sk-group-title')].at(-2).textContent`,
+        ),
+      ).toBe('Maintenance')
+      await page.evaluate(`location.hash = '#prd'`)
+      await showsPage(page, '/prd/index.html')
+      await page.click('.kbv-tree a[href="#p-maintenance"]')
+      const kb = await showsPage(page, '/overview.html')
+      await kb.waitForFunction(`!document.getElementById('p-maintenance').hidden`)
+      expect(await page.evaluate<string>('location.hash')).toBe('#p-maintenance')
+      await page.close()
+    },
+  )
 
   it.skipIf(!found)(
     'finds pages and sections at once, then the text of the pages, and Enter opens the first',

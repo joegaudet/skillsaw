@@ -1,196 +1,350 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { diffLines } from '../../src/polish/diff'
 import type { RoundRecord } from '../../src/polish/record'
-import { EMOJI, buildPlan } from '../../src/polish/review'
-import { DIFF, HEAD, record } from './helpers'
+import { EMOJI, buildPlan, type ReviewFacts } from '../../src/polish/review'
+import { DIFF, HEAD, fullRecord, record } from './helpers'
 
 const rec = (over: Partial<RoundRecord> = {}) => ({ ...(record() as RoundRecord), ...over })
+const full = (over: Partial<RoundRecord> = {}) => ({ ...(fullRecord() as RoundRecord), ...over })
 const lines = diffLines(DIFF)
-const plan = (r = rec(), repo = 'acme/widget') => buildPlan(r, { repo, lines })
 const BLOB = `https://github.com/acme/widget/blob/${HEAD}`
 const COMMIT = 'https://github.com/acme/widget/commit'
+const KB = 'https://claude.ai/artifact/kb-0123456789abcdefghijklmnopqrstuvwxyzABCD'
+const R1 = 'https://claude.ai/artifact/r1-0123456789abcdefghijklmnopqrstuvwxyzABCD'
+const R2 = 'https://claude.ai/artifact/r2-0123456789abcdefghijklmnopqrstuvwxyzABCD'
+
+/** The facts of round 2 of #7: its base, its date and its place in the knowledge base. */
+const FACTS: ReviewFacts = {
+  date: '2026-12-02',
+  base: { ref: 'main', sha: '118c42c5b' },
+  place: {
+    crumbs: [
+      { label: 'Jobs', href: `${KB}#group-jobs` },
+      { label: 'Retry of failed jobs', href: 'https://claude.ai/artifact/prd' },
+      { label: 'WI-3', href: 'https://claude.ai/artifact/prd#WI-3' },
+      { label: '#7', href: 'https://github.com/acme/widget/pull/7' },
+      { label: 'Round 2' },
+    ],
+    earlier: [{ round: 1, health: [68, 71], url: R1 }],
+    kb: { label: 'Knowledge base: WI-3', href: `${KB}#p-prd-retry` },
+  },
+}
+
+const plan = (r = rec(), facts: ReviewFacts | undefined = FACTS, repo = 'acme/widget') =>
+  buildPlan(r, { repo, lines, ...(facts ? { facts } : {}) })
+const body = (r = full(), facts?: ReviewFacts) => plan(r, facts ?? FACTS).review.body
+const rows = (b: string) => b.split('\n').filter(l => /^\| \d/.test(l))
 
 describe('buildPlan: the review', () => {
-  it('shows each pass with its count and what it checked, also with no finding', () => {
-    const passes = [
-      { pass: 'Simplify', checked: 'The new helpers.' },
-      { pass: 'Security review', checked: 'The new input paths and the shell calls.' },
-    ] as RoundRecord['passes']
-    const lines = [
-      '- 🧹 Simplify: no finding. Checked: The new helpers.',
-      '- 📏 Code quality: 2 findings (1 🤝, 1 ⏸️).',
-      '- 🔍 Code review: 1 finding (1 ✅).',
-      '- 🛡️ Security review: no finding. Checked: The new input paths and the shell calls.',
-    ].join('\n')
-    expect(plan(rec({ passes })).review.body).toContain(lines)
-    const empty = plan(rec({ passes, findings: [], commit: null })).review.body
-    expect(empty).toContain('- 📏 Code quality: no finding.')
-    expect(empty).toContain('- 🛡️ Security review: no finding. Checked: The new input paths')
-  })
-
-  it('has one verify line before the AI line when the record has a verify result', () => {
-    const body = (verify: RoundRecord['verify']) => plan(rec({ verify })).review.body
-    expect(body({ by: 'a read-only subagent', result: 'confirmed' })).toContain(
-      'Verify: a read-only subagent confirmed each fix, reason and remediation.\n\nAn AI agent',
-    )
-    expect(
-      body({
-        by: 'a read-only subagent',
-        result: 'corrected',
-        notes: ['Two sentences were false.'],
-      }),
-    ).toContain(
-      'Verify: a read-only subagent found errors, and the round corrected them. Two sentences were false.',
-    )
-    expect(plan().review.body).not.toContain('Verify:')
-  })
-
   it('is a COMMENT review on the head commit', () => {
     expect(plan().review).toMatchObject({ commit_id: HEAD, event: 'COMMENT' })
   })
 
   it('has one inline comment for each finding on a line of a hunk, on the new side', () => {
-    expect(plan().review.comments).toEqual([
-      {
-        path: 'src/jobs/retry.ts',
-        line: 42,
-        side: 'RIGHT',
-        body: '🔍 **Code review** · 🟠 Important · level medium\n\nThe retry count does not go back to zero after a success.',
-      },
-      {
-        path: 'src/jobs/queue.ts',
-        line: 12,
-        side: 'RIGHT',
-        body: '📏 **Code quality** · 🟠 Important · level medium · CQ-CC\n\n`nextJob` breaks CQ-CC (14).',
-      },
+    expect(plan().review.comments.map(({ path, line, side }) => ({ path, line, side }))).toEqual([
+      { path: 'src/jobs/retry.ts', line: 42, side: 'RIGHT' },
+      { path: 'src/jobs/queue.ts', line: 12, side: 'RIGHT' },
+    ])
+  })
+})
+
+describe('buildPlan: the body has the order and the words of the report (FR-10)', () => {
+  const b = body()
+
+  it('has the parts in the order of the report', () => {
+    const order = [
+      '### 🪚 Polish round 2 of 5 · level medium',
+      '<sub>[Jobs]',
+      '| Status | Health | Commit | Base | Date | Report |',
+      '#### Health',
+      '#### Passes',
+      '#### Findings of the round',
+      '<details><summary>',
+      '#### History of the branch',
+      '<sub>An AI agent wrote this review',
+    ]
+    const at = order.map(part => b.indexOf(part))
+    expect(
+      at.every(i => i >= 0),
+      JSON.stringify(at),
+    ).toBe(true)
+    expect([...at].sort((x, y) => x - y)).toEqual(at)
+    expect(b).toMatch(/^### 🪚 Polish round 2 of 5 · level medium\n/)
+    expect(body(full({ rounds: undefined }))).toMatch(/^### 🪚 Polish round 2 · level/)
+  })
+
+  it('has the crumbs of the round in the knowledge base', () => {
+    expect(b).toContain(
+      `<sub>[Jobs](${KB}#group-jobs) › [Retry of failed jobs](https://claude.ai/artifact/prd) › [WI-3](https://claude.ai/artifact/prd#WI-3) › [#7](https://github.com/acme/widget/pull/7) › Round 2</sub>`,
+    )
+    expect(body(full(), { date: '2026-12-02' })).not.toContain('<sub>[')
+  })
+
+  it('has the header table: status, health, commit, base, date and report', () => {
+    expect(b).toContain(
+      [
+        '| Status | Health | Commit | Base | Date | Report |',
+        '|--------|--------|--------|------|------|--------|',
+        `| ▲ UP · 74 | 71 → 74 | [\`3f9c2ab\`](${COMMIT}/3f9c2ab) | \`main\` at \`118c42c5b\` | 2026-12-02 | \`docs/quality/2026-12-02-jobs-retry/index.html\` |`,
+      ].join('\n'),
+    )
+    expect(body(full({ report: R2 }))).toContain(`| 2026-12-02 | [Round 2](${R2}) |`)
+    const sha = '050e9da61c0f9230e31d7d1f9221cec2b7956c31'
+    expect(body(full(), { base: { ref: sha, sha: sha.slice(0, 9) } })).toContain(
+      '| `050e9da61` | Not known |',
+    )
+    const bare = body(rec({ score: undefined, commit: null, findings: [] }), {})
+    expect(bare).toContain(
+      '| Not measured | Not measured | None: the round changed nothing | Not known | Not known | None |',
+    )
+  })
+
+  it('says the direction of the health in the words of the report', () => {
+    const status = (score: RoundRecord['score']) =>
+      body(full({ score }))
+        .split('\n')
+        .find(l => l.startsWith('**') || l.startsWith('Not measured'))
+    expect(status({ before: 71, after: 74 })).toBe(
+      '**71 → 74** (▲ UP, +3). The loop stopped after round 2: the next round has nothing to fix.',
+    )
+    expect(status({ before: 74, after: 70 })).toMatch(/^\*\*74 → 70\*\* \(▼ DOWN, -4\)\./)
+    expect(status({ before: 74, after: 74 })).toMatch(/^\*\*74 → 74\*\* \(No change\)\./)
+    expect(status({ before: null, after: 80 })).toMatch(/^\*\*80\*\* \(New code\)\./)
+    expect(body(full({ score: { before: 80, after: 70 } }))).toContain('| ▼ DOWN · 70 | 80 → 70 |')
+  })
+
+  it('says that the loop continues, when the record has no stop line', () => {
+    expect(body(full({ stop: undefined }))).toContain(
+      '(▲ UP, +3). The loop continues: round 3 of 5.',
+    )
+    expect(body(full({ stop: undefined, round: 5 }))).not.toContain('The loop continues')
+    expect(body(full({ stop: undefined, rounds: undefined }))).not.toContain('The loop continues')
+  })
+
+  it('has the fixable line under the health', () => {
+    expect(b).toContain('#### Health\n\n**71 → 74**')
+    expect(b).toContain(
+      'has nothing to fix.\n\n🛠️ 1 Nit is fixable at a higher level: `/skillsaw:polish-once level=high`\n\n#### Passes',
+    )
+    expect(body(full({ level: 'high' }))).not.toContain('🛠️ 1 Nit')
+  })
+
+  it('has one row for each pass: its result and what it checked', () => {
+    expect(b).toContain(
+      [
+        '| Pass | Result | Checked |',
+        '|------|--------|---------|',
+        '| 🧹 Simplify | No finding | The new helpers and the round 1 fixes. |',
+        '| 📏 Code quality | 2 findings: 1 🤝 1 ⏸️ | The code-quality Review role. The measure found one broken limit. |',
+        '| 🔍 Code review | 1 finding: 1 ✅ | The retry and the queue, against both REVIEW.md guides. |',
+        '| 🛡️ Security review | No finding | The new code adds no request and no secret. |',
+      ].join('\n'),
+    )
+    expect(body(rec())).toContain(
+      ['| Pass | Result |', '|------|--------|', '| 🧹 Simplify | No finding |'].join('\n'),
+    )
+  })
+
+  it('has each finding in one table, severity first, with 💬 on an inline comment', () => {
+    expect(b).toContain(
+      [
+        '| # | Severity | Pass | Location | Finding | State |',
+        '|---|----------|------|----------|---------|-------|',
+        `| 1 | 🟠 Important | 🔍 Code review | [\`src/jobs/retry.ts:42\`](${BLOB}/src/jobs/retry.ts#L42) 💬 | The retry count does not go back to zero after a success. | ✅ Fixed in [\`3f9c2ab\`](${COMMIT}/3f9c2ab) |`,
+        `| 2 | 🟠 Important | 📏 Code quality | [\`src/jobs/queue.ts:12\`](${BLOB}/src/jobs/queue.ts#L12) 💬 | \`CQ-CC\` \`nextJob\` breaks CQ-CC (14). | 🤝 Accepted |`,
+        `| 3 | 🟡 Nit | 📏 Code quality | [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) | The docstring style is not the style of the package. | ⏸️ Not fixed: below the level · 🛠️ level high |`,
+      ].join('\n'),
+    )
+    expect(b).toContain(
+      '💬 2 findings are inline comments on their lines. The reply to each one has the remediation and the reason.',
+    )
+  })
+
+  it('gives the remediation of a finding with no inline comment in its row', () => {
+    const r = rec()
+    r.findings = [{ ...r.findings[1]!, line: 99, remediation: 'A ticket: JOB-12.' }]
+    expect(rows(body(r))).toEqual([
+      `| 1 | 🟠 Important | 📏 Code quality | [\`src/jobs/queue.ts:99\`](${BLOB}/src/jobs/queue.ts#L99) | \`CQ-CC\` \`nextJob\` breaks CQ-CC (14).<br>Remediation: A ticket: JOB-12. | 🤝 Accepted: each branch is one job state. |`,
+    ])
+    expect(body(r)).not.toContain('💬')
+  })
+
+  it('has 20 rows or fewer, and names the other findings by severity', () => {
+    const one = record().findings[2] as RoundRecord['findings'][number]
+    const make = (severity: 'Critical' | 'Important' | 'Nit', n: number, from: number) =>
+      Array.from({ length: n }, (_, i) => ({ ...one, severity, line: from + i }))
+    const r = rec({
+      findings: [
+        ...make('Critical', 18, 100),
+        ...make('Important', 3, 200),
+        ...make('Nit', 4, 300),
+      ],
+    })
+    expect(rows(body(r))).toHaveLength(20)
+    expect(body(r)).toContain('5 more findings are not in the table: 1 Important and 4 Nit.')
+    expect(body({ ...r, report: R2 })).toContain(
+      '5 more findings are not in the table: 1 Important and 4 Nit. Each one is in the quality report.',
+    )
+  })
+
+  it('folds the notes, the guides, the gates and the verify result in one details block', () => {
+    expect(b).toContain(
+      [
+        '<details><summary>Notes (1) · Review guides (2) · Gates (2) · Verify: corrected</summary>',
+        '',
+        '#### Notes',
+        '',
+        '- One finding of round 1 is accepted in accepted.json, and this round does not show it again.',
+        '',
+        '#### Review guides',
+        '',
+        '`REVIEW.md` · `src/jobs/REVIEW.md`',
+        '',
+        '#### Gates',
+        '',
+        '| Command | Result |',
+        '|---------|--------|',
+        '| `pnpm test` | 212 passed, 0 failed |',
+        '| `pnpm typecheck` | passed |',
+        '',
+        '#### Verify',
+        '',
+        'a read-only subagent found errors, and the round corrected them. One count was false.',
+        '',
+        '</details>',
+      ].join('\n'),
+    )
+    const few = body(rec({ gates: [] }))
+    expect(few).not.toContain('<details>')
+  })
+
+  it('has the history of the branch, with a link to the knowledge base', () => {
+    expect(b).toContain(
+      `#### History of the branch\n\n[Round 1 · 71 ▲](${R1}) → **Round 2 · 74 ▲** · [Knowledge base: WI-3](${KB}#p-prd-retry)`,
+    )
+    expect(body(full(), { date: '2026-12-02' })).not.toContain('History of the branch')
+  })
+
+  it('ends with the AI line, and links the report', () => {
+    expect(b).toMatch(
+      /\n\n---\n\n<sub>An AI agent wrote this review with the skillsaw `polish-once` skill\.<\/sub>$/,
+    )
+    expect(body(full({ report: R2 }))).toMatch(
+      new RegExp(
+        `<sub>An AI agent wrote this review with the skillsaw \`polish-once\` skill\\. The \\[quality report\\]\\(${R2}\\) also has the metrics by file, the coupling of the modules and the glossary\\.</sub>$`,
+      ),
+    )
+  })
+
+  it('is the same body with or without a published report', () => {
+    const local = body(full())
+    const published = body(full({ report: R2 }))
+    const parts = (s: string) => s.split('\n').filter(l => l.startsWith('#'))
+    expect(parts(published)).toEqual(parts(local))
+  })
+
+  it('says that the four passes found nothing', () => {
+    const none = body(rec({ commit: null, findings: [], score: { before: 74, after: 74 } }))
+    expect(none).toContain('#### Findings of the round\n\nThe four passes found nothing.')
+    expect(none).not.toContain('| # |')
+    expect(none).not.toContain('💬')
+  })
+})
+
+describe('buildPlan: the body keeps each fact of the long body of today (FR-10)', () => {
+  const old = readFileSync(new URL('./fixtures/long-body.md', import.meta.url), 'utf8')
+  const now = body(full())
+  const missing = (facts: string[]) => facts.filter(f => !now.includes(f))
+
+  it('keeps each SHA', () => {
+    const shas = [...new Set(old.match(/\b[0-9a-f]{7,40}\b/g))]
+    expect(shas.length).toBeGreaterThan(1)
+    expect(missing(shas)).toEqual([])
+  })
+
+  it('keeps the score', () => {
+    const [, before, after] = /Quality score: (\d+) before, (\d+) after/.exec(old)!
+    expect(missing([`${before} → ${after}`])).toEqual([])
+  })
+
+  it('keeps the count of each pass and each state, and the count of inline comments', () => {
+    const counts = [
+      ...old.matchAll(/^- (\S+) ([A-Za-z ]+): (no finding|(\d+) findings? \(([^)]*)\))/gm),
+    ]
+    expect(counts).toHaveLength(4)
+    const facts = counts.map(([, emoji, pass, , n, states]) =>
+      n
+        ? `| ${emoji} ${pass} | ${n} finding${n === '1' ? '' : 's'}: ${states!.replace(/,/g, '')} |`
+        : `| ${emoji} ${pass} | No finding |`,
+    )
+    const [, inline] = /(\d+) findings? (?:is an inline comment|are inline comments)/.exec(old)!
+    expect(missing([...facts, `💬 ${inline} findings are inline comments`])).toEqual([])
+  })
+
+  it('keeps each path and each command', () => {
+    const code = [...new Set([...old.matchAll(/`([^`]+)`/g)].map(m => `\`${m[1]}\``))]
+    expect(code).toContain('`pnpm test`')
+    expect(code).toContain('`/skillsaw:polish-once level=high`')
+    expect(missing(code)).toEqual([])
+  })
+
+  it('keeps each note, guide, gate result and the verify line', () => {
+    const r = fullRecord()
+    const [, verify] = /^Verify: (.*)$/m.exec(old)!
+    const gateLine = old.split('\n').find(l => l.startsWith('Gates:'))!
+    const gates = [...gateLine.matchAll(/`([^`]+)` ([^.`]+)\./g)].map(
+      ([, c, res]) => `| \`${c}\` | ${res} |`,
+    )
+    expect(gates).toHaveLength(2)
+    expect(
+      missing([
+        ...r.notes,
+        r.stop,
+        ...r.guides,
+        ...r.passes.map(p => p.checked),
+        ...gates,
+        verify!,
+      ]),
+    ).toEqual([])
+  })
+})
+
+describe('buildPlan: comments and replies use the words of the report (FR-11)', () => {
+  const p = plan()
+
+  it('starts a comment with the severity, the metric ID, the pass and the place of the finding', () => {
+    expect(p.review.comments.map(c => c.body)).toEqual([
+      '🟠 **Important** · 🔍 Code review · finding 1 of 3 · round 2 · level medium\n\nThe retry count does not go back to zero after a success.',
+      '🟠 **Important** · `CQ-CC` · 📏 Code quality · finding 2 of 3 · round 2 · level medium\n\n`nextJob` breaks CQ-CC (14).',
     ])
   })
 
-  it('has one reply for each inline comment: the state as a label, then the text', () => {
-    expect(plan().replies).toEqual([
+  it('starts a reply with the state, and gives the remediation under its column name', () => {
+    expect(p.replies).toEqual([
       {
         comment: 0,
         path: 'src/jobs/retry.ts',
         line: 42,
-        body: `**✅ Fixed** in [\`3f9c2ab\`](${COMMIT}/3f9c2ab)\n\n\`finish()\` now sets the count to zero. A new test shows the defect.`,
+        body: `**State** ✅ Fixed in [\`3f9c2ab\`](${COMMIT}/3f9c2ab)\n\n**Remediation** \`finish()\` now sets the count to zero. A new test shows the defect.`,
       },
       {
         comment: 1,
         path: 'src/jobs/queue.ts',
         line: 12,
-        body: '**🤝 Accepted**\n\neach branch is one job state.',
+        body: '**State** 🤝 Accepted: each branch is one job state.',
       },
     ])
   })
 
-  it('gives a not-fixed finding its reason', () => {
+  it('numbers a finding in the order of the table', () => {
     const r = rec()
-    r.findings[0] = { ...r.findings[0]!, state: 'not-fixed', reason: 'below the level' }
-    delete r.findings[0].sha
-    expect(plan(r).replies[0]!.body).toBe('**⏸️ Not fixed**\n\nbelow the level')
-  })
-})
-
-describe('buildPlan: the body', () => {
-  const body = plan().review.body
-
-  it('has the heading, the commit link and the score', () => {
-    expect(body).toMatch(/^### 🪚 Polish round 2 of 5 · level medium\n/)
-    expect(plan(rec({ rounds: undefined })).review.body).toMatch(/^### 🪚 Polish round 2 · level/)
-    expect(body).toContain(
-      `Commit: [\`3f9c2ab\`](${COMMIT}/3f9c2ab). Quality score: 71 before, 74 after (up).`,
-    )
-  })
-
-  it('names each of the four passes, with "no finding" for a pass with none', () => {
-    expect(body).toContain(
-      '🧹 Simplify: no finding · 📏 Code quality: 2 findings (1 🤝, 1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding',
-    )
-  })
-
-  it('counts the inline findings and the findings that are only in the table', () => {
-    expect(body).toContain(
-      '2 findings are inline comments on their lines. 1 is only in this table.',
-    )
-  })
-
-  it('has a table of the findings that are not inline only, so that the body stays short', () => {
-    const rows = body.split('\n').filter(l => /^\| \d/.test(l))
-    expect(rows).toEqual([
-      `| 1 | 📏 Code quality | 🟡 Nit | [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) | The docstring style is not the style of the package. |  | ⏸️ Not fixed: below the level |`,
+    r.findings = [r.findings[2]!, r.findings[1]!]
+    r.findings[0] = { ...r.findings[0]!, file: 'src/jobs/retry.ts', line: 42 }
+    expect(plan(r).review.comments.map(c => c.body.split('\n')[0])).toEqual([
+      '🟡 **Nit** · 📏 Code quality · finding 2 of 2 · round 2 · level medium',
+      '🟠 **Important** · `CQ-CC` · 📏 Code quality · finding 1 of 2 · round 2 · level medium',
     ])
-    expect(body).not.toContain('The retry count does not go back to zero')
-  })
-
-  it('has no table when each finding is inline', () => {
-    const r = rec()
-    r.findings = r.findings.slice(0, 2)
-    const b = plan(r).review.body
-    expect(b).not.toContain('| # |')
-    expect(b).toContain('2 findings are inline comments on their lines.')
-    expect(b).not.toContain('only in this table')
-  })
-
-  it('has the gates and the line about the AI agent', () => {
-    expect(body).toContain('Gates: `pnpm test` 212 passed, 0 failed. `pnpm typecheck` passed.')
-    expect(body).toMatch(/An AI agent wrote this review with the skillsaw `polish-once` skill\.$/)
-  })
-
-  it('links a published report, and gives the path of a local one', () => {
-    expect(plan(rec({ report: 'https://claude.ai/artifact/abc' })).review.body).toContain(
-      'The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/abc',
-    )
-    expect(plan(rec({ report: 'docs/quality/2026-12-02-x/index.html' })).review.body).toContain(
-      'The quality report: `docs/quality/2026-12-02-x/index.html`',
-    )
-  })
-
-  it('puts the notes before the gates', () => {
-    const b = plan(rec({ notes: ['The loop stopped after round 3: the round changed nothing.'] }))
-      .review.body
-    expect(b.indexOf('The loop stopped')).toBeGreaterThan(0)
-    expect(b.indexOf('The loop stopped')).toBeLessThan(b.indexOf('Gates:'))
-  })
-
-  it('links the file of a finding with no line, and escapes a pipe in a cell', () => {
-    const r = rec()
-    r.findings = [{ ...r.findings[0]!, line: undefined, finding: 'a | b' }]
-    const b = plan(r).review.body
-    expect(b).toContain(`[\`src/jobs/retry.ts\`](${BLOB}/src/jobs/retry.ts) | a \\| b |`)
-    expect(plan(r).review.comments).toEqual([])
-  })
-
-  it('writes plain locations and SHAs when the repo is not known', () => {
-    const p = buildPlan(rec(), { lines })
-    expect(p.review.body).toContain('| `src/jobs/old.ts:3` |')
-    expect(p.replies[0]!.body).toContain('**✅ Fixed** in `3f9c2ab`')
-    expect(JSON.stringify(p)).not.toContain('https://')
-  })
-
-  it('says when the round has no commit, and when a fix is not committed', () => {
-    const r = rec({ commit: null })
-    delete r.findings[0]!.sha
-    r.findings[0]!.line = undefined
-    const b = plan(r).review.body
-    expect(b).toContain('No commit: the round changed nothing.')
-    expect(b).toContain('| ✅ Fixed in the working tree |')
-  })
-
-  it('has 20 rows or fewer, and counts the rest for each severity', () => {
-    const r = rec()
-    const nit = r.findings[2]!
-    r.findings = Array.from({ length: 23 }, (_, i) => ({ ...nit, line: i + 1 }))
-    const b = plan(r).review.body
-    expect(b.split('\n').filter(l => /^\| \d/.test(l))).toHaveLength(20)
-    expect(b).toContain('3 more findings are not in the table: 3 Nit.')
-  })
-
-  it('says that the four passes found nothing', () => {
-    const b = plan(rec({ commit: null, findings: [], score: { before: 74, after: 74 } })).review
-      .body
-    expect(b).toContain('The four passes found nothing, and the round changed no file.')
-    expect(b).toContain('Quality score: 74 before, 74 after (same).')
-    expect(b).not.toContain('| # |')
   })
 })
 
@@ -201,6 +355,7 @@ describe('buildPlan: the level', () => {
     line: 42,
     ...over,
   })
+  const reply = (r: RoundRecord) => plan(r).replies[0]!.body
 
   it('has one emoji map for each pass, severity and state', () => {
     expect(EMOJI.pass['Security review']).toBe('🛡️')
@@ -210,27 +365,26 @@ describe('buildPlan: the level', () => {
   })
 
   it('shows the level of the round on each comment', () => {
-    const r = rec({ level: 'low' })
-    expect(plan(r).review.comments.map(c => c.body.split('\n')[0])).toEqual([
-      '🔍 **Code review** · 🟠 Important · level low',
-      '📏 **Code quality** · 🟠 Important · level low · CQ-CC',
+    expect(plan(rec({ level: 'low' })).review.comments.map(c => c.body.split('\n')[0])).toEqual([
+      '🟠 **Important** · 🔍 Code review · finding 1 of 3 · round 2 · level low',
+      '🟠 **Important** · `CQ-CC` · 📏 Code quality · finding 2 of 3 · round 2 · level low',
     ])
   })
 
   it('names the level that fixes a not-fixed finding above the round level', () => {
-    expect(plan(rec({ findings: [nit()] })).replies[0]!.body).toBe(
-      '**⏸️ Not fixed** · 🛠️ level high fixes it\n\nbelow the level',
+    expect(reply(rec({ findings: [nit()] }))).toBe(
+      '**State** ⏸️ Not fixed: below the level. 🛠️ Level high fixes it.',
     )
-    const important = nit({ severity: 'Important' })
-    expect(plan(rec({ level: 'low', findings: [important] })).replies[0]!.body).toMatch(
-      /^\*\*⏸️ Not fixed\*\* · 🛠️ level medium fixes it\n/,
+    const important = nit({ severity: 'Important', reason: 'It needs a migration.' })
+    expect(reply(rec({ level: 'low', findings: [important] }))).toBe(
+      '**State** ⏸️ Not fixed: It needs a migration. 🛠️ Level medium fixes it.',
     )
     // At level high, or for a Critical, no higher level fixes it.
-    expect(plan(rec({ level: 'high', findings: [nit()] })).replies[0]!.body).toBe(
-      '**⏸️ Not fixed**\n\nbelow the level',
+    expect(reply(rec({ level: 'high', findings: [nit()] }))).toBe(
+      '**State** ⏸️ Not fixed: below the level',
     )
     const critical = nit({ severity: 'Critical' })
-    expect(plan(rec({ level: 'low', findings: [critical] })).replies[0]!.body).not.toContain('🛠️')
+    expect(reply(rec({ level: 'low', findings: [critical] }))).not.toContain('🛠️')
   })
 
   it('keeps a remediation of an accepted finding, and drops "None."', () => {
@@ -239,40 +393,51 @@ describe('buildPlan: the level', () => {
       reason: 'the style is old.',
       remediation: 'A ticket.',
     })
-    expect(plan(rec({ findings: [accepted] })).replies[0]!.body).toBe(
-      '**🤝 Accepted**\n\nthe style is old.\n\nA ticket.',
+    expect(reply(rec({ findings: [accepted] }))).toBe(
+      '**State** 🤝 Accepted: the style is old.\n\n**Remediation** A ticket.',
     )
     const fixed = nit({ state: 'fixed', remediation: 'None.', sha: 'abcdef1' })
-    expect(plan(rec({ findings: [fixed] })).replies[0]!.body).toBe(
-      `**✅ Fixed** in [\`abcdef1\`](${COMMIT}/abcdef1)`,
+    expect(reply(rec({ findings: [fixed] }))).toBe(
+      `**State** ✅ Fixed in [\`abcdef1\`](${COMMIT}/abcdef1)`,
     )
-    for (const reply of plan().replies) expect(reply.body).not.toContain('None.')
+    for (const r of plan().replies) expect(r.body).not.toContain('None.')
   })
 
-  it('lists the findings that a higher level fixes, with the command at the lowest such level', () => {
+  it('gives the fixable line the lowest level that fixes each finding', () => {
+    const findings = [nit(), nit({ severity: 'Important', line: 43 })]
+    expect(body(rec({ level: 'low', findings }))).toContain(
+      '🛠️ 1 Important and 1 Nit are fixable at a higher level: `/skillsaw:polish-once level=high`',
+    )
+    expect(body(rec({ level: 'low', findings: [nit({ severity: 'Important' })] }))).toContain(
+      '`/skillsaw:polish-once level=medium`',
+    )
+  })
+})
+
+describe('buildPlan: links, commits and cells', () => {
+  it('links the file of a finding with no line, and escapes a pipe in a cell', () => {
     const r = rec()
-    r.findings.push(nit({ severity: 'Important' }))
-    const b = plan(rec({ level: 'low', findings: r.findings })).review.body
-    expect(b).toContain(
-      [
-        '**🛠️ Fixable at a higher level**',
-        '',
-        `- 🟡 Nit [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) The docstring style is not the style of the package.`,
-        `- 🟠 Important [\`src/jobs/retry.ts:42\`](${BLOB}/src/jobs/retry.ts#L42) The docstring style is not the style of the package.`,
-        '',
-        'To fix them: `/skillsaw:polish-once level=high`',
-      ].join('\n'),
+    r.findings = [{ ...r.findings[0]!, line: undefined, finding: 'a | b' }]
+    expect(body(r)).toContain(
+      `[\`src/jobs/retry.ts\`](${BLOB}/src/jobs/retry.ts) | a \\| b<br>Remediation:`,
     )
-    const onlyImportant = rec({ level: 'low', findings: [nit({ severity: 'Important' })] })
-    expect(plan(onlyImportant).review.body).toContain('`/skillsaw:polish-once level=medium`')
-    expect(plan(rec({ level: 'high' })).review.body).not.toContain('Fixable at a higher level')
+    expect(plan(r).review.comments).toEqual([])
   })
 
-  it('has 20 rows or fewer in the fixable list', () => {
-    const findings = Array.from({ length: 23 }, (_, i) => nit({ line: i + 1 }))
-    const b = plan(rec({ findings })).review.body
-    expect(b.split('\n').filter(l => l.startsWith('- 🟡 Nit'))).toHaveLength(20)
-    expect(b).toContain('- 3 more.')
+  it('writes plain locations and SHAs when the repo is not known', () => {
+    const p = buildPlan(rec(), { lines })
+    expect(p.review.body).toContain('| `src/jobs/old.ts:3` |')
+    expect(p.replies[0]!.body).toContain('**State** ✅ Fixed in `3f9c2ab`')
+    expect(JSON.stringify(p)).not.toContain('https://')
+  })
+
+  it('says when the round has no commit, and when a fix is not committed', () => {
+    const r = rec({ commit: null })
+    delete r.findings[0]!.sha
+    r.findings[0]!.line = undefined
+    const b = body(r)
+    expect(b).toContain('| None: the round changed nothing |')
+    expect(b).toContain('| ✅ Fixed in the working tree |')
   })
 })
 
@@ -286,43 +451,5 @@ describe('buildPlan: a review that posts as the user', () => {
     ])
       expect(text).toMatch(/^🪚 skillsaw review\n\n/)
     expect(plan().review.body).not.toContain('skillsaw review\n')
-  })
-})
-
-describe('buildPlan: a round with a published report', () => {
-  const full = rec({
-    report: 'https://claude.ai/artifact/abc',
-    notes: ['The branch is now on the new head of its parent.'],
-    guides: ['REVIEW.md'],
-    passes: [{ pass: 'Simplify', checked: 'The new helpers.' }],
-    verify: { by: 'a read-only subagent', result: 'corrected', notes: ['One count was false.'] },
-    stop: 'The loop stopped after round 3: the round changed nothing.',
-  })
-  const b = plan(full).review.body
-
-  it('keeps the counts, the report link and the AI line', () => {
-    expect(b).toContain(
-      '🧹 Simplify: no finding · 📏 Code quality: 2 findings (1 🤝, 1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding',
-    )
-    expect(b).toContain('2 findings are inline comments on their lines. 1 is only in the report.')
-    expect(b).toContain(
-      'The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/abc',
-    )
-    expect(b).toMatch(/An AI agent wrote this review with the skillsaw `polish-once` skill\.$/)
-  })
-
-  it('puts the table, the checks, the notes, the guides, the gates and the verify result in the report only', () => {
-    for (const text of ['| # |', 'Checked:', 'The branch is now', 'REVIEW.md', 'Gates:', 'Verify:'])
-      expect(b, text).not.toContain(text)
-  })
-
-  it('gives the findings that a higher level fixes as one line, with the command', () => {
-    expect(b).toContain('🛠️ 1 Nit is fixable at a higher level: `/skillsaw:polish-once level=high`')
-    expect(b).not.toContain('**🛠️ Fixable at a higher level**')
-  })
-
-  it('keeps the stop line of a loop in the comment', () => {
-    expect(b).toContain('The loop stopped after round 3: the round changed nothing.')
-    expect(plan(rec({ stop: 'The loop stopped.' })).review.body).toContain('The loop stopped.')
   })
 })
