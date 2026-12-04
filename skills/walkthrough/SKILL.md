@@ -1,11 +1,11 @@
 ---
 name: walkthrough
-description: Makes a test script for QA, a help guide for end users, or both, for one flow of a web app, from real screenshots. Use it when the user asks for a walkthrough, a manual test script, QA steps, a how-to guide, a help page or user documentation with screenshots of a feature.
+description: Proposes a feature script from the work. Then makes one walkthrough for each approved feature, from real screenshots of a web app: a QA test script, a help guide or both, with an optional narrated video. Use it when the user asks for a walkthrough, a demo video, a manual test script, QA steps, a how-to guide, a help page or user documentation with screenshots.
 ---
 
 # Walkthrough
 
-This skill makes one HTML page for one flow of a web app, in the livery of the repo. One
+This skill makes one HTML page for each feature of a web app, in the livery of the repo. One
 capture gives two documents, alone or as tabs:
 
 - A **test script** for QA: for each step, the action, what the tester sees with the
@@ -15,6 +15,10 @@ capture gives two documents, alone or as tabs:
   and the screenshot with the element to use marked on it.
 
 The same capture can also make a **narrated video** in a third tab (`reference/video.md`).
+
+**Modes.** Screenshot mode makes a screenshot set for each feature. Video mode also makes a
+video for each feature. In the two modes, the user first approves a **feature script**
+(section 3).
 
 The CLI runs `steps.json` in a headless browser with Playwright. After a change of the app, run
 the capture again. Run all commands from the repo as `npx @skillsaw/cli walkthrough <action>`.
@@ -73,7 +77,14 @@ command, do one of these:
 
 Use a fixed port that the server does not change (for example `vite --port 4327 --strictPort`).
 
-## 3. Make the page
+## 3. Propose the feature script
+
+Write the feature script as `reference/features.md` says. Show it to the user, and stop until the
+user approves it. Then do sections 4 to 9 for each feature of the approved script, in sequence.
+
+## 4. Make the page
+
+Use the slug of the feature:
 
 ```sh
 npx @skillsaw/cli walkthrough new <slug> --title "…" --owner "…" --audience qa|users|both
@@ -82,13 +93,14 @@ npx @skillsaw/cli walkthrough new <slug> --title "…" --owner "…" --audience 
 The command makes `docs/walkthroughs/<date>-<slug>/` (the key `docs.walkthrough` can change
 it) with `index.html` and `steps.json`. The default audience is `both`.
 
-## 4. Write the steps file
+## 5. Write the steps file
 
-Write `steps.json` as `reference/steps.md` says. With no PRD and no one-pager, cover the main
-path only, use the labels of the UI, and record the two as assumptions. For a video, also write
-the texts of `reference/video.md`.
+Write `steps.json` from the approved script of the feature, as `reference/steps.md` says. With
+no PRD and no one-pager, cover the main path only, use the labels of the UI, and record the two
+as assumptions. In video mode, add the `video` section and the approved texts
+(`reference/video.md`).
 
-## 5. Capture
+## 6. Capture
 
 1. Make sure that the app runs at the base URL, or add `--start`: the CLI then starts the app
    with the start command and stops it at the end.
@@ -111,11 +123,12 @@ A failed step stops the capture with exit code 1, the step, the error and
   ready. Make sure that it runs and capture again, or increase `--navigation-timeout`.
 
 Look at each screenshot in `shots/`: the correct screen, the highlight on the correct element,
-no secret and no data of a real person.
+no secret and no data of a real person. If the app does not agree with the approved script, stop
+and tell the user. A change of a selector needs no approval.
 
-## 6. Make the video
+## 7. Make the video
 
-Do this step only when `steps.json` has a `video` section.
+Do this step only in video mode. Do items 1 to 5 one time, for the first feature.
 
 1. Run `walkthrough doctor`. Do not install a program: give the user the install command.
 2. If the profile has no voice, run `walkthrough voice samples docs/walkthroughs/<date>-<slug>`
@@ -128,20 +141,21 @@ Do this step only when `steps.json` has a `video` section.
 6. Run `walkthrough capture docs/walkthroughs/<date>-<slug> --video`.
 7. Check the video as `reference/video.md` says.
 
-## 7. Write the page
+## 8. Write the page
 
 In `index.html`, replace each `data-todo` element with the real text and remove the attribute:
 
 - The lead: the flow and its result, in one or two sentences.
 - **Before you start**: the account or role, the data and the address.
 - **Interview record**: a row for each question and assumption (`skillsaw-interviews.md`,
-  section 5).
+  section 5). Also the row "Which features do the walkthroughs show?" with the approved
+  features and the source User.
 - **Changelog**: the author of an agent row is the owner with "(agent)" after it.
 
 Do not edit between `<!-- walkthrough:steps -->` and `<!-- /walkthrough:steps -->`: the build
 writes it from `steps.json`.
 
-## 8. Build and check
+## 9. Build and check
 
 ```sh
 npx @skillsaw/cli walkthrough build docs/walkthroughs/<date>-<slug>/index.html
@@ -152,15 +166,16 @@ Correct each problem of the check, then build and check again until it prints `o
 file to send, build with `--inline`: it also writes `index.inline.html`. Do not edit or commit
 that copy; add it to `.gitignore`.
 
-## 9. Result
+## 10. Result
 
 Tell the user:
 
-- The page path, and that `index.html`, `steps.json`, `shots/` and `video/timeline.json` are
-  ready to commit. The MP4 is not for git.
-- For a video: its path, its length, the engine and the voice.
+- For each feature, the page path. Also that `index.html`, `steps.json`, `shots/` and
+  `video/timeline.json` are ready to commit. The MP4 is not for git.
+- For each video: its path and its length. Also the engine and the voice.
+- Each change of the work that no feature shows.
 - Each assumption that you made with no question.
-- With a PRD that has screens: offer to set its `a.walkthrough` link to this page (a relative
+- With a PRD that has screens: offer to set one `a.walkthrough` link for each page (a relative
   `href`) and to run `prd build`.
 - How to update the screenshots: the capture command (with `--video` for a video), then build.
 

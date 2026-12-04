@@ -680,6 +680,21 @@ describe('prd check', () => {
     expect(check(link('../../walkthroughs/2026-10-22-sample/index.html'))).toEqual([])
   })
 
+  it('permits a walkthrough link for each feature, and checks each link', () => {
+    const shipped = base
+      .replace('data-meta="status" data-status="draft"', 'data-meta="status" data-status="shipped"')
+      .replaceAll('data-applies="tbd"><td>', 'data-applies="no"><td>')
+    const links = (second: string) =>
+      shipped.replace(
+        /<a class="walkthrough" href="">(.*?)<\/a>/s,
+        `<a class="walkthrough" href="https://example.com/notes-create">$1</a>` +
+          `<a class="walkthrough" href="${second}">$1</a>`,
+      )
+    expect(check(links('https://example.com/notes-search'))).toEqual([])
+    expect(has(check(links('http://example.com/notes-search')), 'walkthrough', 'https')).toBe(true)
+    expect(has(check(links('')), 'walkthrough', 'shipped')).toBe(true)
+  })
+
   it('checks the future work items', () => {
     expect(
       has(check(base.replace(/<section id="future-work">.*?<\/section>/s, '')), '#future-work'),
