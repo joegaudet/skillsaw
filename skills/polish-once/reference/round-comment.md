@@ -111,11 +111,7 @@ The CLI writes it. Each location links to its line at `head`, and each SHA to it
 
 Commit: `3f9c2ab`. Quality score: 71 before, 74 after (up).
 
-**🛠️ Fixable at a higher level**
-
-- 🟡 Nit `src/jobs/queue.ts:88` `nextJob` has the same logic as `peek`.
-
-To fix them: `/skillsaw:polish-once level=high`
+🛠️ 1 Nit is fixable at a higher level: `/skillsaw:polish-once level=high`
 
 🧹 Simplify: no finding · 📏 Code quality: 1 finding (1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding
 

@@ -219,6 +219,19 @@ export function passTexts(r: RoundRecord): string[] {
     .map(l => l.replace(/^- \S+ /, ''))
 }
 
+/** The not-fixed findings that a higher level fixes, as one line with the command, or nothing. */
+function fixableLine(r: RoundRecord): string[] {
+  const found = r.findings.filter(f => higherLevel(f, r.level))
+  if (!found.length) return []
+  const level = LEVELS[Math.max(...found.map(f => LEVELS.indexOf(FIXED_AT[f.severity])))]
+  const each = SEVERITIES.map(s => [s, found.filter(f => f.severity === s).length] as const)
+    .filter(([, n]) => n)
+    .map(([s, n]) => `${n} ${s}`)
+  return [
+    `${EMOJI.fixable} ${each.join(' and ')} ${found.length === 1 ? 'is' : 'are'} fixable at a higher level: \`/skillsaw:polish-once level=${level}\``,
+  ]
+}
+
 /**
  * The short body of a round with a published report: the report has the table, the checks,
  * the notes, the guides, the gates and the verify result.
@@ -237,7 +250,7 @@ function briefBody(
   return [
     heading,
     commitLine(r, l),
-    ...fixableSection(r, l),
+    ...fixableLine(r),
     passLines(r, false),
     count,
     `The quality report has the table of the findings, the gates and the notes: ${r.report}`,

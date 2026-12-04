@@ -316,6 +316,11 @@ describe('buildPlan: a round with a published report', () => {
       expect(b, text).not.toContain(text)
   })
 
+  it('gives the findings that a higher level fixes as one line, with the command', () => {
+    expect(b).toContain('🛠️ 1 Nit is fixable at a higher level: `/skillsaw:polish-once level=high`')
+    expect(b).not.toContain('**🛠️ Fixable at a higher level**')
+  })
+
   it('keeps the stop line of a loop in the comment', () => {
     expect(b).toContain('The loop stopped after round 3: the round changed nothing.')
     expect(plan(rec({ stop: 'The loop stopped.' })).review.body).toContain('The loop stopped.')
