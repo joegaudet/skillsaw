@@ -539,6 +539,10 @@ dialog textarea{width:100%;box-sizing:border-box;min-height:72px;font:13px/1.4 v
 .pcard .id{font:700 11px var(--font-mono);color:var(--accent-ink);margin-right:6px}
 .pcard p{margin:4px 0 0}
 .pcard .pc-acts{position:absolute;right:8px;top:6px;display:flex;gap:4px}
+.pcard:has(>.pc-acts){padding-right:160px}
+.kv-cols .pcard:has(>.pc-acts){padding-right:10px}
+.kv-cols .pcard .pc-acts{position:static;margin-top:6px}
+.kv-cols .sheet .lead{font-size:13px}
 .dpart{border-left:4px solid;padding-left:10px}
 .dpart.add{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok-bg) 55%,var(--surface))}
 .dpart.chg{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn-bg) 45%,var(--surface))}
@@ -564,15 +568,16 @@ dialog textarea{width:100%;box-sizing:border-box;min-height:72px;font:13px/1.4 v
   .pr-rail{display:none}
   .pr-stackbtn{display:inline-flex}
   .pr-head h2{font-size:18px}
-  .pr-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
-  .pr-tabs .btn{flex:none}
+  .pr-tabs{flex-wrap:wrap;gap:4px;border-bottom:0}
+  .pr-tabs .btn{flex:none;border-radius:var(--radius-md);border-bottom-color:var(--line-strong)}
   .split-only,.d-split{display:none!important}
   .d-uni[hidden]{display:block!important}
   .ftool .push{margin-left:0}
   .phone-only{display:block}
   .rv-bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line-strong);box-shadow:var(--shadow-pop);z-index:5;font-size:13px}
   .kv{display:block}
-  .kv-side{display:flex;gap:6px;overflow-x:auto;margin-bottom:var(--space-2)}
+  .kv-side{display:flex;gap:6px;overflow-x:auto;align-items:center;margin-bottom:var(--space-2)}
+  .kv-side p{display:none}
   .kv-side h3{display:none}
   .kv-doc{flex:none;width:auto;border-color:var(--line-strong);background:var(--surface)}
   .kv-doc small{display:none}
@@ -582,6 +587,7 @@ dialog textarea{width:100%;box-sizing:border-box;min-height:72px;font:13px/1.4 v
   .sheet{padding:var(--space-3)}
   .side-only{display:none!important}
   .pcard .pc-acts{position:static;margin-top:6px}
+  .pcard:has(>.pc-acts){padding-right:10px}
   .thread,.cform,.mark{max-width:none}
   table.diff td.ln{width:28px}
   .find{grid-template-columns:minmax(0,1fr) auto}
