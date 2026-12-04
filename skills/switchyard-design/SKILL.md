@@ -9,6 +9,11 @@ A machine design is one folder with three files. `switchyard design build` turns
 page, `machine.html`, that people can use to try the machine before anyone builds it. The page
 has no outside requests, so it works as a file, in a docs site and as a claude.ai artifact.
 
+When the repo has a skillsaw livery (`livery` in `.skillsaw/config.json`), the page uses its
+project name, logo, accent colours and fonts. The page loads no web font, so `fontsUrl` has no
+effect. With no livery, the page has the Switchyard look. Do not copy the livery into the
+design files: `build` reads it each time.
+
 | File         | What it is                                                                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `machine.ts` | The Switchyard model. Its JSDoc is the note of each state and the reason of each transition.                                              |
@@ -20,7 +25,7 @@ links) and these sections:
 
 | Section                     | What it holds                                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Try it**                  | The walkthroughs (each expectation marked pass or fail), the rendered UI, **State now** (each region and the `watch` values) and **Actions** (what the app does for each emit and action; each flashes when it runs). A hover on a control lights its transitions.                                                                                                                                  |
+| **Try it**                  | The walkthroughs, with each expectation marked pass or fail, and the rendered UI. **State now** shows each region and the `watch` values. **Actions** shows what the app does for each emit and action; each one flashes when it runs. A hover on a control lights its transitions.                                                                                                                 |
 | **Machine**                 | The event console (a dashed event does nothing now) and the views. **Chart** is live: the states on now, the last transitions, a note for each state. **XML (SCXML)** is live too: the states on now and the last transitions are marked, and the reasons are comments. The other tabs show the machine as each target: **Class**, **xstate**, **Mermaid**, **Drizzle**, **Prisma** and **Server**. |
 | **Log**                     | Each event, the transitions it took and why, the changes, and the actions it ran.                                                                                                                                                                                                                                                                                                                   |
 | **Transitions and reasons** | A table of every transition with its reason.                                                                                                                                                                                                                                                                                                                                                        |
@@ -84,7 +89,8 @@ different things from different states.
 Follow these patterns:
 
 - One region for each part that changes independently.
-- One event method for each outcome (`saved` and `failed`, not `done(ok)`).
+- One event method for each outcome, for example `saved` and `failed`. Do not use one method with
+  a flag, such as `done(ok)`.
 - An `@always` method needs JSDoc too: it is the reason of that transition.
 - One region for each event. A stacked `@transition` that changes two regions runs the body one
   time for each region, so each emit in it runs two times. When a second region must follow,

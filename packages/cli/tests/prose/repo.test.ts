@@ -10,13 +10,9 @@ import { WRITE_TOOL } from '../../src/prose/hook'
 import { formatProblem, lintText } from '../../src/prose/prose'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
-// Copies of the Switchyard skills and rule (scripts/sync-switchyard.mjs). They are not edited here.
-const SYNCED = /(?:skills|rules)\/switchyard/
-
 function files(dir: string, ext: string): string[] {
   return readdirSync(dir).flatMap(name => {
     const path = join(dir, name)
-    if (SYNCED.test(path)) return []
     if (statSync(path).isDirectory()) return files(path, ext)
     return name.endsWith(ext) ? [path] : []
   })
