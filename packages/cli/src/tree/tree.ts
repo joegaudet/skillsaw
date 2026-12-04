@@ -32,8 +32,10 @@ import {
   type TreeFile,
   type TreeNode,
   type WorkItem,
+  splitParent,
 } from './core'
 import {
+  ladderKey,
   ladderFacts,
   ladderFeed,
   ladderLabel,
@@ -291,13 +293,19 @@ function link(href: string | undefined, label: string): string {
  * Never the GitHub blob URL of `tracker url`: it shows the HTML source, not the page.
  */
 function hrefOf(repo: Repo, tree: TreeFile, key: string, from: string): string {
+  const target = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)!
+  return absHref(repo, tree, key) ?? posix.relative(posix.dirname(from), target)
+}
+
+/** The URL of a page that opens from outside the repo: published, else under the pages URL. */
+function absHref(repo: Repo, tree: TreeFile, key: string): string | undefined {
   const published = tree.published[key]?.url
   if (published && HTTP.test(published)) return published
   const target = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)!
   const pagesUrl = (repo.config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
   if (typeof pagesUrl === 'string' && HTTP.test(pagesUrl))
     return pageUrl(repo.root, target, pagesUrl)
-  return posix.relative(posix.dirname(from), target)
+  return undefined
 }
 
 const groupAnchor = (id: string) => `group-${id || 'not-placed'}`
@@ -358,12 +366,12 @@ function navData(
   repo: Repo,
   tree: TreeFile,
   groups: GroupNodes[],
-  from: string,
+  from: string | ((key: string) => string),
   key: string,
   ladders?: Ladders,
-  kbHref?: string,
 ): Nav {
-  const kb = kbHref ?? hrefOf(repo, tree, TREE_KEY, from)
+  const href = typeof from === 'string' ? (k: string) => hrefOf(repo, tree, k, from) : from
+  const kb = href(TREE_KEY)
   const onKb = key === TREE_KEY
   const maintenance = ladders?.maintenance.length
     ? [
@@ -394,7 +402,7 @@ function navData(
               label: KINDS[d.page.kind as Kind]?.label ?? d.page.kind,
               title: d.page.title,
               // The own entry links to the page itself, so its publish does not change it again.
-              href: d.key === key ? '#' : hrefOf(repo, tree, d.key, from),
+              href: d.key === key ? '#' : href(d.key),
             })),
             ...(ladders ? ladderDocs(projectLadders(n, ladders), key) : []),
           ],
@@ -425,17 +433,19 @@ function writeIfChanged(file: string, text: string): boolean {
   return true
 }
 
+/** A page with the title of a page above it shows its kind, so a crumb never repeats. */
+const crumbLabel = (n: TreeNode, up: TreeNode[]) =>
+  up.some(a => a.page.title === n.page.title)
+    ? (KINDS[n.page.kind as Kind]?.label ?? n.page.title)
+    : n.page.title
+
 function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
   const top = tree.up ? [link(tree.up.url, tree.up.title)] : []
   // With a livery name, the wordmark of the top bar links the knowledge base, so no crumb does.
   const named = Boolean(repo.config.livery.name)
   const kb = (from: string) =>
     named ? [] : [link(hrefOf(repo, tree, TREE_KEY, from), 'Knowledge base')]
-  // A page with the title of a page above it shows its kind, so a crumb never repeats.
-  const label = (n: TreeNode, up: TreeNode[]) =>
-    up.some(a => a.page.title === n.page.title)
-      ? (KINDS[n.page.kind as Kind]?.label ?? n.page.title)
-      : n.page.title
+  const label = crumbLabel
   const walk = (g: GroupNodes, nodes: TreeNode[], up: TreeNode[]) => {
     for (const n of nodes) {
       const from = repo.files.get(n.key)!
@@ -817,4 +827,138 @@ export function publishRecord(root: string, target: string, url: string): string
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
   buildTree(root)
   return key
+}
+
+// ---- the report of a polish round ----
+
+/** What the report of a polish round gets from the tree (WI-6 of the polish ladder plan). */
+export interface ReportFrame {
+  /** The crumb block, with the side tree of the knowledge base. */
+  crumbs: string
+  /** The end of the overline: " · Polish round 2 of 5". */
+  overline: string
+  /** The Plan and Pull request header cells. */
+  meta: string
+  /** The strip of the rounds of the ladder (`nav.q-ladder`). */
+  strip: string
+  /** The line of the summary: "Ladder: polish/x, round 2, under prd/y#WI-3". */
+  line: string
+}
+
+const STATE_LABEL = { open: 'Open', merged: 'Merged', closed: 'Closed' } as const
+
+/** The node of a page and the nodes above it, with its group, or undefined. */
+function pathTo(
+  groups: GroupNodes[],
+  key: string,
+): { g: GroupNodes; path: TreeNode[] } | undefined {
+  const find = (nodes: TreeNode[], up: TreeNode[]): TreeNode[] | undefined => {
+    for (const n of nodes) {
+      if (n.key === key) return [...up, n]
+      const below = find(n.children, [...up, n])
+      if (below) return below
+    }
+    return undefined
+  }
+  for (const g of groups) {
+    const path = find(g.nodes, [])
+    if (path) return { g, path }
+  }
+  return undefined
+}
+
+/** One round of the strip: "Round 1 · 71 ▲", with the direction in words in its title. */
+function stripItem(r: Parameters<typeof rungLabel>[0], current: boolean): string {
+  const { text, title } = rungLabel(r)
+  const [, health, ...rest] = text.split(' ')
+  const words = [`Round ${r.round}`, health && `· ${health}`, ...rest].filter(Boolean).join(' ')
+  if (current)
+    return `<li aria-current="page"><span title="${esc(title)}">${esc(words)}</span></li>`
+  const href = HTTPS.test(r.url) ? ` href="${esc(r.url)}"` : ''
+  return `<li><a${href} title="${esc(title)}">${esc(words)}</a></li>`
+}
+
+/**
+ * The place of the report of a polish round in the tree: the crumbs, the side tree, the Plan and
+ * Pull request cells and the strip of rounds. Undefined when tree.json has no ladder for the
+ * branch: the report is then the page of today. The report lives outside the repo, so a link goes
+ * to a published page or a page under the pages URL. A page with neither shows as text.
+ */
+export function reportFrame(
+  root: string,
+  branch: string,
+  round: {
+    round: number
+    rounds?: number
+    score?: { before: number | null; after: number | null }
+  },
+): ReportFrame | undefined {
+  const repo = readRepo(root)
+  const tree = readTree(root, repo.dir)
+  const key = ladderKey(branch)
+  const ladder = tree.artifacts?.[key]
+  if (!ladder) return undefined
+  const ladders = ladderTree(repo.pages, tree)
+  const { groups } = layout(repo.pages, tree)
+  const abs = (k: string) => absHref(repo, tree, k)
+  const kb = abs(TREE_KEY)
+  const [pageKey, wi] = ladder.parent ? splitParent(ladder.parent) : ['', undefined]
+  const at = pageKey ? pathTo(groups, pageKey) : undefined
+  const page = at?.path.at(-1)
+  const wiHref = page && wi ? (abs(page.key) ? `${abs(page.key)}#${wi}` : undefined) : undefined
+  const short = ladder.pr === undefined ? ladder.title : `#${ladder.pr}`
+  const items = [
+    ...(tree.up ? [link(tree.up.url, tree.up.title)] : []),
+    ...(repo.config.livery.name ? [] : [link(kb, 'Knowledge base')]),
+    ...(at
+      ? [
+          link(kb && `${kb}#${groupAnchor(at.g.id)}`, at.g.title),
+          ...at.path.map((n, i) => link(abs(n.key), crumbLabel(n, at.path.slice(0, i)))),
+          ...(wi ? [link(wiHref, wi)] : []),
+        ]
+      : [link(kb && `${kb}#${MAINTENANCE.id}`, MAINTENANCE.title)]),
+    link(ladder.prUrl, short),
+    here(`Round ${round.round}`),
+  ]
+  const nav = navData(repo, tree, groups, k => abs(k) ?? '#', key, ladders)
+  const plan = page
+    ? `${link(abs(page.key), page.page.title)}${wi ? ` · ${link(wiHref, wi)}` : ''}`
+    : `None: the ${esc(MAINTENANCE.title)} group`
+  const pr =
+    ladder.pr === undefined
+      ? 'None yet'
+      : `${link(ladder.prUrl, `#${ladder.pr}`)} · ${STATE_LABEL[ladder.state]}`
+  const score = round.score ?? { before: null, after: null }
+  const now = {
+    round: round.round,
+    date: '',
+    author: '',
+    url: '',
+    head: '',
+    open: {},
+    health: [score.before, score.after] as [number | null, number | null],
+  }
+  const rounds = round.rounds ?? ladder.rungs.at(-1)?.rounds
+  const later =
+    rounds && round.round < rounds
+      ? `<li class="later"><span>Round ${round.round + 1} of ${rounds}</span></li>`
+      : ''
+  const strip =
+    `<nav class="q-ladder" aria-label="${esc(`Rounds of ${short}`)}"><p class="overline">${esc(`Rounds of ${short}`)}</p><ol>` +
+    ladder.rungs
+      .filter(r => r.round < round.round)
+      .map(r => stripItem(r, false))
+      .join('') +
+    stripItem(now, true) +
+    later +
+    `</ol><p>Each round is a report of its own. The ${link(kb, 'knowledge base')} shows the rounds after this one.</p></nav>`
+  return {
+    crumbs: crumbBlock(items, nav),
+    overline: ` · Polish round ${round.round}${rounds ? ` of ${rounds}` : ''}`,
+    meta:
+      `<div><dt>Plan</dt><dd data-meta="plan">${plan}</dd></div>` +
+      `<div><dt>Pull request</dt><dd data-meta="pr">${pr}</dd></div>`,
+    strip,
+    line: `Ladder: ${key}, round ${round.round}, under ${ladder.parent ?? 'the Maintenance group'}`,
+  }
 }

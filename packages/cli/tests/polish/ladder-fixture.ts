@@ -31,9 +31,11 @@ const card = (title: string, i: number) =>
   </article>`
 
 /** Makes the repo, with the tree built. */
-export async function ladderRepo(config: Record<string, unknown> = {}): Promise<string> {
-  const root = mkdtempSync(join(tmpdir(), 'skillsaw-ladder-'))
-  mkdirSync(join(root, '.skillsaw'))
+export async function ladderRepo(
+  config: Record<string, unknown> = {},
+  root = mkdtempSync(join(tmpdir(), 'skillsaw-ladder-')),
+): Promise<string> {
+  mkdirSync(join(root, '.skillsaw'), { recursive: true })
   writeFileSync(join(root, '.skillsaw/config.json'), JSON.stringify(config))
   const meta = ['--title', 'Notebook Export Jobs', '--owner', 'Dana Okafor']
   await cli(root, 'one-pager', 'new', 'notebook-export-jobs', ...meta, '--date', '2026-11-02')

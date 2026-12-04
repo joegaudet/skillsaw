@@ -5,7 +5,10 @@ import { docsDir, loadConfig } from '../core/config'
 import { updateIndex } from '../core/index-page'
 import { assetDir } from '../core/paths'
 import { today } from '../core/repo'
+import { setCrumbs } from '../core/crumbs'
+import { escapeHtml } from '../core/html'
 import { buildText } from '../core/runtime'
+import { reportFrame, type ReportFrame } from '../tree/tree'
 import { git } from './git'
 import type { Measurement } from './measure'
 import { realRun, type Run } from './run'
@@ -44,6 +47,7 @@ function writeFiles(
   fill: Record<string, string>,
   history: { schema: 1; runs: HistoryRun[] },
   index = true,
+  crumbs = '',
 ): void {
   // One pass over the template: the text of a finding cannot become a token.
   const page = asset('template.html').replace(
@@ -51,10 +55,8 @@ function writeFiles(
     (all, key: string) => fill[key] ?? all,
   )
   mkdirSync(dir, { recursive: true })
-  writeFileSync(
-    join(dir, 'index.html'),
-    buildText(page, { root, css: [asset('report.css')], js: [asset('report.js')] }),
-  )
+  const built = buildText(page, { root, css: [asset('report.css')], js: [asset('report.js')] })
+  writeFileSync(join(dir, 'index.html'), crumbs ? setCrumbs(built, crumbs) : built)
   mkdirSync(join(root, '.skillsaw'), { recursive: true })
   writeFileSync(join(root, HISTORY_PATH), JSON.stringify(history, null, 2) + '\n')
   if (index) updateIndex(root, 'quality')
@@ -207,14 +209,22 @@ export function writeReport(
   })
   const runs = history.runs.filter(r => r.branch === m.branch)
   const health = healthLine(m.score)
+  // The report of a polish round goes to a link: with a ladder of its branch, it gets its place in the tree.
+  const frame: ReportFrame | undefined =
+    opts.out !== undefined && opts.round ? reportFrame(root, m.branch, opts.round) : undefined
   const fill = {
     ...pageFill({ spec, m, review, findings, runs, owner, date, counts, health }),
     ROUND: roundSection(opts.round),
+    OVERLINE: escapeHtml(frame?.overline ?? ''),
+    LADDER_META: frame?.meta ?? '',
+    LADDER_STRIP: frame?.strip ?? '',
   }
   if (opts.out !== undefined) {
-    writeFiles(root, opts.out, fill, history, false)
+    writeFiles(root, opts.out, fill, history, false, frame?.crumbs)
     const path = join(opts.out, 'index.html')
-    return { path, summary: summaryLines(m, findings, path) }
+    const summary = summaryLines(m, findings, path)
+    if (frame) summary.splice(summary.length - 1, 0, frame.line)
+    return { path, summary }
   }
   writeFiles(root, join(docs, id), fill, history)
   const path = join(docs, id, 'index.html')
