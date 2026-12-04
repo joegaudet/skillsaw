@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pr · skillsaw guide</title>
-<meta name="description" content="The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one review: each finding is a comment on its line, with the remediation as a reply. See a real run.">
+<meta name="description" content="The pr skill opens a pull request. Then it polishes the pull request. Each polish round makes one commit and one review. In the review, each finding is a comment on its line, with the remediation as a reply. See a real run.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/pr.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="pr · skillsaw guide">
-<meta property="og:description" content="The pr skill opens a pull request, then polishes it. Each polish round makes one commit and one review: each finding is a comment on its line, with the remediation as a reply. See a real run.">
+<meta property="og:description" content="The pr skill opens a pull request. Then it polishes the pull request. Each polish round makes one commit and one review. In the review, each finding is a comment on its line, with the remediation as a reply. See a real run.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/pr.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -94,15 +94,15 @@
 <p>
   An agent can open a pull request in one command. The reviewer then gets a large diff with a
   description that lists files. If the agent polished the code first, the reviewer cannot see
-  what it found or what it changed. This skill opens the pull request first, then polishes in
-  the open. A reader of the pull request sees each round: the findings, the fixes, and what is
-  not fixed.
+  what it found or what it changed. This skill opens the pull request first. Then it polishes
+  the code in the pull request. A reader of the pull request sees each round: the findings, the
+  fixes, and what is not fixed.
 </p>
 
 <h2 id="when">When to use it</h2>
 <p>
   Use it when you want to create, open or ship a pull request. Do not use it to review a pull
-  request that exists. The skill has no rules for branch names or issue trackers: a team puts
+  request that exists. The skill has no rules for branch names or issue trackers. A team puts
   its own rules in the config.
 </p>
 <ol>
@@ -126,7 +126,7 @@
 <h2 id="review">The review on GitHub</h2>
 <p>
   Each round posts one review. The heading gives the round and the level. Each finding is a
-  comment on its line, and the reply gives its state and what changed.
+  comment on its line. The reply gives its state and what changed.
 </p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The marks of the review">
   <table>
@@ -141,14 +141,14 @@
 </div>
 <p>
   The body lists the findings that a higher level fixes, with the command to fix them. It
-  names each <code>REVIEW.md</code> guide of the diff, and it links the quality report of the
-  round, published on claude.ai. Each thread stays open, so the reviewer sees each finding and
-  its reply with no click.
+  names each <code>REVIEW.md</code> guide of the diff. It also links the quality report of the
+  round, a page on claude.ai. Each thread stays open, so the reviewer sees each finding and its
+  reply with no click.
 </p>
 <h3>Who posts it</h3>
 <p>
   A GitHub App, <code>skillsaw-review</code>, posts the review with its own name and a bot
-  badge, so the review does not look like you wrote it. You make the app one time:
+  badge. So the review does not look like you wrote it. You make the app one time:
 </p>
 <div class="install" data-copy-block>
   <pre><code>npx @skillsaw/cli polish app</code></pre>
@@ -295,9 +295,10 @@
 
 <h2 id="artifact">The artifact from that run</h2>
 <p>
-  The agent wrote the pull request text to a file. The "Polish" part of the text was added
-  after the loop. Each round tab shows the review of that round. The current CLI wrote it from
-  the round record: the body, then one inline comment for each finding with its reply.
+  The agent wrote the pull request text to a file. The agent added the "Polish" part of the text
+  after the loop. Each round tab shows the review of that round. The current CLI wrote each
+  review from the round record. A review has the body, then one inline comment for each finding
+  with its reply.
 </p>
 <div class="polish">
 <div class="tabs" data-tabs>
@@ -1025,19 +1026,19 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   <li>
     <b>A test failure is not always a defect of the change.</b>
     The first full test run had 4 failures. Each one was a time limit in a different package,
-    while the machine had a very high load. The same suite passed later: 339 of 339 in 18
+    while the machine had a high load. The same suite passed later: 339 of 339 in 18
     seconds. The agent recorded the two results in the round comment.
   </li>
   <li class="fixed">
     <b>Fixed: the order question and the case with no GitHub did not agree.</b>
     The question bank said to skip the order question in that case and to polish first. The
-    maintainer had answered "pr-first" before, and the run worked well: each round kept its
-    own commit. The question bank now says that the two orders work in that case.
+    maintainer answered "pr-first" earlier. The run worked well: each round kept its own
+    commit. The question bank now says that the two orders work in that case.
   </li>
   <li class="fixed">
     <b>Fixed: the scores in the text were from a base score with a defect.</b>
-    The first text said "63 to 68 to 74". The scores were computed again after the fix: 64, 69
-    and 74. Each file has a note line at its end that says so.
+    The first text said "63 to 68 to 74". The CLI computed the scores again after the fix: 64,
+    69 and 74. Each file has a note line at its end that says so.
   </li>
   <li>
     <b>One confirmation had no user.</b>

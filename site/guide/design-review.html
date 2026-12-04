@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>design-review · skillsaw guide</title>
-<meta name="description" content="The design-review skill collects the verdicts and notes of several reviewers on the alternatives of a plan, on one page. See a real review that is open now, its interview and what we learned.">
+<meta name="description" content="The design-review skill collects the verdicts and notes of several reviewers, on one page. The verdicts are on the alternatives of a plan. See a real review that is open now, its interview and what we learned.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/design-review.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="design-review · skillsaw guide">
-<meta property="og:description" content="The design-review skill collects the verdicts and notes of several reviewers on the alternatives of a plan, on one page. See a real review that is open now, its interview and what we learned.">
+<meta property="og:description" content="The design-review skill collects the verdicts and notes of several reviewers, on one page. The verdicts are on the alternatives of a plan. See a real review that is open now, its interview and what we learned.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/design-review.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -92,10 +92,10 @@
 
 <h2 id="why">Why this skill exists</h2>
 <p>
-  A plan often has two good options, and one person chooses. The engineers, the designers and
-  the product owners each see a different cost, but a chat thread loses their reasons. This
-  skill puts each open choice on one page, with the mock-ups or the options side by side. The
-  page gives the trade-off of each option and the evidence in the code. Each reviewer chooses and writes a note. The
+  A plan often has two good options, and one person chooses. Engineers, designers and product
+  owners each see a different cost, but a chat thread loses their reasons. This skill puts each
+  open choice on one page, with the evidence in the code. The page shows the mock-ups or the
+  options side by side, with the trade-off of each. Each reviewer chooses and writes a note. The
   owner then sees the counts and the notes by role, and decides each split.
 </p>
 
@@ -114,7 +114,7 @@
   <li><strong>Build, check and approve.</strong> <code>review check</code> prints each problem. The agent shows the owner the list of steps and stops until the owner approves it.</li>
   <li><strong>Open and publish.</strong> <code>review status open</code> opens round 1. With the Artifact tool of Claude Code, the agent publishes the page on claude.ai. Else the reviewers open the folder.</li>
   <li><strong>Invite.</strong> <code>review invite</code> gives the text and the link. The agent sends nothing.</li>
-  <li><strong>Close, merge and decide.</strong> The owner closes the review. <code>review merge</code> and <code>review summary</code> give the counts and the splits, and the owner decides each split.</li>
+  <li><strong>Close, merge and decide.</strong> The owner closes the review. <code>review merge</code> and <code>review summary</code> give the counts and the splits. The owner decides each split.</li>
   <li><strong>Apply.</strong> With the approval of the owner, the agent moves the chosen option on each PRD card. The PRD stays a Draft until the review has the status Applied.</li>
 </ol>
 
@@ -204,10 +204,10 @@
 
 <h2 id="artifact">The artifact from that run</h2>
 <p>
-  The review has 6 steps and takes about 10 minutes. The steps are the text report, the layout
-  of the coverage page and the mark of a missing part. Then the decision DEC-4 with three options,
-  a scale and a free-text question. It links the <a href="../examples/skillsaw/prd/2026-12-02-coverage-command/index.html#DEC-4">DEC-4 card of the PRD</a>,
-  which shows "In review", and the one-pager, which shows the review in its header.
+  The review has 6 steps and takes about 10 minutes. First come the text report, the layout of
+  the coverage page and the mark of a missing part. The last three are the decision DEC-4 with
+  three options, a scale and a free-text question. It links the <a href="../examples/skillsaw/prd/2026-12-02-coverage-command/index.html#DEC-4">DEC-4 card of the PRD</a>,
+  which shows "In review". It also links the one-pager, which shows the review in its header.
 </p>
 <p class="callout">
   <strong>This is a copy of a real review that is open now.</strong> Answers you give here stay
@@ -243,7 +243,7 @@
   <figure><img src="../images/review-scale-dark.png" alt="The scale step in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
   <figure><img src="../images/review-scale-phone.png" alt="The scale step on a phone" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
-<p class="small">The screenshots come from the copy on this site. The page asks for a name before the steps, so the screenshots typed "Guide reader". They give no answer.</p>
+<p class="small">The screenshots come from the copy on this site. The page asks for a name before the steps, so the screenshot script typed "Guide reader". The screenshots give no answer.</p>
 
 <h2 id="results">Results: the review is open</h2>
 <p>
@@ -251,9 +251,9 @@
   no notes, because there are none to show yet. When the owner closes the review:
 </p>
 <ol>
-  <li><code>review merge</code> writes the answers of the closed round into <code>responses.json</code>, and the page shows the results.</li>
+  <li><code>review merge</code> writes the answers of the closed round into <code>responses.json</code>. The page then shows the results.</li>
   <li><code>review summary</code> gives the counts of each step and marks each split. The owner decides each split, with the notes by role and a recommendation from the agent.</li>
-  <li>With the approval of the owner, the agent moves the chosen option on the DEC-4 card of the PRD. It writes the reason and changes "In review" to "Reviewed in". The screen results go into the one-pager and the PRD screens.</li>
+  <li>With the approval of the owner, the agent moves the chosen option on the DEC-4 card of the PRD. It writes the reason. It changes "In review" to "Reviewed in". The screen results go into the one-pager and the PRD screens.</li>
 </ol>
 <p>This guide will show the results after the close.</p>
 
@@ -274,7 +274,7 @@
 <ul class="learned">
   <li class="fixed">
     <b>Fixed before the release: answers keyed by step id.</b>
-    With one document for each step, a second reviewer who answered the same step would
+    The page had one document for each step. A second reviewer who answered the same step could
     overwrite the answer of the first. Now each reviewer has one document,
     <code>responses/&lt;user id&gt;</code>, and the db rules let a reviewer write only their own.
   </li>
@@ -282,7 +282,7 @@
     <b>Fixed: identity comes from the platform.</b>
     A name in the body of an answer can be any name. On claude.ai, the page and
     <code>review merge</code> take the reviewer from the id of the document, which the sign-in
-    gives. A typed name is kept as <code>name:&lt;name&gt;</code>, so it can never be the same as a user id.
+    gives. A typed name has the form <code>name:&lt;name&gt;</code>, so it can never be the same as a user id.
   </li>
   <li class="fixed">
     <b>Fixed: a mock-up runs in a sandbox.</b>
@@ -291,8 +291,8 @@
   </li>
   <li class="fixed">
     <b>The page states only the real privacy guarantee.</b>
-    On claude.ai: other reviewers cannot see your answers until the review closes, but the owner
-    and the editors of the page can read them. The skill tells the owner to share the page at the
+    On claude.ai, other reviewers cannot see your answers until the review closes. The owner and
+    the editors of the page can read them. The skill tells the owner to share the page at the
     Contributor level.
   </li>
   <li class="fixed">
@@ -302,13 +302,13 @@
   </li>
   <li class="fixed">
     <b>Fixed: smaller problems of the first run.</b>
-    The run found 13 problems in the skill and the CLI. Four examples, each with a fix now:
-    the intro had no field for context. The invite named answers that the review did not have.
-    The CLI could not take a step out of a draft. A missing <code>design-review</code> folder key
-    put the review into the published site folder.
+    The run found 13 problems in the skill and the CLI. Four examples follow, each with a fix now.
+    The intro had no field for context. The invite named answers that the review did not have. The
+    CLI could not take a step out of a draft. A missing <code>design-review</code> folder key put
+    the review into the published site folder.
   </li>
 </ul>
-<p class="small">The live page on claude.ai was built before some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild would change the page that the reviewers see, so it stays as it is until the close.</p>
+<p class="small">The live page on claude.ai is older than some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild changes the page that the reviewers see. So the page stays as it is until the close.</p>
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>

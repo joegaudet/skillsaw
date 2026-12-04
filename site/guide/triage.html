@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>triage · skillsaw guide</title>
-<meta name="description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker one at a time, worst first. Each item gets a verdict, and the agent applies it after your yes.">
+<meta name="description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker. It reviews them one at a time, worst first. Each item gets a verdict. The agent applies the verdict after your yes.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/triage.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="triage · skillsaw guide">
-<meta property="og:description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker one at a time, worst first. Each item gets a verdict, and the agent applies it after your yes.">
+<meta property="og:description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker. It reviews them one at a time, worst first. Each item gets a verdict. The agent applies the verdict after your yes.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/triage.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -78,7 +78,7 @@
 <main id="main" class="doc">
 <p class="eyebrow">Track</p>
 <h1><code>triage</code></h1>
-<p class="lead">A tracker that tells the truth again, one project or epic at a time.</p>
+<p class="lead">A tracker that shows the real state again, one project or epic at a time.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
@@ -97,7 +97,7 @@
 <h2 id="when">When to use it</h2>
 <ol>
   <li><strong>Collect.</strong> The agent reads the projects and epics in the scope. The CLI ranks them worst first: no update, no description, no owner, a past target date.</li>
-  <li><strong>Read.</strong> For each item: the description, the comments, the child tickets, the linked pull requests and the pages of the repo.</li>
+  <li><strong>Read.</strong> For each item, the agent reads the description, the comments and the child tickets. It also reads the linked pull requests and the pages of the repo.</li>
   <li><strong>Interview.</strong> 2 to 5 questions for each item. The proposed verdict is the first option.</li>
   <li><strong>Apply.</strong> After your yes, the agent writes the comment, the status and the description. The run records each write, so a run that stops never writes twice.</li>
   <li><strong>Report.</strong> A triage page with each item, its verdict and its links. The agent publishes it to claude.ai when it can.</li>
@@ -115,7 +115,7 @@
       <tr><td>Defer</td><td>Wanted, but not in this period.</td><td>A paused status, and a date when there is one.</td></tr>
       <tr><td>PRD</td><td>Wanted now, but large or unclear.</td><td>Later: a <code>needs-prd</code> label and the open questions. Inline: a <a href="feature-one-pager.html">one-pager</a> and a <a href="prd.html">PRD</a> now.</td></tr>
       <tr><td>Describe</td><td>Wanted now and clear, but the description is empty or wrong.</td><td>A short interim description: why, done when, open questions.</td></tr>
-      <tr><td>Keep</td><td>The item is correct.</td><td>A comment that it was reviewed.</td></tr>
+      <tr><td>Keep</td><td>The item is correct.</td><td>A comment that records the review.</td></tr>
     </tbody>
   </table>
 </div>

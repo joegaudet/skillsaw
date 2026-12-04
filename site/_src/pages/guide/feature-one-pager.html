@@ -21,24 +21,24 @@ description: The feature-one-pager skill plans one feature as an interactive pag
   An agent can start to build a feature in the first minute. It then builds its first idea, and
   the team sees the design only in the diff. A plan as a long chat message does not help: nobody
   approves a chat message. This skill makes the agent stop, plan and show. The plan is one page
-  with mock-ups that you can click, and the build does not start before you approve it.
+  with mock-ups that you can click. The build does not start before you approve it.
 </p>
 
 <h2 id="when">When to use it</h2>
 <p>
-  Use it before the build of a feature starts, or when you want a plan, a feature brief or UI
-  examples. It comes before the <a href="prd.html"><code>prd</code></a> skill. The skill is a
+  Use it before the build of a feature starts. Also use it when you want a plan, a feature brief
+  or UI examples. It comes before the <a href="prd.html"><code>prd</code></a> skill. The skill is a
   planning mode: the agent reads the code and does not change it.
 </p>
 <ol>
   <li><strong>Read.</strong> The agent reads the request and the code that the feature touches. It finds the livery and the folders.</li>
   <li><strong>Interview.</strong> It asks only the gaps. The answers decide the optional parts: mock-ups, slices, a feature flag, migrations.</li>
   <li><strong>Make the page.</strong> <code>one-pager new</code> writes the page from a template, with the status Draft.</li>
-  <li><strong>Write the sections.</strong> The change and its purpose, the parts of the codebase, the release steps with a rollback for each, the risks, the migrations and the infrastructure.</li>
+  <li><strong>Write the sections.</strong> The change and its purpose, the parts of the codebase, and the release steps with a rollback for each. The risks, the migrations and the infrastructure.</li>
   <li><strong>Write the UI examples.</strong> One clickable mock-up page for each delivery slice that a user can see.</li>
   <li><strong>Build and check.</strong> <code>build</code> puts the livery into the page. <code>check</code> prints one line for each problem.</li>
   <li><strong>Review.</strong> The agent sets the status In review, gives you a summary, and stops. It sets Approved only with your words.</li>
-  <li><strong>Offer a design review.</strong> When a screen has two or more mock-ups, the agent offers a <a href="design-review.html">design review</a>, so the team can compare them. The results go into the PRD.</li>
+  <li><strong>Offer a design review.</strong> When a screen has two or more mock-ups, the agent offers a <a href="design-review.html">design review</a>. The team can then compare the mock-ups. The results go into the PRD.</li>
 </ol>
 
 <h2 id="interview">The interview from a real run</h2>
@@ -53,7 +53,7 @@ description: The feature-one-pager skill plans one feature as an interactive pag
 <h2 id="artifact">The artifact from that run</h2>
 <p>
   This is the page that the agent made. The tabs in "UI examples" have four mock-ups that you
-  can click: the coverage page has two variants for the <a href="design-review.html">design review</a>.
+  can click. The coverage page has two variants for the <a href="design-review.html">design review</a>.
   The header links the review. The status is In review: nobody approved the plan.
 </p>
 <figure class="frame">
@@ -65,7 +65,7 @@ description: The feature-one-pager skill plans one feature as an interactive pag
   <figure><img src="../images/one-pager-dark.png" alt="The one-pager in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
   <figure><img src="../images/one-pager-phone.png" alt="The one-pager on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
-<p>The mock-ups are pages too. They are <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/write-report.html">the test run writes the report</a>, <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/text-report.html">the text report</a>, <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html">the coverage page</a> and <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page-list.html">its variant B, with the missing parts first</a>.</p>
+<p>The mock-ups are pages too: <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/write-report.html">the test run writes the report</a>, <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/text-report.html">the text report</a> and <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html">the coverage page</a>. The coverage page also has <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page-list.html">its variant B, with the missing parts first</a>.</p>
 
 <h2 id="commands">The commands</h2>
 <p>The agent ran these commands. It ran <code>build</code> and <code>check</code> again after each change of the page.</p>
@@ -87,9 +87,9 @@ description: The feature-one-pager skill plans one feature as an interactive pag
     the primary colour first.
   </li>
   <li class="fixed">
-    <b>Fixed: a found fact was recorded as an assumption.</b>
+    <b>Fixed: a page recorded a found fact as an assumption.</b>
     The three planning skills had different record formats. Now each page has one table with
-    the question, the answer and the source: User, Code, a document, or Assumption.
+    the question, the answer and the source. The source is User, Code, a document, or Assumption.
   </li>
   <li>
     <b>The mock-ups needed three browser rounds.</b>

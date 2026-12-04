@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>code-quality · skillsaw guide</title>
-<meta name="description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only, runs open tools such as lizard and ESLint, and builds an interactive quality report. See a real review.">
+<meta name="description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only. It runs open tools such as lizard and ESLint. It builds an interactive quality report. See a real review.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/code-quality.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="code-quality · skillsaw guide">
-<meta property="og:description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only, runs open tools such as lizard and ESLint, and builds an interactive quality report. See a real review.">
+<meta property="og:description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only. It runs open tools such as lizard and ESLint. It builds an interactive quality report. See a real review.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/code-quality.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -92,10 +92,10 @@
 
 <h2 id="why">Why this skill exists</h2>
 <p>
-  "Review this code" gives an opinion. The opinion changes from one run to the next, and it
+  "Review this code" gives an opinion. The opinion changes from one run to the next. It also
   talks about old code that the change did not touch. A team cannot track an opinion. This
-  skill gives each metric an ID and a threshold, and it applies them to new and changed code
-  only. The numbers come from tools that you can run without skillsaw.
+  skill gives each metric an ID and a threshold, and applies them to new and changed code only.
+  The numbers come from tools that you can run without skillsaw.
 </p>
 
 <h2 id="when">When to use it</h2>
@@ -108,8 +108,8 @@
 <p>The Review role, step by step:</p>
 <ol>
   <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured".</li>
-  <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files, and joins their output.</li>
-  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. Examples: an implicit state machine, a string comparison where an enum is necessary, a query in a loop, a change of behaviour with no test.</li>
+  <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files. It joins their output.</li>
+  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. For example, it looks for an implicit state machine and a string comparison where an enum is necessary. It also looks for a query in a loop and a change of behaviour with no test.</li>
   <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
   <li><strong>Build the report.</strong> <code>quality report</code> writes the page, adds one point to the history, and writes the index.</li>
 </ol>
@@ -129,30 +129,30 @@
     </tbody>
   </table>
 </div>
-<p>Some languages have other defaults. For example, a Ruby function has a limit of 25 code lines, and Go has a complexity limit of 15.</p>
+<p>Some languages have other defaults. For example, a Ruby function has a limit of 25 code lines. Go has a complexity limit of 15.</p>
 
 <h3 id="hints">Hints after each edit</h3>
 <p>
-  <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent just
-  changed: a function above a limit, a file that grows too long. The Claude Code plugin runs it
-  as a hook after an edit. A hint is advice. It never stops the agent.
+  <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent
+  changed. A hint names a function above a limit or a file that grows too long. The Claude Code
+  plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
 </p>
 
 <h2 id="limits">The limits of the measurement</h2>
 <ul>
   <li>The thresholds cover 8 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
-  <li>The linter step is verified against a real tool run for TypeScript and JavaScript (ESLint), Python (ruff), Ruby (RuboCop) and Rust (Clippy).</li>
-  <li>The linter step is not verified against a real tool run for Go (staticcheck), Java (PMD), Kotlin (detekt) and C#.</li>
-  <li>Coupling is measured for TypeScript and JavaScript, Python and Go only. For the other languages the agent reviews the imports by hand.</li>
-  <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers from lizard. The agent reviews them by reading only, and the report says so.</li>
-  <li>The health score is a formula. A function at two times its limit and a function at ten times its limit have the same score: 0.</li>
+  <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. The tools are ESLint, ruff, RuboCop and Clippy.</li>
+  <li>We did not verify the linter step against a real tool run for Go, Java, Kotlin and C#. The tools of the first three are staticcheck, PMD and detekt.</li>
+  <li>The CLI measures coupling for TypeScript and JavaScript, Python and Go only. For the other languages the agent reviews the imports by hand.</li>
+  <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers from lizard. The agent reviews them by hand only, and the report says so.</li>
+  <li>The health score is a formula. A function at two times its limit scores 0. A function at ten times its limit also scores 0.</li>
 </ul>
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
-  The request named the role and the base, so the agent asked only about the missing tools and
-  about where to keep the report. The third question is the livery question: it was asked one
-  time, in the planning chain.
+  The request named the role and the base. So the agent asked only about the missing tools
+  and about where to keep the report. The third question is the livery question: the agent
+  asked it one time, in the planning chain.
 </p>
 <figure class="chat" data-chat aria-label="The interview of a real run of code-quality, as a chat">
 <figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:code-quality · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
@@ -306,7 +306,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 
 <h2 id="commands">The commands</h2>
-<p>dependency-cruiser was missing and the maintainer chose "lizard only", so the coupling metric shows as "not measured" in this run.</p>
+<p>dependency-cruiser was missing, and the maintainer chose "lizard only". So the coupling metric shows as "not measured" in this run.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>skillsaw quality doctor<span class="c">   # before the install: lizard and depcruise missing</span>
 <span class="p" aria-hidden="true">$ </span>python3 -m venv &lt;S&gt;/examples/venv &amp;&amp; &lt;S&gt;/examples/venv/bin/pip install -q lizard
 <span class="p" aria-hidden="true">$ </span>export PATH=&lt;S&gt;/examples/venv/bin:$PATH
@@ -332,25 +332,26 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <ul class="learned">
   <li class="fixed">
     <b>Fixed: the score before was not stable for one base commit.</b>
-    It was 70 in two runs and 48 in the third, so the direction went from DOWN to UP with no
-    change of the base. The score before is now the mean of each function, at the base, of the
-    files that the change touches. The score after is the mean of each function, now, of the
-    same files and of the new files. One base and one set of files always give the same number.
+    It was 70 in two runs and 48 in the third. So the direction went from DOWN to UP with no
+    change of the base. The score before now uses the files that the change touches, at the
+    base. It is the mean of each function in those files. The score after is the mean of each
+    function, now, of the same files and of the new files. One base and one set of files always
+    give the same number.
   </li>
   <li class="fixed">
     <b>Fixed: there was no way to accept a broken limit.</b>
-    Each broken limit was an Important finding, and the polish skill had to give a reason again
-    in each round. The findings file can now have an <code>accepted</code> list, with a reason
+    Each broken limit was an Important finding. The polish skill had to give a reason again in
+    each round. The findings file can now have an <code>accepted</code> list, with a reason
     for each item. The report after round 2 shows 16 accepted findings.
   </li>
   <li class="fixed">
     <b>Fixed: a linter rule that the repo does not use made Important findings.</b>
-    11 of the first 33 broken limits were nested ternaries, from a rule that the ESLint config
-    of switchyard does not have. Such a finding is now a Nit, with the mark "rule from
+    11 of the first 33 broken limits were nested ternaries. The ESLint config of switchyard does
+    not have the rule that found them. Such a finding is now a Nit, with the mark "rule from
     skillsaw". This applies to ESLint only.
   </li>
   <li class="fixed">
-    <b>Fixed: two reports of one day had one folder, and the health of a file had its length in it.</b>
+    <b>Fixed: two reports of one day had one folder, and the health of a file included its length.</b>
     The second report replaced the first page. Each run now writes a new folder:
     <code>-02</code>, <code>-03</code>. The health of a file is now the mean of its functions
     only, and CQ-LOC reports the length.
@@ -363,8 +364,8 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
 </ul>
 <p>
-  Still open: the linter step for Go, Java, Kotlin and C# is not verified against a real tool
-  run. Also, a finding of the level Good can replace a measured limit in the report.
+  Two problems are still open. We did not verify the linter step for Go, Java, Kotlin and C#
+  against a real tool run. A finding of the level Good can replace a measured limit in the report.
 </p>
 
 <h2 id="config">Config keys</h2>

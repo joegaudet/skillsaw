@@ -92,10 +92,10 @@
 <h2 id="why">Why this skill exists</h2>
 <p>
   A review that only lists findings gives the work back to you. An agent that "cleans" code
-  with no method changes things that nobody asked for, and you cannot see what it did. This
-  skill does the review as four passes in a fixed order, and it fixes the findings. It then
-  writes a record: each finding, its place in the code, what changed, and what did not change
-  and why.
+  with no method changes things that nobody asked for. You cannot see what it did. This skill
+  does the review as four passes in a fixed order, and it fixes the findings. It then writes a
+  record of each finding, its place in the code and what changed. The record also says what did
+  not change, and why.
 </p>
 
 <h2 id="when">When to use it</h2>
@@ -109,7 +109,7 @@
   <li><strong>Check the scope.</strong> The agent finds the base and tells you the number of files and lines.</li>
   <li><strong>Simplify pass.</strong> Smaller and clearer code, with the same behaviour.</li>
   <li><strong>Code-quality pass.</strong> The Review role of <a href="code-quality.html"><code>code-quality</code></a>: measure, then fix the findings.</li>
-  <li><strong>Code-review pass.</strong> Defects, and the rules of each <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish guides</code> lists them, and <code>polish review</code> refuses a round record that leaves one out. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
+  <li><strong>Code-review pass.</strong> Defects, and the rules of each <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish guides</code> lists them. <code>polish review</code> refuses a round record that does not include all of them. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
   <li><strong>Security-review pass.</strong> Input paths, links, dependencies and outside requests.</li>
   <li><strong>Gates.</strong> The lint, type and test commands of your repo, with the pass and fail counts. Then a second measurement.</li>
   <li><strong>Round record.</strong> With <code>comments=yes</code>: one commit and one pull request comment, or a file when there is no pull request.</li>
@@ -125,16 +125,16 @@
   </table>
 </div>
 <p>
-  The skill has safety rules. It does not commit on the default branch, it stages each path by
-  name, and it does not force a push. It fixes the cause of a finding: it does not add a
-  comment that tells the tool to ignore the line.
+  The skill has safety rules. It does not commit on the default branch. It stages each path by
+  name. It does not force a push. It fixes the cause of a finding. It does not add a comment
+  that tells the tool to ignore the line.
 </p>
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
   In this run the <a href="polish-loop.html"><code>polish-loop</code></a> skill called
-  <code>polish-once</code> two times, so the skill itself asked nothing. The level question was
-  asked one time, before the chain started.
+  <code>polish-once</code> two times, so the skill itself asked nothing. The agent asked the
+  level question one time, before the chain started.
 </p>
 <figure class="chat" data-chat aria-label="The interview of a real run of polish-once, as a chat">
 <figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:polish-once · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
@@ -212,8 +212,8 @@
 <p>
   The artifact of a round is its record. <code>polish review</code> makes a pull request
   review from it. The review body has the score, the gates and a link to the quality report.
-  Each finding with a line is an inline comment, and the reply under it says what the round
-  did. The threads stay open for the people who review the pull request.
+  Each finding with a line is an inline comment. The reply under it says what the round did.
+  The threads stay open for the people who review the pull request.
 </p>
 <p>
   The run of 2026-12-02 had no pull request. The current CLI wrote the reviews below from the
@@ -915,7 +915,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 
 <h2 id="commands">The commands</h2>
-<p>The record of the two rounds, with the tests that failed before each fix and the errors of the agent that the gates found.</p>
+<p>The record of the two rounds has the tests that failed before each fix. It also has the errors of the agent that the gates found.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># round 1</span>
 <span class="p" aria-hidden="true">$ </span>git rev-parse HEAD &amp;&amp; git diff --shortstat origin/main...HEAD &amp;&amp; git status --short<span class="c">   # 328b483, clean but for .skillsaw/polish/</span>
 <span class="p" aria-hidden="true">$ </span>Skill simplify<span class="c">   # the built-in command asks for four parallel agents; the pass followed passes.md by hand</span>
@@ -962,8 +962,9 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
   <li class="fixed">
     <b>Fixed: the round comment made the format check of the repo fail.</b>
-    switchyard runs Prettier on each Markdown file. The table of the comment is not in its
-    format. The skill now adds <code>.skillsaw/polish/</code> to the ignore file of the formatter.
+    switchyard runs Prettier on each Markdown file. The table of the comment is not in the
+    Prettier format. The skill now adds <code>.skillsaw/polish/</code> to the ignore file of the
+    formatter.
   </li>
   <li class="fixed">
     <b>Fixed: the report that a round committed was one round old.</b>

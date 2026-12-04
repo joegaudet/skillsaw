@@ -1,7 +1,7 @@
 <!--
 title: prd
 nav: prd
-description: The prd skill writes the low-level requirements of a feature from the approved one-pager, with acceptance criteria, diagrams and work items. See a real interview and the real page.
+description: The prd skill writes the low-level requirements of a feature from the approved one-pager. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.
 -->
 <p class="eyebrow">Plan</p>
 <h1><code>prd</code></h1>
@@ -19,7 +19,7 @@ description: The prd skill writes the low-level requirements of a feature from t
 <h2 id="why">Why this skill exists</h2>
 <p>
   A plan says what to build. It does not say when the work is complete. Without written
-  requirements, the agent decides the details while it writes code, and a reviewer cannot tell
+  requirements, the agent decides the details while it writes code. A reviewer then cannot tell
   a defect from a choice. This skill writes each requirement with an acceptance criterion that
   a test can check. It cites the code of today as <code>path:line</code>, so a reader can see
   what changes.
@@ -27,8 +27,8 @@ description: The prd skill writes the low-level requirements of a feature from t
 
 <h2 id="when">When to use it</h2>
 <p>
-  Use it after the one-pager is approved, or when you ask for a product spec or a requirements
-  document. It has two variants: Standard, for a change to a thing that exists, and Greenfield,
+  Use it after you approve the one-pager, or when you ask for a product spec or a requirements
+  document. It has two variants. Standard is for a change to a thing that exists. Greenfield is
   for a new product with no code to describe.
 </p>
 <ol>
@@ -36,10 +36,10 @@ description: The prd skill writes the low-level requirements of a feature from t
   <li><strong>Read.</strong> The code that the feature touches, the config, and prior art from other products.</li>
   <li><strong>Interview.</strong> With an approved one-pager, few questions remain. With no one-pager, a PRD is a large task: 11 to 20 questions.</li>
   <li><strong>Make the page.</strong> <code>prd new</code> writes a small page and links it with the one-pager, in the two directions.</li>
-  <li><strong>Write the page.</strong> The current state, the proposed state, FR and NFR requirements with Given / When / Then criteria, decisions, diagrams and work items.</li>
-  <li><strong>Build and check.</strong> <code>check</code> finds a placeholder, a diagram element with no explanation, and a cited path that is not in the repo.</li>
+  <li><strong>Write the page.</strong> The current state and the proposed state. FR and NFR requirements with Given / When / Then criteria, decisions, diagrams and work items.</li>
+  <li><strong>Build and check.</strong> <code>check</code> finds a placeholder and a diagram element with no explanation. It also finds a cited path that is not in the repo.</li>
   <li><strong>Offer a design review.</strong> When a decision card has two or more real options, the agent offers a <a href="design-review.html">design review</a>. It starts one only with your yes. The card then shows "In review" and a link.</li>
-  <li><strong>Wait for the review.</strong> The PRD stays a Draft while a linked review is not applied. <code>prd check</code> refuses the status In review or later until then. After the close, the agent moves the chosen option on each card, with your approval.</li>
+  <li><strong>Wait for the review.</strong> The PRD stays a Draft while a linked review does not have the status Applied. <code>prd check</code> refuses the status In review or later until then. After the close, the agent moves the chosen option on each card, with your approval.</li>
   <li><strong>Work items.</strong> After approval, the agent can make the issues in your tracker. It asks first.</li>
 </ol>
 
@@ -55,7 +55,7 @@ description: The prd skill writes the low-level requirements of a feature from t
 
 <h2 id="artifact">The artifact from that run</h2>
 <p>
-  The PRD has 6 diagrams with a Current / Proposed control, and it shows three mock-ups of the
+  The PRD has 6 diagrams with a Current / Proposed control. It shows three mock-ups of the
   one-pager in frames. It links the <a href="adr.html">ADR</a> of its decision DEC-3.
   Its decision DEC-4 shows "In review": it links the open <a href="design-review.html">design review</a>,
   so the PRD stays a Draft.
@@ -83,24 +83,24 @@ description: The prd skill writes the low-level requirements of a feature from t
   <li class="fixed">
     <b>Fixed: a built page was 3.7 MB, and the agent could not read it to edit it.</b>
     <code>prd new</code> built the page at once, with the diagram library in it. Now
-    <code>new</code> writes a small page, <code>build</code> fills it, and the library is one
+    <code>new</code> writes a small page, and <code>build</code> fills it. The library is one
     shared file in <code>_assets/</code>. The page above is the result: 159 kB.
   </li>
   <li class="fixed">
-    <b>Fixed: a PRD could not go to In review before the feature was built.</b>
+    <b>Fixed: a PRD could not go to In review before the build of the feature.</b>
     <code>check</code> wanted a walkthrough link, and a walkthrough needs real screenshots of
     the built feature. The link can now be empty in each status before Shipped.
   </li>
   <li class="fixed">
     <b>Fixed: an open-source library got three compliance rows.</b>
     With no config, the PRD used HIPAA, CCPA and GDPR as defaults. Now a repo has no compliance
-    regime unless <code>prd.regimes</code> names it, and the page above has no compliance section.
+    regime unless <code>prd.regimes</code> names it. The page above has no compliance section.
   </li>
   <li class="fixed">
     <b>Fixed: a mock-up in the PRD always opened in its start state.</b>
     One frame showed an empty terminal. A frame can now name its state in the URL, for example
-    <code>ui/text-report.html#step=first</code>. The API section also knew only HTTP endpoints:
-    a card can now be a library function or a CLI command.
+    <code>ui/text-report.html#step=first</code>. The API section also supported only HTTP
+    endpoints. A card can now be a library function or a CLI command.
   </li>
 </ul>
 
