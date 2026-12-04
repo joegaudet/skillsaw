@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -31,6 +31,8 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   beforeAll(async () => {
     if (!found) return
     root = mkdtempSync(join(tmpdir(), 'skillsaw-frame-'))
+    mkdirSync(join(root, '.skillsaw'))
+    writeFileSync(join(root, '.skillsaw/config.json'), JSON.stringify({ livery: { name: 'Acme' } }))
     const run = (...argv: string[]) => main(argv, io(root))
     await run(
       'one-pager',
@@ -75,7 +77,16 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
       await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
       const top = `document.querySelector('body > .sk-top')`
       expect(await page.evaluate(`!!${top}`)).toBe(true)
-      expect(await page.evaluate(`!!${top}.querySelector('.sk-crumbs')`)).toBe(true)
+      // The wordmark is big, with the crumbs on a line under it; it replaces the first crumb.
+      expect(await page.evaluate(`${top}.querySelector('.sk-id > .sk-wordmark').textContent`)).toBe(
+        'Acme',
+      )
+      expect(await page.evaluate(`!!${top}.querySelector('.sk-id > .sk-crumbs')`)).toBe(true)
+      expect(
+        await page.evaluate(
+          `[...${top}.querySelectorAll('.sk-crumbs li')].map(l => l.textContent)`,
+        ),
+      ).toEqual(['Not placed', 'Hold', 'Hold PRD'])
       expect(await page.evaluate(`!!${top}.querySelector('.theme-toggle')`)).toBe(true)
       expect(await page.evaluate(`!!${top}.querySelector('input[type=search]')`)).toBe(true)
       expect(await page.evaluate(`!!document.querySelector('main.sheet > .brand')`)).toBe(false)

@@ -48,12 +48,28 @@
   function topBar() {
     if (document.querySelector('.sk-top')) return null;
     const bar = make('header', 'sk-top');
-    const logo = make(navData ? 'a' : 'span', 'brand-logo');
-    if (navData) { logo.href = navData.kb; logo.setAttribute('aria-label', (data.name || 'Knowledge base') + ': knowledge base'); }
-    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
-    bar.append(logo);
+    // data.brand is built by the CLI from the livery; the logo SVG is sanitised there.
+    const brand = document.createElement('template');
+    brand.innerHTML = data.brand || '';
+    const mark = brand.content.querySelector('.brand-mark');
+    const home = (cls) => {
+      const el = make(navData ? 'a' : 'span', cls);
+      if (navData) el.href = navData.kb;
+      return el;
+    };
+    if (mark) {
+      const logo = home('brand-logo');
+      logo.append(mark);
+      if (navData) logo.setAttribute('aria-label', (data.name || 'Knowledge base') + ': knowledge base');
+      bar.append(logo);
+    }
+    // The wordmark, with the crumbs on a line under it. With no crumbs, it is centred on the mark.
+    const id = make('div', 'sk-id');
+    if (data.name) id.append(Object.assign(home('sk-wordmark'), { textContent: data.name }));
     const crumbs = document.querySelector('nav.sk-crumbs');
-    if (crumbs) { bar.classList.add('has-crumbs'); bar.append(crumbs); }
+    if (crumbs && crumbs.querySelector('li')) id.append(crumbs);
+    else if (crumbs) crumbs.remove();
+    if (id.children.length) bar.append(id);
     const tools = make('div', 'sk-tools');
     let search = null;
     if (navData) {

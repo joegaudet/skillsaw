@@ -250,16 +250,27 @@ describe('skillsaw tree', () => {
       ),
     )
     expect((await run(root, 'tree', 'build')).code).toBe(0)
+    // With a livery name, the wordmark of the top bar links the knowledge base: no crumb for it.
     expect(crumbText(read(root, `${ADR}/index.html`))).toEqual([
-      'Acme',
       'Hold queue',
       'Hold <queue>',
       'Hold queue',
       'Queue store',
     ])
-    expect(crumbText(read(root, 'docs/adr/index.html'))).toEqual([
-      'Acme',
-      'Architecture decision records',
+    expect(crumbText(read(root, 'docs/adr/index.html'))).toEqual(['Architecture decision records'])
+    expect(crumbText(read(root, 'docs/index.html'))).toEqual([])
+    // A page with the title of a page above it shows its kind: "PRD", not the title again.
+    const prd = join(root, `${PRD}/index.html`)
+    writeFileSync(
+      prd,
+      read(root, `${PRD}/index.html`).replace('<h1>Hold queue</h1>', '<h1>Hold &lt;queue&gt;</h1>'),
+    )
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    expect(crumbText(read(root, `${ADR}/index.html`))).toEqual([
+      'Hold queue',
+      'Hold <queue>',
+      'PRD',
+      'Queue store',
     ])
   })
 

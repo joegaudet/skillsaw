@@ -274,21 +274,29 @@ function writeIfChanged(file: string, text: string): boolean {
 
 function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
   const top = tree.up ? [link(tree.up.url, tree.up.title)] : []
-  // The first crumb has the project name of the livery, as the brand bar does.
+  // With a livery name, the wordmark of the top bar links the knowledge base, so no crumb does.
+  const named = Boolean(repo.config.livery.name)
   const kb = (from: string) =>
-    link(hrefOf(repo, tree, TREE_KEY, from), repo.config.livery.name || 'Knowledge base')
+    named ? [] : [link(hrefOf(repo, tree, TREE_KEY, from), 'Knowledge base')]
+  // A page with the title of a page above it shows its kind, so a crumb never repeats.
+  const label = (n: TreeNode, up: TreeNode[]) =>
+    up.some(a => a.page.title === n.page.title)
+      ? (KINDS[n.page.kind as Kind]?.label ?? n.page.title)
+      : n.page.title
   const walk = (g: GroupNodes, nodes: TreeNode[], up: TreeNode[]) => {
     for (const n of nodes) {
       const from = repo.files.get(n.key)!
       const group = link(`${hrefOf(repo, tree, TREE_KEY, from)}#${groupAnchor(g.id)}`, g.title)
-      const ancestors = up.map(a => link(hrefOf(repo, tree, a.key, from), a.page.title))
+      const ancestors = up.map((a, i) =>
+        link(hrefOf(repo, tree, a.key, from), label(a, up.slice(0, i))),
+      )
       const file = join(repo.root, from)
       writeIfChanged(
         file,
         setCrumbs(
           readFileSync(file, 'utf8'),
           crumbBlock(
-            [...top, kb(from), group, ...ancestors, here(n.page.title)],
+            [...top, ...kb(from), group, ...ancestors, here(label(n, up))],
             navData(repo, tree, groups, from, n.key),
           ),
         ),
@@ -306,7 +314,7 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
       setCrumbs(
         readFileSync(file, 'utf8'),
         crumbBlock(
-          [...top, kb(from), here(KINDS[kind].title)],
+          [...top, ...kb(from), here(KINDS[kind].title)],
           navData(repo, tree, groups, from, `${kind}/index`),
         ),
       ),
@@ -418,7 +426,7 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
   return setCrumbs(
     page,
     crumbBlock(
-      [...top, here(repo.config.livery.name || tree.title)],
+      [...top, ...(repo.config.livery.name ? [] : [here(tree.title)])],
       navData(repo, tree, groups, from, TREE_KEY),
     ),
   )
