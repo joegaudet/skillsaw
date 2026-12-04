@@ -171,7 +171,7 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
     async () => {
       for (const [name, file] of Object.entries(pages)) {
         expect(existsSync(file), name).toBe(true)
-        const { page, text } = await open(pathToFileURL(file).href, 'main.sheet > .brand')
+        const { page, text } = await open(pathToFileURL(file).href, '.sk-top .md-toggle')
         // The count of a walkthrough comes from the results that the tester keeps in the browser.
         const view = text.replace(/^\d+ of \d+ steps done: .*\n\n/m, '')
         expect(pageMarkdown(readFileSync(file, 'utf8')), name).toBe(view)

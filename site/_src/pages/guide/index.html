@@ -167,8 +167,15 @@ npx @skillsaw/cli local</code></pre>
 </p>
 <p>
   Each page shows the same frame. The top bar has the logo, the project name, the breadcrumb, a
-  search of the pages and the theme button. The side column has the tree of the pages, with the
-  sections of the current page. The <a href="tree.html"><code>tree</code></a> page tells more.
+  search of the pages, the Markdown button and the theme button. The side column has the tree of
+  the pages, with the sections of the current page. The <a href="tree.html"><code>tree</code></a>
+  page tells more.
+</p>
+<p>
+  The Markdown button opens the text of the page as Markdown, with Copy and Download. Give this
+  text to an LLM: it has the text, the tables and the source of each diagram, with no styles.
+  <code>skillsaw markdown &lt;page&gt;</code> prints the same text with no browser.
+  <code>--item WI-n</code> gives the context of one work item of a PRD.
 </p>
 
 <h2 id="chain">The chain of skills</h2>

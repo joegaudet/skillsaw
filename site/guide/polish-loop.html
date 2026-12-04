@@ -300,30 +300,10 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="review-body md">
 <h4>🪚 Polish round 1 of 2 · level medium</h4>
 <p>Commit: <code>debe71e</code>. Quality score: 64 before, 69 after (up).</p>
-<p><strong>🛠️ Fixable at a higher level</strong></p>
-<ul>
-<li>🟡 Nit <code>packages/cli/src/design/page.ts:15</code> The change has three functions that escape HTML text, in <code>analyze.ts</code>, <code>page.ts</code> and <code>player.ts</code>. Only one of them escapes the single quote.</li>
-<li>🟡 Nit <code>packages/cli/src/design/commands.ts:63</code> The text of a design with problems is made in two places, here and in <code>page.ts:110</code>.</li>
-<li>🟡 Nit <code>packages/cli/src/design/player.ts:617</code> The close button of a note clears <code>noted</code> and then shows a note for a path that no state has, which sets <code>noted</code> again.</li>
-<li>🟡 Nit <code>docs-app/designs/text-editor/design.ts</code> The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</li>
-<li>🟡 Nit <code>packages/interop/src/orm.ts:238</code> <code>toRowCodec</code> has 69 code lines. Most of them are the template of the source text that it generates.</li>
-<li>🟡 Nit <code>packages/cli/src/design/page.ts:70</code> The status key goes into the page with no escape. It is safe only because the check refuses an unknown status.</li>
-<li>🟡 Nit <code>packages/cli/src/design/analyze.ts:644</code> A tour step that needs the page for its arguments gets a failure, and then the check calls the arguments function with no page. One cause can give two failures.</li>
-<li>🟡 Nit <code>packages/cli/src/design/analyze.ts:314</code> A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</li>
-</ul>
-<p>To fix them: <code>/skillsaw:polish-once level=high</code></p>
+<p>🛠️ 8 Nit are fixable at a higher level: <code>/skillsaw:polish-once level=high</code></p>
 <p>🧹 Simplify: 4 findings (1 ✅, 3 ⏸️) · 📏 Code quality: 18 findings (7 ✅, 11 ⏸️) · 🔍 Code review: 3 findings (2 ✅, 1 ⏸️) · 🛡️ Security review: 2 findings (1 ✅, 1 ⏸️)</p>
-<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
-<thead><tr><th>#</th><th>Pass</th><th>Severity</th><th>Location</th><th>Finding</th><th>Remediation</th><th>State</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>📏 Code quality</td><td>🟠 Important</td><td><code>packages/cli/src/design/analyze.ts</code></td><td>The file has more than 400 code lines (575 before the round, 678 after it: the new functions have signatures and comments).</td><td></td><td>⏸️ Not fixed: A split of the file is a move of code that round 2 must decide.</td></tr>
-<tr><td>2</td><td>📏 Code quality</td><td>🟡 Nit</td><td><code>docs-app/designs/text-editor/design.ts</code></td><td>The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</td><td></td><td>⏸️ Not fixed: Below the level.</td></tr>
-</tbody>
-</table></div>
-<p>25 findings are inline comments on their lines. 2 are only in this table.</p>
-<p>The quality report: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html</a></p>
-<p>The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.</p>
-<p>Gates: <code>pnpm format:check</code> passed. <code>pnpm lint</code> passed. <code>pnpm build</code> passed. <code>pnpm typecheck</code> passed. <code>vitest run (the two changed packages)</code> 101 passed, 0 failed.</p>
+<p>25 findings are inline comments on their lines. 2 are only in the report.</p>
+<p>The quality report has the table of the findings, the gates and the notes: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html</a></p>
 <p>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill.</p>
 </div>
 <h4>The inline comments (25), each with its reply</h4>
@@ -615,31 +595,10 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="review-body md">
 <h4>🪚 Polish round 2 of 2 · level medium</h4>
 <p>Commit: <code>38a5b0f</code>. Quality score: 69 before, 74 after (up).</p>
-<p><strong>🛠️ Fixable at a higher level</strong></p>
-<ul>
-<li>🟡 Nit <code>packages/cli/src/design/page.ts:15</code> Three functions escape HTML text, and only one escapes the single quote.</li>
-<li>🟡 Nit <code>packages/cli/src/design/commands.ts:64</code> The text of a design with problems is made in two places.</li>
-<li>🟡 Nit <code>packages/cli/src/design/player.ts:617</code> The close button of a note uses a path that no state has to clear the panel.</li>
-<li>🟡 Nit <code>docs-app/designs/text-editor/design.ts</code> The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</li>
-<li>🟡 Nit <code>packages/interop/src/orm.ts:238</code> <code>toRowCodec</code> has 69 code lines. Most of them are the template of the generated source.</li>
-<li>🟡 Nit <code>packages/cli/src/design/page.ts:70</code> The status key goes into the page with no escape.</li>
-<li>🟡 Nit <code>packages/cli/src/design/tours.ts:79</code> A tour step that needs the page for its arguments can give two failures for one cause.</li>
-<li>🟡 Nit <code>packages/interop/src/orm.ts:171</code> The error for a bad table name shows the constant name (<code>2024Orders</code>). It must show the table name that the caller gave.</li>
-<li>🟡 Nit <code>packages/cli/src/design/analyze.ts:106</code> A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</li>
-</ul>
-<p>To fix them: <code>/skillsaw:polish-once level=high</code></p>
+<p>🛠️ 9 Nit are fixable at a higher level: <code>/skillsaw:polish-once level=high</code></p>
 <p>🧹 Simplify: 4 findings (1 ✅, 3 ⏸️) · 📏 Code quality: 15 findings (7 ✅, 8 ⏸️) · 🔍 Code review: 4 findings (2 ✅, 2 ⏸️) · 🛡️ Security review: 1 finding (1 ⏸️)</p>
-<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
-<thead><tr><th>#</th><th>Pass</th><th>Severity</th><th>Location</th><th>Finding</th><th>Remediation</th><th>State</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>📏 Code quality</td><td>🟠 Important</td><td><code>packages/cli/src/design/analyze.ts</code></td><td>The file had 678 code lines and four jobs.</td><td>The JSDoc reader is in <code>docs.ts</code>, the SCXML writer in <code>scxml.ts</code> and the tour runner in <code>tours.ts</code>. <code>analyze.ts</code> has the checks and is below 400 code lines.</td><td>✅ Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>2</td><td>📏 Code quality</td><td>🟡 Nit</td><td><code>docs-app/designs/text-editor/design.ts</code></td><td>The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</td><td></td><td>⏸️ Not fixed: Below the level.</td></tr>
-</tbody>
-</table></div>
-<p>22 findings are inline comments on their lines. 2 are only in this table.</p>
-<p>The quality report: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html</a></p>
-<p>The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.</p>
-<p>Gates: <code>pnpm format:check</code> passed. <code>pnpm lint</code> passed. <code>pnpm build</code> passed. <code>pnpm typecheck</code> passed.</p>
+<p>22 findings are inline comments on their lines. 2 are only in the report.</p>
+<p>The quality report has the table of the findings, the gates and the notes: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html</a></p>
 <p>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill.</p>
 </div>
 <h4>The inline comments (22), each with its reply</h4>
@@ -897,7 +856,8 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 <p>
   Each round now publishes its quality report as a claude.ai artifact, and its review links the
-  report. The repo gets no report page. In the run of 2026-12-02, each round wrote its report
+  report. The report has the findings of the round. The review and the report also have the
+  stop line of the loop. The repo gets no report page. In the run of 2026-12-02, each round wrote its report
   into the repo. Those reports are on the
   <a href="code-quality.html#artifact"><code>code-quality</code></a> page.
 </p>
