@@ -250,7 +250,7 @@ img{max-width:100%;height:auto}
 <header>
   <div class="overline">Feature one-pager</div>
   <h1>Stack view: your pull requests as stacks</h1>
-  <p class="lead">A new command, <code>npx @skillsaw/cli stacks</code>, opens a page on your computer that shows your open pull requests in all repos, grouped as stacks. The pull request list of GitHub shows each pull request alone. You cannot see the order, the state or the next action of a stack. The page shows the four signals of each pull request, and lets you review, restack and merge from the list.</p>
+  <p class="lead">A new command, <code>npx @skillsaw/cli stacks</code>, opens an app on your computer that shows your open pull requests in all repos, grouped as stacks. The pull request list of GitHub shows each pull request alone. You cannot see the order, the state or the next action of a stack. The app shows the four signals of each pull request. A pull request opens in the same app, with its Conversation, Commits, Checks and Files changed pages, and you review it there. Its plan, its ADRs and its polish reports open in situ, from the knowledge base, at the version of the pull request.</p>
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="in-review"><span class="tag">In review</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
@@ -264,7 +264,9 @@ img{max-width:100%;height:auto}
   <h2>The change and its purpose</h2>
   <p>GitHub stacked pull requests became generally available on 2026-10-06. A stack is a chain of pull requests in one repo, each on the branch of the one below it. The page of one pull request shows its stack. The pull request lists (<code>github.com/pulls</code> and the list of a repo) show each pull request as one row. They do not group the rows by stack, and they do not show the order.</p>
   <p>The result: to find the next action, you open each pull request of each stack. You must remember which pull request waits for which. A review request on pull request 3 of 4 does not tell you what is below it. This is the same for each of the accounts that you use.</p>
-  <p>This feature adds one command to the skillsaw CLI. The command serves a page on <code>127.0.0.1</code> and opens it in your browser. The page lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Each pull request links to its Linear issue, and through the issue to its work item, its PRD and its ADRs in the knowledge base. Start with the <a href="#examples">UI examples</a>. The first tab shows the list in its three views, on a desktop and on a phone.</p>
+  <p>This feature adds one command to the skillsaw CLI. The command serves an app on <code>127.0.0.1</code> and opens it in your browser. The app lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Each pull request links to its Linear issue, and through the issue to its work item, its PRD and its ADRs in the knowledge base.</p>
+  <p>A click on a pull request opens it in place, in the same app. The app draws the pages of GitHub from its API: Conversation, Commits, Checks and Files changed. You do each step of a code review there: comments on a line or a range, suggestions, threads, Viewed marks and the result. The Documents tab uses the viewer of the knowledge base. It shows each page at the head of the pull request, with the changed parts marked. The Polish tab shows the polish rounds, and each polish report is a page of the knowledge base.</p>
+  <p>Start with the <a href="#examples">UI examples</a>. The first tab shows the list in its three views, on a desktop and on a phone. The second tab shows one pull request in the app.</p>
   <div class="grid concepts">
     <div class="card"><span class="id">1</span><h3>One command, one page on your computer</h3><p><code>skillsaw stacks</code> starts a server on <code>127.0.0.1</code> and opens the page. The tokens stay in the GitHub CLI. skillsaw stores no token and no data.</p></div>
     <div class="card"><span class="id">2</span><h3>GitHub stacks first, then branch chains</h3><p>A pull request with a GitHub <code>stack</code> goes into that stack at its position. Pull requests that sit on the branch of another open pull request make a branch chain. A fork shows as a tree.</p></div>
@@ -275,16 +277,21 @@ img{max-width:100%;height:auto}
     <div class="card"><span class="id">7</span><h3>Three views of one list</h3><p>Tree, Cards and Graph show the same model. A switch in the page changes the view. The view is in the URL, and <code>--view</code> opens the page in a view.</p></div>
     <div class="card"><span class="id">8</span><h3>What is still yours to review</h3><p>In Review requests, a mark on each pull request tells your part: to review, re-review, waits for the author, or approved. Each stack names what is still yours to do, bottom first.</p></div>
     <div class="card"><span class="id">9</span><h3>Each pull request links to its plan</h3><p>The view finds the issue ID with the rules of Linear. The links file of the knowledge base gives the work item, the PRD and the ADRs of that issue. Each link opens the one knowledge base artifact on claude.ai at that part.</p></div>
+    <div class="card"><span class="id">10</span><h3>The pull request pages in the app</h3><p>A pull request opens in place, with its stack on the left and its plan on the right. The tabs come from the GitHub API, with each action of a code review.</p></div>
+    <div class="card"><span class="id">11</span><h3>Documents in situ, at the version of the pull request</h3><p>The Documents tab is the viewer of the knowledge base. It shows each page at the head of the pull request. A changed page shows its added, changed and removed parts.</p></div>
+    <div class="card"><span class="id">12</span><h3>Polish reports in the knowledge base</h3><p><code>polish-once</code> saves each report as a page of the knowledge base, on the branch. The Polish tab shows each round, and the findings show as marks in the diff.</p></div>
   </div>
 </section>
 
 <section id="examples">
   <h2>UI examples, in delivery order</h2>
-  <p>Each page is interactive and uses the same invented data. The tabs follow the order of the release steps. Step 1 has no screen: its JSON output is under the hood of the first tab. Tabs 1 and 2 have the view switch. Tab 3 uses the Tree view. Each tab shows the page on a desktop, then on a phone.</p>
+  <p>Each page is interactive and uses the same invented data. The tabs follow the order of the release steps. Step 1 has no screen: its JSON output is under the hood of the first tab. Tabs 1 and 3 have the view switch. Tabs 2 and 4 show one pull request in the app: #142 of joegaudet/harnessed, a re-review in stack #5. Tab 5 uses the Tree view. Each tab shows the page on a desktop, then on a phone.</p>
   <div class="tabs" data-group="ui">
     <button data-tab="stack-list"><span class="id">1</span>The stack list<span class="pr">Steps 1 to 3</span></button>
-    <button data-tab="review-in-stack"><span class="id">2</span>Review in a stack<span class="pr">Step 4</span></button>
-    <button data-tab="merge-and-restack"><span class="id">3</span>Restack and merge<span class="pr">Step 5</span></button>
+    <button data-tab="pull-request"><span class="id">2</span>The pull request<span class="pr">Steps 4 and 5</span></button>
+    <button data-tab="review-in-stack"><span class="id">3</span>Review requests<span class="pr">Step 5</span></button>
+    <button data-tab="document-in-situ"><span class="id">4</span>Documents in situ<span class="pr">Step 6</span></button>
+    <button data-tab="merge-and-restack"><span class="id">5</span>Checks, merge and restack<span class="pr">Step 7</span></button>
   </div>
 
   <div class="tab-panel" data-group="ui" data-tab="stack-list">
@@ -303,7 +310,7 @@ img{max-width:100%;height:auto}
       <iframe src="ui/stack-list-phones.html" title="The three views on a phone" loading="lazy"></iframe>
     </div>
     <div class="hood">
-      <span class="overline">Under the hood of slice 1</span>
+      <span class="overline">Under the hood of step 1</span>
       <h3>One search for each list, then a grouping step</h3>
       <p>The server asks the GitHub GraphQL API for the open pull requests of the list, with the stack fields. It groups them in memory. Nothing is stored. The three views read the same model.</p>
       <div class="models">
@@ -330,7 +337,7 @@ img{max-width:100%;height:auto}
       "restack": true, "state": "behind"}, …]}, …]}</code></pre>
     </div>
     <div class="hood">
-      <span class="overline">Under the hood of slice 3</span>
+      <span class="overline">Under the hood of step 3</span>
       <h3>One links file in each knowledge base</h3>
       <p>The view does not call Linear. It finds the issue ID with the rules of Linear, then reads the links file of the repo. <code>tree build</code> writes <code>links.json</code> next to <code>tree.json</code>, and the knowledge base artifact has the same file. Each link of the plan is a team link of that artifact.</p>
       <div class="models">
@@ -354,6 +361,58 @@ img{max-width:100%;height:auto}
     </div>
   </div>
 
+  <div class="tab-panel" data-group="ui" data-tab="pull-request">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">Pull request #142 of joegaudet/harnessed asks for your re-review. Use the tabs, the range menu, Unified and Split, the comment form and Review. A title in the stack list opens this page.</p>
+        <a href="ui/pull-request.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/pull-request.html" title="The pull request in the app" loading="lazy"></iframe>
+    </div>
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The same pull request on a phone, at a width of 390 px: Files changed with the Review bar, and Conversation with the merge box.</p>
+        <a href="ui/pull-request-phone.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/pull-request-phone.html" title="The pull request in the app, on a phone" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of step 4</span>
+      <h3>One GraphQL query for the page of a pull request, and REST for the diff</h3>
+      <p>github.com refuses to load in a frame, so the app draws each page of a pull request. The server reads the pull request in one GraphQL query. It reads the diff and the logs with REST. It stores nothing.</p>
+      <div class="models">
+        <div class="entity new"><h4>PullRequestPage <span class="tag">new</span></h4><ul><li class="new">header <small>title, state, head, base, stack, stackEntry</small></li><li class="new">bodyHTML, timeline</li><li class="new">commits, reviews</li><li class="new">reviewThreads</li><li class="new">files <small>path, additions, deletions, viewerViewedState</small></li><li class="new">checks <small>statusCheckRollup</small></li><li class="new">polishRounds</li></ul></div>
+        <div class="entity new"><h4>ReviewThread <span class="tag">new</span></h4><ul><li class="new">id, path, line, startLine, diffSide</li><li class="new">isResolved, isOutdated</li><li class="new">comments</li></ul></div>
+        <div class="entity new"><h4>DiffRange <span class="tag">new</span></h4><ul><li class="new">kind <small>all | since-review | commit</small></li><li class="new">base, head <small>SHA</small></li><li class="new">files <small>path, patch</small></li></ul></div>
+        <div class="entity new"><h4>PolishRound <span class="tag">new</span></h4><ul><li class="new">round, level</li><li class="new">score <small>before, after</small></li><li class="new">gates, verify</li><li class="new">findings <small>file, line, severity, state</small></li><li class="new">report <small>page key</small></li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">GET /api/prs/{owner}/{repo}/{n}</span><div><b>The page asks for the pull request</b>The server sends one GraphQL query: the header, the timeline, the commits, the reviews, the threads, the files and the check rollup.</div></li>
+        <li><span class="where">GET /api/prs/…/diff?range=since-review</span><div><b>The server reads the diff</b>All changes come from <code>GET /repos/{o}/{r}/pulls/{n}/files</code>. A range or one commit comes from the compare and commit routes of REST. A restack that changed no line of the pull request is left out.</div></li>
+        <li><span class="where">GET /api/jobs/{owner}/{repo}/{id}/log</span><div><b>The server reads the log of a failed job</b>It sends the last 200 lines and the annotations. The diff shows each annotation as a mark on its line.</div></li>
+        <li><span class="where">src/stacks/polish.ts</span><div><b>The server finds the polish rounds</b>Each polish review has a hidden marker with the round and the page key of its report. The findings show as marks in the diff.</div></li>
+        <li><span class="where">#pr-joegaudet-harnessed-142--files</span><div><b>The app swaps the pull request in place</b>The address has a page link in the form of the knowledge base. Back returns to the list, and a bookmark opens the same tab.</div></li>
+      </ol>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of step 5</span>
+      <h3>A review stays pending on GitHub until you submit it</h3>
+      <p>Each comment of a review goes to GitHub at once, as a part of your pending review. A refresh or a second device keeps it. Submit sends the result.</p>
+      <div class="models">
+        <div class="entity new"><h4>PendingReview <span class="tag">new</span></h4><ul><li class="new">id, commit</li><li class="new">comments <small>path, line, startLine, side, body</small></li><li class="new">event <small>APPROVE | REQUEST_CHANGES | COMMENT</small></li></ul></div>
+        <div class="entity new"><h4>FileView <span class="tag">new</span></h4><ul><li class="new">path</li><li class="new">state <small>VIEWED | UNVIEWED | DISMISSED</small></li></ul></div>
+        <div class="entity"><h4>ReviewThread</h4><ul><li class="new">replies</li><li class="new">resolve, unresolve</li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">POST /api/prs/…/reviews</span><div><b>The first comment starts the review</b>The server calls <code>addPullRequestReview</code> with no event, then <code>addPullRequestReviewThread</code> for each comment. A suggestion is a <code>```suggestion</code> block in the text.</div></li>
+        <li><span class="where">POST /api/threads/{id}/replies</span><div><b>You reply to a thread or resolve it</b><code>addPullRequestReviewThreadReply</code>, <code>resolveReviewThread</code> and <code>unresolveReviewThread</code>. An outdated thread stays folded on its old lines.</div></li>
+        <li><span class="where">POST /api/prs/…/viewed</span><div><b>You mark a file as viewed</b><code>markFileAsViewed</code> and <code>unmarkFileAsViewed</code>. GitHub keeps the mark, so github.com shows the same marks. A mark becomes DISMISSED when the file changes.</div></li>
+        <li><span class="where">POST /api/prs/…/reviews/{id}/submit</span><div><b>You finish the review</b><code>submitPullRequestReview</code> with Approve, Request changes or Comment. The mark of your part, the to-do of the stack and the count change.</div></li>
+      </ol>
+      <p>The names of the GraphQL fields and mutations come from memory, because docs.github.com is blocked in this session. A spike of the PRD checks each name with GraphQL introspection.</p>
+    </div>
+  </div>
+
   <div class="tab-panel" data-group="ui" data-tab="review-in-stack">
     <div class="viewer">
       <div class="viewer-bar">
@@ -370,7 +429,7 @@ img{max-width:100%;height:auto}
       <iframe src="ui/review-in-stack-phone.html" title="Review a pull request in its stack, on a phone" loading="lazy"></iframe>
     </div>
     <div class="hood">
-      <span class="overline">Under the hood of slice 2</span>
+      <span class="overline">Under the hood of step 5</span>
       <h3>A review request brings its whole stack and your part in it</h3>
       <p>The search finds the pull requests that ask for your review. For each one in a GitHub stack, the server reads the other pull requests of that stack, so the list can show them as context. Then it works out your part in each pull request, and the to-do of each stack.</p>
       <div class="models">
@@ -386,6 +445,43 @@ img{max-width:100%;height:auto}
         <li><span class="where">POST /api/reviews</span><div><b>The server sends the review</b>It calls <code>POST /repos/{owner}/{repo}/pulls/{number}/reviews</code> with the token of the selected account, then reads the pull request again.</div></li>
         <li><span class="where">The page</span><div><b>The row changes</b>The mark, the to-do of the stack and the count change. If the call fails, the mark shows "Not sent" and the dialog keeps the text.</div></li>
       </ol>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-group="ui" data-tab="document-in-situ">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The Documents tab of #142. The viewer of the knowledge base shows the PRD at the head of the pull request, with its changed parts marked. Switch Base, Head and Side by side, comment on a part, and follow the link to ADR 0011.</p>
+        <a href="ui/document-in-situ.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/document-in-situ.html" title="Documents in situ" loading="lazy"></iframe>
+    </div>
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The same tab on a phone, at a width of 390 px: the PRD with its changed parts, and the polish report.</p>
+        <a href="ui/document-in-situ-phone.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/document-in-situ-phone.html" title="Documents in situ, on a phone" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of step 6</span>
+      <h3>The pages at the head of the pull request, in a frame of their own</h3>
+      <p>The app uses the viewer of the knowledge base plan: page links, the two-frame swap and the share links. The pages come from the head commit of the pull request. A page of a pull request is untrusted HTML, so it runs on a second origin.</p>
+      <div class="models">
+        <div class="entity new"><h4>DocumentRef <span class="tag">new</span></h4><ul><li class="new">page key, path</li><li class="new">version <small>head | base</small></li><li class="new">role <small>changed | linked | polish</small></li></ul></div>
+        <div class="entity new"><h4>PartDiff <span class="tag">new</span></h4><ul><li class="new">part <small>the id of a section, a card or a row</small></li><li class="new">change <small>added | changed | removed</small></li><li class="new">lines <small>start and end in the head file</small></li><li class="new">inDiff</li></ul></div>
+        <div class="entity new"><h4>PolishMarker <span class="tag">new</span></h4><ul><li class="new">round, level, score</li><li class="new">report <small>page key</small></li><li class="new">head <small>SHA</small></li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">GET /kb/{owner}/{repo}/{sha}/…</span><div><b>The server serves the pages of a commit</b>It reads each file with <code>GET /repos/{o}/{r}/contents/{path}?ref={sha}</code>, on a second port of <code>127.0.0.1</code>. The frame has <code>sandbox="allow-scripts"</code> and gets no token.</div></li>
+        <li><span class="where">GET /api/docs/diff</span><div><b>The server compares the parts of a page</b>It parses the page at the base and at the head. It matches the sections, the cards and the rows by id, and marks each one as added, changed or removed.</div></li>
+        <li><span class="where">Comment on this part</span><div><b>A comment on a part goes to its lines</b>A part in the diff gets a comment on its line range. A part outside the diff gets a file comment with a quote and its page link. GitHub takes a line comment only on a line of the diff.</div></li>
+        <li><span class="where">skills/polish-once, step 8</span><div><b>polish saves its report in the knowledge base</b>The report goes to <code>docs/quality/&lt;date&gt;-&lt;branch-slug&gt;</code> on the branch, in the commit of the round. The polish review links it with a team link and has a hidden marker.</div></li>
+      </ol>
+      <p>The marker at the top of the body of a polish review:</p>
+      <pre><code>&lt;!-- skillsaw:polish {"round": 1, "level": "medium", "score": [7.9, 8.4],
+  "report": "quality/2026-12-03-pw-interface", "head": "9f2c4a1"} --&gt;
+### 🪚 Polish round 1 …</code></pre>
     </div>
   </div>
 
@@ -405,7 +501,7 @@ img{max-width:100%;height:auto}
       <iframe src="ui/merge-and-restack-phone.html" title="Restack and merge a stack, on a phone" loading="lazy"></iframe>
     </div>
     <div class="hood">
-      <span class="overline">Under the hood of slice 3</span>
+      <span class="overline">Under the hood of step 7</span>
       <h3>A merge runs on GitHub, and a restack runs in your checkout</h3>
       <p>GitHub merges a pull request of a stack together with each open pull request below it. So the page offers "Merge up to here" only on a pull request that is on the merge line or below it. A restack needs the branches on your computer, so it runs in a checkout.</p>
       <div class="models">
@@ -416,6 +512,8 @@ img{max-width:100%;height:auto}
         <li><span class="where">skillsaw stacks --root ~/code</span><div><b>The server finds the checkouts</b>It reads the folders of the root, two levels deep. It maps the remote of each git checkout to its folder.</div></li>
         <li><span class="where">POST /api/stacks/restack</span><div><b>The server restacks in the checkout</b>It stops if the checkout has changes. Then it runs <code>gh stack rebase</code> and <code>gh stack push</code> there and streams the output.</div></li>
         <li><span class="where">POST /api/stacks/merge</span><div><b>The server merges up to a pull request</b>It calls <code>PUT /repos/{owner}/{repo}/pulls/{number}/merge-async</code> on that pull request, then reads the stack until GitHub reports the merge.</div></li>
+        <li><span class="where">POST /api/runs/{owner}/{repo}/{id}/rerun-failed</span><div><b>The server runs the failed jobs again</b>It calls <code>POST /repos/{o}/{r}/actions/runs/{id}/rerun-failed-jobs</code>. The Checks tab shows the new run.</div></li>
+        <li><span class="where">POST /api/prs/…/comments</span><div><b>You comment, or ask for a review again</b><code>addComment</code> and <code>requestReviews</code>, from the comment box and the merge box of Conversation.</div></li>
         <li><span class="where">The page</span><div><b>The rows change</b>The merged rows show Merged. The pull requests above them stay in the stack, and the lowest one targets the trunk.</div></li>
       </ol>
     </div>
@@ -424,7 +522,7 @@ img{max-width:100%;height:auto}
 
 <section id="codebase">
   <h2>Parts of the codebase</h2>
-  <p>No draft PR exists. The paths come from the branch <code>claude/epic-ptolemy-sorpcd</code> on 2026-12-04, at commit <code>dc5c8eb</code>.</p>
+  <p>No draft PR exists. The paths come from the branch <code>claude/epic-ptolemy-sorpcd</code> on 2026-12-04, at commit <code>b5f6000</code>.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Area</th><th>Paths</th><th>What changes</th></tr></thead>
     <tbody>
@@ -435,6 +533,12 @@ img{max-width:100%;height:auto}
       <tr><td>Skills</td><td><code>skills/pr/SKILL.md</code>, <code>skills/tickets/SKILL.md</code></td><td>The description of a pull request names its issue with a magic word and links its work item. Each ticket links the part of its work item with <code>tracker url --part</code>.</td></tr>
       <tr><td>Local server (new)</td><td><code>packages/cli/src/stacks/server.ts</code>, <code>packages/cli/src/stacks/actions.ts</code></td><td>The server on <code>127.0.0.1</code>, the session token, the read and write routes, and the operations.</td></tr>
       <tr><td>Page (new)</td><td><code>packages/cli/assets/stacks/</code></td><td>The page template, its CSS and its script, with the three views. The page gets the livery and the base styles from <code>packages/cli/src/core/runtime.ts</code> and <code>packages/cli/assets/runtime/base.css</code>.</td></tr>
+      <tr><td>Pull request pages (new)</td><td><code>packages/cli/src/stacks/pr.ts</code>, <code>packages/cli/src/stacks/diff.ts</code>, <code>packages/cli/assets/stacks/</code></td><td>The GraphQL query of one pull request, the diff ranges, the logs, and the tabs Conversation, Commits, Checks, Files changed, Documents and Polish.</td></tr>
+      <tr><td>Review writes (new)</td><td><code>packages/cli/src/stacks/review.ts</code></td><td>The pending review, the threads, the Viewed marks and the submit.</td></tr>
+      <tr><td>Documents server (new)</td><td><code>packages/cli/src/stacks/docs.ts</code></td><td>The second origin on <code>127.0.0.1</code>. It serves the pages of a commit with the sandbox headers, and has no API route.</td></tr>
+      <tr><td>Rendered diff (new)</td><td><code>packages/cli/src/stacks/doc-diff.ts</code>, <code>packages/cli/src/core/html.ts</code></td><td>The parts of a page at the base and at the head, matched by id, and the line range of each part. It parses with <code>core/html.ts</code>.</td></tr>
+      <tr><td>Viewer of the knowledge base (from the knowledge base plan)</td><td><code>packages/cli/assets/runtime/base.js</code>, the viewer of WI-3 of that plan</td><td>The app loads the viewer and the embed mode of <code>base.js</code>. The app has one viewer, the same as the bundle.</td></tr>
+      <tr><td>Polish (changed)</td><td><code>packages/cli/src/polish/review.ts</code>, <code>packages/cli/src/polish/record.ts</code>, <code>skills/polish-once/SKILL.md</code></td><td>The review body gets the hidden marker. <code>report</code> is the page key of the report in the knowledge base. Step 8 saves the report into the <code>quality</code> folder and commits it.</td></tr>
       <tr><td>Stack of one branch (no change)</td><td><code>packages/cli/src/polish/stack.ts</code>, <code>packages/cli/src/polish/exec.ts</code></td><td><code>polish stack</code> stays the same. The new code uses <code>Exec</code>, which runs <code>gh</code> and <code>git</code> with no shell and can give an environment.</td></tr>
       <tr><td>Tests (new)</td><td><code>packages/cli/tests/stacks/</code></td><td>Unit tests with recorded GraphQL answers, server tests on a free port, and a browser test of the page.</td></tr>
       <tr><td>Documents</td><td><code>README.md</code>, <code>site/_src/pages/guide/pr.html</code>, <code>.changeset/</code></td><td>The command in the README, a part of the guide of the <code>pr</code> skill, and a changeset for each step.</td></tr>
@@ -444,7 +548,7 @@ img{max-width:100%;height:auto}
 
 <section id="release">
   <h2>Release logistics</h2>
-  <p>Five steps, one pull request for each, each in a minor version of <code>@skillsaw/cli</code>. A changeset goes into each pull request, and a version tag publishes it. The command is new, so a user who does not run it sees no change. There is no feature flag.</p>
+  <p>Seven steps, one pull request for each, each in a minor version of <code>@skillsaw/cli</code>. A changeset goes into each pull request, and a version tag publishes it. The command is new, so a user who does not run it sees no change. There is no feature flag.</p>
   <ol class="steps">
     <li>
       <h3>The stack model and <code>stacks --json</code></h3>
@@ -468,21 +572,35 @@ img{max-width:100%;height:auto}
       </dl>
     </li>
     <li>
-      <h3>Review from the list</h3>
+      <h3>The pull request pages, read only</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">The context rows of a review request, the marks of your part, the to-do line of each stack, the review dialog and <code>POST /api/reviews</code>.</dd>
-        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The reviews that users sent stay on GitHub as normal reviews.</dd>
+        <dt>Ships</dt><dd data-part="ships">A click on a pull request opens it in place, with the stack rail and the plan panel. The tabs Conversation, Commits, Checks with logs, Files changed and Polish are read only. Files changed has the range menu, Unified and Split.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The list of step 2 stays.</dd>
       </dl>
     </li>
     <li>
-      <h3>Restack and merge</h3>
+      <h3>Review in the app</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">The checkout scan (<code>--root</code>), the restack and merge dialogs, the operation log, and the two write routes.</dd>
+        <dt>Ships</dt><dd data-part="ships">Comments on a line or a range, suggestions, the pending review and Submit. Reply, Resolve and Unresolve on threads. The Viewed marks and "since your last review". In Review requests: the marks of your part, the to-do line and the review dialog.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The reviews, comments and Viewed marks that users sent stay on GitHub.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>Documents in situ</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The Documents tab with the viewer of the knowledge base, on a second origin. The pages at the head of the pull request, the rendered diff of a skillsaw page, and a comment on a part. <code>polish-once</code> saves its report in the knowledge base and writes the marker.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The reports that polish saved stay in the repos as pages of the knowledge base.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>Checks, merge and restack</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">Comments and review requests from Conversation, and Re-run failed jobs. The merge box with Merge up to here, Update branch and auto-merge. The restack in a checkout (<code>--root</code>) with its operation log.</dd>
         <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The merges and pushes that users did stay on GitHub. To undo a merge, revert it on GitHub.</dd>
       </dl>
     </li>
   </ol>
-  <div class="callout warn" data-part="no-return"><p><strong>No rollback after:</strong> each release step has a rollback. A review, a push or a merge that a user does from the page is a real GitHub action. A rollback of the release does not undo it.</p></div>
+  <div class="callout warn" data-part="no-return"><p><strong>No rollback after:</strong> each release step has a rollback. A review, a comment, a re-run, a push or a merge that a user does from the app is a real GitHub action. A rollback of the release does not undo it.</p></div>
 </section>
 
 <section id="interface">
@@ -499,6 +617,14 @@ img{max-width:100%;height:auto}
       <tr><td>Review dialog</td><td>Reviewers</td><td>New: Approve, Request changes or Comment, with the text and the account.</td></tr>
       <tr><td>Restack and merge dialogs, operation log</td><td>Authors of stacks</td><td>New: the commands, the branches and the pull requests that each write changes.</td></tr>
       <tr><td><code>GET /api/accounts</code>, <code>GET /api/lists/{list}</code>, <code>POST /api/reviews</code>, <code>POST /api/stacks/restack</code>, <code>POST /api/stacks/merge</code>, <code>GET /api/operations/{id}</code></td><td>The page</td><td>New routes of the local server. Each route needs the session token.</td></tr>
+      <tr><td><code>GET /api/prs/{owner}/{repo}/{n}</code>, <code>GET /api/prs/…/diff</code>, <code>GET /api/jobs/…/log</code>, <code>POST /api/prs/…/reviews</code>, <code>POST /api/threads/{id}/replies</code>, <code>POST /api/threads/{id}/resolve</code>, <code>POST /api/prs/…/viewed</code>, <code>POST /api/prs/…/comments</code>, <code>POST /api/runs/…/rerun-failed</code>, <code>POST /api/prs/…/update-branch</code>, <code>POST /api/prs/…/auto-merge</code>, <code>GET /api/docs/diff</code></td><td>The pull request page</td><td>New routes of the local server. Each route needs the session token.</td></tr>
+      <tr><td>The pull request page</td><td>Developers and reviewers</td><td>New: the stack rail, the plan panel and the tabs Conversation, Commits, Checks, Files changed, Documents and Polish. A pull request opens in place.</td></tr>
+      <tr><td>Files changed</td><td>Reviewers</td><td>New: the range menu (all, since your last review, one commit), Unified and Split, Hide whitespace, Viewed marks, threads, the comment form with Add a suggestion, and the keys j, k, n and p.</td></tr>
+      <tr><td>Finish your review dialog</td><td>Reviewers</td><td>New: the pending comments, the text, Comment, Approve or Request changes, and the account.</td></tr>
+      <tr><td>Documents tab</td><td>Reviewers and authors</td><td>New: the viewer of the knowledge base at the head of the pull request, Base, Head and Side by side, Next change, and Comment on this part.</td></tr>
+      <tr><td>Second origin for the pages</td><td>The app</td><td>New: a second port on <code>127.0.0.1</code> serves the pages of a commit with a sandbox policy. It has no API route and gets no token.</td></tr>
+      <tr><td>Polish tab and the polish marker</td><td>Reviewers and the <code>polish-once</code> skill</td><td>New: each round with its score, gates and findings. The body of a polish review starts with a hidden marker, <code>&lt;!-- skillsaw:polish {…} --&gt;</code>.</td></tr>
+      <tr><td><code>polish-once</code>, step 8</td><td>Agents</td><td>Changed: the report goes to the <code>quality</code> folder of the knowledge base on the branch. <code>report</code> in the round record is its page key.</td></tr>
       <tr><td><code>skillsaw polish stack</code></td><td>The <code>pr</code> and <code>polish-once</code> skills</td><td>No change.</td></tr>
     </tbody>
   </table></div>
@@ -519,13 +645,21 @@ img{max-width:100%;height:auto}
       <tr><td>A restack changes the head commit of each pull request above it.</td><td>"Re-review" shows on a pull request whose own change is the same. The reviewer reads it again for nothing.</td><td>Count only the commits that change the diff of the pull request. Compare the patch of the pull request at your review and now. A spike in the PRD checks how.</td></tr>
       <tr><td>Your part needs more data for each pull request: your reviews, the commits after them and your threads.</td><td>The Review requests list uses more points of the rate limit.</td><td>Read these fields only for the Review requests list, and only for the pull requests that ask for your review. Read the threads only when your last review asked for changes.</td></tr>
       <tr><td>A restack runs in a checkout with work in progress.</td><td>The rebase stops, or it changes work that is not committed.</td><td>The server refuses a checkout where <code>git status --porcelain</code> is not empty, and shows the commands to run by hand.</td></tr>
+      <tr><td>A pull request adds a page with a harmful script.</td><td>The script reads the session token, or calls the API of the app.</td><td>The pages come from a second origin, in a frame with <code>sandbox="allow-scripts"</code> and no <code>allow-same-origin</code>. That origin has no API route, and the frame gets no token.</td></tr>
+      <tr><td>You comment on a part of a page that is outside the diff.</td><td>GitHub refuses a line comment on a line outside the diff.</td><td>The app sends a file comment with a quote of the part and its page link. The dialog says which kind of comment it sends.</td></tr>
+      <tr><td>A rendered part does not map to one line range of the HTML.</td><td>A comment goes to the wrong lines.</td><td>The server maps a part by its id to the lines of its element. A part with no id gets a file comment.</td></tr>
+      <tr><td>The page of a pull request reads many fields: threads, files, the timeline and the checks.</td><td>One page uses many points of the rate limit.</td><td>One GraphQL query for each load, with a limit on each connection. The app reads more threads or files when you scroll to them.</td></tr>
+      <tr><td>A large diff: thousands of lines, or a file with no patch from REST.</td><td>The page is slow, or a file shows no diff.</td><td>The app folds a file over 400 changed lines and each generated file. A file with no patch links to GitHub.</td></tr>
+      <tr><td>Each polish round commits its report page.</td><td>The diff gets one large HTML file for each round.</td><td>Files changed folds a file of the <code>quality</code> folder as a polish report, with its Viewed mark on. The Documents tab shows it rendered.</td></tr>
+      <tr><td>The names of the GraphQL fields and mutations come from memory: docs.github.com is blocked in this session.</td><td>A query or a write fails at its first run.</td><td>A spike of the PRD checks each name with GraphQL introspection before the work. The tests use recorded answers.</td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section id="migrations">
   <h2>Migrations</h2>
-  <p>This feature has no migration. The command stores no data: the tokens stay in the GitHub CLI, and the checkout map comes from a scan at each start.</p>
+  <p>This feature has no migration of data. The command stores no data: the tokens stay in the GitHub CLI, and the checkout map comes from a scan at each start.</p>
+  <p>From step 6, <code>polish-once</code> saves each new report in the <code>quality</code> folder of the knowledge base. The reports of earlier rounds stay in their own artifacts.</p>
 </section>
 
 <section id="infrastructure">
@@ -533,7 +667,8 @@ img{max-width:100%;height:auto}
   <p>This feature changes no infrastructure. The server runs on the computer of the user while the command runs, and stops with it.</p>
   <ul>
     <li>No new runtime dependency in <code>@skillsaw/cli</code>: <code>node:http</code>, <code>node:child_process</code> and <code>fetch</code> are in Node 22.</li>
-    <li>Cost: the GitHub API points of each account that the page uses. The PRD sets the limit.</li>
+    <li>Cost: the GitHub API points of each account that the app uses. The page of one pull request sends one GraphQL query for each load, and REST calls for the diff and the logs. The PRD sets the limit.</li>
+    <li>A second port on <code>127.0.0.1</code> serves the pages of a commit while the command runs.</li>
     <li>The user needs the GitHub CLI with one <code>github.com</code> account or more. Restack also needs the <code>gh stack</code> extension (<code>gh extension install github/gh-stack</code>).</li>
   </ul>
 </section>
@@ -569,11 +704,21 @@ img{max-width:100%;height:auto}
       <tr><td>Is this feature for an epic or a project of the issue tracker?</td><td>None. The tracker config has only <code>pagesUrl</code>, and the request names no epic.</td><td>Code: <code>.skillsaw/config.json</code></td></tr>
       <tr><td>Which design system do the mock-ups use?</td><td>The skillsaw page runtime: <code>packages/cli/assets/runtime/base.css</code>. Saved with <code>design set</code>.</td><td>Code</td></tr>
       <tr><td>What is not in scope?</td><td>GitHub Enterprise Server, a new stack or a new layer from the page, pull requests that you did not create and that do not ask for your review, notifications, a publish of the page to claude.ai, and a write to Linear.</td><td>Assumption: the user named the scope "my PRs across all repos".</td></tr>
-      <tr><td>In how many slices does the feature ship?</td><td>Five: the model, the read-only page, the links, review, and restack and merge.</td><td>Assumption: one slice for each user-visible part.</td></tr>
+      <tr><td>In how many slices does the feature ship?</td><td>Seven: the model, the read-only page, the links, the pull request pages, review, documents in situ, and checks, merge and restack.</td><td>Assumption: one slice for each user-visible part.</td></tr>
       <tr><td>Is there a feature flag?</td><td>No. skillsaw has no flag system, and the command is new.</td><td>Code</td></tr>
       <tr><td>Where does a restack run?</td><td>In a checkout that the scan of <code>--root</code> finds. With no checkout, the dialog shows the commands to copy.</td><td>Assumption: <code>gh stack</code> keeps its state in <code>.git/gh-stack</code> of a checkout.</td></tr>
       <tr><td>In which order does a stack show?</td><td>The top pull request first and the trunk at the bottom, as the stack map of GitHub shows it.</td><td>gh-stack docs, the UI guide</td></tr>
       <tr><td>Does the feature store data?</td><td>No. No token, no cache file and no checkout map on disk.</td><td>Assumption</td></tr>
+      <tr><td>Which work is the base of the app?</td><td>The session "Knowledge base artifact navigation": the PRD "The Knowledge Base as One Artifact", with one viewer, page links, the two-frame swap and share links.</td><td>User, and the PRD (draft, branch <code>claude/admiring-tesla-fo1baq</code>)</td></tr>
+      <tr><td>What must the app show next to the stacks?</td><td>The documents in situ, and the pages of GitHub. "I should be able to do all the things I do on the code review page here in this app."</td><td>User</td></tr>
+      <tr><td>Where does the app run?</td><td>On your computer: <code>skillsaw stacks</code> serves it on <code>127.0.0.1</code>, with the viewer of the knowledge base in it. A claude.ai artifact can call connectors, but it cannot run git or gh.</td><td>User</td></tr>
+      <tr><td>What are "the github pages"?</td><td>The pages of a pull request: Conversation, Commits, Checks and Files changed. The app draws them from the GitHub API, because github.com refuses to load in a frame.</td><td>User</td></tr>
+      <tr><td>Which version of a document does the app show?</td><td>The page at the head of the pull request. A changed skillsaw page shows its changed parts next to the base. A comment on a part becomes a review comment on its lines.</td><td>User</td></tr>
+      <tr><td>Which parts of the code review page ship in the first release?</td><td>All four: diff and review comments, threads, review progress, and conversation, checks and merge.</td><td>User</td></tr>
+      <tr><td>Where do the code polish reports go?</td><td>"Code polish reports should be in here too." "Everything should be in the knowledge base." <code>polish-once</code> saves each report as a page of the <code>quality</code> folder.</td><td>User</td></tr>
+      <tr><td>How does the app find the polish rounds of a pull request?</td><td>From a hidden marker at the top of the body of each polish review, with the round and the page key of its report.</td><td>Assumption: today the body starts with a heading only (<code>packages/cli/src/polish/review.ts:268</code>).</td></tr>
+      <tr><td>Where does a comment on a part outside the diff go?</td><td>Into a file comment, with a quote and the page link of the part. GitHub takes a line comment only on a line of the diff.</td><td>Assumption: a spike of the PRD checks the rules of review comments.</td></tr>
+      <tr><td>Which pull request do the new examples show?</td><td>#142 of joegaudet/harnessed, a re-review in stack #5. It changes code and its PRD, and it has one polish round.</td><td>Assumption</td></tr>
       <tr><td>Who approves the one-pager?</td><td>Joe Gaudet.</td><td>Code: <code>docs/tree.json</code></td></tr>
     </tbody>
   </table></div>
@@ -590,6 +735,7 @@ img{max-width:100%;height:auto}
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Show each UI example on a desktop and on a phone.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>The owner keeps all three designs, as views with a switch. Add the marks of your part and the to-do of each stack for a reviewer.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Link each pull request to its Linear issue, and through the links file to its work item, PRD and ADRs in the knowledge base artifact. Add step 3 for the links.</td></tr>
+      <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Add the pull request pages with each step of a code review, the documents in situ from the knowledge base, and the polish reports as pages of the knowledge base. Seven release steps.</td></tr>
     </tbody>
   </table></div>
 </section>
