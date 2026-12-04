@@ -47,12 +47,24 @@ describe('buildText', () => {
 
   it('adds the share control after the scripts of the kind', () => {
     const out = buildText(page(), { root, js: ['window.K=1'] })
-    expect(out.indexOf('window.SkillsawShare')).toBeGreaterThan(out.indexOf('window.K=1'))
+    expect(out.indexOf('window.SkillsawShare = {')).toBeGreaterThan(out.indexOf('window.K=1'))
   })
 
   it('leaves the share control out of a page that is not a document', () => {
     const out = buildText(page(), { root, markdown: false })
-    expect(out).not.toContain('window.SkillsawShare')
+    expect(out).not.toContain('window.SkillsawShare = {')
+  })
+
+  it('puts the embed mark in the style block, before the styles, so it runs in the head', () => {
+    const out = buildText(page(), { root })
+    const style = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/.exec(out)![0]
+    expect(style).toContain("root.setAttribute('data-sk-embed', '')")
+    expect(style.indexOf('data-sk-embed')).toBeLessThan(style.indexOf('<style>'))
+  })
+
+  it('leaves the embed mark out of a page that is not a document', () => {
+    const out = buildText(page(), { root, markdown: false })
+    expect(/<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/.exec(out)![0]).not.toContain('<script>')
   })
 
   it('throws when a marker is missing', () => {

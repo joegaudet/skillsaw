@@ -189,10 +189,16 @@ export function publishFolder(root: string, target: string): Published {
   let n = 0
   const page = html
     .replace(STYLE, block =>
-      block.replace(/<style>\n([\s\S]*?)<\/style>/, (_all, css: string) => {
-        put('assets/skillsaw.css', css)
-        return '<link rel="stylesheet" href="assets/skillsaw.css">'
-      }),
+      block
+        .replace(/<script>\n([\s\S]*?)<\/script>/, (_all, js: string) => {
+          // The embed mark of the head (embed-head.js) stays in the head: it runs before the body.
+          put('assets/skillsaw-head.js', js)
+          return '<script src="assets/skillsaw-head.js"></script>'
+        })
+        .replace(/<style>\n([\s\S]*?)<\/style>/, (_all, css: string) => {
+          put('assets/skillsaw.css', css)
+          return '<link rel="stylesheet" href="assets/skillsaw.css">'
+        }),
     )
     .replace(SCRIPT, block =>
       block

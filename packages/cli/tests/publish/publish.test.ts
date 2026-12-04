@@ -62,6 +62,7 @@ describe('publishFolder', () => {
       'assets/skillsaw-3.js',
       'assets/skillsaw-4.js',
       'assets/skillsaw-5.js',
+      'assets/skillsaw-head.js',
       'assets/skillsaw.css',
       'items/FW-1.md',
       'items/FW-2.md',
@@ -83,6 +84,7 @@ describe('publishFolder', () => {
     expect(html).toContain('<script src="assets/mermaid.min.js"></script>')
     const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1])
     expect(srcs).toEqual([
+      'assets/skillsaw-head.js',
       'assets/mermaid.min.js',
       'assets/skillsaw-1.js',
       'assets/skillsaw-2.js',
@@ -91,7 +93,10 @@ describe('publishFolder', () => {
       'assets/skillsaw-5.js',
     ])
     // Each file has the text of one script of the page, and the CSS is the style of the runtime.
-    const scripts = [...source.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1])
+    // The first script is the embed mark in the head.
+    const [head, ...scripts] = [...source.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1])
+    expect(read(out.dir, 'assets/skillsaw-head.js')).toBe(head)
+    expect(html.indexOf('assets/skillsaw-head.js')).toBeLessThan(html.indexOf('<main class="sheet">'))
     for (const [i, s] of scripts.entries())
       expect(read(out.dir, `assets/skillsaw-${i + 1}.js`)).toBe(s)
     expect(source).toContain(`<style>\n${read(out.dir, 'assets/skillsaw.css')}</style>`)
@@ -280,7 +285,7 @@ describe('skillsaw publish', () => {
     expect(text.code).toBe(0)
     const lines = text.out.split('\n')
     expect(lines[0]).toMatch(
-      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 17 files, \d+(\.\d)? MB$/,
+      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 18 files, \d+(\.\d)? MB$/,
     )
     expect(lines[1]).toBe('  index.html')
     // A small folder gives its size in KB.

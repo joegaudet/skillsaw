@@ -19,3 +19,6 @@
 .kb-none{color:var(--muted);font-size:14px}
 .kb-row li[data-old]{opacity:.6}
 .kb-pane[hidden]{display:none}
+/* In the viewer (embed mode) the overview shows each pane, one after the other: the viewer has the tree. */
+[data-sk-embed] .kb-pane[hidden]{display:block}
+[data-sk-embed] .kb-pane+.kb-pane{margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--line)}

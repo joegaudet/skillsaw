@@ -60,11 +60,13 @@ export function buildText(
   const { livery } = loadConfig(root)
   const fonts = livery.fontsUrl ? `<link rel="stylesheet" href="${livery.fontsUrl}">` : ''
   const base = readFileSync(assetDir('runtime', 'base.css'), 'utf8')
+  const runtime = (name: string) => readFileSync(assetDir('runtime', name), 'utf8')
+  // A document page marks embed mode in the head, so the first paint in the viewer has its theme.
+  const head = markdown ? `<script>\n${inlineJs(runtime('embed-head.js'))}</script>` : ''
   const style =
-    `<!-- skillsaw:style --><link rel="icon" href="${faviconUri(livery, root)}">${fonts}` +
+    `<!-- skillsaw:style --><link rel="icon" href="${faviconUri(livery, root)}">${fonts}${head}` +
     `<style>\n${[liveryCss(livery), base, ...css].join('\n')}</style><!-- /skillsaw:style -->`
   const data = `window.SKILLSAW=${inlineJson({ brand: logoMarkup(livery, root), name: livery.name })}`
-  const runtime = (name: string) => readFileSync(assetDir('runtime', name), 'utf8')
   // A document page also gets the share control, last, so it finds what the kind scripts drew.
   const scripts = [
     data,
