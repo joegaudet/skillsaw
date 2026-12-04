@@ -47,6 +47,23 @@ export interface Place {
 export interface Published {
   url: string
   hash: string
+  /** The bundle of the knowledge base (key `tree`): the digest of each page in it, by key. */
+  pages?: Record<string, string>
+  /** The bundle: the names of the files in `assets/`. A name has the hash of the file in it. */
+  assets?: string[]
+  /** The bundle: the digest of its root files (the viewer, tree.json, index.md, llms.txt). */
+  root?: string
+  /** The bundle: the version of the CLI that wrote it, and where its runtime came from. */
+  cli?: string
+  mode?: string
+}
+
+/** The settings of the bundle of the knowledge base (`publish tree`). */
+export interface BundleSettings {
+  /** Where the runtime comes from: jsDelivr (`cdn`, the default) or files in the bundle. */
+  assets?: 'cdn' | 'files'
+  /** The page keys that stay out of the bundle. */
+  exclude?: string[]
 }
 
 /** A page above the knowledge base, such as the knowledge base of a family of repos. */
@@ -65,6 +82,7 @@ export interface TreeFile {
   published: Record<string, Published>
   /** The first crumb of each page, of each kind index and of the knowledge base page. */
   up?: Up
+  bundle?: BundleSettings
 }
 
 export interface TreeNode {

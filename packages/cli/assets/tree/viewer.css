@@ -1,0 +1,16 @@
+/* The viewer of the knowledge base bundle. `skillsaw publish tree` puts this file after base.css.
+   The top bar comes from base.js. Colour comes from --accent and its tints only. */
+body.kbv{margin:0;min-height:100vh}
+.kbv-shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 57px)}
+.kbv-tree{border-right:1px solid var(--line);padding:var(--space-4);overflow:auto;max-height:calc(100vh - 57px);position:sticky;top:57px;font-size:14px}
+.kbv-tree ul{list-style:none;margin:0;padding:0}
+.kbv-tree ul ul{padding-left:var(--space-3)}
+.kbv-group{margin-bottom:var(--space-4)}
+.kbv-group-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 var(--space-2)}
+.kbv-tree a{display:block;padding:3px var(--space-2);border-radius:var(--radius-sm);color:var(--ink);text-decoration:none}
+.kbv-tree a:hover{background:var(--accent-tint, var(--paper));color:var(--accent-strong)}
+.kbv-tree a[aria-current]{background:var(--accent-tint, var(--paper));color:var(--accent-strong);font-weight:600}
+.kbv-stage{position:relative;min-width:0}
+.kbv-stage iframe{display:block;width:100%;height:calc(100vh - 57px);border:0;background:var(--surface)}
+.kbv-note{padding:var(--space-8);color:var(--muted)}
+@media (max-width:760px){.kbv-shell{grid-template-columns:minmax(0,1fr)}.kbv-tree{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}}

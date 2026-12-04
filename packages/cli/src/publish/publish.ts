@@ -30,7 +30,7 @@ const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
 const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
 const RECORDS = /(<script type="application\/json" id="records">)([\s\S]*?)(<\/script>)/
 const HTTP = /^https?:\/\//
-const TOP =
+export const TOP =
   /^\s*(?:<!doctype[^>]*>\s*)?(?:<html\b[^>]*>\s*)?(?:<head\b[^>]*>\s*)?(?:<meta\s+charset[^>]*>\n?)?/i
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i
 
@@ -97,7 +97,7 @@ function relink(html: string, from: string, root: string): string {
  * A data file (`.json`) and a response (`responses/`) never go: the page has what it shows of
  * them, and a raw response can have the name of a reviewer that the page does not show.
  */
-function ownFiles(dir: string, html: string, found = new Set<string>(), at = ''): Set<string> {
+export function ownFiles(dir: string, html: string, found = new Set<string>(), at = ''): Set<string> {
   for (const m of html.matchAll(/(["'])([^"'\s<>{}()]+?)\1/g)) {
     const ref = m[2]!.split('#')[0]!.split('?')[0]!
     if (!ref || SCHEME.test(ref) || ref.startsWith('/') || ref.startsWith('//')) continue
@@ -139,7 +139,9 @@ function pointer(items: string[]): string {
 export function publishFolder(root: string, target: string): Published {
   const repo = readRepo(root)
   const key = keyOf(repo, target)
-  const from = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)!
+  if (key === TREE_KEY)
+    throw new UsageError('the knowledge base goes to claude.ai as one bundle: run `publish tree`')
+  const from = repo.files.get(key)!
   const file = join(root, from)
   const source = readFileSync(file, 'utf8')
   const script = SCRIPT.exec(source)?.[0] ?? ''

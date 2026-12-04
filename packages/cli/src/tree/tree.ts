@@ -180,6 +180,17 @@ export function readTree(root: string, dir: string): TreeFile {
     !(isObject(t.up) && typeof t.up.title === 'string' && typeof t.up.url === 'string')
   )
     throw fail('up must be { title, url }')
+  const b = t.bundle
+  if (
+    b !== undefined &&
+    !(
+      isObject(b) &&
+      (b.assets === undefined || b.assets === 'cdn' || b.assets === 'files') &&
+      (b.exclude === undefined ||
+        (Array.isArray(b.exclude) && b.exclude.every(k => typeof k === 'string')))
+    )
+  )
+    throw fail('bundle must be { assets: "cdn" | "files", exclude: [page keys] }')
   return t
 }
 
@@ -197,10 +208,18 @@ function link(href: string | undefined, label: string): string {
  * `from`: the published claude.ai link, else a URL under `tracker.pagesUrl`, else a relative path.
  * Never the GitHub blob URL of `tracker url`: it shows the HTML source, not the page.
  */
-export function hrefOf(repo: Repo, tree: TreeFile, key: string, from: string): string {
+export function hrefOf(
+  repo: Repo,
+  tree: TreeFile,
+  key: string,
+  from: string,
+  local = false,
+): string {
+  const target = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)!
+  // The bundle of the knowledge base has each page in it: a relative link opens it in the viewer.
+  if (local) return posix.relative(posix.dirname(from), target)
   const published = tree.published[key]?.url
   if (published && HTTP.test(published)) return published
-  const target = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)!
   const pagesUrl = (repo.config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
   if (typeof pagesUrl === 'string' && HTTP.test(pagesUrl))
     return pageUrl(repo.root, target, pagesUrl)
@@ -381,7 +400,14 @@ const lastChange = (p: Page) =>
     .at(-1)
 
 /** The right column: one pane for each project, with its documents in one row for each kind. */
-function paneHtml(repo: Repo, tree: TreeFile, g: GroupNodes, n: TreeNode, from: string): string {
+function paneHtml(
+  repo: Repo,
+  tree: TreeFile,
+  g: GroupNodes,
+  n: TreeNode,
+  from: string,
+  local: boolean,
+): string {
   const p = n.page
   const docs = flatten(n)
   const byPath = new Map([...repo.files].map(([k, v]) => [v, k]))
@@ -403,7 +429,7 @@ function paneHtml(repo: Repo, tree: TreeFile, g: GroupNodes, n: TreeNode, from: 
           old && q.replacedBy ? linkedKey(repo.files.get(q.key)!, q.replacedBy, byPath) : undefined
         const replaced =
           old && q.replacedBy
-            ? ` Replaced by ${by ? link(hrefOf(repo, tree, by, from), title(by)) : link(q.replacedBy, q.replacedBy)}.`
+            ? ` Replaced by ${by ? link(hrefOf(repo, tree, by, from, local), title(by)) : link(q.replacedBy, q.replacedBy)}.`
             : ''
         // The lead of a page often repeats the lead of its project: show it only when it differs.
         const lead = q.summary && q.summary !== p.summary ? q.summary : ''
@@ -413,7 +439,7 @@ function paneHtml(repo: Repo, tree: TreeFile, g: GroupNodes, n: TreeNode, from: 
         const sub = [lead, facts && `${facts[0]!.toUpperCase()}${facts.slice(1)}.`]
           .filter(Boolean)
           .join(' ')
-        return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}</li>`
+        return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from, local), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}</li>`
       })
       const body = items.length ? `<ul>${items.join('')}</ul>` : '<p class="kb-none">None yet</p>'
       return `<div class="kb-row" data-kind="${esc(kind)}"><h3>${esc(KINDS[kind].title)}</h3>${body}</div>`
@@ -429,8 +455,11 @@ ${rows}
 </section>`
 }
 
-/** The text of the knowledge base page. It writes nothing. */
-function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
+/**
+ * The text of the knowledge base page. It writes nothing. `local`: each link to a page is relative,
+ * for the bundle, which has each page in it.
+ */
+function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[], local = false): string {
   const from = kbPath(repo.dir)
   const feed = whatsNew(repo.pages)
   const title = (key: string) => repo.pages.find(p => p.key === key)?.title ?? key
@@ -439,11 +468,13 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
     TITLE: esc(tree.title),
     LEAD: esc(`${plural(repo.pages.length, 'page')} in ${plural(groups.length, 'group')}.`),
     OWNER: esc(tree.owner),
-    PANES: groups.flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from))).join('\n'),
+    PANES: groups
+      .flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from, local)))
+      .join('\n'),
     FEED: feed
       .map(
         r =>
-          `<tr><td>${esc(r.date)}</td><td>${link(hrefOf(repo, tree, r.key, from), title(r.key))}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
+          `<tr><td>${esc(r.date)}</td><td>${link(hrefOf(repo, tree, r.key, from, local), title(r.key))}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
       )
       .join('\n'),
     CHANGED: esc(feed[0]?.date ?? ''),
@@ -465,6 +496,25 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
       shareData(repo, tree, TREE_KEY),
     ),
   )
+}
+
+/**
+ * The knowledge base page of the bundle: the overview of the viewer. It has no page of `exclude`,
+ * and each link to a page is relative. The crumbs block stays: the bundle removes it.
+ */
+export function overviewText(repo: Repo, tree: TreeFile, exclude: Set<string>): string {
+  const pages = repo.pages.filter(p => !exclude.has(p.key))
+  const files = new Map([...repo.files].filter(([k]) => !exclude.has(k)))
+  const shown: Repo = { ...repo, pages, files }
+  return renderKb(shown, tree, layout(pages, tree).groups, true)
+}
+
+/** The groups of the tree, with the pages that `exclude` does not name. */
+export function treeGroups(repo: Repo, tree: TreeFile, exclude: Set<string>): GroupNodes[] {
+  return layout(
+    repo.pages.filter(p => !exclude.has(p.key)),
+    tree,
+  ).groups
 }
 
 // ---- the actions ----
@@ -550,7 +600,10 @@ const sha256 = (file: string) => createHash('sha256').update(readFileSync(file))
  * The pages, kind indexes and the knowledge base whose file differs from the published copy, or
  * that have no published link: as [key, path], parents before children, the knowledge base last.
  */
-export function stalePages(root: string): [string, string][] {
+export function stalePages(
+  root: string,
+  bundleStale?: (root: string) => boolean,
+): [string, string][] {
   const repo = readRepo(root)
   const tree = readTree(root, repo.dir)
   const indexes = (Object.keys(KINDS) as Kind[])
@@ -558,6 +611,8 @@ export function stalePages(root: string): [string, string][] {
     .filter(k => repo.files.has(k))
   const order = publishOrder(repo.pages, tree)
   const keys = [...order.slice(0, -1), ...indexes, TREE_KEY]
+  // With a record of the bundle, the bundle has each page: a page with no own link is not stale.
+  const bundled = !!tree.published[TREE_KEY]?.pages
   return keys
     .map((key): [string, string] => [
       key,
@@ -566,6 +621,9 @@ export function stalePages(root: string): [string, string][] {
     .filter(([key, path]) => {
       const file = join(root, path)
       if (!existsSync(file)) return false
+      if (bundled && key !== TREE_KEY && !tree.published[key]) return false
+      // A record of the bundle: tree is stale when a file of the bundle changed.
+      if (key === TREE_KEY && bundled && bundleStale) return bundleStale(root)
       return tree.published[key]?.hash !== sha256(file)
     })
 }

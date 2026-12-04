@@ -820,9 +820,9 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-8">
     <h3><span class="req-id">FR-8</span>A change sends only the files that changed</h3>
-    <p><code>skillsaw publish tree --json</code> marks each file that changed since the last publish, and lists the files to remove. The record of the bundle in <code>published.tree</code> keeps one hash for each page and the names of the assets. Each asset name has its hash in it, so a file with a known name never changes.</p>
+    <p><code>skillsaw publish tree --json</code> marks each file that changed since the last publish, and lists the files to remove. The record of the bundle in <code>published.tree</code> keeps one digest for each page, one digest of the root files and the names of the assets. The digest of a page covers each file of its folder in the bundle, so a changed page sends each of its files. Each asset name has its hash in it, so a file with a known name never changes.</p>
     <ul class="ac">
-      <li><b>Given</b> a published bundle<br><b>When</b> the author adds one ADR and the agent runs <code>skillsaw publish tree --json</code><br><b>Then</b> the changed files are the files of the ADR, <code>index.html</code>, <code>tree.json</code>, <code>index.md</code> and <code>llms.txt</code><br></li>
+      <li><b>Given</b> a published bundle<br><b>When</b> the author adds one ADR and the agent runs <code>skillsaw publish tree --json</code><br><b>Then</b> the changed files are the files of the ADR, the ADR index, <code>overview.html</code>, <code>index.html</code>, <code>tree.json</code>, <code>index.md</code> and <code>llms.txt</code><br></li>
       <li><b>Given</b> a page that the author removed<br><b>When</b> the command runs<br><b>Then</b> it lists the files of that page to remove<br></li>
       <li><b>Given</b> a new CLI version with a new <code>base.css</code><br><b>When</b> the command runs<br><b>Then</b> it marks the new asset and each page that uses it<br></li>
       <li><b>Given</b> a publish that the agent finished<br><b>When</b> the agent runs <code>skillsaw tree publish-record tree --url &lt;link&gt;</code><br><b>Then</b> <code>tree.json</code> has the link, the hash of each page and the asset names<br></li>
@@ -930,10 +930,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
          "PLACE": {"title": "Place", "summary": "No change.", "body": "The group and the order of a page. The viewer uses it for the tree."},
          "PUBLISHED": {"title": "Published record", "summary": "No change for a page.", "body": "The claude.ai link and the sha256 of one page or kind index that has its own artifact."},
          "BUNDLE": {"title": "bundle (new)", "summary": "assets: cdn or files. exclude: page keys.", "body": "assets picks where the runtime comes from (DEC-8). exclude lists the page keys that stay out of the bundle (DEC-3). Both are optional.", "why": "A repo must keep a page with a smaller audience out of the bundle, and must pick the asset source for its host.", "reqs": ["FR-1", "NFR-2"]},
-         "BUNDLE_RECORD": {"title": "Record of the bundle (new)", "summary": "published.tree gets pages, assets and cli.", "body": "pages maps each page key to the sha256 of its file in the bundle. assets lists the asset names. cli is the version that wrote the bundle. url stays the claude.ai link.", "why": "One hash for the whole bundle sends each file again on each change. One hash for each page sends only the files that changed.", "reqs": ["FR-8"]}}
+         "BUNDLE_RECORD": {"title": "Record of the bundle (new)", "summary": "published.tree gets pages, assets, root, cli and mode.", "body": "pages maps each page key to the digest of its files in the bundle. root is the digest of the root files. assets lists the asset names. cli is the version that wrote the bundle, and mode tells where its runtime comes from. url stays the claude.ai link.", "why": "One hash for the whole bundle sends each file again on each change. One hash for each page sends only the files that changed.", "reqs": ["FR-8"]}}
       </script>
     </figure>
-    <p>No migration is necessary. A <code>tree.json</code> with no <code>bundle</code> section uses the default assets and excludes no page. A record of <code>tree</code> with only <code>url</code> and <code>hash</code> has no page hashes, so the next publish sends each file one time.</p>
+    <p>No migration is necessary. A <code>tree.json</code> with no <code>bundle</code> section uses the default assets and excludes no page. A record of <code>tree</code> with only <code>url</code> and <code>hash</code> has no page hashes, so the next publish sends each file one time, with the mode <code>replace</code>.</p>
     <p>The files of the bundle, for a page key <code>adr/0003-scaled-scroll</code>:</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Path</th><th>Contents</th></tr></thead>
@@ -941,7 +941,9 @@ ul.assumptions li::marker{color:var(--accent-strong)}
         <tr><td><code>index.html</code></td><td>The viewer, with the tree and the links in it</td></tr>
         <tr><td><code>index.md</code>, <code>llms.txt</code></td><td>The Markdown map of the knowledge base</td></tr>
         <tr><td><code>tree.json</code></td><td>The tree, the page titles, the sections and the links, for the viewer and the search</td></tr>
-        <tr><td><code>assets/&lt;hash&gt;.css</code>, <code>assets/&lt;hash&gt;.js</code></td><td>The livery and each runtime asset one time. With <code>--assets cdn</code>, only the livery.</td></tr>
+        <tr><td><code>overview.html</code></td><td>The knowledge base page, with relative links: the overview of the viewer</td></tr>
+        <tr><td><code>assets/&lt;hash&gt;.css</code>, <code>assets/&lt;hash&gt;.js</code></td><td>The livery and each runtime asset one time. The style of a page is split into its files, so <code>base.css</code> is one file for all the pages. With <code>--assets cdn</code>, only the livery and its data script.</td></tr>
+        <tr><td><code>assets/&lt;hash&gt;-mermaid.min.js</code>, <code>assets/&lt;hash&gt;-mermaid.LICENSE.txt</code></td><td>Mermaid and its licence. With <code>--assets cdn</code>, only the licence: Mermaid comes from jsDelivr at its version.</td></tr>
         <tr><td><code>adr/0003-scaled-scroll/index.html</code></td><td>The page, with links to the assets and no crumbs block</td></tr>
         <tr><td><code>adr/0003-scaled-scroll/index.md</code></td><td>The Markdown of the page</td></tr>
         <tr><td><code>prd/&lt;folder&gt;/items/WI-n.md</code></td><td>The Markdown of each work item of a PRD</td></tr>
@@ -953,7 +955,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p>Two changed commands and one changed option of a command. No new command.</p>
     <details class="endpoint" id="api-1" data-change="changed" data-kind="command" data-reqs="FR-1 FR-7 FR-8 FR-9 NFR-2 NFR-3">
       <summary><code class="signature">skillsaw publish tree [--assets cdn|files] [--out &lt;dir&gt;] [--json]</code><span class="purpose">Write the bundle of the knowledge base</span></summary>
-      <div class="semantics"><p>Today this command writes the knowledge base page alone. It now writes the bundle. <code>--assets</code> overrides <code>bundle.assets</code>. <code>--out</code> writes to a different folder, for the Pages workflow. <code>--json</code> prints each file with <code>changed</code>, the list <code>remove</code>, and the warnings of the pre-check. The command exits with code 1 when a page is not built.</p></div>
+      <div class="semantics"><p>Today this command writes the knowledge base page alone. It now writes the bundle. <code>--assets</code> overrides <code>bundle.assets</code>. <code>--out</code> writes to a different folder, for the Pages workflow. <code>--json</code> prints each file with <code>changed</code>, the list <code>remove</code>, <code>replace</code> and the warnings of the pre-check. <code>replace</code> is true when the record has no page digests: publish with the mode <code>replace</code>. A page that is not built stops the command with code 2, and the error names the build command. A page outside the folder of the knowledge base also stops it. <code>publish</code> of the knowledge base page alone now names <code>publish tree</code>.</p></div>
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>npx @skillsaw/cli publish tree</code></pre></div>
         <div><div class="overline">Response</div><pre class="response"><code><del>.skillsaw/publish/tree: 7 files, 76 KB</del>
@@ -975,7 +977,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     </details>
     <details class="endpoint" id="api-2" data-change="changed" data-kind="command" data-reqs="FR-6 FR-8">
       <summary><code class="signature">skillsaw tree publish-record tree --url &lt;claude.ai link&gt;</code><span class="purpose">Record the bundle and the hash of each page</span></summary>
-      <div class="semantics"><p>The agent runs it after a publish. It reads the bundle folder and writes the link, the hash of each page and the asset names into <code>published.tree</code>. Then it builds the tree again. On the first publish, the link is new, so the agent runs <code>publish tree</code> again and sends the four root files.</p></div>
+      <div class="semantics"><p>The agent runs it after a publish. It reads the bundle folder and writes the record into <code>published.tree</code>. The record has the link, the digest of each page and of the root files, the asset names, the CLI version and the mode. Then it builds the tree again. On the first publish, the link is new. So the agent runs <code>publish tree</code> again, sends the four root files and records the link again. With no bundle folder, the command records the knowledge base page as before.</p></div>
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>npx @skillsaw/cli tree publish-record tree --url https://claude.ai/…</code></pre></div>
         <div><div class="overline">Response</div><pre class="response"><code><del>tree: published at https://claude.ai/…</del>
@@ -1135,7 +1137,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <tbody>
       <tr><td>Shares for one knowledge base</td><td>1</td><td>The artifacts that the owner shares, before and after the rollout</td></tr>
       <tr><td>Blank frames for 10 clicks</td><td>0</td><td>The screencast test in the artifact emulator (WI-3)</td></tr>
-      <tr><td>Files sent for one new page</td><td>4, plus the files of the page</td><td><code>skillsaw publish tree --json</code></td></tr>
+      <tr><td>Files sent for one new page</td><td>7, plus the files of the page: the 4 root files, <code>overview.html</code> and the kind index</td><td><code>skillsaw publish tree --json</code></td></tr>
       <tr><td>Size of the ember-lattice bundle with the CDN</td><td>1 MB or less</td><td>The summary line of <code>skillsaw publish tree</code></td></tr>
       <tr><td>Size of the Markdown map for 50 pages</td><td>20 KB or less</td><td>The size of the root <code>index.md</code></td></tr>
       <tr><td>Kinds with a Share button</td><td>9 of 9 page types</td><td>A browser test for each kind, each kind index and the knowledge base</td></tr>
@@ -1192,7 +1194,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="work" id="WI-5" data-depends="WI-1" data-reqs="FR-6 FR-8" data-estimate="3" data-team="CLI" data-issue="">
     <h3><span class="work-id">WI-5</span>The bundle record and the change list</h3>
-    <p><code>tree publish-record tree</code> writes the hash of each page, the asset names and the CLI version. <code>publish tree --json</code> marks each changed file and lists the files to remove. <code>tree stale</code> lists <code>tree</code> when a file of the bundle changed. Tests: one new page, one removed page, one new asset, and the second publish of the first link.</p>
+    <p><code>tree publish-record tree</code> writes the hash of each page, the asset names and the CLI version. <code>publish tree --json</code> marks each changed file and lists the files to remove. <code>tree stale</code> lists <code>tree</code> when a file of the bundle changed. With a record of the bundle, it does not list a page that has no own link: the bundle has the page. Tests: one new page, one removed page, one new asset, and the second publish of the first link.</p>
   </article>
   <article class="work" id="WI-6" data-depends="" data-reqs="FR-4 FR-5 FR-6 NFR-4 NFR-5" data-estimate="5" data-team="Runtime" data-issue="">
     <h3><span class="work-id">WI-6</span>Share links in the header of each page</h3>
@@ -1445,7 +1447,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the prototype of the viewer and the clipboard probe in the claude.ai viewer.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-6 built. A page alone has no claude.ai link in it, because a publish must not change the page that it published (FR-6, DEC-9). The part link of a page alone is <code>#part</code> (FR-5), and the redirect of FR-9 keeps the part. <code>tracker url --part</code> checks that the page has the part.</td></tr>
-    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-2 built. Three new messages: <code>markdown</code> and <code>said</code> from the viewer, and <code>md</code> from the page, for the Markdown view of FR-11. <code>nav</code> also tells the viewer the new part of the same page. The theme comes from a script in the head, so the first paint has it. The overview of the viewer is the knowledge base page in a frame.</td></tr></tbody>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-2 built. Three new messages: <code>markdown</code> and <code>said</code> from the viewer, and <code>md</code> from the page, for the Markdown view of FR-11. <code>nav</code> also tells the viewer the new part of the same page. The theme comes from a script in the head, so the first paint has it. The overview of the viewer is the knowledge base page in a frame.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>WI-1, WI-4 and WI-5 built, with a first viewer for WI-3. The knowledge base page goes to <code>overview.html</code>, because the viewer is <code>index.html</code>. The style of a page is split into its files, so <code>base.css</code> is in the bundle one time. With <code>--assets cdn</code>, the styles and scripts of skillsaw and Mermaid come from jsDelivr, as DEC-8 says. A new page also changes <code>overview.html</code> and its kind index (FR-8, the metric). The digest of a page covers each file of its folder. A page that is not built stops the command with code 2. <code>tree stale</code> does not list a page that the bundle has.</td></tr></tbody>
   </table></div>
 </section>
 
