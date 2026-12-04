@@ -393,6 +393,25 @@ export function rungLabel(r: Rung): { text: string; title: string } {
   }
 }
 
+/** The words of a round in a strip or a history line: "Round 2 · 74 ▲", or "Round 1" with no health. */
+export function roundWords(r: Pick<Rung, 'round' | 'health'>): string {
+  const h = r.health[1] ?? r.health[0]
+  if (h === null) return `Round ${r.round}`
+  return [`Round ${r.round} · ${h}`, ARROW[direction(r.health)]].filter(Boolean).join(' ')
+}
+
+/** The place of a round of a ladder, for the review of the round on the pull request. */
+export interface ReviewPlace {
+  /** From the group of the knowledge base to the round. The last crumb has no link. */
+  crumbs: { label: string; href?: string }[]
+  /** The rounds of the ladder before this one. */
+  earlier: Pick<Rung, 'round' | 'health' | 'url'>[]
+  /** The pane of the ladder in the knowledge base: "Knowledge base: WI-3". */
+  kb: { label: string; href?: string }
+  /** The date of the rung of the round, when tree.json has it. */
+  date?: string
+}
+
 /** The label of a ladder: "#219 Export dialog with progress", or the title with no PR. */
 export const ladderLabel = (l: Ladder) => (l.pr === undefined ? l.title : `#${l.pr} ${l.title}`)
 

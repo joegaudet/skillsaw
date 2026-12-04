@@ -4,17 +4,20 @@ import { flag, parseArgs, required, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
+import { today } from '../core/repo'
 import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
 import { diffLines } from '../polish/diff'
 import { ladderAdd, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
-import { readRecord, recordBlocks, type RoundFinding } from '../polish/record'
+import { readRecord, recordBlocks, type RoundFinding, type RoundRecord } from '../polish/record'
 import { moveFinding, type Move } from '../polish/remap'
-import { buildPlan } from '../polish/review'
+import { buildPlan, type ReviewFacts } from '../polish/review'
 import { readStack } from '../polish/stack'
 import { formatProblem, lintBlocks } from '../prose/prose'
+import { readHistory } from '../quality/report'
+import { reviewPlace } from '../tree/tree'
 
 const USAGE = `skillsaw polish <action>
 
@@ -175,6 +178,36 @@ function writePlan(io: IO, json: string, out: string | undefined): number {
   return 0
 }
 
+/**
+ * The facts of the round that the record does not have: the base (of --base, else of the last
+ * quality report of the branch) and where the branch leaves it, the date (of the rung of the
+ * round, else of the head commit, else today), and the place of the round in the knowledge base.
+ */
+function reviewFacts(
+  exec: Exec,
+  cwd: string,
+  record: RoundRecord,
+  base: string | undefined,
+  now: () => number,
+): ReviewFacts {
+  const branch = git(exec, cwd, ['branch', '--show-current']).trim()
+  const place = branch ? reviewPlace(cwd, branch, record.round) : undefined
+  const ref =
+    base ??
+    (branch
+      ? readHistory(cwd)
+          .runs.filter(r => r.branch === branch)
+          .at(-1)?.base
+      : undefined)
+  const sha = ref ? git(exec, cwd, ['merge-base', ref, record.head]).trim().slice(0, 9) : ''
+  const day = git(exec, cwd, ['show', '-s', '--format=%cs', record.head]).trim()
+  return {
+    date: place?.date ?? (/^\d{4}-\d{2}-\d{2}$/.test(day) ? day : today(new Date(now()))),
+    ...(ref ? { base: { ref, ...(sha ? { sha } : {}) } } : {}),
+    ...(place ? { place } : {}),
+  }
+}
+
 function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
   const pr = flag(args, 'pr')
   checkPr(pr)
@@ -200,10 +233,12 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
       ? 1
       : 0
   const lines = diffLines(text)
-  if (args.flags.post) return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr) })
+  const facts = reviewFacts(exec, io.cwd, record, flag(args, 'base'), deps.now)
+  if (args.flags.post)
+    return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr), facts })
   return writePlan(
     io,
-    JSON.stringify(buildPlan(record, { repo, lines }), null, 2),
+    JSON.stringify(buildPlan(record, { repo, lines, facts }), null, 2),
     flag(args, 'out'),
   )
 }

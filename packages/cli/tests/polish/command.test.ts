@@ -7,6 +7,7 @@ import { polishCommand } from '../../src/commands/polish'
 import type { AppDeps } from '../../src/polish/app'
 import type { Exec } from '../../src/polish/exec'
 import { DIFF, HEAD, KEY, fakeExec, fakeFetch, record, type Call } from './helpers'
+import { ladderRepo, reportUrl, seedLadders } from './ladder-fixture'
 
 function repo(data: unknown = record()) {
   const root = mkdtempSync(join(tmpdir(), 'polish-cmd-'))
@@ -51,6 +52,118 @@ async function run(argv: string[], exec: Exec, root = repo(), deps = noApp()) {
   const code = await polishCommand(exec, deps).run(argv, io)
   return { code, out: out.join('\n'), err: err.join('\n'), root }
 }
+
+describe('polish review: the facts of the round (FR-10)', () => {
+  const PAGES = 'https://fernbook.example/notebooks'
+  const BASE = '118c42c5b0e1d2c3b4a5968778695a4b3c2d1e0f'
+  /** git of a branch, with its base at BASE. */
+  const onBranch = (branch: string) =>
+    remote(c =>
+      c.cmd === 'git' && c.args.includes('--show-current')
+        ? { stdout: `${branch}\n` }
+        : c.cmd === 'git' && c.args.includes('merge-base')
+          ? { stdout: `${BASE}\n` }
+          : undefined,
+    )
+  const history = (runs: { branch: string; base: string }[]) => ({
+    schema: 1,
+    runs: runs.map(r => ({
+      time: '2026-12-01T10:00:00Z',
+      date: '2026-12-01',
+      head: 'abc1234',
+      score: 70,
+      direction: 'UP',
+      important: 0,
+      nit: 0,
+      good: 0,
+      author: 'Dana Okafor',
+      ...r,
+    })),
+  })
+
+  it('gives the body the crumbs, the base, the date and the history of the ladder', async () => {
+    const root = await ladderRepo({ tracker: { pagesUrl: PAGES } })
+    await seedLadders(root)
+    writeFileSync(join(root, 'round.json'), JSON.stringify(record()))
+    const g = onBranch('wi-3-export-dialog')
+    const r = await run(
+      ['review', '--record', 'round.json', '--pr', '7', '--base', 'main'],
+      g.exec,
+      root,
+    )
+    expect(r.code).toBe(0)
+    const body = JSON.parse(r.out).review.body as string
+    expect(body).toMatch(
+      /^<sub>\[Notebooks\]\(https:\/\/fernbook\.example\/notebooks\/[^)]+#group-notebooks\) › \[Notebook Export Jobs\]\([^)]+\) › \[PRD\]\([^)]+\) › \[WI-3\]\([^)]+#WI-3\) › \[#219\]\(https:\/\/github\.com\/fernbook\/notebooks\/pull\/219\) › Round 2<\/sub>$/m,
+    )
+    expect(body).toContain('| `main` at `118c42c5b` | 2026-12-02 |')
+    expect(body).toMatch(
+      new RegExp(
+        `^\\[Round 1 · 71 ▲\\]\\(${reportUrl(219, 1)}\\) → \\*\\*Round 2 · 74 ▲\\*\\* · \\[Knowledge base: WI-3\\]\\(https://fernbook\\.example/notebooks/[^)]+#p-[^)]+\\)$`,
+        'm',
+      ),
+    )
+    expect(g.calls.find(c => c.args.includes('merge-base'))!.args).toEqual([
+      '-C',
+      root,
+      '-c',
+      'core.quotePath=false',
+      'merge-base',
+      'main',
+      HEAD,
+    ])
+  })
+
+  it('takes the base from the quality history of the branch, and the date of today with no ladder', async () => {
+    const root = repo()
+    mkdirSync(join(root, '.skillsaw'))
+    writeFileSync(
+      join(root, '.skillsaw/quality-history.json'),
+      JSON.stringify(
+        history([
+          { branch: 'fix-retry', base: 'develop' },
+          { branch: 'other', base: 'main' },
+        ]),
+      ),
+    )
+    const r = await run(
+      ['review', '--record', 'round.json', '--pr', '7'],
+      onBranch('fix-retry').exec,
+      root,
+    )
+    const body = JSON.parse(r.out).review.body as string
+    expect(body).toContain('| `develop` at `118c42c5b` | 2027-01-15 |')
+    expect(body).not.toContain('<sub>[')
+    expect(body).not.toContain('History of the branch')
+  })
+
+  it('takes the date of the head commit when tree.json has no rung for the round', async () => {
+    const g = remote(c =>
+      c.cmd === 'git' && c.args.includes('--format=%cs') ? { stdout: '2026-11-30\n' } : undefined,
+    )
+    const r = await run(['review', '--record', 'round.json', '--pr', '7'], g.exec)
+    expect(JSON.parse(r.out).review.body).toContain('| Not known | 2026-11-30 |')
+    expect(g.calls.find(c => c.args.includes('--format=%cs'))!.args.slice(-4)).toEqual([
+      'show',
+      '-s',
+      '--format=%cs',
+      HEAD,
+    ])
+  })
+
+  it('says "Not known" with no base, and posts the same body', async () => {
+    const r = await run(['review', '--record', 'round.json', '--pr', '7'], remote().exec)
+    expect(JSON.parse(r.out).review.body).toContain('| Not known | 2027-01-15 |')
+    const g = remote()
+    await run(['review', '--record', 'round.json', '--pr', '7', '--post'], g.exec)
+    const posted = g.calls.find(
+      c =>
+        c.args.includes('repos/acme/widget/pulls/7/reviews') &&
+        (c.input as { event?: string })?.event,
+    )!
+    expect((posted.input as { body: string }).body).toContain('| Not known | 2027-01-15 |')
+  })
+})
 
 describe('polish review', () => {
   it('prints the plan of the review with no --post, from the diff of the pull request', async () => {
@@ -193,7 +306,7 @@ describe('polish review', () => {
     const ok = await run(['review', '--record', 'round.json', '--pr', '7'], remote().exec, root)
     expect(ok.code).toBe(0)
     expect(JSON.parse(ok.out).review.body).toContain(
-      'Review guides: `REVIEW.md`, `src/jobs/Review.md`.',
+      '#### Review guides\n\n`REVIEW.md` · `src/jobs/Review.md`',
     )
   })
 

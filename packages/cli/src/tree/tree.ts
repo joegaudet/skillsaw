@@ -44,10 +44,12 @@ import {
   noPullRequest,
   rollText,
   rollUp,
+  roundWords,
   rungLabel,
   type LadderBlock,
   type LadderNode,
   type PageRef,
+  type ReviewPlace,
 } from './ladders'
 
 const TREE_FILE = 'tree.json'
@@ -869,13 +871,67 @@ function pathTo(
 
 /** One round of the strip: "Round 1 · 71 ▲", with the direction in words in its title. */
 function stripItem(r: Parameters<typeof rungLabel>[0], current: boolean): string {
-  const { text, title } = rungLabel(r)
-  const [, health, ...rest] = text.split(' ')
-  const words = [`Round ${r.round}`, health && `· ${health}`, ...rest].filter(Boolean).join(' ')
+  const { title } = rungLabel(r)
+  const words = roundWords(r)
   if (current)
     return `<li aria-current="page"><span title="${esc(title)}">${esc(words)}</span></li>`
   const href = HTTPS.test(r.url) ? ` href="${esc(r.url)}"` : ''
   return `<li><a${href} title="${esc(title)}">${esc(words)}</a></li>`
+}
+
+type Crumb = { label: string; href?: string }
+
+/**
+ * The crumbs of a ladder from its group to its work item, or to the Maintenance group, with the
+ * plan page, the work item and the pane of the ladder in the knowledge base. Links are absolute.
+ */
+function ladderPlace(repo: Repo, tree: TreeFile, groups: GroupNodes[], ladder: Ladder) {
+  const abs = (k: string) => absHref(repo, tree, k)
+  const kb = abs(TREE_KEY)
+  const [pageKey, wi] = ladder.parent ? splitParent(ladder.parent) : ['', undefined]
+  const at = pageKey ? pathTo(groups, pageKey) : undefined
+  const page = at?.path.at(-1)
+  const wiHref = page && wi ? (abs(page.key) ? `${abs(page.key)}#${wi}` : undefined) : undefined
+  const crumbs: Crumb[] = at
+    ? [
+        { label: at.g.title, href: kb && `${kb}#${groupAnchor(at.g.id)}` },
+        ...at.path.map((n, i) => ({ label: crumbLabel(n, at.path.slice(0, i)), href: abs(n.key) })),
+        ...(wi ? [{ label: wi, href: wiHref }] : []),
+      ]
+    : [{ label: MAINTENANCE.title, href: kb && `${kb}#${MAINTENANCE.id}` }]
+  const pane = at ? paneId(at.path[0]!.key) : MAINTENANCE.id
+  const where = wi ?? page?.page.title ?? MAINTENANCE.title
+  return {
+    kb,
+    page,
+    wi,
+    wiHref,
+    crumbs,
+    pane: { label: `Knowledge base: ${where}`, href: kb && `${kb}#${pane}` } as Crumb,
+  }
+}
+
+/**
+ * The place of a polish round for its review on the pull request: the crumbs, the earlier rounds
+ * and the pane in the knowledge base. Undefined when tree.json has no ladder for the branch.
+ */
+export function reviewPlace(root: string, branch: string, round: number): ReviewPlace | undefined {
+  const repo = readRepo(root)
+  const tree = readTree(root, repo.dir)
+  const ladder = tree.artifacts?.[ladderKey(branch)]
+  if (!ladder) return undefined
+  const { groups } = layout(repo.pages, tree)
+  const place = ladderPlace(repo, tree, groups, ladder)
+  const short = ladder.pr === undefined ? ladder.title : `#${ladder.pr}`
+  const date = ladder.rungs.find(r => r.round === round)?.date
+  return {
+    crumbs: [...place.crumbs, { label: short, href: ladder.prUrl }, { label: `Round ${round}` }],
+    earlier: ladder.rungs
+      .filter(r => r.round < round)
+      .map(r => ({ round: r.round, health: r.health, url: r.url })),
+    kb: place.pane,
+    ...(date ? { date } : {}),
+  }
 }
 
 /**
@@ -901,22 +957,12 @@ export function reportFrame(
   const ladders = ladderTree(repo.pages, tree)
   const { groups } = layout(repo.pages, tree)
   const abs = (k: string) => absHref(repo, tree, k)
-  const kb = abs(TREE_KEY)
-  const [pageKey, wi] = ladder.parent ? splitParent(ladder.parent) : ['', undefined]
-  const at = pageKey ? pathTo(groups, pageKey) : undefined
-  const page = at?.path.at(-1)
-  const wiHref = page && wi ? (abs(page.key) ? `${abs(page.key)}#${wi}` : undefined) : undefined
+  const { kb, page, wi, wiHref, crumbs } = ladderPlace(repo, tree, groups, ladder)
   const short = ladder.pr === undefined ? ladder.title : `#${ladder.pr}`
   const items = [
     ...(tree.up ? [link(tree.up.url, tree.up.title)] : []),
     ...(repo.config.livery.name ? [] : [link(kb, 'Knowledge base')]),
-    ...(at
-      ? [
-          link(kb && `${kb}#${groupAnchor(at.g.id)}`, at.g.title),
-          ...at.path.map((n, i) => link(abs(n.key), crumbLabel(n, at.path.slice(0, i)))),
-          ...(wi ? [link(wiHref, wi)] : []),
-        ]
-      : [link(kb && `${kb}#${MAINTENANCE.id}`, MAINTENANCE.title)]),
+    ...crumbs.map(c => link(c.href, c.label)),
     link(ladder.prUrl, short),
     here(`Round ${round.round}`),
   ]

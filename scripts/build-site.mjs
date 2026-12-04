@@ -39,11 +39,22 @@ const esc = text =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
 
-/** Text with backticks and `**`, to safe HTML. */
+/**
+ * Text with backticks, `**`, links and the tags `<sub>` and `<br>` of a GitHub review body, to
+ * safe HTML. A link or a tag in backticks stays text. Each other tag stays text.
+ */
 export function inline(text) {
+  const code = []
   return esc(text)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/`([^`]+)`/g, (_, c) => `\u0000${code.push(c) - 1}\u0000`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(
+      /\[((?:\\.|[^\]\\])+)\]\((https?:\/\/[^\s)]+)\)/g,
+      (_, label, url) => `<a href="${url}">${label.replace(/\\([[\]])/g, '$1')}</a>`,
+    )
+    .replace(/&lt;(\/?)sub&gt;/g, '<$1sub>')
+    .replace(/&lt;br&gt;/g, '<br>')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`)
 }
 
 // The cells of one Markdown table row. A `|` in backticks is not a cell border.
@@ -66,8 +77,8 @@ const tableRows = text =>
 
 /**
  * The Markdown of the pull request text and the round comments, to HTML.
- * shortcut: headings, paragraphs, lists, task lists and tables only; add code fences when a
- * source file uses them.
+ * shortcut: headings, paragraphs, lists, task lists, tables, rules and the details block of a
+ * review body only; add code fences when a source file uses them.
  */
 export function markdown(text) {
   const blocks = []
@@ -75,7 +86,12 @@ export function markdown(text) {
     const last = blocks[blocks.length - 1]
     const item = /^- (?:\[([ x])\] )?(.*)$/.exec(line)
     const heading = /^(#+) (.*)$/.exec(line)
+    const details = /^<details><summary>(.*)<\/summary>$/.exec(line.trim())
     if (!line.trim()) blocks.push(null)
+    else if (details)
+      blocks.push({ type: 'raw', html: `<details><summary>${inline(details[1])}</summary>` }, null)
+    else if (line.trim() === '</details>') blocks.push({ type: 'raw', html: '</details>' }, null)
+    else if (/^-{3,}$/.test(line.trim())) blocks.push({ type: 'raw', html: '<hr>' }, null)
     else if (heading) blocks.push({ type: 'h', level: heading[1].length, text: heading[2] }, null)
     else if (line.startsWith('|')) {
       if (last?.type === 'table') last.rows.push(line)
@@ -91,6 +107,7 @@ export function markdown(text) {
   return blocks
     .filter(Boolean)
     .map(b => {
+      if (b.type === 'raw') return b.html
       if (b.type === 'h') {
         const tag = b.level === 2 ? 'h5' : 'h4'
         return `<${tag}>${inline(b.text)}</${tag}>`
@@ -351,10 +368,14 @@ export function reviewThread(plan, i) {
  * site root. It makes the report link work in a local copy of the site.
  */
 export function reviewView(plan, base = '../') {
+  const site = SITE.replace(/\./g, '\\.')
+  // A Markdown link to the site points into the site; a URL in the text becomes a link.
   const link = html =>
-    html.replaceAll(new RegExp(`${SITE.replace(/\./g, '\\.')}([^\\s<]+)`, 'g'), (_, path) => {
-      return `<a href="${base}${path}">${path}</a>`
-    })
+    html
+      .replaceAll(new RegExp(`href="${site}`, 'g'), `href="${base}`)
+      .replaceAll(new RegExp(`${site}([^\\s<"]+)`, 'g'), (_, path) => {
+        return `<a href="${base}${path}">${path}</a>`
+      })
   const all = plan.review.comments.map((_, i) => reviewThread(plan, i))
   const shown = all.slice(0, 4)
   const rest = all.slice(4)

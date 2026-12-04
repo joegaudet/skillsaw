@@ -2,139 +2,139 @@
   "review": {
     "commit_id": "32303ebd30255068225cb1cbdf50897275983f3c",
     "event": "COMMENT",
-    "body": "### 🪚 Polish round 2 of 2 · level medium\n\nCommit: `38a5b0f`. Quality score: 69 before, 74 after (up).\n\n**🛠️ Fixable at a higher level**\n\n- 🟡 Nit `packages/cli/src/design/page.ts:15` Three functions escape HTML text, and only one escapes the single quote.\n- 🟡 Nit `packages/cli/src/design/commands.ts:64` The text of a design with problems is made in two places.\n- 🟡 Nit `packages/cli/src/design/player.ts:617` The close button of a note uses a path that no state has to clear the panel.\n- 🟡 Nit `docs-app/designs/text-editor/design.ts` The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.\n- 🟡 Nit `packages/interop/src/orm.ts:238` `toRowCodec` has 69 code lines. Most of them are the template of the generated source.\n- 🟡 Nit `packages/cli/src/design/page.ts:70` The status key goes into the page with no escape.\n- 🟡 Nit `packages/cli/src/design/tours.ts:79` A tour step that needs the page for its arguments can give two failures for one cause.\n- 🟡 Nit `packages/interop/src/orm.ts:171` The error for a bad table name shows the constant name (`2024Orders`). It must show the table name that the caller gave.\n- 🟡 Nit `packages/cli/src/design/analyze.ts:106` A link that starts with `//` passes as a relative path, but it goes to a different host.\n\nTo fix them: `/skillsaw:polish-once level=high`\n\n🧹 Simplify: 4 findings (1 ✅, 3 ⏸️) · 📏 Code quality: 15 findings (7 ✅, 8 ⏸️) · 🔍 Code review: 4 findings (2 ✅, 2 ⏸️) · 🛡️ Security review: 1 finding (1 ⏸️)\n\n| # | Pass | Severity | Location | Finding | Remediation | State |\n|---|------|----------|----------|---------|-------------|-------|\n| 1 | 📏 Code quality | 🟠 Important | `packages/cli/src/design/analyze.ts` | The file had 678 code lines and four jobs. | The JSDoc reader is in `docs.ts`, the SCXML writer in `scxml.ts` and the tour runner in `tours.ts`. `analyze.ts` has the checks and is below 400 code lines. | ✅ Fixed in `38a5b0f` |\n| 2 | 📏 Code quality | 🟡 Nit | `docs-app/designs/text-editor/design.ts` | The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs. |  | ⏸️ Not fixed: Below the level. |\n\n22 findings are inline comments on their lines. 2 are only in this table.\n\nThe quality report: https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html\n\nThe findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.\n\nGates: `pnpm format:check` passed. `pnpm lint` passed. `pnpm build` passed. `pnpm typecheck` passed.\n\nAn AI agent wrote this review with the skillsaw `polish-once` skill.",
+    "body": "### 🪚 Polish round 2 of 2 · level medium\n\n| Status | Health | Commit | Base | Date | Report |\n|--------|--------|--------|------|------|--------|\n| ▲ UP · 74 | 69 → 74 | `38a5b0f` | `050e9da61` | 2026-12-02 | [Round 2](https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html) |\n\n#### Health\n\n**69 → 74** (▲ UP, +5).\n\n🛠️ 9 Nit are fixable at a higher level: `/skillsaw:polish-once level=high`\n\n#### Passes\n\n| Pass | Result |\n|------|--------|\n| 🧹 Simplify | 4 findings: 1 ✅ 3 ⏸️ |\n| 📏 Code quality | 15 findings: 7 ✅ 8 ⏸️ |\n| 🔍 Code review | 4 findings: 2 ✅ 2 ⏸️ |\n| 🛡️ Security review | 1 finding: 1 ⏸️ |\n\n#### Findings of the round\n\n| # | Severity | Pass | Location | Finding | State |\n|---|----------|------|----------|---------|-------|\n| 1 | 🟠 Important | 🧹 Simplify | `packages/cli/src/design/analyze.ts:111` 💬 | The functions that round 1 made got the same five values in each call. The values are the design, the graph, the states, the documents and the list of problems. Four of them had five parameters against a limit of four. | ✅ Fixed in `38a5b0f` |\n| 2 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/docs.ts:100` 💬 | `visit` in `readDocs` had complexity 47, 63 code lines and 12 nested levels. | ✅ Fixed in `38a5b0f` |\n| 3 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts` | The file had 678 code lines and four jobs.<br>Remediation: The JSDoc reader is in `docs.ts`, the SCXML writer in `scxml.ts` and the tour runner in `tours.ts`. `analyze.ts` has the checks and is below 400 code lines. | ✅ Fixed in `38a5b0f` |\n| 4 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:224` 💬 | The check of the UI bindings had complexity 19. | ✅ Fixed in `38a5b0f` |\n| 5 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/scxml.ts:29` 💬 | `body` in `scxml` had complexity 14, and the tag of a state was a ternary with two levels. | ✅ Fixed in `38a5b0f` |\n| 6 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/docs.ts:114` 💬 | The search for the document of a state path was a ternary with two levels. | ✅ Fixed in `38a5b0f` |\n| 7 | 🟠 Important | 📏 Code quality | `packages/cli/src/index.ts:215` 💬 | `run` was at complexity 17 and 54 lines, above the base (15 and 46). | ✅ Fixed in `38a5b0f` |\n| 8 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/commands.ts:29` 💬 | `newDesign` had complexity 12. | ✅ Fixed in `38a5b0f` |\n| 9 | 🟠 Important | 🔍 Code review | `docs-app/package.json:14` 💬 | The `designs` script called the `switchyard` command by name. In a clone where the install ran before the first build, the command has no link, and `pnpm --filter docs-app start` stopped with \"command not found\". | ✅ Fixed in `38a5b0f` |\n| 10 | 🟠 Important | 🔍 Code review | `.prettierignore:21` 💬 | The round comment of round 1 made `pnpm format:check` fail: the gate reads each Markdown file, and the comment table is not in the Prettier format. | ✅ Fixed in `38a5b0f` |\n| 11 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:376` 💬 | `analyzeDesign` has complexity 13 and 66 code lines. Round 2 added the `Model` object, which made it 9 lines longer. | ⏸️ Not fixed |\n| 12 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/analyze.ts:128` 💬 | Six check functions are 1 to 6 steps above the complexity limit: `readNotes` (16), `readReasons` (11), `checkEvents` (13), `checkActions` (12, and 7 nested levels), `checkUi` (13) and `checkHeader` (13). In `tours.ts`, the step function of a tour is at 11. | ⏸️ Not fixed |\n| 13 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/player.ts:148` 💬 | Four functions of the page script are above the complexity limit, and the file has 635 code lines. | ⏸️ Not fixed |\n| 14 | 🟠 Important | 📏 Code quality | `packages/cli/src/design/player.ts:148` 💬 | No test loads the page of a design. | ⏸️ Not fixed |\n| 15 | 🟠 Important | 📏 Code quality | `docs-app/designs/order/design.ts:95` 💬 | Five ternaries with two levels in the two example designs. | ⏸️ Not fixed |\n| 16 | 🟡 Nit | 🧹 Simplify | `packages/cli/src/design/page.ts:15` 💬 | Three functions escape HTML text, and only one escapes the single quote. | ⏸️ Not fixed · 🛠️ level high |\n| 17 | 🟡 Nit | 🧹 Simplify | `packages/cli/src/design/commands.ts:64` 💬 | The text of a design with problems is made in two places. | ⏸️ Not fixed · 🛠️ level high |\n| 18 | 🟡 Nit | 🧹 Simplify | `packages/cli/src/design/player.ts:617` 💬 | The close button of a note uses a path that no state has to clear the panel. | ⏸️ Not fixed · 🛠️ level high |\n| 19 | 🟡 Nit | 📏 Code quality | `docs-app/designs/text-editor/design.ts` | The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs. | ⏸️ Not fixed: Below the level. · 🛠️ level high |\n| 20 | 🟡 Nit | 📏 Code quality | `packages/interop/src/orm.ts:238` 💬 | `toRowCodec` has 69 code lines. Most of them are the template of the generated source. | ⏸️ Not fixed · 🛠️ level high |\n\n4 more findings are not in the table: 4 Nit. Each one is in the quality report.\n\n💬 22 findings are inline comments on their lines. The reply to each one has the remediation and the reason.\n\n<details><summary>Notes (1) · Gates (4)</summary>\n\n#### Notes\n\n- The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.\n\n#### Gates\n\n| Command | Result |\n|---------|--------|\n| `pnpm format:check` | passed |\n| `pnpm lint` | passed |\n| `pnpm build` | passed |\n| `pnpm typecheck` | passed |\n\n</details>\n\n---\n\n<sub>An AI agent wrote this review with the skillsaw `polish-once` skill. The [quality report](https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html) also has the metrics by file, the coupling of the modules and the glossary.</sub>",
     "comments": [
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 111,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟠 Important · level medium\n\nThe functions that round 1 made got the same five values in each call. The values are the design, the graph, the states, the documents and the list of problems. Four of them had five parameters against a limit of four."
+        "body": "🟠 **Important** · 🧹 Simplify · finding 1 of 24 · round 2 · level medium\n\nThe functions that round 1 made got the same five values in each call. The values are the design, the graph, the states, the documents and the list of problems. Four of them had five parameters against a limit of four."
       },
       {
         "path": "packages/cli/src/design/page.ts",
         "line": 15,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟡 Nit · level medium\n\nThree functions escape HTML text, and only one escapes the single quote."
+        "body": "🟡 **Nit** · 🧹 Simplify · finding 16 of 24 · round 2 · level medium\n\nThree functions escape HTML text, and only one escapes the single quote."
       },
       {
         "path": "packages/cli/src/design/commands.ts",
         "line": 64,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟡 Nit · level medium\n\nThe text of a design with problems is made in two places."
+        "body": "🟡 **Nit** · 🧹 Simplify · finding 17 of 24 · round 2 · level medium\n\nThe text of a design with problems is made in two places."
       },
       {
         "path": "packages/cli/src/design/player.ts",
         "line": 617,
         "side": "RIGHT",
-        "body": "🧹 **Simplify** · 🟡 Nit · level medium\n\nThe close button of a note uses a path that no state has to clear the panel."
+        "body": "🟡 **Nit** · 🧹 Simplify · finding 18 of 24 · round 2 · level medium\n\nThe close button of a note uses a path that no state has to clear the panel."
       },
       {
         "path": "packages/cli/src/design/docs.ts",
         "line": 100,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`visit` in `readDocs` had complexity 47, 63 code lines and 12 nested levels."
+        "body": "🟠 **Important** · 📏 Code quality · finding 2 of 24 · round 2 · level medium\n\n`visit` in `readDocs` had complexity 47, 63 code lines and 12 nested levels."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 224,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nThe check of the UI bindings had complexity 19."
+        "body": "🟠 **Important** · 📏 Code quality · finding 4 of 24 · round 2 · level medium\n\nThe check of the UI bindings had complexity 19."
       },
       {
         "path": "packages/cli/src/design/scxml.ts",
         "line": 29,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`body` in `scxml` had complexity 14, and the tag of a state was a ternary with two levels."
+        "body": "🟠 **Important** · 📏 Code quality · finding 5 of 24 · round 2 · level medium\n\n`body` in `scxml` had complexity 14, and the tag of a state was a ternary with two levels."
       },
       {
         "path": "packages/cli/src/design/docs.ts",
         "line": 114,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nThe search for the document of a state path was a ternary with two levels."
+        "body": "🟠 **Important** · 📏 Code quality · finding 6 of 24 · round 2 · level medium\n\nThe search for the document of a state path was a ternary with two levels."
       },
       {
         "path": "packages/cli/src/index.ts",
         "line": 215,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`run` was at complexity 17 and 54 lines, above the base (15 and 46)."
+        "body": "🟠 **Important** · 📏 Code quality · finding 7 of 24 · round 2 · level medium\n\n`run` was at complexity 17 and 54 lines, above the base (15 and 46)."
       },
       {
         "path": "packages/cli/src/design/commands.ts",
         "line": 29,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`newDesign` had complexity 12."
+        "body": "🟠 **Important** · 📏 Code quality · finding 8 of 24 · round 2 · level medium\n\n`newDesign` had complexity 12."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 376,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\n`analyzeDesign` has complexity 13 and 66 code lines. Round 2 added the `Model` object, which made it 9 lines longer."
+        "body": "🟠 **Important** · 📏 Code quality · finding 11 of 24 · round 2 · level medium\n\n`analyzeDesign` has complexity 13 and 66 code lines. Round 2 added the `Model` object, which made it 9 lines longer."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 128,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nSix check functions are 1 to 6 steps above the complexity limit: `readNotes` (16), `readReasons` (11), `checkEvents` (13), `checkActions` (12, and 7 nested levels), `checkUi` (13) and `checkHeader` (13). In `tours.ts`, the step function of a tour is at 11."
+        "body": "🟠 **Important** · 📏 Code quality · finding 12 of 24 · round 2 · level medium\n\nSix check functions are 1 to 6 steps above the complexity limit: `readNotes` (16), `readReasons` (11), `checkEvents` (13), `checkActions` (12, and 7 nested levels), `checkUi` (13) and `checkHeader` (13). In `tours.ts`, the step function of a tour is at 11."
       },
       {
         "path": "packages/cli/src/design/player.ts",
         "line": 148,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nFour functions of the page script are above the complexity limit, and the file has 635 code lines."
+        "body": "🟠 **Important** · 📏 Code quality · finding 13 of 24 · round 2 · level medium\n\nFour functions of the page script are above the complexity limit, and the file has 635 code lines."
       },
       {
         "path": "packages/cli/src/design/player.ts",
         "line": 148,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nNo test loads the page of a design."
+        "body": "🟠 **Important** · 📏 Code quality · finding 14 of 24 · round 2 · level medium\n\nNo test loads the page of a design."
       },
       {
         "path": "docs-app/designs/order/design.ts",
         "line": 95,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟠 Important · level medium\n\nFive ternaries with two levels in the two example designs."
+        "body": "🟠 **Important** · 📏 Code quality · finding 15 of 24 · round 2 · level medium\n\nFive ternaries with two levels in the two example designs."
       },
       {
         "path": "packages/interop/src/orm.ts",
         "line": 238,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟡 Nit · level medium\n\n`toRowCodec` has 69 code lines. Most of them are the template of the generated source."
+        "body": "🟡 **Nit** · 📏 Code quality · finding 20 of 24 · round 2 · level medium\n\n`toRowCodec` has 69 code lines. Most of them are the template of the generated source."
       },
       {
         "path": "packages/cli/src/design/page.ts",
         "line": 70,
         "side": "RIGHT",
-        "body": "📏 **Code quality** · 🟡 Nit · level medium\n\nThe status key goes into the page with no escape."
+        "body": "🟡 **Nit** · 📏 Code quality · finding 21 of 24 · round 2 · level medium\n\nThe status key goes into the page with no escape."
       },
       {
         "path": "docs-app/package.json",
         "line": 14,
         "side": "RIGHT",
-        "body": "🔍 **Code review** · 🟠 Important · level medium\n\nThe `designs` script called the `switchyard` command by name. In a clone where the install ran before the first build, the command has no link, and `pnpm --filter docs-app start` stopped with \"command not found\"."
+        "body": "🟠 **Important** · 🔍 Code review · finding 9 of 24 · round 2 · level medium\n\nThe `designs` script called the `switchyard` command by name. In a clone where the install ran before the first build, the command has no link, and `pnpm --filter docs-app start` stopped with \"command not found\"."
       },
       {
         "path": ".prettierignore",
         "line": 21,
         "side": "RIGHT",
-        "body": "🔍 **Code review** · 🟠 Important · level medium\n\nThe round comment of round 1 made `pnpm format:check` fail: the gate reads each Markdown file, and the comment table is not in the Prettier format."
+        "body": "🟠 **Important** · 🔍 Code review · finding 10 of 24 · round 2 · level medium\n\nThe round comment of round 1 made `pnpm format:check` fail: the gate reads each Markdown file, and the comment table is not in the Prettier format."
       },
       {
         "path": "packages/cli/src/design/tours.ts",
         "line": 79,
         "side": "RIGHT",
-        "body": "🔍 **Code review** · 🟡 Nit · level medium\n\nA tour step that needs the page for its arguments can give two failures for one cause."
+        "body": "🟡 **Nit** · 🔍 Code review · finding 22 of 24 · round 2 · level medium\n\nA tour step that needs the page for its arguments can give two failures for one cause."
       },
       {
         "path": "packages/interop/src/orm.ts",
         "line": 171,
         "side": "RIGHT",
-        "body": "🔍 **Code review** · 🟡 Nit · level medium\n\nThe error for a bad table name shows the constant name (`2024Orders`). It must show the table name that the caller gave."
+        "body": "🟡 **Nit** · 🔍 Code review · finding 23 of 24 · round 2 · level medium\n\nThe error for a bad table name shows the constant name (`2024Orders`). It must show the table name that the caller gave."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
         "line": 106,
         "side": "RIGHT",
-        "body": "🛡️ **Security review** · 🟡 Nit · level medium\n\nA link that starts with `//` passes as a relative path, but it goes to a different host."
+        "body": "🟡 **Nit** · 🛡️ Security review · finding 24 of 24 · round 2 · level medium\n\nA link that starts with `//` passes as a relative path, but it goes to a different host."
       }
     ]
   },
@@ -143,133 +143,133 @@
       "comment": 0,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 111,
-      "body": "**✅ Fixed** in `38a5b0f`\n\nA `Model` object holds those values. Each check gets the model, and no function has more than three parameters."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** A `Model` object holds those values. Each check gets the model, and no function has more than three parameters."
     },
     {
       "comment": 1,
       "path": "packages/cli/src/design/page.ts",
       "line": 15,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 2,
       "path": "packages/cli/src/design/commands.ts",
       "line": 64,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 3,
       "path": "packages/cli/src/design/player.ts",
       "line": 617,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 4,
       "path": "packages/cli/src/design/docs.ts",
       "line": 100,
-      "body": "**✅ Fixed** in `38a5b0f`\n\nIt is now five functions: `stateValue`, `namedEvents`, `decorators`, `readClass` and `visit`. The largest has complexity 13 and 6 nested levels, which is still above the limits. The fix is in part."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** It is now five functions: `stateValue`, `namedEvents`, `decorators`, `readClass` and `visit`. The largest has complexity 13 and 6 nested levels, which is still above the limits. The fix is in part."
     },
     {
       "comment": 5,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 224,
-      "body": "**✅ Fixed** in `38a5b0f`\n\n`checkSenders` and `checkParts` have the two halves, and `isJsonArray` has the parse of `data-args`. Each one is in the limits."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** `checkSenders` and `checkParts` have the two halves, and `isJsonArray` has the parse of `data-args`. Each one is in the limits."
     },
     {
       "comment": 6,
       "path": "packages/cli/src/design/scxml.ts",
       "line": 29,
-      "body": "**✅ Fixed** in `38a5b0f`\n\n`transition` writes one transition, and the tag is one condition. The two functions are in the limits."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** `transition` writes one transition, and the tag is one condition. The two functions are in the limits."
     },
     {
       "comment": 7,
       "path": "packages/cli/src/design/docs.ts",
       "line": 114,
-      "body": "**✅ Fixed** in `38a5b0f`\n\n`only()` gives the one item of a list, or nothing."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** `only()` gives the one item of a list, or nothing."
     },
     {
       "comment": 8,
       "path": "packages/cli/src/index.ts",
       "line": 215,
-      "body": "**✅ Fixed** in `38a5b0f`\n\nThe option table is the constant `OPTIONS`, and `formatOf` selects the format. `run` now breaks no limit that the measurement reports."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** The option table is the constant `OPTIONS`, and `formatOf` selects the format. `run` now breaks no limit that the measurement reports."
     },
     {
       "comment": 9,
       "path": "packages/cli/src/design/commands.ts",
       "line": 29,
-      "body": "**✅ Fixed** in `38a5b0f`\n\n`checkWords` has the check of the title and the owner. The function is in the limit."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** `checkWords` has the check of the title and the owner. The function is in the limit."
     },
     {
       "comment": 10,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 376,
-      "body": "**⏸️ Not fixed**\n\nThe body is the list of calls and the result object; a split of the result object gives no clearer code."
+      "body": "**State** ⏸️ Not fixed: The body is the list of calls and the result object; a split of the result object gives no clearer code."
     },
     {
       "comment": 11,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 128,
-      "body": "**⏸️ Not fixed**\n\nEach one is a list of checks with one branch for each rule, and the round limit is 2."
+      "body": "**State** ⏸️ Not fixed: Each one is a list of checks with one branch for each rule, and the round limit is 2."
     },
     {
       "comment": 12,
       "path": "packages/cli/src/design/player.ts",
       "line": 148,
-      "body": "**⏸️ Not fixed**\n\nNo test runs the page script, so a refactor has no check."
+      "body": "**State** ⏸️ Not fixed: No test runs the page script, so a refactor has no check."
     },
     {
       "comment": 13,
       "path": "packages/cli/src/design/player.ts",
       "line": 148,
-      "body": "**⏸️ Not fixed**\n\nThe repo has no browser test for a built page; this needs a decision of the maintainer."
+      "body": "**State** ⏸️ Not fixed: The repo has no browser test for a built page; this needs a decision of the maintainer."
     },
     {
       "comment": 14,
       "path": "docs-app/designs/order/design.ts",
       "line": 95,
-      "body": "**⏸️ Not fixed**\n\nEach one is short and reads well, and the linter config of the repo does not have this rule."
+      "body": "**State** ⏸️ Not fixed: Each one is short and reads well, and the linter config of the repo does not have this rule."
     },
     {
       "comment": 15,
       "path": "packages/interop/src/orm.ts",
       "line": 238,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 16,
       "path": "packages/cli/src/design/page.ts",
       "line": 70,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 17,
       "path": "docs-app/package.json",
       "line": 14,
-      "body": "**✅ Fixed** in `38a5b0f`\n\nThe script calls `node ../packages/cli/dist/cli.js`. The script failed in this clone before the change, and it builds the two pages now."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** The script calls `node ../packages/cli/dist/cli.js`. The script failed in this clone before the change, and it builds the two pages now."
     },
     {
       "comment": 18,
       "path": ".prettierignore",
       "line": 21,
-      "body": "**✅ Fixed** in `38a5b0f`\n\n`.skillsaw/polish/` is in `.prettierignore`."
+      "body": "**State** ✅ Fixed in `38a5b0f`\n\n**Remediation** `.skillsaw/polish/` is in `.prettierignore`."
     },
     {
       "comment": 19,
       "path": "packages/cli/src/design/tours.ts",
       "line": 79,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 20,
       "path": "packages/interop/src/orm.ts",
       "line": 171,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     },
     {
       "comment": 21,
       "path": "packages/cli/src/design/analyze.ts",
       "line": 106,
-      "body": "**⏸️ Not fixed** · 🛠️ level high fixes it\n\nBelow the level."
+      "body": "**State** ⏸️ Not fixed: Below the level. 🛠️ Level high fixes it."
     }
   ]
 }

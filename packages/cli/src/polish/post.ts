@@ -3,7 +3,7 @@ import { UsageError } from '../core/command'
 import { githubRepo } from '../core/tracker'
 import type { Exec } from './exec'
 import type { RoundRecord } from './record'
-import { buildPlan, inlineFindings, type Plan, type PlanContext } from './review'
+import { buildPlan, inlineFindings, type Plan, type PlanContext, type ReviewFacts } from './review'
 
 /** The GitHub repo of `origin`, else of `gh repo view` (run in the current folder), else undefined. */
 export function resolveRepo(exec: Exec, cwd: string): string | undefined {
@@ -59,6 +59,8 @@ export interface PostInput {
   out(line: string): void
   /** The installation token of the GitHub App. Absent: the review posts as the user of gh. */
   token?: string
+  /** The base, the date and the place of the round. */
+  facts?: ReviewFacts
 }
 
 /**
@@ -81,7 +83,12 @@ function refusedComments(exec: Exec, base: string, plan: Plan, findings: number[
 
 /** Creates the review. On a 422, moves the refused comments to the body, then all of them, then fails. */
 function createReview(input: PostInput, base: string) {
-  const ctx: PlanContext = { repo: input.repo, lines: input.lines, byUser: !input.token }
+  const ctx: PlanContext = {
+    repo: input.repo,
+    lines: input.lines,
+    byUser: !input.token,
+    ...(input.facts ? { facts: input.facts } : {}),
+  }
   const plan = buildPlan(input.record, ctx)
   try {
     return { plan, review: api(input.exec, 'POST', `${base}/reviews`, plan.review) as Review }

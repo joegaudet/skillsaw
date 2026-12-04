@@ -26,7 +26,8 @@ import {
   type Level,
 } from './report-types'
 
-function readHistory(root: string): { schema: 1; runs: HistoryRun[] } {
+/** The runs of `.skillsaw/quality-history.json`, or none when the file is not there. */
+export function readHistory(root: string): { schema: 1; runs: HistoryRun[] } {
   const file = join(root, HISTORY_PATH)
   if (!existsSync(file)) return { schema: 1, runs: [] }
   try {
