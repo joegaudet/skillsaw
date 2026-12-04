@@ -264,7 +264,7 @@ img{max-width:100%;height:auto}
   <h2>The change and its purpose</h2>
   <p>GitHub stacked pull requests became generally available on 2026-10-06. A stack is a chain of pull requests in one repo, each on the branch of the one below it. The page of one pull request shows its stack. The pull request lists (<code>github.com/pulls</code> and the list of a repo) show each pull request as one row. They do not group the rows by stack, and they do not show the order.</p>
   <p>The result: to find the next action, you open each pull request of each stack. You must remember which pull request waits for which. A review request on pull request 3 of 4 does not tell you what is below it. This is the same for each of the accounts that you use.</p>
-  <p>This feature adds one command to the skillsaw CLI. The command serves a page on <code>127.0.0.1</code> and opens it in your browser. The page lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Start with the <a href="#examples">UI examples</a>. The first tab has three designs of the list, with the same data, on a desktop and on a phone.</p>
+  <p>This feature adds one command to the skillsaw CLI. The command serves a page on <code>127.0.0.1</code> and opens it in your browser. The page lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Start with the <a href="#examples">UI examples</a>. The first tab shows the list in its three views, on a desktop and on a phone.</p>
   <div class="grid concepts">
     <div class="card"><span class="id">1</span><h3>One command, one page on your computer</h3><p><code>skillsaw stacks</code> starts a server on <code>127.0.0.1</code> and opens the page. The tokens stay in the GitHub CLI. skillsaw stores no token and no data.</p></div>
     <div class="card"><span class="id">2</span><h3>GitHub stacks first, then branch chains</h3><p>A pull request with a GitHub <code>stack</code> goes into that stack at its position. Pull requests that sit on the branch of another open pull request make a branch chain. A fork shows as a tree.</p></div>
@@ -272,12 +272,14 @@ img{max-width:100%;height:auto}
     <div class="card"><span class="id">4</span><h3>Four signals and a merge line</h3><p>Each row shows the review, the checks, the restack need and the state, each with an icon and a word. The merge line names the highest pull request that can merge with all the pull requests below it.</p></div>
     <div class="card"><span class="id">5</span><h3>Act from the list</h3><p>Review, restack and merge without a change of page. Each write opens a dialog first. The dialog names the account and each pull request or branch that the write changes.</p></div>
     <div class="card"><span class="id">6</span><h3>Switch the account of the page only</h3><p>The switcher lists the <code>github.com</code> accounts of <code>gh auth</code>. The page uses the token of the selected account for its own calls. It does not run <code>gh auth switch</code>.</p></div>
+    <div class="card"><span class="id">7</span><h3>Three views of one list</h3><p>Tree, Cards and Graph show the same model. A switch in the page changes the view. The view is in the URL, and <code>--view</code> opens the page in a view.</p></div>
+    <div class="card"><span class="id">8</span><h3>What is still yours to review</h3><p>In Review requests, a mark on each pull request tells your part: to review, re-review, waits for the author, or approved. Each stack names what is still yours to do, bottom first.</p></div>
   </div>
 </section>
 
 <section id="examples">
   <h2>UI examples, in delivery order</h2>
-  <p>Each page is interactive and uses the same invented data. The tabs follow the order of the release steps. Step 1 has no screen: its JSON output is under the hood of the first tab. Tabs 2 and 3 use design A. Each tab shows the page on a desktop, then on a phone.</p>
+  <p>Each page is interactive and uses the same invented data. The tabs follow the order of the release steps. Step 1 has no screen: its JSON output is under the hood of the first tab. Tabs 1 and 2 have the view switch. Tab 3 uses the Tree view. Each tab shows the page on a desktop, then on a phone.</p>
   <div class="tabs" data-group="ui">
     <button data-tab="stack-list"><span class="id">1</span>The stack list<span class="pr">Steps 1 and 2</span></button>
     <button data-tab="review-in-stack"><span class="id">2</span>Review in a stack<span class="pr">Step 3</span></button>
@@ -287,36 +289,22 @@ img{max-width:100%;height:auto}
   <div class="tab-panel" data-group="ui" data-tab="stack-list">
     <div class="viewer">
       <div class="viewer-bar">
-        <p class="viewer-say">The list of GitHub shows each pull request alone. Three designs show the same pull requests as stacks. Design A is a tree list with one column for each signal.</p>
-        <a href="ui/stack-list-tree.html" target="_blank" rel="noopener">Open full page</a>
+        <p class="viewer-say">The list of GitHub shows each pull request alone. This page shows the same pull requests as stacks, in three views: Tree, Cards and Graph. Switch the view, the account and the list.</p>
+        <a href="ui/stack-list.html" target="_blank" rel="noopener">Open full page</a>
       </div>
-      <iframe src="ui/stack-list-tree.html" title="Tree list" loading="lazy"></iframe>
+      <iframe src="ui/stack-list.html" title="The stack list, with three views" loading="lazy"></iframe>
     </div>
     <div class="viewer">
       <div class="viewer-bar">
-        <p class="viewer-say">Design B: one card for each stack, with the pull requests as plates on the trunk.</p>
-        <a href="ui/stack-list-cards.html" target="_blank" rel="noopener">Open full page</a>
-      </div>
-      <iframe src="ui/stack-list-cards.html" title="Stack cards" loading="lazy"></iframe>
-    </div>
-    <div class="viewer">
-      <div class="viewer-bar">
-        <p class="viewer-say">Design C: graph lanes, as a smartlog draws commits, with four status bits on each row.</p>
-        <a href="ui/stack-list-graph.html" target="_blank" rel="noopener">Open full page</a>
-      </div>
-      <iframe src="ui/stack-list-graph.html" title="Graph lanes" loading="lazy"></iframe>
-    </div>
-    <div class="viewer">
-      <div class="viewer-bar">
-        <p class="viewer-say">On a phone: the three designs side by side, at a width of 390 px. Scroll each phone, and switch the account and the list in each one.</p>
+        <p class="viewer-say">On a phone: one phone for each view, at a width of 390 px. Each phone opens on Review requests, with the marks of your part.</p>
         <a href="ui/stack-list-phones.html" target="_blank" rel="noopener">Open full page</a>
       </div>
-      <iframe src="ui/stack-list-phones.html" title="The three designs on a phone" loading="lazy"></iframe>
+      <iframe src="ui/stack-list-phones.html" title="The three views on a phone" loading="lazy"></iframe>
     </div>
     <div class="hood">
       <span class="overline">Under the hood of slice 1</span>
       <h3>One search for each list, then a grouping step</h3>
-      <p>The server asks the GitHub GraphQL API for the open pull requests of the list, with the stack fields. It groups them in memory. Nothing is stored. The three designs read the same model.</p>
+      <p>The server asks the GitHub GraphQL API for the open pull requests of the list, with the stack fields. It groups them in memory. Nothing is stored. The three views read the same model.</p>
       <div class="models">
         <div class="entity new"><h4>Account <span class="tag">new</span></h4><ul><li class="new">login, host</li><li class="new">active <small>from gh auth</small></li></ul></div>
         <div class="entity new"><h4>PullRequest <span class="tag">new</span></h4><ul><li class="new">repo, number, title, url</li><li class="new">headRefName, baseRefName, isDraft</li><li class="new">reviewDecision, checks, mergeStateStatus</li><li class="new">isInMergeQueue</li><li class="new">stack <small>number, size</small></li><li class="new">stackEntry <small>position</small></li></ul></div>
@@ -327,6 +315,7 @@ img{max-width:100%;height:auto}
         <li><span class="where">gh auth status --json hosts</span><div><b>The server reads the accounts</b>It lists the <code>github.com</code> accounts. For each call, <code>gh auth token --user &lt;login&gt;</code> gives the token, and the server keeps it in memory only.</div></li>
         <li><span class="where">GET /api/lists/created</span><div><b>The page asks for a list</b>The server sends one GraphQL search, <code>is:pr is:open author:@me</code>, 100 results for each page, with the stack fields and the signals.</div></li>
         <li><span class="where">src/stacks/group.ts</span><div><b>The server makes the groups</b>A GitHub stack groups by repo and stack number, in the order of <code>stackEntry.position</code>. Other pull requests join by base and head branch. The rest are single.</div></li>
+        <li><span class="where">#view=tree</span><div><b>The page shows one view</b>Tree, Cards or Graph, from the same model. The view is in the URL, so a bookmark keeps it. <code>--view</code> opens the page in a view. The first view is Tree.</div></li>
         <li><span class="where">The page</span><div><b>The page refreshes</b>When the tab gets the focus, each 60 seconds while the tab is visible, and with the Refresh button.</div></li>
       </ol>
       <p>Step 1 ships the same model as a command for scripts and agents, with no page:</p>
@@ -344,7 +333,7 @@ img{max-width:100%;height:auto}
   <div class="tab-panel" data-group="ui" data-tab="review-in-stack">
     <div class="viewer">
       <div class="viewer-bar">
-        <p class="viewer-say">The Review requests list, with Stack #5 of joegaudet/harnessed around your pull request #144. Review #144 from the list, then try a failed send.</p>
+        <p class="viewer-say">The Review requests list shows what is still yours to do. Each pull request has a mark of your part, and each stack has a to-do line. Review #144 from its mark, then try a failed send.</p>
         <a href="ui/review-in-stack.html" target="_blank" rel="noopener">Open full page</a>
       </div>
       <iframe src="ui/review-in-stack.html" title="Review a pull request in its stack" loading="lazy"></iframe>
@@ -358,17 +347,20 @@ img{max-width:100%;height:auto}
     </div>
     <div class="hood">
       <span class="overline">Under the hood of slice 2</span>
-      <h3>A review request brings its whole stack</h3>
-      <p>The search finds the pull requests that ask for your review. For each one in a GitHub stack, the server reads the other pull requests of that stack, so the list can show them as context.</p>
+      <h3>A review request brings its whole stack and your part in it</h3>
+      <p>The search finds the pull requests that ask for your review. For each one in a GitHub stack, the server reads the other pull requests of that stack, so the list can show them as context. Then it works out your part in each pull request, and the to-do of each stack.</p>
       <div class="models">
-        <div class="entity"><h4>PullRequest</h4><ul><li class="new">role <small>yours | context</small></li></ul></div>
+        <div class="entity"><h4>PullRequest</h4><ul><li class="new">role <small>yours | context</small></li><li class="new">yourPart <small>review | re-review | waits | approved | none</small></li><li class="new">commitsSinceYourReview</li><li class="new">yourOpenThreads</li></ul></div>
+        <div class="entity"><h4>StackGroup</h4><ul><li class="new">yourTodo <small>the pull requests that wait for you, bottom first</small></li><li class="new">waitsForYou <small>the merge line stops at your review</small></li></ul></div>
         <div class="entity new"><h4>Review <span class="tag">new</span></h4><ul><li class="new">event <small>APPROVE | REQUEST_CHANGES | COMMENT</small></li><li class="new">body</li><li class="new">account</li></ul></div>
       </div>
       <ol class="flow">
         <li><span class="where">GET /api/lists/review</span><div><b>The server finds the requests</b>One search, <code>is:pr is:open review-requested:@me</code>. Then it reads the entries of each stack that it found.</div></li>
+        <li><span class="where">src/stacks/part.ts</span><div><b>The server works out your part</b>"Review": your review is requested, and you have no review. "Re-review": your review is requested again, or the pull request has commits after your last review. "Waits": you asked for changes, and no commit came after. "Approved": your approval is the last review, with no commit after it.</div></li>
+        <li><span class="where">The list</span><div><b>The list shows what is still yours</b>A count at the top, a mark on each pull request, and a to-do line on each stack. The to-do names the pull requests bottom first, because GitHub merges a stack from the bottom.</div></li>
         <li><span class="where">The review dialog</span><div><b>You choose the result and write the text</b>The dialog names the account, the stack and the position of the pull request.</div></li>
         <li><span class="where">POST /api/reviews</span><div><b>The server sends the review</b>It calls <code>POST /repos/{owner}/{repo}/pulls/{number}/reviews</code> with the token of the selected account, then reads the pull request again.</div></li>
-        <li><span class="where">The page</span><div><b>The row changes</b>The review cell shows your result. If the call fails, the row shows "Not sent" and the dialog keeps the text.</div></li>
+        <li><span class="where">The page</span><div><b>The row changes</b>The mark, the to-do of the stack and the count change. If the call fails, the mark shows "Not sent" and the dialog keeps the text.</div></li>
       </ol>
     </div>
   </div>
@@ -413,9 +405,9 @@ img{max-width:100%;height:auto}
     <thead><tr><th>Area</th><th>Paths</th><th>What changes</th></tr></thead>
     <tbody>
       <tr><td>Command (new)</td><td><code>packages/cli/src/commands/stacks.ts</code>, <code>packages/cli/src/cli.ts</code></td><td>The <code>stacks</code> command and its flags. <code>cli.ts</code> adds it to the list of commands.</td></tr>
-      <tr><td>Stack model (new)</td><td><code>packages/cli/src/stacks/</code></td><td>The accounts, the GraphQL query, the grouping into stacks and chains, the four signals and the merge line.</td></tr>
+      <tr><td>Stack model (new)</td><td><code>packages/cli/src/stacks/</code></td><td>The accounts, the GraphQL query, the grouping into stacks and chains, the four signals, the merge line, and your part as a reviewer.</td></tr>
       <tr><td>Local server (new)</td><td><code>packages/cli/src/stacks/server.ts</code>, <code>packages/cli/src/stacks/actions.ts</code></td><td>The server on <code>127.0.0.1</code>, the session token, the read and write routes, and the operations.</td></tr>
-      <tr><td>Page (new)</td><td><code>packages/cli/assets/stacks/</code></td><td>The page template, its CSS and its script. The page gets the livery and the base styles from <code>packages/cli/src/core/runtime.ts</code> and <code>packages/cli/assets/runtime/base.css</code>.</td></tr>
+      <tr><td>Page (new)</td><td><code>packages/cli/assets/stacks/</code></td><td>The page template, its CSS and its script, with the three views. The page gets the livery and the base styles from <code>packages/cli/src/core/runtime.ts</code> and <code>packages/cli/assets/runtime/base.css</code>.</td></tr>
       <tr><td>Stack of one branch (no change)</td><td><code>packages/cli/src/polish/stack.ts</code>, <code>packages/cli/src/polish/exec.ts</code></td><td><code>polish stack</code> stays the same. The new code uses <code>Exec</code>, which runs <code>gh</code> and <code>git</code> with no shell and can give an environment.</td></tr>
       <tr><td>Tests (new)</td><td><code>packages/cli/tests/stacks/</code></td><td>Unit tests with recorded GraphQL answers, server tests on a free port, and a browser test of the page.</td></tr>
       <tr><td>Documents</td><td><code>README.md</code>, <code>site/_src/pages/guide/pr.html</code>, <code>.changeset/</code></td><td>The command in the README, a part of the guide of the <code>pr</code> skill, and a changeset for each step.</td></tr>
@@ -437,14 +429,14 @@ img{max-width:100%;height:auto}
     <li>
       <h3>The page on your computer, read only</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">The server and the page, in the design that the owner chooses. The page has the two lists, the four signals, the merge line, the account switcher and the refresh. It has the Open and Copy actions.</dd>
+        <dt>Ships</dt><dd data-part="ships">The server and the page, with the three views and the view switch. The page has the two lists, the four signals, the merge line, the account switcher and the refresh. It has the Open and Copy actions.</dd>
         <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. <code>stacks --json</code> stays.</dd>
       </dl>
     </li>
     <li>
       <h3>Review from the list</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">The context rows of a review request, the review dialog and <code>POST /api/reviews</code>.</dd>
+        <dt>Ships</dt><dd data-part="ships">The context rows of a review request, the marks of your part, the to-do line of each stack, the review dialog and <code>POST /api/reviews</code>.</dd>
         <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The reviews that users sent stay on GitHub as normal reviews.</dd>
       </dl>
     </li>
@@ -464,8 +456,9 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Component</th><th>For</th><th>Change</th></tr></thead>
     <tbody>
-      <tr><td><code>skillsaw stacks</code></td><td>Developers and agents</td><td>New command. Flags: <code>--port</code>, <code>--no-open</code>, <code>--root</code>, <code>--json</code>, <code>--list</code>, <code>--user</code>.</td></tr>
-      <tr><td>The stack page on <code>127.0.0.1</code></td><td>Developers</td><td>New: the account switcher, the Created and Review requests tabs, the stack list and the Refresh button.</td></tr>
+      <tr><td><code>skillsaw stacks</code></td><td>Developers and agents</td><td>New command. Flags: <code>--port</code>, <code>--no-open</code>, <code>--root</code>, <code>--json</code>, <code>--list</code>, <code>--user</code>, <code>--view</code>.</td></tr>
+      <tr><td>The stack page on <code>127.0.0.1</code></td><td>Developers</td><td>New: the account switcher, the view switch (Tree, Cards, Graph), the Created and Review requests tabs, the stack list and the Refresh button.</td></tr>
+      <tr><td>Marks of your part and the to-do line</td><td>Reviewers</td><td>New: a mark on each pull request of Review requests, and a to-do line on each stack. A count shows the pull requests that wait for you.</td></tr>
       <tr><td>Review dialog</td><td>Reviewers</td><td>New: Approve, Request changes or Comment, with the text and the account.</td></tr>
       <tr><td>Restack and merge dialogs, operation log</td><td>Authors of stacks</td><td>New: the commands, the branches and the pull requests that each write changes.</td></tr>
       <tr><td><code>GET /api/accounts</code>, <code>GET /api/lists/{list}</code>, <code>POST /api/reviews</code>, <code>POST /api/stacks/restack</code>, <code>POST /api/stacks/merge</code>, <code>GET /api/operations/{id}</code></td><td>The page</td><td>New routes of the local server. Each route needs the session token.</td></tr>
@@ -483,6 +476,8 @@ img{max-width:100%;height:auto}
       <tr><td>"Merge up to here" merges more than you expect.</td><td>GitHub merges each open pull request below the one that you choose.</td><td>The dialog lists each pull request that merges and the account. The button says the count, for example "Merge 2 pull requests".</td></tr>
       <tr><td>The GitHub stack API changes. It became generally available on 2026-10-06.</td><td>The groups are wrong or empty.</td><td>Tests use recorded answers. When the stack fields are missing, the server groups by branch chains and shows a notice.</td></tr>
       <tr><td>The refresh uses the rate limit of the account.</td><td>Other tools of the user get rate-limit errors.</td><td>The page refreshes only while its tab is visible. One refresh sends one search for each list. The page shows the remaining points.</td></tr>
+      <tr><td>A restack changes the head commit of each pull request above it.</td><td>"Re-review" shows on a pull request whose own change is the same. The reviewer reads it again for nothing.</td><td>Count only the commits that change the diff of the pull request. Compare the patch of the pull request at your review and now. A spike in the PRD checks how.</td></tr>
+      <tr><td>Your part needs more data for each pull request: your reviews, the commits after them and your threads.</td><td>The Review requests list uses more points of the rate limit.</td><td>Read these fields only for the Review requests list, and only for the pull requests that ask for your review. Read the threads only when your last review asked for changes.</td></tr>
       <tr><td>A restack runs in a checkout with work in progress.</td><td>The rebase stops, or it changes work that is not committed.</td><td>The server refuses a checkout where <code>git status --porcelain</code> is not empty, and shows the commands to run by hand.</td></tr>
     </tbody>
   </table></div>
@@ -518,6 +513,10 @@ img{max-width:100%;height:auto}
       <tr><td>Which lists does the view show for the selected account?</td><td>Created and Review requests. A review request shows its whole stack.</td><td>User</td></tr>
       <tr><td>How detailed must the UI examples be?</td><td>Three designs of the list to compare, with the same data.</td><td>User</td></tr>
       <tr><td>Which signals must each row show?</td><td>Review decision, checks, needs restack, and draft and merge state.</td><td>User</td></tr>
+      <tr><td>Which of the three designs of the list ships?</td><td>All three, as views of one list with a switch.</td><td>User</td></tr>
+      <tr><td>What must the list tell a reviewer?</td><td>What still needs doing: your part in each pull request, the to-do of each stack, and a count.</td><td>User</td></tr>
+      <tr><td>Which view opens first, and where does the page keep the view?</td><td>Tree. The view is in the URL, and <code>--view</code> opens a view. Nothing is stored.</td><td>Assumption: the feature stores no data.</td></tr>
+      <tr><td>When does a pull request need a re-review?</td><td>When your review is requested again, or when commits came after your last review. A restack alone does not count.</td><td>Assumption: a spike in the PRD checks the restack case.</td></tr>
       <tr><td>How does skillsaw read a stack today?</td><td><code>polish stack</code> reads the stack of the current branch from <code>gh stack view --json</code>, else from the base branches of the open pull requests. It refuses a fork.</td><td>Code: <code>packages/cli/src/polish/stack.ts:84</code></td></tr>
       <tr><td>Does GitHub give the stack of a pull request in its API?</td><td>Yes. REST pull requests have a <code>stack</code> object. GraphQL has <code>PullRequest.stack</code> and <code>PullRequest.stackEntry</code>. <code>gh stack view --json</code> gives only the local stack of the current branch.</td><td>gh-stack docs (github.github.com/gh-stack) and the GraphQL schema of github/docs</td></tr>
       <tr><td>Does the pull request list of GitHub group by stack?</td><td>No source says so. The announcement says the list shows details of the stack of a pull request.</td><td>GitHub changelog, 2026-10-06 (search result only)</td></tr>
@@ -544,6 +543,7 @@ img{max-width:100%;height:auto}
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Sent for review. The owner chooses one of the three designs of the list.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Add a phone layout to each of the three designs.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Show each UI example on a desktop and on a phone.</td></tr>
+      <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>The owner keeps all three designs, as views with a switch. Add the marks of your part and the to-do of each stack for a reviewer.</td></tr>
     </tbody>
   </table></div>
 </section>
