@@ -25,9 +25,9 @@ the product, the text of the requirements, and invented data that looks real.
 
 ## Walkthrough
 
-One `a.walkthrough` link (with a `span` that sums up the flow) for each PRD: a page of the `walkthrough` skill in the repo, or an https URL. A
+One `a.walkthrough` link for each walkthrough of the PRD, with a `span` that sums up the flow. The link goes to a page of the `walkthrough` skill in the repo, or to an https URL. That skill makes one page for each feature. A
 walkthrough has real screenshots of the built feature, so `href=""` is permitted before the
-status Shipped. `check` needs `a.walkthrough` unless the section has `p.no-ui`.
+status Shipped. `check` needs one `a.walkthrough` or more unless the section has `p.no-ui`.
 
 ## Prior art
 

@@ -101,18 +101,19 @@
 
 <h2 id="when">When to use it</h2>
 <p>
-  Use it for one flow of a web app. It makes a walkthrough, a manual test script, QA steps, a
-  how-to guide or a help page. It reads the PRD or the one-pager of the feature, if there is
-  one, for the flow and the expected results.
+  Use it for the work of a branch, a PRD or a one-pager in a web app. It makes a walkthrough, a
+  manual test script, QA steps, a how-to guide or a help page for each feature of the work. It
+  reads the PRD or the one-pager, if there is one, for the flows and the expected results.
 </p>
 <ol>
-  <li><strong>Read.</strong> The request, the capture profile, the PRD, the routes and the components of the flow, and the start command of the app.</li>
+  <li><strong>Read.</strong> The request, the commits of the branch, the capture profile and the PRD. Also the routes and the components of the flows, and the start command of the app.</li>
   <li><strong>Interview.</strong> Who reads the document, which devices, and the profile questions if the repo has no profile.</li>
   <li><strong>Save the profile.</strong> The address of the app, the start command and the sign-in method. The profile has no secret: a password comes from an environment variable.</li>
+  <li><strong>Propose the feature script.</strong> The features of the work, each with its steps and the start and end of its flow. In video mode, the script also has the spoken texts. The skill stops until you approve the script. Then each feature gets its own walkthrough.</li>
   <li><strong>Write the steps file.</strong> <code>steps.json</code>: one step for each thing that the reader must see. A step is one screenshot.</li>
   <li><strong>Capture.</strong> The CLI runs the steps with Playwright and writes one screenshot for each step, with the element to use marked on it.</li>
   <li><strong>Write the page, build and check.</strong> The lead, "Before you start" and the interview record. The build puts the steps into the page.</li>
-  <li><strong>Video, as an option.</strong> <code>capture --video</code> records the same run with a voice. The page then has a Video tab.</li>
+  <li><strong>Video, as an option.</strong> <code>capture --video</code> records the same run with a voice. The page then has a Video tab. In video mode, each feature gets its own video.</li>
 </ol>
 <p>
   The test script has a pass / fail / blocked control and a note for each step. The page keeps
