@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){if(window.parent!==window||/[?&]kb=1(&|$)/.test(location.search))return;var p=location.hash.slice(1);location.replace("../../index.html"+"#walkthrough-2026-12-02-fetch-with-retries"+(p?'--'+p:''))})()</script>
+<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">
+<!-- For an LLM: the file index.md of this folder is the text of this page as Markdown, with the Mermaid source of each diagram. The file index.md at the root of the bundle lists each page. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetch, with retries</title>
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+c3dpdGNoeWFyZDwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjNGY0NmU1OyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICMzMTJlODE7IH0KICAgIC5kIHsgY29sb3I6ICMxNzE1M2Y7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjODE4Y2Y4OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzQzMzhjYTsgfQogICAgICAuZCB7IGNvbG9yOiAjMjUyMjZiOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTMyIDM4QzMyIDI3IDIwIDI4IDIwIDE3IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNS4yNSIgZmlsbD0idXJsKCNmKSIvPjwvZz4KICAgIDxnIGZpbHRlcj0idXJsKCNzKSI+CiAgICAgIDxnIGNsYXNzPSJkIiBvcGFjaXR5PSIwLjg4Ij48ZyBpZD0iZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMjEgMC4yNSkiPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQ5LjUiIHI9IjUuMjUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogICAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjE2IiByPSI1LjI1IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNMzIgNTBWMzhDMzIgMjcgNDQgMjggNDQgMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0OS41IiByPSI1LjI1IiBmaWxsPSJ1cmwoI2YpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMTYiIHI9IjUuMjUiIGZpbGw9InVybCgjZikiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuMiAxNmEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaTTM0LjIgNDkuNWEyLjIgMi4yIDAgMSAxLTQuNCAwIDIuMiAyLjIgMCAwIDEgNC40IDBaIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPg=="><script src="../../assets/30d6d64e029c.js"></script><link rel="stylesheet" href="../../assets/386f9b9f2c7d.css"><link rel="stylesheet" href="../../assets/095d88ab397c.css"><link rel="stylesheet" href="../../assets/5a5e8ce6f309.css"><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+<header>
+<div class="overline">Walkthrough</div>
+<h1>Fetch, with retries</h1>
+<p class="lead">This document shows the example “Fetch, with retries” on the Getting started page of the switchyard guide. You start a fetch that fails, try again, repair the API, and try again until the example shows the user. Then you reset the example.</p>
+<dl class="meta">
+<div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+<div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+<div><dt>Captured</dt><dd data-meta="date">2026-12-02</dd></div>
+</dl>
+</header>
+
+<section id="before">
+<h2>Before you start</h2>
+<ul>
+<li>You need no account. The guide has no sign-in.</li>
+<li>You need no data. The example has its own pretend API, which gives an answer after approximately 1 second.</li>
+<li>Use a desktop browser. The screenshots are 1280 pixels wide.</li>
+<li>Published guide: open <code>https://joegaudet.com/switchyard/guide/</code>.</li>
+<li>Local guide, for a test of a change: from the repo root, run <code>pnpm install</code> and <code>pnpm build</code>. Then run <code>pnpm --filter docs-app exec vite --port 4327 --strictPort</code> and open <code>http://localhost:4327/switchyard/guide/</code>. This dev server does not load the site stylesheet <code>site.css</code>, so the colours of the buttons are not the same as in the screenshots.</li>
+<li>Load the page again before a second run. This puts the “The API is down” checkbox back to its initial condition.</li>
+</ul>
+</section>
+
+<section id="steps">
+<h2>Steps</h2>
+<!-- `skillsaw walkthrough build` writes the steps between these markers, from steps.json and shots/. Do not edit between them. -->
+<!-- walkthrough:steps -->
+<div class="wt wide" data-walkthrough="2026-12-02-fetch-with-retries">
+<div class="tabs" data-group="doc"><button data-tab="test" type="button">Test script</button>
+<button data-tab="help" type="button">Help guide</button>
+<button data-tab="video" type="button">Video</button></div>
+<div class="wt-test tab-panel" data-group="doc" data-tab="test">
+<div class="wt-bar">
+<label>Tester <input type="text" class="filter" data-wt="tester" autocomplete="name"></label>
+<span class="wt-count" data-wt="count" aria-live="polite"></span>
+<span class="wt-buttons">
+<button type="button" data-wt="json">Export JSON</button>
+<button type="button" data-wt="text">Export text</button>
+<button type="button" data-wt="print">Print</button>
+<button type="button" data-wt="clear">Clear results</button>
+</span></div>
+<article class="wt-step" id="test-open" data-step="open">
+<h3><span class="id">1</span><span class="wt-title">Open the example</span></h3>
+<h4>Do this</h4>
+<ol><li>Go to <code>http://localhost:4327/switchyard/guide/</code>.</li><li>Make sure that the text &quot;State: Idle · retries: 0&quot; shows.</li></ol>
+<h4>You see</h4>
+<div class="wt-expected"><p>The example &quot;Fetch, with retries&quot; shows &quot;State: Idle · retries: 0&quot;. The &quot;The API is down&quot; checkbox is selected. The Fetch button is enabled. The Retry and Reset buttons are disabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 1: Open the example larger"><picture><img src="shots/01-open.png" alt="Screenshot of step 1: Open the example" loading="lazy"></picture></button></figure>
+<div class="wt-result" role="group" aria-label="Result of step 1">
+<label><input type="radio" name="r-open" value="pass"> Pass</label><label><input type="radio" name="r-open" value="fail"> Fail</label><label><input type="radio" name="r-open" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-open" placeholder="Note" aria-label="Note for step 1">
+</div>
+</article>
+<article class="wt-step" id="test-fetch" data-step="fetch">
+<h3><span class="id">2</span><span class="wt-title">Start the fetch</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Idle · retries: 0&quot;. The Fetch button is enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 2: Start the fetch larger"><picture><img src="shots/02-fetch.png" alt="Screenshot of step 2: Start the fetch" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Fetch&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Loading immediately, and all three buttons are disabled. After approximately 1 second, the state changes to Failed. The line shows &quot;State: Failed · retries: 0&quot;.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 2">
+<label><input type="radio" name="r-fetch" value="pass"> Pass</label><label><input type="radio" name="r-fetch" value="fail"> Fail</label><label><input type="radio" name="r-fetch" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-fetch" placeholder="Note" aria-label="Note for step 2">
+</div>
+</article>
+<article class="wt-step" id="test-retry-fails" data-step="retry-fails">
+<h3><span class="id">3</span><span class="wt-title">Try again while the API is down</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Failed · retries: 0&quot;. The Fetch button is disabled. The Retry and Reset buttons are enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 3: Try again while the API is down larger"><picture><img src="shots/03-retry-fails.png" alt="Screenshot of step 3: Try again while the API is down" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Retry&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Loading, then to Failed after approximately 1 second. The count increases by one: the line shows &quot;State: Failed · retries: 1&quot;. The Fetch button stays disabled. The Retry and Reset buttons are enabled.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 3">
+<label><input type="radio" name="r-retry-fails" value="pass"> Pass</label><label><input type="radio" name="r-retry-fails" value="fail"> Fail</label><label><input type="radio" name="r-retry-fails" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-retry-fails" placeholder="Note" aria-label="Note for step 3">
+</div>
+</article>
+<article class="wt-step" id="test-api-up" data-step="api-up">
+<h3><span class="id">4</span><span class="wt-title">Repair the API</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Failed · retries: 1&quot;. The &quot;The API is down&quot; checkbox is selected. The Retry and Reset buttons are enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 4: Repair the API larger"><picture><img src="shots/04-api-up.png" alt="Screenshot of step 4: Repair the API" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Clear the &quot;The API is down&quot; option.</li></ol>
+<div class="wt-expected-after"><p>The &quot;The API is down&quot; checkbox is clear. The state does not change: the line shows &quot;State: Failed · retries: 1&quot;. The Retry button stays enabled.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 4">
+<label><input type="radio" name="r-api-up" value="pass"> Pass</label><label><input type="radio" name="r-api-up" value="fail"> Fail</label><label><input type="radio" name="r-api-up" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-api-up" placeholder="Note" aria-label="Note for step 4">
+</div>
+</article>
+<article class="wt-step" id="test-retry-succeeds" data-step="retry-succeeds">
+<h3><span class="id">5</span><span class="wt-title">Try again with the API in operation</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The &quot;The API is down&quot; checkbox is clear. The line shows &quot;State: Failed · retries: 1&quot;. The Retry button is enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 5: Try again with the API in operation larger"><picture><img src="shots/05-retry-succeeds.png" alt="Screenshot of step 5: Try again with the API in operation" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Retry&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Loading, then to Done after approximately 1 second. The line shows &quot;State: Done · user: Ada Lovelace · retries: 2&quot;. The Fetch and Retry buttons are disabled. The Reset button is enabled.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 5">
+<label><input type="radio" name="r-retry-succeeds" value="pass"> Pass</label><label><input type="radio" name="r-retry-succeeds" value="fail"> Fail</label><label><input type="radio" name="r-retry-succeeds" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-retry-succeeds" placeholder="Note" aria-label="Note for step 5">
+</div>
+</article>
+<article class="wt-step" id="test-reset" data-step="reset">
+<h3><span class="id">6</span><span class="wt-title">Reset the example</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Done · user: Ada Lovelace · retries: 2&quot;. The Fetch and Retry buttons are disabled. The Reset button is enabled.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 6: Reset the example larger"><picture><img src="shots/06-reset.png" alt="Screenshot of step 6: Reset the example" loading="lazy"></picture></button></figure>
+<h4>Then</h4>
+<ol><li>Click the &quot;Reset&quot; button.</li></ol>
+<div class="wt-expected-after"><p>The state changes to Idle immediately. The user name goes away and the count goes back to zero: the line shows &quot;State: Idle · retries: 0&quot;.</p></div>
+<div class="wt-result" role="group" aria-label="Result of step 6">
+<label><input type="radio" name="r-reset" value="pass"> Pass</label><label><input type="radio" name="r-reset" value="fail"> Fail</label><label><input type="radio" name="r-reset" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-reset" placeholder="Note" aria-label="Note for step 6">
+</div>
+</article>
+<article class="wt-step" id="test-idle-again" data-step="idle-again">
+<h3><span class="id">7</span><span class="wt-title">See the example at the start</span></h3>
+<h4>Do this</h4>
+<p>No action. Look at the page.</p>
+<h4>You see</h4>
+<div class="wt-expected"><p>The line shows &quot;State: Idle · retries: 0&quot;. The Fetch button is enabled. The Retry and Reset buttons are disabled. The &quot;The API is down&quot; checkbox stays clear.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 7: See the example at the start larger"><picture><img src="shots/07-idle-again.png" alt="Screenshot of step 7: See the example at the start" loading="lazy"></picture></button></figure>
+<div class="wt-result" role="group" aria-label="Result of step 7">
+<label><input type="radio" name="r-idle-again" value="pass"> Pass</label><label><input type="radio" name="r-idle-again" value="fail"> Fail</label><label><input type="radio" name="r-idle-again" value="blocked"> Blocked</label>
+<input type="text" class="filter" name="n-idle-again" placeholder="Note" aria-label="Note for step 7">
+</div>
+</article>
+</div>
+<div class="wt-help tab-panel" data-group="doc" data-tab="help">
+<article class="wt-step" id="help-open" data-step="open">
+<h3><span class="id">1</span><span class="wt-title">Open the example</span></h3>
+<p>Open the Getting started page of the switchyard guide. Find the example &quot;Fetch, with retries&quot;.</p><p>Make sure that the &quot;The API is down&quot; checkbox is selected. While it is selected, each fetch fails. This lets you see how the example recovers from an error.</p>
+<div class="callout"><p><strong>Tip:</strong> The chart below the buttons shows the same state as the State line. Look at the two while you do the steps.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 1: Open the example larger"><picture><img src="shots/01-open.png" alt="Screenshot of step 1: Open the example" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="open">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-fetch" data-step="fetch">
+<h3><span class="id">2</span><span class="wt-title">Start the fetch</span></h3>
+<p>Select Fetch. The example asks the API for a user.</p><p>The state shows Loading for approximately 1 second. Then it shows Failed, because the API is down.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 2: Start the fetch larger"><picture><img src="shots/02-fetch.png" alt="Screenshot of step 2: Start the fetch" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="fetch">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-retry-fails" data-step="retry-fails">
+<h3><span class="id">3</span><span class="wt-title">Try again while the API is down</span></h3>
+<p>The fetch failed. Select Retry to try again.</p><p>The API is down, so the fetch fails again. The retries number shows how many times you tried again.</p>
+<div class="callout"><p><strong>Tip:</strong> You do not start from the beginning. Retry continues the fetch that failed.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 3: Try again while the API is down larger"><picture><img src="shots/03-retry-fails.png" alt="Screenshot of step 3: Try again while the API is down" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="retry-fails">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-api-up" data-step="api-up">
+<h3><span class="id">4</span><span class="wt-title">Repair the API</span></h3>
+<div class="callout warn"><p><strong>Warning:</strong> Clear the checkbox before your third retry. The example permits three retries only. After the third retry, the Retry button is not available, and Reset is the only button that you can use.</p></div>
+<p>Clear the &quot;The API is down&quot; checkbox. The API can now give an answer.</p><p>Nothing else changes until you try again.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 4: Repair the API larger"><picture><img src="shots/04-api-up.png" alt="Screenshot of step 4: Repair the API" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="api-up">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-retry-succeeds" data-step="retry-succeeds">
+<h3><span class="id">5</span><span class="wt-title">Try again with the API in operation</span></h3>
+<p>Select Retry. After approximately 1 second, the state shows Done and the example shows the user that the API gave: Ada Lovelace.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 5: Try again with the API in operation larger"><picture><img src="shots/05-retry-succeeds.png" alt="Screenshot of step 5: Try again with the API in operation" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="retry-succeeds">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-reset" data-step="reset">
+<h3><span class="id">6</span><span class="wt-title">Reset the example</span></h3>
+<p>The fetch is complete. Select Reset to start again.</p>
+<div class="callout"><p><strong>Tip:</strong> You can also select Reset when the state is Failed, for example after three retries.</p></div>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 6: Reset the example larger"><picture><img src="shots/06-reset.png" alt="Screenshot of step 6: Reset the example" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="reset">Play this step in the video</button>
+</article>
+<article class="wt-step" id="help-idle-again" data-step="idle-again">
+<h3><span class="id">7</span><span class="wt-title">See the example at the start</span></h3>
+<p>The example is at the start again, and you can select Fetch.</p><p>The &quot;The API is down&quot; checkbox stays clear, so the next fetch gives the user at the first try. Select the checkbox again if you want to see an error.</p>
+<figure class="wt-figure"><button type="button" class="wt-shot" aria-label="Make the screenshot of step 7: See the example at the start larger"><picture><img src="shots/07-idle-again.png" alt="Screenshot of step 7: See the example at the start" loading="lazy"></picture></button></figure>
+<button type="button" class="wt-play" data-step="idle-again">Play this step in the video</button>
+</article>
+</div>
+<div class="wt-video tab-panel" data-group="doc" data-tab="video">
+<video class="wt-player" src="video/walkthrough.mp4" poster="video/poster.png" preload="none" controls playsinline>
+<track kind="captions" label="Captions" src="data:text/vtt;base64,V0VCVlRUCgoxCjAwOjAwOjAwLjQwMCAtLT4gMDA6MDA6MDQuMTE1ClRoaXMgdmlkZW8gc2hvd3MgdGhlIEZldGNoLCB3aXRoIHJldHJpZXMgZXhhbXBsZSBvZiB0aGUgc3dpdGNoeWFyZCBndWlkZS4KCjIKMDA6MDA6MDQuMTE1IC0tPiAwMDowMDowNi41MDcKQSBmZXRjaCBmYWlscywgYW5kIHRoZW4gUmV0cnkgbWFrZXMgaXQgc3VjY2VlZC4KCjMKMDA6MDA6MDcuODIzIC0tPiAwMDowMDoxMC4zMTMKT3BlbiB0aGUgR2V0dGluZyBzdGFydGVkIHBhZ2Ugb2YgdGhlIGd1aWRlLgoKNAowMDowMDoxMC4zMTMgLS0+IDAwOjAwOjEyLjQ1NQpGaW5kIHRoZSBleGFtcGxlIEZldGNoLCB3aXRoIHJldHJpZXMuCgo1CjAwOjAwOjEyLjQ1NSAtLT4gMDA6MDA6MTMuNDk4ClRoZSBzdGF0ZSBpcyBJZGxlLgoKNgowMDowMDoxMy40OTggLS0+IDAwOjAwOjE3LjA4OApUaGUgY2hlY2tib3ggVGhlIEFQSSBpcyBkb3duIGlzIHNlbGVjdGVkLCBzbyBlYWNoIGZldGNoIGZhaWxzLgoKNwowMDowMDoxNy44NzYgLS0+IDAwOjAwOjE4LjU4MwpTZWxlY3QgRmV0Y2guCgo4CjAwOjAwOjE4LjU4MyAtLT4gMDA6MDA6MjEuNjgyClRoZSBzdGF0ZSB3aWxsIHNob3cgTG9hZGluZyBmb3IgYXBwcm94aW1hdGVseSBvbmUgc2Vjb25kLgoKOQowMDowMDoyMS42ODIgLS0+IDAwOjAwOjI0LjQwMQpUaGVuIGl0IHdpbGwgc2hvdyBGYWlsZWQsIGJlY2F1c2UgdGhlIEFQSSBpcyBkb3duLgoKMTAKMDA6MDA6MjcuMjY4IC0tPiAwMDowMDoyOS42MDgKVGhlIGZldGNoIGZhaWxzLCBiZWNhdXNlIHRoZSBBUEkgaXMgZG93bi4KCjExCjAwOjAwOjI5LjYwOCAtLT4gMDA6MDA6MzEuNTQ4Ck5vdyB5b3UgY2FuIHNlbGVjdCBSZXRyeSBvciBSZXNldC4KCjEyCjAwOjAwOjMxLjU0OCAtLT4gMDA6MDA6MzIuMjkwClNlbGVjdCBSZXRyeS4KCjEzCjAwOjAwOjMyLjI5MCAtLT4gMDA6MDA6MzUuOTk5ClRoZSByZXRyaWVzIG51bWJlciB3aWxsIGdvIHRvIG9uZSwgYW5kIHRoZSBmZXRjaCB3aWxsIGZhaWwgYWdhaW4uCgoxNAowMDowMDozOC44OTAgLS0+IDAwOjAwOjQwLjM3NgpUaGUgcmV0cmllcyBudW1iZXIgaXMgb25lLgoKMTUKMDA6MDA6NDAuMzc2IC0tPiAwMDowMDo0Mi4zNzcKQ2xlYXIgdGhlIGNoZWNrYm94IFRoZSBBUEkgaXMgZG93bi4KCjE2CjAwOjAwOjQyLjM3NyAtLT4gMDA6MDA6NDMuNjkxClRoZSBBUEkgY2FuIG5vdyBhbnN3ZXIuCgoxNwowMDowMDo0My42OTEgLS0+IDAwOjAwOjQ2LjMyMApUaGUgc3RhdGUgZG9lcyBub3QgY2hhbmdlIHVudGlsIHlvdSB0cnkgYWdhaW4uCgoxOAowMDowMDo0OC4yMTMgLS0+IDAwOjAwOjQ5LjQyMwpUaGUgY2hlY2tib3ggaXMgY2xlYXIuCgoxOQowMDowMDo0OS40MjMgLS0+IDAwOjAwOjUwLjQ2OApTZWxlY3QgUmV0cnkgYWdhaW4uCgoyMAowMDowMDo1MC40NjggLS0+IDAwOjAwOjU1LjE0NApBZnRlciBhcHByb3hpbWF0ZWx5IG9uZSBzZWNvbmQsIHRoZSBzdGF0ZSB3aWxsIHNob3cgRG9uZSwgd2l0aCB0aGUgdXNlciBBZGEgTG92ZWxhY2UuCgoyMQowMDowMDo1Ny44NjUgLS0+IDAwOjAwOjU4LjkzMgpUaGUgZmV0Y2ggc3VjY2VlZHMuCgoyMgowMDowMDo1OC45MzIgLS0+IDAwOjAxOjAxLjE4MApUaGUgZXhhbXBsZSBzaG93cyB0aGUgdXNlciBBZGEgTG92ZWxhY2UuCgoyMwowMDowMTowMS4xODAgLS0+IDAwOjAxOjAyLjc1MwpTZWxlY3QgUmVzZXQgdG8gc3RhcnQgYWdhaW4uCgoyNAowMDowMTowNC42NjUgLS0+IDAwOjAxOjA3LjgzMwpUaGUgc3RhdGUgaXMgSWRsZSBhZ2FpbiwgYW5kIHRoZSByZXRyaWVzIG51bWJlciBpcyB6ZXJvLgoKMjUKMDA6MDE6MDcuODMzIC0tPiAwMDowMToxMS43OTQKVGhlIGNoZWNrYm94IHN0YXlzIGNsZWFyLCBzbyB0aGUgbmV4dCBmZXRjaCBzdWNjZWVkcyBhdCB0aGUgZmlyc3QgdHJ5LgoKMjYKMDA6MDE6MTMuMzk3IC0tPiAwMDowMToxNS42MDEKVGhlIGZldGNoIGZhaWxlZCB3aGlsZSB0aGUgQVBJIHdhcyBkb3duLgoKMjcKMDA6MDE6MTUuNjAxIC0tPiAwMDowMToxNy42MzkKUmV0cnkgY29udGludWVkIGl0LCBhbmQgaXQgc3VjY2VlZGVkLgoKMjgKMDA6MDE6MTcuNjM5IC0tPiAwMDowMToxOS42NzgKQWZ0ZXIgUmVzZXQsIHRoZSBzdGF0ZSBpcyBJZGxlIGFnYWluLgo=" default>
+</video>
+<p class="wt-video-missing" hidden>The video file video/walkthrough.mp4 is not on this computer: git does not keep it. Run <code>npx @skillsaw/cli walkthrough capture &lt;folder of this page&gt; --video</code>, then the build.</p>
+<p class="wt-video-meta">1:20. Narration by the piper engine (en_US-ryan-medium). <a href="video/walkthrough.mp4" download>Download the video</a> · <a href="video/captions.vtt" download>Download the captions</a></p>
+<h3>Chapters</h3>
+<ol class="wt-chapters"><li data-step="open"><button type="button" data-at="7.107"><span class="wt-time">0:07</span> Open the example</button></li><li data-step="fetch"><button type="button" data-at="17.689"><span class="wt-time">0:17</span> Start the fetch</button></li><li data-step="retry-fails"><button type="button" data-at="26.207"><span class="wt-time">0:26</span> Try again while the API is down</button></li><li data-step="api-up"><button type="button" data-at="37.78"><span class="wt-time">0:37</span> Repair the API</button></li><li data-step="retry-succeeds"><button type="button" data-at="48.087"><span class="wt-time">0:48</span> Try again with the API in operation</button></li><li data-step="reset"><button type="button" data-at="56.902"><span class="wt-time">0:56</span> Reset the example</button></li><li data-step="idle-again"><button type="button" data-at="64.529"><span class="wt-time">1:04</span> See the example at the start</button></li></ol>
+<h3>Transcript</h3>
+<div class="wt-transcript"><p><button type="button" data-at="0.4"><span class="wt-time">0:00</span> This video shows the Fetch, with retries example of the switchyard guide.</button></p>
+<p><button type="button" data-at="4.115"><span class="wt-time">0:04</span> A fetch fails, and then Retry makes it succeed.</button></p>
+<p><button type="button" data-at="7.823"><span class="wt-time">0:07</span> Open the Getting started page of the guide.</button></p>
+<p><button type="button" data-at="10.313"><span class="wt-time">0:10</span> Find the example Fetch, with retries.</button></p>
+<p><button type="button" data-at="12.455"><span class="wt-time">0:12</span> The state is Idle.</button></p>
+<p><button type="button" data-at="13.498"><span class="wt-time">0:13</span> The checkbox The API is down is selected, so each fetch fails.</button></p>
+<p><button type="button" data-at="17.876"><span class="wt-time">0:17</span> Select Fetch.</button></p>
+<p><button type="button" data-at="18.583"><span class="wt-time">0:18</span> The state will show Loading for approximately one second.</button></p>
+<p><button type="button" data-at="21.682"><span class="wt-time">0:21</span> Then it will show Failed, because the API is down.</button></p>
+<p><button type="button" data-at="27.268"><span class="wt-time">0:27</span> The fetch fails, because the API is down.</button></p>
+<p><button type="button" data-at="29.608"><span class="wt-time">0:29</span> Now you can select Retry or Reset.</button></p>
+<p><button type="button" data-at="31.548"><span class="wt-time">0:31</span> Select Retry.</button></p>
+<p><button type="button" data-at="32.29"><span class="wt-time">0:32</span> The retries number will go to one, and the fetch will fail again.</button></p>
+<p><button type="button" data-at="38.89"><span class="wt-time">0:38</span> The retries number is one.</button></p>
+<p><button type="button" data-at="40.376"><span class="wt-time">0:40</span> Clear the checkbox The API is down.</button></p>
+<p><button type="button" data-at="42.377"><span class="wt-time">0:42</span> The API can now answer.</button></p>
+<p><button type="button" data-at="43.691"><span class="wt-time">0:43</span> The state does not change until you try again.</button></p>
+<p><button type="button" data-at="48.213"><span class="wt-time">0:48</span> The checkbox is clear.</button></p>
+<p><button type="button" data-at="49.423"><span class="wt-time">0:49</span> Select Retry again.</button></p>
+<p><button type="button" data-at="50.468"><span class="wt-time">0:50</span> After approximately one second, the state will show Done, with the user Ada Lovelace.</button></p>
+<p><button type="button" data-at="57.865"><span class="wt-time">0:57</span> The fetch succeeds.</button></p>
+<p><button type="button" data-at="58.932"><span class="wt-time">0:58</span> The example shows the user Ada Lovelace.</button></p>
+<p><button type="button" data-at="61.18"><span class="wt-time">1:01</span> Select Reset to start again.</button></p>
+<p><button type="button" data-at="64.665"><span class="wt-time">1:04</span> The state is Idle again, and the retries number is zero.</button></p>
+<p><button type="button" data-at="67.833"><span class="wt-time">1:07</span> The checkbox stays clear, so the next fetch succeeds at the first try.</button></p>
+<p><button type="button" data-at="73.397"><span class="wt-time">1:13</span> The fetch failed while the API was down.</button></p>
+<p><button type="button" data-at="75.601"><span class="wt-time">1:15</span> Retry continued it, and it succeeded.</button></p>
+<p><button type="button" data-at="77.639"><span class="wt-time">1:17</span> After Reset, the state is Idle again.</button></p></div>
+</div>
+</div>
+<!-- /walkthrough:steps -->
+</section>
+
+<section id="interview">
+<h2>Interview record</h2>
+<p>The questions for this document, the answers, and each assumption that had no question.</p>
+<div class="table-wrap"><table class="interview">
+<thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Which flow does this document show?</td><td>The example “Fetch, with retries” on the Getting started page of the guide.</td><td>User</td></tr>
+<tr><td>Who reads it?</td><td>QA and end users. The page has a test script and a help guide as tabs.</td><td>User</td></tr>
+<tr><td>Desktop only, or phone width too?</td><td>Desktop only: one set of screenshots at 1280×800.</td><td>User</td></tr>
+<tr><td>Where does the flow start and where does it end?</td><td>Start: the Getting started page, with the state Idle and “The API is down” selected. End: the state Done with the user Ada Lovelace, then Reset to Idle.</td><td>Code: docs-app/app/components/demos/fetch-demo.gts and docs-app/app/machines/fetch.ts</td></tr>
+<tr><td>Which role or account does the reader use?</td><td>None. The guide has no accounts.</td><td>Code: the guide has no sign-in</td></tr>
+<tr><td>Which data must be there before the first step?</td><td>None. The example has its own pretend API.</td><td>Code: docs-app/app/machines/fetch.ts</td></tr>
+<tr><td>Which paths does the test script cover?</td><td>The main path only. The fetch that fails is a part of the main path.</td><td>Assumption: the flow has no PRD and no one-pager</td></tr>
+<tr><td>Which words do the users use for the things in this flow?</td><td>The labels of the UI: Fetch, Retry, Reset, “The API is down”, State, retries.</td><td>Assumption: the flow has no PRD and no one-pager</td></tr>
+<tr><td>One file to send, or a folder to commit?</td><td>A folder in the repo.</td><td>User: the request does not name mail, chat or a ticket</td></tr>
+<tr><td>Which command starts the app?</td><td>pnpm --filter docs-app exec vite --port 4327 --strictPort, after pnpm install, pnpm build and one build of the design pages. The start script of docs-app does not run in a new clone (switchyard: command not found).</td><td>Code: docs-app/package.json, and a test run</td></tr>
+<tr><td>What is the address of the app?</td><td>http://localhost:4327/switchyard/guide/. The base path is from the Vite config. The port is fixed in the start command.</td><td>Code: docs-app/vite.config.mjs</td></tr>
+<tr><td>How does the capture sign in?</td><td>It does not sign in (sign-in: none).</td><td>Code: the guide has no sign-in</td></tr>
+<tr><td>Which viewport and language?</td><td>1280×800 at scale 2 in en-US, the defaults.</td><td>Assumption: the user did not ask for a size or a language</td></tr>
+<tr><td>Which name, accent colour and logo do the pages of this repo get?</td><td>switchyard, indigo #4f46e5, and the logo docs/logo.svg. The name is in lower case, as the project writes it.</td><td>User (accent, in an earlier interview). Code: README.md, docs/site/site.css, docs/logo.svg</td></tr>
+<tr><td>In which folders do you want the skillsaw pages?</td><td>skillsaw/walkthroughs (and skillsaw/ for the other page types). This is the default when docs/ has a different use: the folder docs/ holds the published site (docs/site) and the generated API reference (docs/api).</td><td>Assumption: the default, the user was not asked</td></tr>
+<tr><td>When do the steps clear “The API is down”?</td><td>The steps clear “The API is down” before the second retry. The text of the guide says to clear it after three retries, but the example permits no retry after the third.</td><td>Assumption, from docs-app/app/machines/fetch.ts (hasRetriesLeft)</td></tr>
+<tr><td>How much time does the capture permit for one page load?</td><td>The profile permits 180 seconds for one page load (the navigation timeout). The first load of the local guide can be slow. One action has the default limit of 10 seconds.</td><td>Assumption, from a test run</td></tr>
+<tr><td>Do you also want a narrated video of the flow?</td><td>Yes, a video with a voice, from the same capture.</td><td>User: the request says “narrated video”</td></tr>
+<tr><td>Who watches the video?</td><td>The readers of the help guide.</td><td>Assumption: the recommended option. The owner was not asked this question.</td></tr>
+<tr><td>How much does the voice say at each step?</td><td>standard: the action and what the user sees.</td><td>User</td></tr>
+<tr><td>In which language does the voice speak?</td><td>English (en-US), the language of the UI.</td><td>User</td></tr>
+<tr><td>Which speech engine makes the voice?</td><td>Piper, on this computer. No text leaves the computer.</td><td>User</td></tr>
+<tr><td>May the CLI send the narration text to a cloud engine?</td><td>Not asked: the engine is local.</td><td>Assumption: the question does not apply</td></tr>
+<tr><td>Which voice do you like?</td><td>en_US-ryan-medium. No voice samples were made, because the owner named the voice.</td><td>User</td></tr>
+<tr><td>Does the voice say the product name correctly?</td><td>Not confirmed. The agent cannot listen. The phonemes that Piper uses for “switchyard” are /swˈɪtʃjɑːɹd/ (“switch yard”), which seem correct. No pronunciation entry was added. The owner must listen to the title card and confirm.</td><td>Assumption: not verified by ear</td></tr>
+<tr><td>Which visual aids does the video show?</td><td>All: the pointer, the highlight, the zoom and the step bar.</td><td>User</td></tr>
+<tr><td>Does the video have a title card and an end card?</td><td>Yes.</td><td>User</td></tr>
+<tr><td>How fast is the video?</td><td>Normal: a pause of 0.6 seconds after each step.</td><td>User</td></tr>
+<tr><td>When does the voice tell the result of a step?</td><td>The voice speaks the action, and then the result in the future tense (“The state will show Failed”). The click occurs only after the narration ends, so the result shows at the start of the next step. Two steps start on the Loading screen, so their first sentence says what occurs (“The fetch fails”), not a result that is not on the screen yet.</td><td>Assumption, from reference/video.md (“The times in the video”) and the frames of the video</td></tr>
+<tr><td>Which server gives the screens of the capture?</td><td>The Vite dev server of docs-app, with one addition. The page links the stylesheet ../site.css, and the dev server does not serve it (HTTP 404), so the capture stopped. A config file that is only in the clone, docs-app/vite.walkthrough.mjs, serves docs/site/site.css at /switchyard/site.css, as the published site does. The screenshots now have the site styles, so the buttons are indigo, not blue. The plain dev server of “Before you start” shows the guide without site.css.</td><td>Assumption, from a test run. The owner must decide how the repo serves site.css in development.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="changelog">
+<h2>Changelog</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Made the first draft.</td></tr>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Captured again with the current CLI. Each step now says what its screenshot shows, and what shows after its action.</td></tr>
+<tr><td>2026-12-02</td><td>Joe Gaudet (agent)</td><td>Added a narrated video (Piper, en_US-ryan-medium), with an intro, an outro and a narration for each step. Captured again with site.css: the screenshots now show the styles of the published guide.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<p class="foot">The screenshots come from <code>steps.json</code> in this folder. After a change of the app, run the capture again.</p>
+</main>
+</div>
+<!-- skillsaw:script --><script src="../../assets/9349850fe70e.js"></script>
+<script src="../../assets/1b9d5723857f.js"></script>
+<script src="../../assets/bc979852e5af.js"></script>
+<script src="../../assets/94f7f0567300.js"></script>
+<script src="../../assets/077982ba9d15.js"></script><!-- /skillsaw:script -->
+</body>
+</html>

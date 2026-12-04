@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { copyExamples, rebuildExamples, writeTreeInputs } from './site-examples.mjs'
+import { copyExamples, rebuildExamples, writeLadder, writeTreeInputs } from './site-examples.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -190,6 +190,51 @@ describe('writeTreeInputs', () => {
   })
 })
 
+describe('writeLadder', () => {
+  it('writes the ladder of the example branch from the round records, under its first report', async () => {
+    const dest = join(mkdtempSync(join(tmpdir(), 'skillsaw-examples-out-')), 'examples')
+    cpSync(join(ROOT, 'site/examples/pr'), join(dest, 'pr'), { recursive: true })
+    writeTreeInputs(dest)
+    await writeLadder(dest)
+    const tree = JSON.parse(readFileSync(join(dest, 'skillsaw/tree.json'), 'utf8'))
+    const ladder = tree.artifacts['polish/feat-design-skill']
+    const record = n =>
+      JSON.parse(readFileSync(join(ROOT, `site/examples/pr/round-${n}.record.json`), 'utf8'))
+    assert.deepEqual(
+      { ...ladder, rungs: undefined },
+      {
+        title: 'feat: design a machine as one interactive page',
+        branch: 'feat/design-skill',
+        state: 'open',
+        parent: 'quality/2026-12-02-feat-design-skill',
+        parentFrom: 'flag',
+        rungs: undefined,
+      },
+    )
+    assert.deepEqual(
+      ladder.rungs.map(r => [r.round, r.rounds, r.date, r.url, r.health]),
+      [
+        [1, 2, '2026-12-02', record(1).report, [64, 69]],
+        [2, 2, '2026-12-02', record(2).report, [69, 74]],
+      ],
+    )
+    const open = n => record(n).findings.filter(f => f.state === 'not-fixed').length
+    for (const [i, r] of ladder.rungs.entries())
+      assert.equal(
+        Object.values(r.open).reduce((a, b) => a + b, 0),
+        open(i + 1),
+      )
+  })
+
+  it('writes no ladder when the round records are not there', async () => {
+    const dest = join(mkdtempSync(join(tmpdir(), 'skillsaw-examples-out-')), 'examples')
+    writeTreeInputs(dest)
+    await writeLadder(dest)
+    const tree = JSON.parse(readFileSync(join(dest, 'skillsaw/tree.json'), 'utf8'))
+    assert.equal(tree.artifacts, undefined)
+  })
+})
+
 // The text of a page with no runtime blocks and no crumbs: the part that the run wrote.
 const content = text =>
   text
@@ -258,6 +303,24 @@ describe('rebuildExamples', () => {
       first,
     )
     assert.equal(readFileSync(join(dest, 'skillsaw/index.html'), 'utf8'), tree)
+  })
+
+  it('writes the bundle of the knowledge base in bundle/, with the ladder in its viewer', async () => {
+    const dest = await rebuilt
+    const has = path => existsSync(join(dest, 'bundle', path))
+    for (const path of ['index.html', 'overview.html', 'index.md', 'tree.json'])
+      assert.ok(has(path), path)
+    assert.ok(has('prd/2026-12-02-coverage-command/index.html'))
+    assert.ok(has('prd/2026-12-02-coverage-command/index.md'))
+    const data = JSON.parse(readFileSync(join(dest, 'bundle/tree.json'), 'utf8'))
+    assert.equal(data.mode, 'files', 'the site has no CDN copy of the runtime')
+    assert.deepEqual(
+      data.groups.flatMap(g => g.projects).flatMap(p => (p.prs ?? []).map(pr => pr.href)),
+      [
+        'https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html',
+      ],
+    )
+    assert.match(readFileSync(join(dest, 'skillsaw/index.html'), 'utf8'), /data-kind="polish"/)
   })
 
   it('puts the up link first in the crumbs of each page', async () => {

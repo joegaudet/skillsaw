@@ -41,5 +41,48 @@
   "up": {
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"
+  },
+  "artifacts": {
+    "polish/feat-design-skill": {
+      "title": "feat: design a machine as one interactive page",
+      "branch": "feat/design-skill",
+      "state": "open",
+      "parent": "quality/2026-12-02-feat-design-skill",
+      "parentFrom": "flag",
+      "rungs": [
+        {
+          "round": 1,
+          "rounds": 2,
+          "date": "2026-12-02",
+          "author": "Joe Gaudet (agent)",
+          "url": "https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html",
+          "head": "c70d6f5",
+          "health": [
+            64,
+            69
+          ],
+          "open": {
+            "Important": 8,
+            "Nit": 8
+          }
+        },
+        {
+          "round": 2,
+          "rounds": 2,
+          "date": "2026-12-02",
+          "author": "Joe Gaudet (agent)",
+          "url": "https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html",
+          "head": "32303eb",
+          "health": [
+            69,
+            74
+          ],
+          "open": {
+            "Important": 5,
+            "Nit": 9
+          }
+        }
+      ]
+    }
   }
 }
