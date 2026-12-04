@@ -56,7 +56,7 @@ each change.
   write `toRow(machine)` back. Do not write a state column directly.
 - A bulk update does not use the machine. Before such a write, filter the rows to the states
   that permit the event, and say in a comment which transition the write is.
-- The machine checks one object, not the database row. When two requests can change one row,
+- The machine checks only the object in memory. When two requests can change one row,
   lock the row in a transaction before you send the event.
 
 **Read a machine as SCXML**

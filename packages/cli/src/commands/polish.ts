@@ -28,8 +28,8 @@ const USAGE = `skillsaw polish <action>
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
   --base REF           With no pull request: the diff is \`git diff REF...<head>\`.
   --repo OWNER/NAME    The GitHub repo. Default: the origin remote, else \`gh repo view\`.
-  --post               Post the review, the replies, and resolve the thread of each finding that is
-                       fixed or accepted. Prints the review URL. Needs --pr. Posts as the GitHub
+  --post               Post the review and the replies. No thread is resolved, so each finding stays
+                       open and expanded. Prints the review URL. Needs --pr. Posts as the GitHub
                        App of \`polish app\`; with no app, posts as you with a skillsaw line.
   --out FILE           With no --post: write the plan (the review and the replies) as JSON to FILE.
                        Default: print it.

@@ -144,13 +144,17 @@ code:
 
 1. Write the findings file again with the open findings only.
 2. Run
-   `npx @skillsaw/cli quality report --base <base> --findings <file> [--accepted .skillsaw/polish/<branch-slug>/accepted.json]`.
-   It writes `docs/quality/<date>-<branch-slug>[-NN]/index.html`, the index and one point in
-   `.skillsaw/quality-history.json`.
+   `npx @skillsaw/cli quality report --base <base> --findings <file> [--accepted .skillsaw/polish/<branch-slug>/accepted.json] --out <dir>`.
+   `<dir>` is a new temporary folder outside the repo (`mktemp -d`). The CLI writes
+   `<dir>/index.html` and one point in `.skillsaw/quality-history.json`. The repo gets no
+   report page.
 3. Record the score after the round: the number after the arrow in the health line, or the
    only number. Put each `Warning:` line in the round record.
-4. Do the publish procedure of `skillsaw-interviews.md` (section 9). The `report` of the round
-   record is the claude.ai link of the report, else its path.
+4. Read the page, then publish it as a new claude.ai artifact (for example with the `Artifact`
+   tool of Claude Code). The `report` of the round record is the link. The review links the
+   report; it does not hold the report. Do not run the publish procedure of the knowledge
+   base. If the agent has no tool that publishes a page, leave `report` out, and add a line to
+   `notes` that says the round has no report link.
 
 A round saves exactly one report. At other times, use `quality measure --json` or
 `quality report --no-save`.
@@ -166,8 +170,8 @@ paste tool output. `polish review` refuses a record whose text fails `prose chec
 If the round changed files:
 
 1. Stage the changed paths by name and make one commit, in the style of
-   `git log --oneline -10`. Stage the report, the index and `.skillsaw/quality-history.json`
-   only if git tracks the quality folder.
+   `git log --oneline -10`. Stage `.skillsaw/quality-history.json` only if git tracks it.
+   Never stage the report page: the link is the record.
 2. If the remote is a GitHub host, run `git push`; if it fails, stop and tell the user. Else
    tell the user that the commit is local.
 3. Put the short SHA into `commit`.
@@ -182,7 +186,7 @@ nothing, as "Post it" in `reference/round-comment.md` says. Case (a): `polish re
 - The round record.
 - `changed`: yes or no, against step 2. Do not count the files of `quality report` or of
   `.skillsaw/polish/`.
-- The score before and after, and the report path.
+- The score before and after, and the report link.
 - The findings not fixed, with reasons, and the accepted findings.
 - Case (a): the review URL. Case (b): the paths of the review, and if the commit is pushed.
 - With `comments=no`: a note that nothing is committed.
