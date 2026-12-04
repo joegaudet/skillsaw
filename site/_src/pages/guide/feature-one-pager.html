@@ -35,7 +35,7 @@ description: The feature-one-pager skill plans one feature as an interactive pag
   <li><strong>Interview.</strong> It asks only the gaps. The answers decide the optional parts: mock-ups, slices, a feature flag, migrations.</li>
   <li><strong>Make the page.</strong> <code>one-pager new</code> writes the page from a template, with the status Draft.</li>
   <li><strong>Write the sections.</strong> The change and its purpose, the parts of the codebase, and the release steps with a rollback for each. The risks, the migrations and the infrastructure.</li>
-  <li><strong>Write the UI examples.</strong> One clickable mock-up page for each delivery slice that a user can see.</li>
+  <li><strong>Write the UI examples.</strong> One clickable mock-up page for each delivery slice that a user can see. <code>design mockup</code> starts each screen from the chrome and the tokens of your app, so the mock-up looks like your app. The <a href="configure.html#design">configure</a> skill sets them.</li>
   <li><strong>Build and check.</strong> <code>build</code> puts the livery into the page. <code>check</code> prints one line for each problem.</li>
   <li><strong>Review.</strong> The agent sets the status In review, gives you a summary, and stops. It sets Approved only with your words.</li>
   <li><strong>Offer a design review.</strong> When a screen has two or more mock-ups, the agent offers a <a href="design-review.html">design review</a>. The team can then compare the mock-ups. The results go into the PRD.</li>
@@ -54,7 +54,8 @@ description: The feature-one-pager skill plans one feature as an interactive pag
 <p>
   This is the page that the agent made. The tabs in "UI examples" have four mock-ups that you
   can click. The coverage page has two variants for the <a href="design-review.html">design review</a>.
-  The header links the review. The status is In review: nobody approved the plan.
+  The header links the review. The status is In review: nobody approved the plan. The run came
+  before the mock-ups used the design system of the app, so these mock-ups have their own styles.
 </p>
 <figure class="frame">
   <figcaption><span>The one-pager, live</span><span><a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html">Open the full page</a> · <a href="../examples/skillsaw/one-pagers/index.html">The index of the one-pagers</a></span></figcaption>

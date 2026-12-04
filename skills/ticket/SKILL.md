@@ -108,6 +108,7 @@ there only when it stops a real misreading.
 - One-pager: <tracker url of the one-pager>
 - PRD: <tracker url of the PRD>, WI-n, FR-n
 - ADR: <tracker url of the ADR>
+- Context: `npx @skillsaw/cli markdown <PRD folder> --item WI-n` (artifact: `items/WI-n.md`)
 
 ## Suggested skills
 - `prd`, `adr`, `code-quality`, or a skill of the host repo

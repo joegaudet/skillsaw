@@ -79,6 +79,42 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   and one indented line for each problem, with exit code 1.
 - Each `new` and `build` also runs `updateIndex(root, kind)`, so the index is always current.
   `index all` writes the index only of a kind that has a page or an index.
+- Each page has a Markdown view for an LLM: a button in the brand bar opens a closed panel with
+  the page as Markdown, Copy and Download. `buildText` adds `assets/runtime/markdown.js`, the
+  browser copy of `src/markdown/core.ts` (pure, no import) that `scripts/markdown-core.mjs`
+  writes in `pnpm build`; a test fails when the copy is old. base.js makes a plain tree of
+  `main.sheet` from the live page, with the text of `::before` and `::after`, the CSS display
+  and the side margins, so the text has what the scripts drew. A diagram is its Mermaid source
+  and its `uml-details`. An element with `data-md="skip"` or `hidden` (except a tab panel) is
+  not in the text. A kind whose view is not the whole page gives its own Markdown with
+  `SKILLSAW.markdownFor(selector, fn)`: the design review (`#app`, from `reviewMarkdown` in
+  `src/design-review/core.ts`) and the coupling graph of the quality report. A mock-up page
+  (`buildUiText`) has no Markdown view (`markdown: false`). The work items chart of a PRD has no
+  element list in the text: the cards of the items follow it.
+- `skillsaw markdown <page> [--item WI-n]` gives the same text with no browser
+  (`src/markdown/page.ts`). `src/markdown/css.ts` reads the `<style>` of the page for the same
+  facts that base.js reads (the text of `content`, the display, the side margins), and page.ts
+  does what a kind script does before the view reads the page: the facts and the gantt of the
+  work items (prd.js; `workGantt` in `src/prd/diagrams-mermaid.ts` is a copy that a test
+  compares), the rows of an index, and `reviewMarkdown` for a design review. A quality report
+  gets all its text from its script, so the command refuses it. `tests/markdown/page.test.ts`
+  compares the two texts for each kind in a browser: when you change a kind script or its CSS,
+  keep them the same. `--item` selects the item, its `data-depends`, the requirements of its
+  `data-reqs`, each element whose `data-reqs` cites one of them and each diagram whose
+  `uml-details` cites one. It also selects the interfaces of the items that it waits for (the
+  diagrams and the elements of `#data-api` that cite their requirements), the whole `#rollout`,
+  and a last section, "Not in this text", that names each requirement, decision, item and
+  section that it leaves out.
+- `skillsaw publish <page> [--json]` (`src/publish/publish.ts`) writes the files of one
+  artifact with several files to `.skillsaw/publish/<key>/`, which git ignores: `index.html`,
+  `index.md`, `items/<id>.md` for each work item of a PRD, `assets/` (the CSS and each inline
+  script of the runtime blocks, and the vendor files of `../_assets/`) and the files of the
+  page folder that the page uses. It never copies a `.json` or `responses/`: they can have the
+  names of reviewers. A link to a page with a claude.ai URL in `tree.json` gets that URL. The
+  head of `index.html` tells an agent to read `index.md`. The source page does not change, so
+  `tree publish-record` keeps the hash of the source. base.js saves **Download .md** with the
+  `downloads` capability when `window.claude.use` is there, and hides the button when the
+  viewer gives no capability.
 - The header of each page has an `h1`, a `p.lead`, `dd[data-meta="status"][data-status]` with a
   `span.tag`, and `dd[data-meta="owner"]`. A `section#changelog` has rows of date, author and
   change. `pageRow` in `src/core/index-page.ts` reads these for the index.

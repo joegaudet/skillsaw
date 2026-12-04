@@ -111,7 +111,7 @@
   <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files. It joins their output.</li>
   <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. For example, it looks for an implicit state machine and a string comparison where an enum is necessary. It also looks for a query in a loop and a change of behaviour with no test.</li>
   <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
-  <li><strong>Build the report.</strong> <code>quality report</code> writes the page, adds one point to the history, and writes the index.</li>
+  <li><strong>Build the report.</strong> <code>quality report</code> writes the page, adds one point to the history, and writes the index. A polish round adds <code>--out &lt;dir&gt;</code>: the page goes to a folder outside the repo, and the agent publishes it as a claude.ai artifact.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The metrics">
   <table>

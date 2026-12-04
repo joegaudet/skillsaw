@@ -40,8 +40,8 @@ For a product design decision, recommend the `prd` skill.
 ### 1. Read
 
 1. Read the request and the documents that it links.
-2. Read `docs/adr/index.html` and each ADR near the decision. If an ADR covers it, supersede
-   that ADR (step 6); do not write a second one.
+2. Read the index (`npx @skillsaw/cli markdown docs/adr`) and each ADR near the decision, with
+   the same command. If an ADR covers it, supersede that ADR (step 6); do not write a second one.
 3. Read the code that the decision touches, and collect `path:line` references.
 4. Read `.skillsaw/config.json` (`docs.adr` and `docs.prd` can change the folders).
 5. Do the livery and folder procedures of `skillsaw-interviews.md` (sections 6 and 7).

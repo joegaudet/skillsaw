@@ -18,7 +18,7 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | `polish-loop` | Calls `polish-once` for each round until the diff is stable. | One round record and one quality report for each round | `quality measure` |
 | `ticket` | Writes or reviews one ticket in the issue tracker (build, decision or tracking). The ticket has its size, its priority, its epic or project and links back to the pages. | A ticket in the tracker, or its text when the agent has no tool for the tracker | `tracker show`, `tracker url` |
 | `tickets` | Cuts a feature, a work item, a one-pager or a PRD into a set of tickets in one epic or project. Sets the dependency path in the target and between targets. | Tickets in the tracker, and `data-issue` on the PRD work items | `tracker show`, `tracker url`, `prd build`, `prd check` |
-| `tree` | Builds the knowledge base: each skillsaw page in one tree, with search, filters and a What's new feed, and a breadcrumb on each page. The agent places the pages that have no link, and publishes the pages to claude.ai. | `<docs>/index.html` and `tree.json` (folder `docs.tree`) | `tree build`, `show`, `check`, `stale`, `publish-record` |
+| `tree` | Builds the knowledge base: each skillsaw page in one tree of initiatives, projects and documents, with a What's new feed. Each page gets the same frame: the tree, a search and a breadcrumb back to its parents. The agent places the pages that have no link, and publishes the pages to claude.ai. | `<docs>/index.html` and `tree.json` (folder `docs.tree`) | `tree build`, `show`, `check`, `stale`, `publish-record` |
 | `triage` | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview for each one. Each item gets a verdict (PRD, interim description, close, keep, merge, split, defer), and the agent applies it after the user says yes. A run can stop and continue. | `docs/triage/YYYY-MM-DD-slug/` with `triage.json` (the source and the state of the run) and `index.html` | `tracker show`, `tracker url`, `triage new`, `add`, `next`, `build`, `check`, `status`, `publish-record` |
 | `pr` | Opens a pull request, then calls `polish-once` or `polish-loop`. | The pull request and its comments. With no `gh` or no GitHub remote: `.skillsaw/polish/<branch-slug>/pull-request.md` and one `round-<n>.md` for each round. | None |
 | `switchyard`, `switchyard-design` | Synced copies from the Switchyard repo. Do not edit them here. | None | None |
@@ -59,18 +59,20 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 
 | Key | Default | Meaning | Who reads it |
 |-----|---------|---------|--------------|
-| `livery.name` | empty | The project name in the brand bar. | CLI: `src/core/config.ts`. Write with `livery set --name`. |
+| `livery.name` | empty | The project name in the top bar of each page. It links to the knowledge base. | CLI: `src/core/config.ts`. Write with `livery set --name`. |
 | `livery.logo` | empty | The path of an SVG or PNG logo in the repo. | CLI. `livery set --logo`. |
 | `livery.accent` | `#475569` | The signal colour on a light page, as `#rrggbb`. | CLI. `livery set --accent`. |
 | `livery.accentDark` | made from `accent` | The signal colour on a dark page. | CLI. `livery set --accent-dark`. |
 | `livery.fontSans`, `livery.fontSerif`, `livery.fontMono` | System fonts | The font lists. | CLI. `livery set --font-sans`, `--font-serif`, `--font-mono`. |
 | `livery.fontsUrl` | empty | An https stylesheet URL for web fonts. | CLI. `livery set --fonts-url`. |
-| `docs.adr` | `docs/adr` | The folder of the ADR pages. | CLI: `src/core/config.ts`. Write the six folders with `docs set`. |
+| `docs.adr` | `docs/adr` | The folder of the ADR pages. | CLI: `src/core/config.ts`. Write the folders with `docs set`. |
 | `docs.prd` | `docs/prd` | The folder of the PRD pages. | CLI |
 | `docs.one-pager` | `docs/one-pagers` | The folder of the one-pagers. | CLI |
 | `docs.walkthrough` | `docs/walkthroughs` | The folder of the walkthroughs. | CLI |
 | `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
 | `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
+| `docs.triage` | `docs/triage` | The folder of the triage runs. | CLI |
+| `docs.tree` | The common parent of the kind folders, else `docs` | The folder of the knowledge base page and `tree.json`. It is not a kind. | CLI. `docs set --tree`. |
 | `design.system` | empty | The name of the design system of the app. The mock-ups use it. | CLI: `src/commands/design.ts`. Write with `design set --system`. |
 | `design.tokens` | empty | The CSS files with the tokens of the app. `design mockup` puts them in each mock-up. | CLI. `design set --tokens`. |
 | `design.components` | empty | The component catalog: a path or an https URL. | Agent. `design set --components`. |
@@ -118,6 +120,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `pr.order` | `pr-first` | `pr-first` or `polish-first`. | Agent: `pr` |
 | `rules.libraries.<language>.stateMachine` | The table in `state-machines.md` | The state machine library of one language. | Agent: the rule `state-machines.md` |
 | `rules.libraries.<language>.enum` | The table in `enum-comparisons.md` | The enum library or feature of one language. | Agent: the rule `enum-comparisons.md` |
+| `prose.hook` | `true` | `false` turns off the Claude Code hook that stops a write to a tracker or GitHub when its text fails `prose check`. | CLI: `src/prose/hook.ts` |
 
 `pr.base` and `quality.base` are two keys. The polish skills find the base (`pr.base`) and give
 it to the CLI as `--base`, so `quality.base` applies only when a skill gives no `--base`.

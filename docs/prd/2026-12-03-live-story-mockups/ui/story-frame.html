@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A PRD screen state with a live mock-up in the app runtime</title>
+<style>
+  /* A mock-up of one screen state of a PRD page. Larkspur Books is an invented shop. */
+  :root{color-scheme:light dark;--bg:light-dark(#fbfaf9,#16151a);--surface:light-dark(#fff,#201f26);--line:light-dark(#e4e1dc,#34323b);--ink:light-dark(#1d1b20,#ece9f1);--muted:light-dark(#66616d,#a8a3b0);--accent:light-dark(#be123c,#fb7185);--soft:light-dark(#fde4ea,#3a1d27);--ok:light-dark(#166534,#86efac);--okbg:light-dark(#dcfce7,#14321f);--warn:light-dark(#92400e,#fcd34d);--warnbg:light-dark(#fef3c7,#3a2e12)}
+  :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+  .wrap{padding:14px;display:grid;gap:12px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .badge{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface)}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .badge.hand .dot{background:var(--muted)}.badge.still .dot{background:var(--warn)}
+  .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+  @media(max-width:620px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .frame{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;position:relative}
+  .frame header{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .story{padding:16px;display:grid;gap:10px}
+  .story h2{margin:0;font-size:18px}
+  .chip{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--soft);color:var(--accent)}
+  .chip.ok{background:var(--okbg);color:var(--ok)}
+  .rows{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+  .rows li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+  .btn{font:inherit;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .hand .story{font-family:"Comic Sans MS","Marker Felt",cursive}
+  .hand .box{height:12px;border-radius:4px;background:var(--line)}
+  .note{font-size:13px;color:var(--muted);margin:0}
+  .panel{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;display:grid;gap:10px;align-content:start}
+  .panel h3{margin:0;font-size:14px}
+  .panel svg{width:100%;height:auto;display:block}
+  .st rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+  .st text{fill:var(--ink);font-size:12px}
+  .st.on rect{fill:var(--soft);stroke:var(--accent);stroke-width:2.5}
+  .edge{stroke:var(--muted);fill:none;stroke-width:1.5}.edge.hot{stroke:var(--accent);stroke-width:2.5}
+  .elabel{fill:var(--muted);font-size:11px}
+  .events{display:flex;flex-wrap:wrap;gap:6px}
+  .events .btn{min-height:36px;font-size:13px}
+  .log{margin:0;padding-left:18px;font-size:12px;color:var(--muted)}
+  .uses{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px}
+  .uses h3{margin:0 0 6px;font-size:14px;display:flex;gap:8px;align-items:center}.uses ul{margin:0 0 4px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .uses li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:13px}
+  .uses li span:nth-child(2){color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .link{color:var(--accent);text-decoration:underline;font-weight:600}
+  .stillbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--warnbg);color:var(--warn);font-size:13px}
+  .stillshot{filter:grayscale(.2);opacity:.85;pointer-events:none}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:no-preference){.st rect,.edge{transition:all .25s}}
+</style>
+<body>
+<div class="wrap">
+
+  <!-- Before: the mock-up of today, a hand-written page. -->
+  <section class="hand" data-mode="current">
+    <div class="bar"><span class="badge hand"><span class="dot"></span>Hand-written mock-up · ui/order-cancel.html</span></div>
+    <div class="frame">
+      <header><span>Copied by hand from the order page</span><span>State key: order</span></header>
+      <div class="story">
+        <h2>Order 1042 <span class="chip" id="hand-chip">Placed</span></h2>
+        <div class="box" style="width:70%"></div><div class="box" style="width:45%"></div>
+        <div><button class="btn primary" id="hand-cancel">Cancel order</button></div>
+        <p class="note">A click sets <code>order:cancelled</code>. No machine runs. The look is not the look of the app.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- After: the real component from the story build, and the panel of the real machine. -->
+  <section data-mode="proposed still">
+    <div class="bar">
+      <span class="badge" id="live-badge"><span class="dot"></span>Live mock-up · React</span>
+      <span>ui/cancel-order.mockup.tsx · state placed · the Vite build of the app at 4f2a9c1</span>
+    </div>
+    <div class="cols">
+      <div class="frame">
+        <div class="stillbar" data-mode="still">
+          <span>The live view did not start in 4 seconds. This is the still from 4f2a9c1.</span>
+          <button class="btn" id="retry">Try again</button>
+        </div>
+        <header><span>Rendered by the React of the app</span><span id="frame-state">Ready</span></header>
+        <div class="story" id="story">
+          <h2>Order 1042 <span class="chip" id="chip">Placed</span></h2>
+          <ul class="rows">
+            <li><span>The Quiet Orchard (paperback)</span><span>€14.00</span></li>
+            <li><span>Atlas of Small Rivers</span><span>€24.00</span></li>
+          </ul>
+          <p class="note" id="say">The warehouse packs the parcel today. You can cancel until it leaves.</p>
+          <div><button class="btn primary" id="cancel">Cancel order</button></div>
+        </div>
+      </div>
+      <aside class="panel" aria-labelledby="panel-title">
+        <h3 id="panel-title">OrderMachine · status</h3>
+        <svg viewBox="0 0 400 156" role="img" aria-label="Chart of OrderMachine" id="chart"></svg>
+        <p class="note" aria-live="polite">State now: <b id="now">Placed</b></p>
+        <div>
+          <p class="note">Events that do something now:</p>
+          <div class="events" id="events"></div>
+        </div>
+        <ol class="log" id="log"><li>place: Open → Placed</li></ol>
+        <p class="note" data-mode="still">No live data: the frame did not start.</p>
+      </aside>
+    </div>
+    <div class="uses">
+      <h3>Components in this mock-up <span class="chip ok">current</span></h3>
+      <ul>
+        <li><span class="link">OrderSummary</span><span>src/components/order-summary.tsx</span></li>
+        <li><span class="link">Button</span><span>@larkspur/ui 3.4.0</span></li>
+        <li><span class="link">OrderMachine</span><span>src/machines/order.ts</span></li>
+      </ul>
+      <p class="note">Each name opens the source on the default branch.</p>
+    </div>
+  </section>
+</div>
+<script>
+{
+  const STATES = { Open: [8, 62], Placed: [150, 62], Cancelled: [300, 14], Completed: [300, 110] };
+  const EDGES = [['Open', 'Placed', 'place'], ['Placed', 'Cancelled', 'cancel'], ['Placed', 'Completed', 'deliver']];
+  const SAY = {
+    Placed: 'The warehouse packs the parcel today. You can cancel until it leaves.',
+    Cancelled: 'The order is cancelled. The card pays nothing.',
+    Completed: 'The parcel is delivered. A return is still possible.',
+  };
+  let state = 'Placed', last = 'place';
+  const $ = (id) => document.getElementById(id);
+  const mode = () => new URLSearchParams(location.hash.slice(1)).get('mode') || 'proposed';
+
+  function chart() {
+    const W = 90, H = 30;
+    const edges = EDGES.map(([a, b, ev]) => {
+      const [x1, y1] = STATES[a], [x2, y2] = STATES[b];
+      const sx = x1 + W, sy = y1 + H / 2, ex = x2, ey = y2 + H / 2;
+      const hot = ev === last ? ' hot' : '';
+      return `<path class="edge${hot}" d="M${sx} ${sy} C${sx + 12} ${sy},${ex - 12} ${ey},${ex - 4} ${ey}" marker-end="url(#arr)"/>` +
+        `<text class="elabel" x="${sy === ey ? (sx + ex) / 2 : ex - 34}" y="${sy === ey ? sy - 8 : ey + (ey < sy ? -10 : 18)}" text-anchor="middle">${ev}</text>`;
+    }).join('');
+    const nodes = Object.entries(STATES).map(([n, [x, y]]) =>
+      `<g class="st${n === state ? ' on' : ''}"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8"/><text x="${x + W / 2}" y="${y + 19}" text-anchor="middle">${n}</text></g>`).join('');
+    $('chart').innerHTML = '<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>' + edges + nodes;
+  }
+
+  function render() {
+    $('chip').textContent = state === 'Completed' ? 'Delivered' : state;
+    $('chip').className = 'chip' + (state === 'Completed' ? ' ok' : '');
+    $('say').textContent = SAY[state];
+    $('cancel').hidden = state !== 'Placed';
+    $('now').textContent = state;
+    const can = EDGES.filter(([a]) => a === state).map(([, , ev]) => ev);
+    $('events').innerHTML = can.length ? can.map((ev) => `<button class="btn" data-ev="${ev}">${ev}</button>`).join('') : '<span class="note">None: a final state.</span>';
+    chart();
+  }
+
+  function send(ev) {
+    const edge = EDGES.find(([a, , e]) => a === state && e === ev);
+    if (!edge || mode() === 'still') return;
+    state = edge[1]; last = ev;
+    const li = document.createElement('li');
+    li.textContent = `${ev}: ${edge[0]} → ${edge[1]}`;
+    $('log').prepend(li);
+    render(); height();
+  }
+
+  function apply() {
+    const m = mode();
+    document.querySelectorAll('[data-mode]').forEach((el) => { el.hidden = !el.dataset.mode.split(' ').includes(m); });
+    const still = m === 'still';
+    $('story').classList.toggle('stillshot', still);
+    $('live-badge').className = 'badge' + (still ? ' still' : '');
+    $('live-badge').lastChild.textContent = still ? 'Still · React' : 'Live mock-up · React';
+    $('frame-state').textContent = still ? 'Still' : 'Ready';
+    $('events').querySelectorAll('button').forEach((b) => { b.disabled = still; });
+    height();
+  }
+
+  let lastH = 0;
+  function height() {
+    const h = Math.ceil(document.documentElement.scrollHeight);
+    if (h !== lastH && window.parent !== window) { lastH = h; window.parent.postMessage({ skillsawHeight: h }, '*'); }
+  }
+
+  $('cancel').addEventListener('click', () => send('cancel'));
+  $('events').addEventListener('click', (e) => { const b = e.target.closest('button[data-ev]'); if (b) send(b.dataset.ev); });
+  $('hand-cancel').addEventListener('click', () => { $('hand-chip').textContent = 'Cancelled'; $('hand-cancel').hidden = true; });
+  $('retry').addEventListener('click', () => { location.hash = 'mode=proposed'; });
+  window.addEventListener('hashchange', apply);
+  window.addEventListener('message', (e) => {
+    const theme = e.source === window.parent && e.data && e.data.skillsawTheme;
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  });
+  new ResizeObserver(height).observe(document.body);
+  render(); apply();
+}
+</script>
+</body>
+</html>

@@ -21,12 +21,12 @@ The tracker is the source of truth: this skill makes no page. The body of each t
 
 | Input | What to read | One ticket is |
 |-------|--------------|---------------|
-| A PRD | Each `article.work` card (`WI-n`) in `#work-items`: its title, `data-reqs`, `data-depends`, `data-estimate` and `data-issue`. | One work item, or a part of one when it is larger than 5 points. |
+| A PRD | `npx @skillsaw/cli markdown <PRD folder>`, or `index.md` of the PRD artifact: each work item (`### WI-n`) with its Covers, Depends on, Estimate, Team and Issue. | One work item, or a part of one when it is larger than 5 points. |
 | An approved one-pager | Each step of `ol.steps` in `#release`. | One step, cut by the types of work. |
 | One work item, an epic or a feature in words | The request, the code and the linked documents. | One slice of the types of work. |
 
 When a one-pager has a PRD, use the PRD: its work items are the low-level plan. Skip a work
-item that has a `data-issue` URL: it has a ticket.
+item that has an issue (a `data-issue` URL in the HTML): it has a ticket.
 
 ## Procedure
 

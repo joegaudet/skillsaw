@@ -109,11 +109,12 @@
   <li><strong>Read.</strong> The code that the feature touches, the config, and prior art from other products.</li>
   <li><strong>Interview.</strong> With an approved one-pager, few questions remain. With no one-pager, a PRD is a large task: 11 to 20 questions.</li>
   <li><strong>Make the page.</strong> <code>prd new</code> writes a small page and links it with the one-pager, in the two directions.</li>
-  <li><strong>Write the page.</strong> The current state and the proposed state. FR and NFR requirements with Given / When / Then criteria, decisions, diagrams and work items.</li>
+  <li><strong>Write the page.</strong> The current state and the proposed state. FR and NFR requirements with Given / When / Then criteria, decisions, diagrams and work items. Each mock-up uses the <a href="configure.html#design">design system</a> of your app.</li>
   <li><strong>Build and check.</strong> <code>check</code> finds a placeholder and a diagram element with no explanation. It also finds a cited path that is not in the repo.</li>
   <li><strong>Offer a design review.</strong> When a decision card has two or more real options, the agent offers a <a href="design-review.html">design review</a>. It starts one only with your yes. The card then shows "In review" and a link.</li>
   <li><strong>Wait for the review.</strong> The PRD stays a Draft while a linked review does not have the status Applied. <code>prd check</code> refuses the status In review or later until then. After the close, the agent moves the chosen option on each card, with your approval.</li>
   <li><strong>Work items.</strong> After approval, the agent can make the issues in your tracker. It asks first.</li>
+  <li><strong>Link the walkthroughs.</strong> The <a href="walkthrough.html"><code>walkthrough</code></a> skill makes one page for each feature. The PRD gets one link for each of them. A PRD with a screen needs one link or more at the status Shipped.</li>
 </ol>
 
 <h2 id="interview">The interview from a real run</h2>
