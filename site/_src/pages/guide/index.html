@@ -1,7 +1,7 @@
 <!--
 title: Start here
 nav: Start here
-description: Install skillsaw as a Claude Code plugin or with npm, set the livery of your pages, and learn how the interviews work, where the pages go and how the skills make a chain.
+description: Install skillsaw as a Claude Code plugin or with npm. Set the livery of your pages. Learn how the interviews work, where the pages go and how the skills make a chain.
 -->
 <p class="eyebrow">Guide</p>
 <h1>Start here</h1>
@@ -70,7 +70,7 @@ npx @skillsaw/cli local</code></pre>
   <pre><code>npx @skillsaw/cli install --local</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the local npm command">Copy</button>
 </div>
-<p>This copies the skills as a normal install does, and hides each copied file too.</p>
+<p>This command copies the skills as a normal install does, and hides each copied file too.</p>
 <ul>
   <li>Each path goes into <code>.git/info/exclude</code>. Git reads that file, but never shares it.</li>
   <li>An <code>AGENTS.md</code> that your team tracks stays as it is.</li>
@@ -79,7 +79,7 @@ npx @skillsaw/cli local</code></pre>
 <p>
   Then do the <a href="configure.html"><code>configure</code></a> skill as usual: the livery, the
   folders and the tracker. Each <code>docs set</code> and <code>livery set</code> keeps the hidden
-  list current, so a new docs folder or a new logo stays hidden too.
+  list current. Thus a new docs folder or a new logo stays hidden too.
   <code>npx @skillsaw/cli local --off</code> shows the files again, for the day your team adopts it.
 </p>
 
@@ -99,8 +99,9 @@ npx @skillsaw/cli local</code></pre>
 <h2 id="livery">Livery</h2>
 <p>
   The livery is the project name, the accent colour and the logo of each page. A skill looks
-  for them in the repo before it makes the first page: the title of the README, a brand colour
-  in the CSS, a logo file. It asks only for a value that it did not find, and it asks one time.
+  for them in the repo before it makes the first page. It looks for the title of the README, a
+  brand colour in the CSS and a logo file. It asks only for a value that it did not find, and it
+  asks one time.
 </p>
 <p>You can also set the livery:</p>
 <div class="install" data-copy-block>
@@ -108,16 +109,16 @@ npx @skillsaw/cli local</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the livery command">Copy</button>
 </div>
 <p>
-  One accent colour is sufficient. Each page gets it as the CSS variable <code>--accent</code>,
-  and the page makes each tint from it, for light and for dark. The values are in
+  One accent colour is sufficient. Each page gets it as the CSS variable <code>--accent</code>.
+  The page makes each tint from it, for light and for dark. The values are in
   <code>.skillsaw/config.json</code>:
 </p>
 <!--@config livery.-->
 
 <h2 id="interviews">How the interviews work</h2>
 <p>
-  Each skill has a question bank. Each question in the bank has options, a rule that says when
-  to skip it, and a note that says what the answer changes. The rule
+  Each skill has a question bank. Each question in the bank has options and a rule that says
+  when to skip it. Each question also has a note that says what the answer changes. The rule
   <a href="rules.html#interviews"><code>skillsaw-interviews.md</code></a> gives the method:
 </p>
 <ol>
@@ -152,7 +153,7 @@ npx @skillsaw/cli local</code></pre>
 <p>
   Before the first page of a repo, the agent looks at <code>docs/</code>. If all of
   <code>docs/</code> is a published site or generated files, the agent asks for a different
-  folder and recommends <code>skillsaw/&lt;kind&gt;</code>. <code>docs show</code> prints the
+  folder. It recommends <code>skillsaw/&lt;kind&gt;</code>. <code>docs show</code> prints the
   folders and <code>docs set</code> writes them. If the repo has a format check such as
   Prettier, the agent adds the folders to its ignore file.
 </p>
@@ -172,7 +173,7 @@ npx @skillsaw/cli local</code></pre>
       <tr><td>Plan</td><td><a href="design-review.html"><code>design-review</code></a></td><td>The verdicts and notes of the team on the options of a plan. The owner decides each split.</td></tr>
       <tr><td>Plan</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements, from the approved one-pager.</td></tr>
       <tr><td>Plan</td><td><a href="adr.html"><code>adr</code></a></td><td>One architecture decision. It can link one decision card of the PRD.</td></tr>
-      <tr><td>Track</td><td><a href="ticket.html"><code>ticket</code></a>, <a href="tickets.html"><code>tickets</code></a></td><td>One ticket, or a set of tickets from a work item or a PRD, in one epic or project, with the dependency path and links back to the pages.</td></tr>
+      <tr><td>Track</td><td><a href="ticket.html"><code>ticket</code></a>, <a href="tickets.html"><code>tickets</code></a></td><td>One ticket, or a set of tickets from a work item or a PRD, in one epic or project. The result has the dependency path and links back to the pages.</td></tr>
       <tr><td>Build</td><td><a href="rules.html">The rules</a>, <a href="code-quality.html#hints"><code>hints</code></a></td><td>Rules for state machines, enums and text. Hints after each edit.</td></tr>
       <tr><td>Review</td><td><a href="code-quality.html"><code>code-quality</code></a></td><td>A quality report of the change.</td></tr>
       <tr><td>Review</td><td><a href="polish-once.html"><code>polish-once</code></a>, <a href="polish-loop.html"><code>polish-loop</code></a></td><td>Review passes that fix their findings, one time or until the diff is stable.</td></tr>
@@ -185,9 +186,9 @@ npx @skillsaw/cli local</code></pre>
 <ul>
   <li><code>prd new --one-pager &lt;dir&gt;</code> links the PRD and the one-pager.</li>
   <li><code>adr new --prd &lt;dir&gt;</code> links the ADR and the PRD. With <code>--decision DEC-n</code>, it also writes the link on that decision card.</li>
-  <li><code>review new --from-prd &lt;dir&gt; --decisions DEC-n</code> writes "In review" on each decision card. <code>--from-one-pager &lt;dir&gt;</code> links the review in the header of the one-pager. The PRD stays a Draft until the review is applied.</li>
+  <li><code>review new --from-prd &lt;dir&gt; --decisions DEC-n</code> writes "In review" on each decision card. <code>--from-one-pager &lt;dir&gt;</code> links the review in the header of the one-pager. The PRD stays a Draft until the owner applies the results of the review.</li>
   <li>An ADR cites a closed review in its Related cell. The agent writes this link by hand.</li>
-  <li>The agent sets the walkthrough link of a PRD by hand. It is necessary from the status Shipped.</li>
+  <li>The agent sets the walkthrough link of a PRD by hand. The link is necessary from the status Shipped.</li>
 </ul>
 
 <h2 id="examples">The examples in this guide are real</h2>
@@ -199,11 +200,11 @@ npx @skillsaw/cli local</code></pre>
 <ul>
   <li>Where nobody put a question to the maintainer, the page records an assumption.</li>
   <li>The one-pager has the status In review. Nobody approved it.</li>
-  <li>The design review is open now. The guide shows a copy of its page and no results, because the owner has not closed it.</li>
+  <li>The design review is open now. The guide shows a copy of its page and no results, because the owner did not close it yet.</li>
   <li>No pull request opened on GitHub. The agent wrote the pull request text and the round comments to files.</li>
   <li>The polish rounds made real fixes, in a scratch clone. Nothing went to the switchyard repo.</li>
   <li>The first runs found problems in the skills and in the CLI. Each skill page lists them, and says which ones are fixed.</li>
-  <li>After the fixes, the pages were built again with the corrected CLI, on the same day. No interview ran again: the answers and the assumptions are those of the first runs.</li>
-  <li>The quality scores were computed again, because the first base score had a defect. The <a href="polish-loop.html#artifact"><code>polish-loop</code></a> page gives the two sets of numbers.</li>
-  <li>The example pages are in <code>examples/skillsaw/</code>, with the folder layout of a real repo, so each link between the pages works.</li>
+  <li>After the fixes, the corrected CLI built the pages again, on the same day. No interview ran again: the answers and the assumptions are those of the first runs.</li>
+  <li>The CLI computed the quality scores again, because the first base score had a defect. The <a href="polish-loop.html#artifact"><code>polish-loop</code></a> page gives the two sets of numbers.</li>
+  <li>The example pages are in <code>examples/skillsaw/</code>, with the folder layout of a real repo. Thus each link between the pages works.</li>
 </ul>

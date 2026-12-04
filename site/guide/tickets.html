@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tickets · skillsaw guide</title>
-<meta name="description" content="The tickets skill cuts a work item, a one-pager or a PRD into a set of tickets in one epic or project, in dependency order, and sets the dependency path in and between epics or projects.">
+<meta name="description" content="The tickets skill cuts a work item, a one-pager or a PRD into a set of tickets. The tickets go in one epic or project, in dependency order. The skill sets the dependency path in and between epics or projects.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/tickets.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="tickets · skillsaw guide">
-<meta property="og:description" content="The tickets skill cuts a work item, a one-pager or a PRD into a set of tickets in one epic or project, in dependency order, and sets the dependency path in and between epics or projects.">
+<meta property="og:description" content="The tickets skill cuts a work item, a one-pager or a PRD into a set of tickets. The tickets go in one epic or project, in dependency order. The skill sets the dependency path in and between epics or projects.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/tickets.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -89,14 +89,14 @@
 <h2 id="why">Why this skill exists</h2>
 <p>
   A large ticket gives a large pull request, and a reviewer cannot read it well. This skill cuts
-  the work by its type: the data model, the contract, the implementation, the flag rollout, the
-  UI, the teardown. Each ticket is blocked by the work that it needs, so the team can see what
-  can start now.
+  the work by its type. The types are the data model, the contract, the implementation, the flag
+  rollout, the UI and the teardown. Each ticket has a blocked-by relation to the work that it
+  needs. Thus the team can see what can start now.
 </p>
 
 <h2 id="when">When to use it</h2>
 <ol>
-  <li><strong>Read.</strong> The work items of a PRD, the release steps of an approved one-pager, or a feature in words, and the open tickets of the target.</li>
+  <li><strong>Read.</strong> The work items of a PRD, the release steps of an approved one-pager, or a feature in words. Also, the open tickets of the target.</li>
   <li><strong>Interview.</strong> A medium task: 4 to 10 questions. The target, the dependencies on other epics or projects, and each bundle.</li>
   <li><strong>Cut.</strong> One ticket for each type of work, with the rules of <a href="ticket.html"><code>ticket</code></a>.</li>
   <li><strong>Show the path.</strong> The agent shows the tickets in order before it files them.</li>
@@ -106,9 +106,9 @@
 <h2 id="path">The dependency path</h2>
 <p>
   Each dependency is a blocked-by relation in the tracker, not text in a body. When a ticket
-  needs work in a different epic or project, the relation crosses the two targets, and the
-  agent tells you. You can ask the agent to change the path later: it shows the path before and
-  after, then changes only the relations that the change needs.
+  needs work in a different epic or project, the relation crosses the two targets. The agent
+  tells you. You can ask the agent to change the path later. It shows the path before and after.
+  Then it changes only the relations that the change needs.
 </p>
 <div class="install" data-copy-block>
   <pre><code>[Epic] Export jobs (5 tickets, 13 points)

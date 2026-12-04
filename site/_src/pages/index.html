@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents: feature one-pager, design review, PRD, ADR, ticket triage, a knowledge base of the docs, code quality, polish, pull request and walkthrough with a narrated video. Each skill reads your repo, asks only about what it cannot find, and makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents. It has skills for the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <div class="wood" aria-hidden="true"></div>
@@ -25,7 +25,7 @@ description: skillsaw is a set of skills for AI coding agents: feature one-pager
     <div class="hero-copy">
       <p class="eyebrow">Skills for AI coding agents</p>
       <h1>Skills that make your agent <span class="gradient-text">ask before it writes</span>.</h1>
-      <p class="hero-sub">Your agent writes code fast. skillsaw gives it a method for the work around the code: the plan, the record of why, the review and the proof. Each skill reads your repo first and asks only about what it cannot find. Most skills make an interactive page in the colours of your project.</p>
+      <p class="hero-sub">Your agent writes code fast. skillsaw gives it a method for the work around the code. That work is the plan, the record of why, the review and the proof. Each skill reads your repo first and asks only about what it cannot find. Most skills make an interactive page in the colours of your project.</p>
       <div class="hero-actions">
         <a class="button" href="guide/index.html">Read the guide</a>
         <a class="button ghost" href="#examples">See real pages</a>
@@ -77,7 +77,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <h2 id="why-title">Agents skip the slow work around the code</h2>
       <p>
         An agent writes a feature in minutes. The parts that make the feature safe to ship are
-        slow, so teams skip them. Or the agent writes them as a wall of text that no person reads.
+        slow, so teams skip them. Or the agent writes them as a long text that no person reads.
       </p>
     </div>
     <ul class="gaps">
@@ -93,7 +93,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </li>
       <li>
         <h3>One place to find each document</h3>
-        <p class="was">Without it, a plan, its PRD and its decisions are in separate folders, and nobody finds the way between them.</p>
+        <p class="was">Without it, a plan, its PRD and its decisions are in separate folders. Nobody finds the way between them.</p>
         <p><a href="guide/tree.html"><code>tree</code></a></p>
       </li>
       <li>
@@ -205,8 +205,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <p class="eyebrow">The interview adapts</p>
         <h2 id="interview-title">Each skill reads the repo before it asks</h2>
         <p>
-          A fixed list of questions is noise. Each skill has a question bank, and each question
-          has a rule that says when to skip it.
+          A fixed list of questions asks questions that do not apply. Each skill has a question
+          bank, and each question has a rule that says when to skip it.
         </p>
       </div>
       <ol class="steps">
@@ -235,13 +235,13 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h2 id="team-title">Collect the team's choices on one page</h2>
         <p>
           A plan often has two good options. <code>design-review</code> puts each open choice on
-          one page: the mock-ups or the options side by side, the trade-off of each, and the
-          evidence in the code. Engineers, designers and product owners each choose and write a
-          note. The owner sees the counts and the notes by role, and decides each split.
+          one page, with the evidence in the code. The page shows the mock-ups or the options side
+          by side, with the trade-off of each. Engineers, designers and product owners each choose
+          and write a note. The owner sees the counts and the notes by role, and decides each split.
         </p>
       </div>
       <ul>
-        <li>The reasons state the trade-offs. They do not show the pick of the PRD, so a reviewer does not just agree with it.</li>
+        <li>The reasons state the trade-offs. They do not show the pick of the PRD. A reviewer who sees a pick tends to agree with it.</li>
         <li>On claude.ai, the name comes from the sign-in. Other reviewers cannot see your answers until the review closes. The owner and the editors of the page can read them.</li>
         <li>Without claude.ai, the page works from a file, and each reviewer sends a response file.</li>
         <li>The PRD stays a Draft until the owner applies the results.</li>
@@ -268,7 +268,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <h2 id="livery-title">The pages look like your project</h2>
       <p>
         A skill finds the name, the colour and the logo of your project in the repo. It asks one
-        time if it cannot find them. One accent colour is sufficient: the page makes each tint
+        time if it cannot find them. One accent colour is sufficient. The page makes each tint
         from the CSS variable <code>--accent</code>, for light and for dark. Try it.
       </p>
     </div>
@@ -320,9 +320,9 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h2 id="video-title">The walkthrough, as a narrated video</h2>
         <p>
           <code>walkthrough capture --video</code> records the same run as the screenshots. A
-          voice says each step while a pointer goes to the control, and the video has captions
-          and chapters. The default voice runs on your computer, so the text goes nowhere. A cloud
-          voice needs recorded consent.
+          voice says each step while a pointer goes to the control. The video has captions and
+          chapters. The default voice runs on your computer, so the text does not leave your
+          computer. A cloud voice needs recorded consent.
         </p>
       </div>
       <p class="small">
@@ -346,8 +346,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <h2 id="examples-title">Open the results of real runs</h2>
       <p>
         An agent used each skill on a clone of switchyard on 2026-12-02. These are the pages that
-        it made, in the indigo livery of that project, built again with the corrected CLI. Nothing here is a drawing: each picture
-        is a link to the live page.
+        it made, in the indigo livery of that project. The corrected CLI built them again. Nothing
+        here is a drawing: each picture is a link to the live page.
       </p>
     </div>
     <ul class="gallery">
@@ -462,7 +462,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h2 id="cli-title">One CLI builds and checks each page</h2>
         <p>
           The skills call <code>@skillsaw/cli</code>. You do not usually run it by hand. It
-          copies the skills into a repo, builds each page with your livery, and checks the
+          copies the skills into a repo. It builds each page with your livery. It also checks the
           markup of each page.
         </p>
       </div>
@@ -473,9 +473,9 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <h3 style="margin-top: 2rem">The limits, stated</h3>
       <ul>
         <li>The measurement has thresholds for TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
-        <li>The linter step is verified against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. It is not verified for Go, Java, Kotlin and C#.</li>
-        <li>The coupling metric is measured for TypeScript and JavaScript, Python and Go only.</li>
-        <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers. The agent reviews them by reading.</li>
+        <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. We did not verify it for Go, Java, Kotlin and C#.</li>
+        <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python and Go only.</li>
+        <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers. The agent reviews them by hand.</li>
       </ul>
     </div>
     <div class="table-wrap" tabindex="0" role="group" aria-label="The commands of the CLI">
@@ -504,7 +504,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <p class="eyebrow">Start</p>
       <h2 id="start-title">Install the skills</h2>
       <p>
-        Install the skills, then ask your agent for a plan of your next feature. The guide shows
+        Install the skills. Then ask your agent for a plan of your next feature. The guide shows
         each skill with a real interview, the real page, and what the first runs got wrong.
       </p>
     </div>

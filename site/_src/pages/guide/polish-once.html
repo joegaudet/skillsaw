@@ -19,10 +19,10 @@ description: The polish-once skill runs one polish round on the current diff: si
 <h2 id="why">Why this skill exists</h2>
 <p>
   A review that only lists findings gives the work back to you. An agent that "cleans" code
-  with no method changes things that nobody asked for, and you cannot see what it did. This
-  skill does the review as four passes in a fixed order, and it fixes the findings. It then
-  writes a record: each finding, its place in the code, what changed, and what did not change
-  and why.
+  with no method changes things that nobody asked for. You cannot see what it did. This skill
+  does the review as four passes in a fixed order, and it fixes the findings. It then writes a
+  record of each finding, its place in the code and what changed. The record also says what did
+  not change, and why.
 </p>
 
 <h2 id="when">When to use it</h2>
@@ -52,16 +52,16 @@ description: The polish-once skill runs one polish round on the current diff: si
   </table>
 </div>
 <p>
-  The skill has safety rules. It does not commit on the default branch, it stages each path by
-  name, and it does not force a push. It fixes the cause of a finding: it does not add a
-  comment that tells the tool to ignore the line.
+  The skill has safety rules. It does not commit on the default branch. It stages each path by
+  name. It does not force a push. It fixes the cause of a finding. It does not add a comment
+  that tells the tool to ignore the line.
 </p>
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
   In this run the <a href="polish-loop.html"><code>polish-loop</code></a> skill called
-  <code>polish-once</code> two times, so the skill itself asked nothing. The level question was
-  asked one time, before the chain started.
+  <code>polish-once</code> two times, so the skill itself asked nothing. The agent asked the
+  level question one time, before the chain started.
 </p>
 <!--@interview polish-once 2-->
 
@@ -73,7 +73,7 @@ description: The polish-once skill runs one polish round on the current diff: si
 <!--@polish-->
 
 <h2 id="commands">The commands</h2>
-<p>The record of the two rounds, with the tests that failed before each fix and the errors of the agent that the gates found.</p>
+<p>The record of the two rounds has the tests that failed before each fix. It also has the errors of the agent that the gates found.</p>
 <!--@commands polish-once-->
 
 <h2 id="learned">What we learned from this run</h2>
@@ -86,8 +86,9 @@ description: The polish-once skill runs one polish round on the current diff: si
   </li>
   <li class="fixed">
     <b>Fixed: the round comment made the format check of the repo fail.</b>
-    switchyard runs Prettier on each Markdown file, and the table of the comment is not in its
-    format. The skill now adds <code>.skillsaw/polish/</code> to the ignore file of the formatter.
+    switchyard runs Prettier on each Markdown file. The table of the comment is not in the
+    Prettier format. The skill now adds <code>.skillsaw/polish/</code> to the ignore file of the
+    formatter.
   </li>
   <li class="fixed">
     <b>Fixed: the report that a round committed was one round old.</b>

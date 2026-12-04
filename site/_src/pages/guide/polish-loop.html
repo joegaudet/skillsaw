@@ -1,7 +1,7 @@
 <!--
 title: polish-loop
 nav: polish-loop
-description: The polish-loop skill repeats polish-once until a round changes nothing, the quality score does not increase, or the loop is at its round limit. See a real loop: 64, then 69, then 74.
+description: The polish-loop skill repeats polish-once. It stops when a round changes nothing or the quality score does not increase. It also stops at its round limit. See a real loop: 64, then 69, then 74.
 -->
 <p class="eyebrow">Review</p>
 <h1><code>polish-loop</code></h1>
@@ -18,8 +18,8 @@ description: The polish-loop skill repeats polish-once until a round changes not
 
 <h2 id="why">Why this skill exists</h2>
 <p>
-  One review round is not always sufficient: a fix can make a new problem, and a large function
-  that the agent splits can still be too large. But "repeat until it is good" has no end, and
+  One review round is not always sufficient. A fix can make a new problem. A large function that
+  the agent splits can still be too large. But "repeat until it is good" has no end, and
   each round costs time and money. This skill gives the loop a number to watch and three stop
   conditions. You know why it stopped.
 </p>
@@ -31,7 +31,7 @@ description: The polish-loop skill repeats polish-once until a round changes not
 </p>
 <ol>
   <li><strong>Interview.</strong> The round limit, and the questions of <code>polish-once</code>. The agent asks one time, before round 1.</li>
-  <li><strong>Baseline.</strong> The agent checks the scope one time and measures the quality score: the health of the change, from 0 to 100.</li>
+  <li><strong>Baseline.</strong> The agent checks the scope one time. Then it measures the quality score: the health of the change, from 0 to 100.</li>
   <li><strong>Rounds.</strong> Each round is one <a href="polish-once.html"><code>polish-once</code></a>. After each round, the loop tests the stop conditions in this order.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The stop conditions">
@@ -44,7 +44,7 @@ description: The polish-loop skill repeats polish-once until a round changes not
     </tbody>
   </table>
 </div>
-<p>For <code>LIMIT</code> and <code>SCORE</code>, the result has a recommended next step and each finding that is not fixed, with the reason.</p>
+<p>For <code>LIMIT</code> and <code>SCORE</code>, the result has a recommended next step. It also has each finding that is not fixed, with the reason.</p>
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
@@ -71,28 +71,30 @@ description: The polish-loop skill repeats polish-once until a round changes not
 <ul class="learned">
   <li class="fixed">
     <b>Fixed: the first scores were 63, 68 and 74, and the direction changed with no reason.</b>
-    The score before came from the functions that the change touched, so it changed with each
-    head: 70, 70, then 48. The report said DOWN two times and then UP. Now the score before is
-    the mean of each function of the files that the change touches, at the base. It is 63 at
-    each point, and the scores were computed again: 64, 69 and 74.
+    The score before came from the functions that the change touched. Thus it changed with each
+    head: 70, 70, then 48. The report said DOWN two times and then UP. Now the score before uses
+    the files that the change touches, at the base. It is the mean of each function in those
+    files. It is 63 at each point, and the CLI computed the scores again: 64, 69 and 74.
   </li>
   <li>
     <b>The loop did not get to "stable".</b>
     It stopped at the round limit of 2. The report after round 2 has 5 Important findings and
-    16 accepted findings, each with a reason. The largest one: no test runs the page script of a design in a browser, so a
-    refactor of that script has no check. This needs a decision of the maintainer, not a third round.
+    16 accepted findings, each with a reason. The largest one: no test runs the page script of a
+    design in a browser. Thus a refactor of that script has no check. This needs a decision of
+    the maintainer, not a third round.
   </li>
   <li>
     <b>The score went up while the count of broken limits went up.</b>
     After round 1 the score was 69, from 64, but the broken limits went from 29 to 37. The
-    round split one function of complexity 115 into 15 functions, and some of them were still
-    above the limit. After round 2 the count was 26.
+    round split one function of complexity 115 into 15 functions. Some of them were still above
+    the limit. After round 2 the count was 26.
   </li>
   <li class="fixed">
     <b>Fixed: a measurement that ran while the tests ran was wrong.</b>
-    In the first run, the first baseline gave 21 broken limits and not 33: the linter output was not readable,
-    and the file list had temporary test folders. The agent measured again with a quiet tree.
-    The skill now says to measure only when no gate runs, and the JSON has a list of warnings.
+    In the first run, the first baseline gave 21 broken limits and not 33. The cause: the linter
+    output was not readable, and the file list had temporary test folders. The agent measured
+    again when no gate ran. The skill now says to measure only when no gate runs. The JSON now
+    has a list of warnings.
   </li>
 </ul>
 

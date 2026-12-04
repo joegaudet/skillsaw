@@ -1,7 +1,7 @@
 <!--
 title: configure
 nav: configure
-description: The configure skill sets the livery, the folders, the issue tracker and the design system of a repo in one interview, one time after the install.
+description: The configure skill sets the livery, the folders, the issue tracker and the design system of a repo. It uses one interview, one time after the install.
 -->
 <p class="eyebrow">Start</p>
 <h1><code>configure</code></h1>
@@ -16,7 +16,7 @@ description: The configure skill sets the livery, the folders, the issue tracker
 
 <h2 id="why">Why this skill exists</h2>
 <p>
-  Each skill that makes a page needs the livery and the folders, and the ticket skills need the
+  Each skill that makes a page needs the livery and the folders. The ticket skills need the
   issue tracker. Without this skill, the first skill of each kind asks for them. With it, you
   answer one time, and each later skill asks nothing.
 </p>
@@ -27,10 +27,10 @@ description: The configure skill sets the livery, the folders, the issue tracker
   Use it again when you want to change the brand, the folders or the tracker.
 </p>
 <ol>
-  <li><strong>Read.</strong> <code>livery show</code>, <code>docs show</code> and <code>tracker show</code>, the README, the package manifest, the design tokens, the logo files, <code>docs/</code> and the issue links.</li>
+  <li><strong>Read.</strong> <code>livery show</code>, <code>docs show</code> and <code>tracker show</code>. The README, the package manifest, the design tokens, the logo files, <code>docs/</code> and the issue links.</li>
   <li><strong>Interview.</strong> A small task: 0 to 5 questions. The agent asks only for a value that the repo does not give.</li>
   <li><strong>Save.</strong> <code>livery set</code>, <code>docs set</code>, <code>tracker set</code> and <code>design set</code> write <code>.skillsaw/config.json</code>.</li>
-  <li><strong>Report.</strong> Each value and its source. The agent builds the pages that exist again, so they get the new livery.</li>
+  <li><strong>Report.</strong> Each value and its source. The agent builds the existing pages again, so they get the new livery.</li>
 </ol>
 
 <h2 id="commands">The commands</h2>
@@ -46,11 +46,11 @@ npx @skillsaw/cli design set --system "Harbor UI" --tokens app/styles/tokens.css
 <h2 id="design">The design system of the mock-ups</h2>
 <p>
   The livery is the brand of the skillsaw pages. The mock-ups are screens of your app, so they
-  use the design system of your app: its tokens, its components, its rules and its frame. The
-  chrome is one HTML file with the header, the navigation and the side bar of your app, and one
+  use its design system: its tokens, components, rules and frame. The chrome is one HTML file
+  with your app's header, navigation and side bar, and one
   <code>&lt;!-- skillsaw:content --&gt;</code> slot. <code>design mockup</code> starts each screen
-  from it, and <code>design refresh</code> brings old screens up to date after a change. A team
-  with a claude.ai design system gives its link: an agent with the Artifact tool reads it again
+  from the chrome, and <code>design refresh</code> updates old screens after a change. A team
+  with a claude.ai design system gives its link. An agent with the Artifact tool reads it again
   before each mock-up.
 </p>
 <!--@config tracker. design.-->

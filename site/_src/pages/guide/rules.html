@@ -1,7 +1,7 @@
 <!--
 title: The rules
 nav: The rules
-description: The four rules that ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines, enum comparisons, and the interview method that each skill uses.
+description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses.
 -->
 <p class="eyebrow">More</p>
 <h1>The rules</h1>
@@ -39,9 +39,10 @@ description: The four rules that ship with skillsaw: ASD-STE100 Simplified Techn
 <h2 id="ste">Simplified Technical English</h2>
 <p><code>simplified-technical-english.md</code></p>
 <p>
-  The agent writes all text for people in ASD-STE100: comments, commit messages, pull request
-  text, documents and the pages of the skills. Many readers of a codebase do not have English
-  as a first language, and many read through a translation tool. STE text is clear to them.
+  The agent writes all text for people in ASD-STE100. The text includes comments, commit
+  messages, pull request text, documents and the pages of the skills. Many readers of a codebase
+  do not have English as a first language. Many read through a translation tool. STE text is
+  clear to them.
 </p>
 <ul>
   <li>Use a word with one meaning only: "show", not "display"; "make sure", not "ensure".</li>
@@ -54,26 +55,25 @@ description: The four rules that ship with skillsaw: ASD-STE100 Simplified Techn
 <h3>Why the skills are short</h3>
 <p>
   An agent reads the whole skill each time that it runs. Each word that does not change what the
-  agent does costs time and tokens, and it hides the words that do. Each skill thus has a budget:
-  1500 words for <code>SKILL.md</code>, 1500 for each reference file, and 5000 for the whole
-  skill. A test in the skillsaw repo fails when a skill is over its budget. The skills keep their
-  articles and their full STE grammar: they are short because they say each fact one time, not
-  because they drop words.
+  agent does costs time and tokens. It also hides the words that do. Each skill thus has a
+  budget: 1500 words for <code>SKILL.md</code>, 1500 for each reference file, 5000 in all. A test
+  in the skillsaw repo fails when a skill is over its budget. The skills are short because they
+  say each fact one time, not because they drop articles or STE grammar.
 </p>
 
 <h2 id="state-machines">State machines</h2>
 <p><code>state-machines.md</code></p>
 <p>
-  An implicit state machine is code that has states and permitted changes, but no one place
-  that says which changes are valid. A status field that many functions assign is one. Three
+  An implicit state machine is code that has states and permitted changes. It has no single
+  place that says which changes are valid. A status field that many functions assign is one. Three
   booleans where only some combinations are possible is one. Such code permits states that
   must not exist, and a line-by-line review does not find them.
 </p>
 <p>
-  The rule tells the agent how to recognise the smell and what to do: write the states as an
-  enum, write one definition with each permitted transition, and change the state only with an
-  event. It has a table with one library for each language. It also says when not to make a
-  machine: when the values are independent.
+  The rule tells the agent how to recognise the smell and what to do. The agent writes the
+  states as an enum and writes one definition with each permitted transition. It changes the
+  state only with an event. The rule has a table with one library for each language. It also
+  says when not to make a machine: when the values are independent.
 </p>
 <p>
   For TypeScript and JavaScript, the full rule is <code>switchyard-state-machines.md</code>,
@@ -91,8 +91,8 @@ description: The four rules that ship with skillsaw: ASD-STE100 Simplified Techn
 <p class="callout">
   A rule can be more strict than you think is necessary. In the example review, the status of
   a design was a TypeScript union, which the compiler checks. The rule made it an Important
-  finding. The agent kept the level, because "the rule wins", and said the real cost in the
-  evidence: the list of values was in two places. You can change the rule in your repo.
+  finding. The agent kept the level, because "the rule wins". In the evidence, it said the real
+  cost: the list of values was in two places. You can change the rule in your repo.
 </p>
 
 <h2 id="interviews">Interviews</h2>

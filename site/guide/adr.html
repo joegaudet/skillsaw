@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>adr · skillsaw guide</title>
-<meta name="description" content="The adr skill records one architecture decision as an interactive page: drivers, options, a matrix, the decision and its consequences. See a real interview and the real page.">
+<meta name="description" content="The adr skill records one architecture decision as an interactive page. The page has the drivers, the options, a matrix, the decision and its consequences. See a real interview and the real page.">
 <link rel="canonical" href="https://joegaudet.com/skillsaw/guide/adr.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="adr · skillsaw guide">
-<meta property="og:description" content="The adr skill records one architecture decision as an interactive page: drivers, options, a matrix, the decision and its consequences. See a real interview and the real page.">
+<meta property="og:description" content="The adr skill records one architecture decision as an interactive page. The page has the drivers, the options, a matrix, the decision and its consequences. See a real interview and the real page.">
 <meta property="og:url" content="https://joegaudet.com/skillsaw/guide/adr.html">
 <meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -94,7 +94,7 @@
   The code shows what a team chose. It does not show what the team did not choose, or why. An
   agent that reads the code a year later can undo a decision, because nothing told it the
   reason. This skill writes the reason next to the code. An ADR has two options or more, with
-  the cost of each, so a reader sees that the team made a choice.
+  the cost of each. Thus a reader sees that the team made a choice.
 </p>
 
 <h2 id="when">When to use it</h2>
@@ -107,15 +107,15 @@
   <li><strong>Read.</strong> The request, the ADRs near the decision, and the code. The agent collects <code>path:line</code> references.</li>
   <li><strong>Interview.</strong> One decision is a medium task: 4 to 10 questions, and fewer when a PRD gives the context.</li>
   <li><strong>Make the page.</strong> <code>adr new</code> gives the next number, from 0001. With <code>--prd</code>, it links the PRD in the two directions.</li>
-  <li><strong>Write the page.</strong> The context, the drivers, the options with advantages and disadvantages, a matrix of drivers and options, the decision, the consequences, and how the team confirms it.</li>
+  <li><strong>Write the page.</strong> The context, the drivers, and the options with advantages and disadvantages. A matrix of drivers and options, the decision, the consequences, and how the team confirms it.</li>
   <li><strong>Build and check.</strong> <code>check</code> finds fewer than two options, an option with no disadvantage, and a matrix cell with no score.</li>
   <li><strong>Status.</strong> Proposed, then Accepted or Rejected. A later decision gets a new ADR that supersedes this one.</li>
 </ol>
 <p>
   An ADR starts no review of its own. When a closed <a href="design-review.html">design review</a>
-  compared the options, the agent cites it as evidence: the link in the Related cell, and the
-  result in the drivers or the matrix. ADR-0001 below has no review: the maintainer chose its
-  option in the interview.
+  compared the options, the agent cites it as evidence. It puts the link in the Related cell,
+  and the result in the drivers or the matrix. ADR-0001 below has no review: the maintainer
+  chose its option in the interview.
 </p>
 
 <h2 id="interview">The interview from a real run</h2>
@@ -217,7 +217,7 @@
 </div>
 
 <h2 id="commands">The commands</h2>
-<p>After the ADR, the agent built the PRD and the one-pager again, because the links between the three pages changed.</p>
+<p>After the ADR, the links between the three pages changed. Thus the agent built the PRD and the one-pager again.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli adr new coverage-data-transport --title &quot;Coverage Data Goes to the CLI Through an Explicit Write Call&quot; --owner &quot;Joe Gaudet&quot; --prd skillsaw/prd/2026-12-02-coverage-command --decision DEC-3
 <span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli adr build skillsaw/adr/0001-coverage-data-transport/index.html
 <span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli adr check skillsaw/adr/0001-coverage-data-transport/index.html
@@ -235,13 +235,13 @@
   <li class="fixed">
     <b>Fixed: a diagram that cited a requirement of the PRD made <code>adr check</code> fail.</b>
     The check gave 7 lines such as "links unknown requirement FR-2". Now the check reads the
-    requirement IDs of the linked PRD. The diagram of this example has no such citation: the
-    first run removed them, and nobody put them back.
+    requirement IDs of the linked PRD. The diagram of this example has no such citations: the
+    first run removed them, and nobody restored them.
   </li>
   <li class="fixed">
     <b>Fixed: the chain had no order for a decision that needs an ADR.</b>
     The PRD needs a chosen option, but the user chooses it in the ADR interview, which comes
-    later. The agent went back to the PRD by hand. Now <code>adr new --prd &lt;dir&gt; --decision DEC-n</code>
+    later. The agent then updated the PRD by hand. Now <code>adr new --prd &lt;dir&gt; --decision DEC-n</code>
     writes the link on the decision card.
   </li>
   <li class="fixed">
