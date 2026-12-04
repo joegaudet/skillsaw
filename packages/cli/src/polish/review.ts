@@ -12,7 +12,7 @@ export interface ReviewComment {
 export interface Plan {
   review: { commit_id: string; event: 'COMMENT'; body: string; comments: ReviewComment[] }
   /** One reply for each inline comment. `comment` is its index in `review.comments`. */
-  replies: { comment: number; path: string; line: number; body: string; resolve: boolean }[]
+  replies: { comment: number; path: string; line: number; body: string }[]
 }
 
 export interface PlanContext {
@@ -237,7 +237,6 @@ export function buildPlan(r: RoundRecord, ctx: PlanContext): Plan {
       comment: n,
       path: f.file,
       line: f.line!,
-      resolve: f.state !== 'not-fixed',
       body: sign(reply(f, r, l.sha)),
     })),
   }

@@ -72,24 +72,21 @@ describe('buildPlan: the review', () => {
         comment: 0,
         path: 'src/jobs/retry.ts',
         line: 42,
-        resolve: true,
         body: `**✅ Fixed** in [\`3f9c2ab\`](${COMMIT}/3f9c2ab)\n\n\`finish()\` now sets the count to zero. A new test shows the defect.`,
       },
       {
         comment: 1,
         path: 'src/jobs/queue.ts',
         line: 12,
-        resolve: true,
         body: '**🤝 Accepted**\n\neach branch is one job state.',
       },
     ])
   })
 
-  it('keeps a not-fixed thread open', () => {
+  it('gives a not-fixed finding its reason', () => {
     const r = rec()
     r.findings[0] = { ...r.findings[0]!, state: 'not-fixed', reason: 'below the level' }
     delete r.findings[0].sha
-    expect(plan(r).replies[0]).toMatchObject({ resolve: false })
     expect(plan(r).replies[0]!.body).toBe('**⏸️ Not fixed**\n\nbelow the level')
   })
 })

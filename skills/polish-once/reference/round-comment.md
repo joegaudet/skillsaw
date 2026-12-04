@@ -8,8 +8,9 @@ The round record is the result of one round: a JSON file that you write.
   severity, the metric ID and the finding.
 - One reply (the response) to each inline comment: the remediation and the state.
 
-The CLI resolves the thread of each fixed or accepted finding. A thread that is not fixed
-stays open. The reviews of all rounds are the review record of the pull request.
+The CLI resolves no thread. Each finding stays open and expanded on the pull request, so that
+a reader sees each call and its response with no click. The reviews of all rounds are the
+review record of the pull request.
 
 ## Rules for the text
 
@@ -40,7 +41,7 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `head`     | The full SHA of the pull request head after the push (`git rev-parse HEAD`).                                                                                         |
 | `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 7. A round compares two heads; do not use `score.before` of the JSON. |
 | `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
-| `report`   | Optional. The claude.ai link of the quality report of the round (`published` in `tree.json`), else its path.                                                         |
+| `report`   | Optional. The claude.ai link of the quality report of the round. The review gives the link only.                                                                     |
 | `notes`    | Optional. Lines in your own words, for example the stop line of `polish-loop`.                                                                                       |
 | `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
