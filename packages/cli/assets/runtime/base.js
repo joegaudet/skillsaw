@@ -1,5 +1,5 @@
 // skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
-// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// It adds the top bar (logo, crumbs, search, light / dark toggle), the tree or contents rail and the tabs.
 // Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
 (() => {
   const root = document.documentElement;
@@ -30,44 +30,132 @@
     return btn;
   }
 
-  // ---------- brand bar ----------
-  function brandBar() {
-    const sheet = document.querySelector('main.sheet');
-    if (!sheet || sheet.querySelector(':scope > .brand')) return;
-    const bar = document.createElement('div');
-    bar.className = 'brand';
-    const logo = document.createElement('span');
-    logo.className = 'brand-logo';
+  // ---------- the frame: one top bar and the tree of pages ----------
+  // `tree build` writes the crumbs and the tree (script.sk-nav) into each page. With them, the
+  // top bar has the logo, the crumbs, a search of the tree and the theme button, and nav.toc has
+  // the tree with the sections of this page under it. With no tree, nav.toc lists the sections.
+  const navData = (() => {
+    const el = document.querySelector('script.sk-nav');
+    try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+  })();
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  function topBar() {
+    if (document.querySelector('.sk-top')) return null;
+    const bar = make('header', 'sk-top');
+    const logo = make(navData ? 'a' : 'span', 'brand-logo');
+    if (navData) { logo.href = navData.kb; logo.setAttribute('aria-label', (data.name || 'Knowledge base') + ': knowledge base'); }
     logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
-    bar.append(logo, themeButton());
-    sheet.prepend(bar);
+    bar.append(logo);
+    const crumbs = document.querySelector('nav.sk-crumbs');
+    if (crumbs) { bar.classList.add('has-crumbs'); bar.append(crumbs); }
+    const tools = make('div', 'sk-tools');
+    let search = null;
+    if (navData) {
+      search = make('input');
+      search.type = 'search';
+      search.placeholder = 'Search pages';
+      search.setAttribute('aria-label', 'Search pages');
+      tools.append(search);
+    }
+    tools.append(themeButton());
+    bar.append(tools);
+    document.body.prepend(bar);
+    return search;
   }
 
-  // ---------- contents rail ----------
-  function contents() {
-    const nav = document.querySelector('nav.toc');
-    if (!nav || nav.children.length) return;
+  function sectionLinks() {
     const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
-    if (!heads.length) return;
-    const over = document.createElement('div');
-    over.className = 'overline';
-    over.textContent = 'Contents';
-    nav.append(over);
-    const links = heads.map((h) => {
-      const a = document.createElement('a');
-      a.href = '#' + h.parentElement.id;
-      a.textContent = h.textContent;
-      nav.append(a);
-      return a;
-    });
-    if (!('IntersectionObserver' in window)) return;
+    return heads.map((h) => { const a = make('a', '', h.textContent); a.href = '#' + h.parentElement.id; return { a, h }; });
+  }
+
+  function railSpy(pairs) {
+    if (!pairs.length || !('IntersectionObserver' in window)) return;
     const seen = new Set();
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
-      const first = heads.findIndex((h) => seen.has(h.parentElement));
-      links.forEach((a, i) => a.classList.toggle('on', i === first));
+      const first = pairs.findIndex((p) => seen.has(p.h.parentElement));
+      pairs.forEach((p, i) => p.a.classList.toggle('on', i === first));
     }, { rootMargin: '-10% 0px -60% 0px' });
-    heads.forEach((h) => io.observe(h.parentElement));
+    pairs.forEach((p) => io.observe(p.h.parentElement));
+  }
+
+  function tree(nav, search) {
+    const onKb = navData.here === 'tree';
+    const pairs = onKb ? [] : sectionLinks();
+    const list = make('ul', 'sk-tree');
+    for (const g of navData.groups) {
+      const gi = make('li', 'sk-group');
+      const head = make('div', 'sk-group-title', g.title);
+      const projects = make('ul');
+      for (const p of g.projects) {
+        const pi = make('li', 'sk-project');
+        const pa = make('a', 'sk-project-link', p.title);
+        pa.href = p.href;
+        pi.dataset.text = p.title.toLowerCase();
+        const docs = make('ul');
+        for (const d of p.docs) {
+          const di = make('li', 'sk-doc');
+          di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
+          const da = make('a');
+          da.href = d.href;
+          da.append(make('b', '', d.label), document.createTextNode(d.title));
+          di.append(da);
+          if (d.key === navData.here) {
+            da.setAttribute('aria-current', 'page');
+            if (pairs.length) {
+              const secs = make('div', 'sk-sections');
+              pairs.forEach((x) => secs.append(x.a));
+              di.append(secs);
+            }
+          }
+          docs.append(di);
+        }
+        pi.append(pa, docs);
+        projects.append(pi);
+      }
+      gi.append(head, projects);
+      list.append(gi);
+    }
+    const more = make('li', 'sk-group');
+    const feed = make('a', 'sk-project-link', "What's new");
+    feed.href = (onKb ? '' : navData.kb) + '#whats-new';
+    more.append(feed);
+    list.append(more);
+    nav.append(list);
+    railSpy(pairs);
+    if (!search) return;
+    search.addEventListener('input', () => {
+      const t = search.value.trim().toLowerCase();
+      for (const p of nav.querySelectorAll('li.sk-project')) {
+        let any = false;
+        for (const d of p.querySelectorAll('li.sk-doc')) {
+          d.hidden = Boolean(t) && !d.dataset.text.includes(t) && !p.dataset.text.includes(t);
+          if (!d.hidden) any = true;
+        }
+        p.hidden = Boolean(t) && !any && !p.dataset.text.includes(t);
+      }
+      for (const g of nav.querySelectorAll('li.sk-group')) {
+        const ps = g.querySelectorAll('li.sk-project');
+        if (ps.length) g.hidden = ![...ps].some((p) => !p.hidden);
+      }
+    });
+  }
+
+  function contents(search) {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    if (navData) return tree(nav, search);
+    const pairs = sectionLinks();
+    if (!pairs.length) return;
+    nav.append(make('div', 'overline', 'Contents'));
+    pairs.forEach((p) => nav.append(p.a));
+    railSpy(pairs);
   }
 
   // ---------- tabs ----------
@@ -89,7 +177,7 @@
     });
   }
 
-  const start = () => { brandBar(); contents(); tabs(); };
+  const start = () => { contents(topBar()); tabs(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

@@ -10,15 +10,12 @@
   </head>
   <body class="kb">
     <!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
-    <main class="sheet kb-main">
-      <header class="kb-head">
-        <h1>__TITLE__</h1>
-        <label class="kb-search"
-          ><span class="sr-only">Search pages</span
-          ><input type="search" name="q" placeholder="Search pages" autocomplete="off"
-        /></label>
-        <!-- For the readers of the index: the summary and the meta of the page. -->
-        <div hidden>
+    <div class="shell">
+      <nav class="toc" aria-label="Pages"></nav>
+      <main class="sheet kb-main">
+        <!-- For the readers of the index: the title, the summary and the meta of the page. -->
+        <header hidden>
+          <h1>__TITLE__</h1>
           <p class="lead">__LEAD__</p>
           <dl class="meta">
             <div>
@@ -34,38 +31,30 @@
               <dd data-meta="date">__CHANGED__</dd>
             </div>
           </dl>
-        </div>
-      </header>
-      <div class="kb-cols">
-        <nav class="kb-side" aria-label="Initiatives and projects">
-          __SIDE__
-          <p class="kb-more"><a class="kb-feed" href="#whats-new">What's new</a></p>
-        </nav>
-        <div class="kb-panes">
-          __PANES__
-          <section class="kb-pane" id="whats-new" aria-labelledby="whats-new-h">
-            <h2 id="whats-new-h">What's new</h2>
-            <p class="kb-note">The changes of the 30 days up to the newest change, newest first.</p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Page</th>
-                    <th>Author</th>
-                    <th>Change</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  __FEED__
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-      </div>
-      <p class="foot">Built by skillsaw from __COUNT__ and tree.json.</p>
-    </main>
+        </header>
+        __PANES__
+        <section class="kb-pane" id="whats-new" aria-labelledby="whats-new-h">
+          <h2 id="whats-new-h">What's new</h2>
+          <p class="kb-note">The changes of the 30 days up to the newest change, newest first.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Page</th>
+                  <th>Author</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                __FEED__
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <p class="foot">Built by skillsaw from __COUNT__ and tree.json.</p>
+      </main>
+    </div>
     <!-- skillsaw:script --><!-- /skillsaw:script -->
   </body>
 </html>

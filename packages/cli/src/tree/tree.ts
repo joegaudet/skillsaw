@@ -11,7 +11,7 @@ import { escapeHtml, parse, type Node } from '../core/html'
 import { docRow } from '../core/index-page'
 import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
-import { buildText } from '../core/runtime'
+import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
 import { factsOf } from './facts'
 import {
@@ -213,11 +213,53 @@ const CRUMB_CSS =
   '.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}' +
   '.sk-crumbs [aria-current]{color:var(--muted)}'
 
-function crumbBlock(items: string[]): string {
+/** The tree of the frame for one page: the runtime draws it as the side column (`nav.toc`). */
+interface Nav {
+  /** The key of this page, `tree` for the knowledge base, or `<kind>/index`. */
+  here: string
+  /** The knowledge base, relative to this page. */
+  kb: string
+  groups: {
+    title: string
+    projects: {
+      title: string
+      href: string
+      docs: { key: string; label: string; title: string; href: string }[]
+    }[]
+  }[]
+}
+
+function navData(repo: Repo, tree: TreeFile, groups: GroupNodes[], from: string, key: string): Nav {
+  const kb = hrefOf(repo, tree, TREE_KEY, from)
+  const onKb = key === TREE_KEY
+  return {
+    here: key,
+    kb: onKb ? '#' : kb,
+    groups: groups.map(g => ({
+      title: g.title,
+      projects: g.nodes.map(n => ({
+        title: n.page.title,
+        href: `${onKb ? '' : kb}#${paneId(n.key)}`,
+        docs: flatten(n).map(d => ({
+          key: d.key,
+          label: KINDS[d.page.kind as Kind]?.label ?? d.page.kind,
+          title: d.page.title,
+          // The own entry links to the page itself, so its publish does not change it again.
+          href: d.key === key ? '#' : hrefOf(repo, tree, d.key, from),
+        })),
+      })),
+    })),
+  }
+}
+
+function crumbBlock(items: string[], nav?: Nav): string {
+  const data = nav
+    ? `<script type="application/json" class="sk-nav">${inlineJson(nav)}</script>`
+    : ''
   return (
     '<!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol>' +
     items.map(i => `<li>${i}</li>`).join('') +
-    `</ol></nav><style>${CRUMB_CSS}</style><!-- /skillsaw:crumbs -->`
+    `</ol></nav><style>${CRUMB_CSS}</style>${data}<!-- /skillsaw:crumbs -->`
   )
 }
 
@@ -245,7 +287,10 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
         file,
         setCrumbs(
           readFileSync(file, 'utf8'),
-          crumbBlock([...top, kb(from), group, ...ancestors, here(n.page.title)]),
+          crumbBlock(
+            [...top, kb(from), group, ...ancestors, here(n.page.title)],
+            navData(repo, tree, groups, from, n.key),
+          ),
         ),
       )
       walk(g, n.children, [...up, n])
@@ -260,7 +305,10 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
       file,
       setCrumbs(
         readFileSync(file, 'utf8'),
-        crumbBlock([...top, kb(from), here(KINDS[kind].title)]),
+        crumbBlock(
+          [...top, kb(from), here(KINDS[kind].title)],
+          navData(repo, tree, groups, from, `${kind}/index`),
+        ),
       ),
     )
   }
@@ -289,27 +337,6 @@ const lastChange = (p: Page) =>
     .filter(d => DATE.test(d))
     .sort()
     .at(-1)
-
-/** The left column: each group (initiative) with its projects, and the documents of each project. */
-function sideHtml(repo: Repo, tree: TreeFile, groups: GroupNodes[], from: string): string {
-  const text = (p: Page) => esc(`${p.title} ${p.summary}`.toLowerCase())
-  return groups
-    .map(g => {
-      const items = g.nodes
-        .map(n => {
-          const docs = flatten(n)
-            .map(
-              d =>
-                `<li data-text="${text(d.page)}"><a class="kb-doc" href="${esc(hrefOf(repo, tree, d.key, from))}"><b>${esc(KINDS[d.page.kind as Kind]?.label ?? d.page.kind)}</b>${esc(d.page.title)}</a></li>`,
-            )
-            .join('')
-          return `<li data-text="${text(n.page)}"><a class="kb-proj" href="#${esc(paneId(n.key))}">${esc(n.page.title)}</a><ul>${docs}</ul></li>`
-        })
-        .join('\n')
-      return `<details open id="${esc(groupAnchor(g.id))}"><summary>${esc(g.title)}</summary><ul>\n${items}\n</ul></details>`
-    })
-    .join('\n')
-}
 
 /** The right column: one pane for each project, with its documents in one row for each kind. */
 function paneHtml(repo: Repo, tree: TreeFile, g: GroupNodes, n: TreeNode, from: string): string {
@@ -370,7 +397,6 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
     TITLE: esc(tree.title),
     LEAD: esc(`${plural(repo.pages.length, 'page')} in ${plural(groups.length, 'group')}.`),
     OWNER: esc(tree.owner),
-    SIDE: sideHtml(repo, tree, groups, from),
     PANES: groups.flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from))).join('\n'),
     FEED: feed
       .map(
@@ -388,9 +414,14 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
     css: [asset('tree.css')],
     js: [asset('tree.js')],
   })
-  return tree.up
-    ? setCrumbs(page, crumbBlock([link(tree.up.url, tree.up.title), here(tree.title)]))
-    : page
+  const top = tree.up ? [link(tree.up.url, tree.up.title)] : []
+  return setCrumbs(
+    page,
+    crumbBlock(
+      [...top, here(repo.config.livery.name || tree.title)],
+      navData(repo, tree, groups, from, TREE_KEY),
+    ),
+  )
 }
 
 // ---- the actions ----

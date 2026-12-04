@@ -1,0 +1,114 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { main } from '../../src/cli'
+import type { IO } from '../../src/core/command'
+import { resolvePlaywright } from '../../src/walkthrough/playwright'
+
+// The frame of the base runtime (base.js) in a real browser: the top bar and the tree of pages.
+const found = resolvePlaywright(process.cwd())
+const reason = found ? '' : ' (SKIPPED: cannot resolve `playwright`)'
+
+interface Page {
+  goto(url: string): Promise<unknown>
+  click(selector: string): Promise<void>
+  evaluate(script: string): Promise<unknown>
+}
+interface Browser {
+  newPage(): Promise<Page>
+  close(): Promise<void>
+}
+
+const io = (root: string): IO => ({ cwd: root, out: () => {}, err: () => {} })
+
+describe(`the page frame of the base runtime in a browser${reason}`, () => {
+  let browser: Browser | undefined
+  let page: Page
+  let root: string
+
+  beforeAll(async () => {
+    if (!found) return
+    root = mkdtempSync(join(tmpdir(), 'skillsaw-frame-'))
+    const run = (...argv: string[]) => main(argv, io(root))
+    await run(
+      'one-pager',
+      'new',
+      'hold',
+      '--title',
+      'Hold',
+      '--owner',
+      'Ann',
+      '--date',
+      '2026-11-02',
+    )
+    const op = 'docs/one-pagers/2026-11-02-hold'
+    await run(
+      'prd',
+      'new',
+      'hold',
+      '--title',
+      'Hold PRD',
+      '--owner',
+      'Ann',
+      '--one-pager',
+      op,
+      '--date',
+      '2026-11-03',
+    )
+    // `prd new` leaves the runtime blocks empty; `build` fills them.
+    await run('prd', 'build', 'docs/prd/2026-11-03-hold/index.html')
+    const mod = (await import(pathToFileURL(found).href)) as {
+      chromium?: { launch(): Promise<Browser> }
+      default?: { chromium: { launch(): Promise<Browser> } }
+    }
+    browser = await (mod.chromium ?? mod.default!.chromium).launch()
+    page = await browser.newPage()
+  }, 60_000)
+  afterAll(() => browser?.close(), 60_000)
+
+  it.skipIf(!found)(
+    'puts the logo, the crumbs and the theme button in one top bar, and the tree with the sections of the page at the side',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
+      const top = `document.querySelector('body > .sk-top')`
+      expect(await page.evaluate(`!!${top}`)).toBe(true)
+      expect(await page.evaluate(`!!${top}.querySelector('.sk-crumbs')`)).toBe(true)
+      expect(await page.evaluate(`!!${top}.querySelector('.theme-toggle')`)).toBe(true)
+      expect(await page.evaluate(`!!${top}.querySelector('input[type=search]')`)).toBe(true)
+      expect(await page.evaluate(`!!document.querySelector('main.sheet > .brand')`)).toBe(false)
+      const current = `document.querySelector('nav.toc a[aria-current="page"]')`
+      expect(await page.evaluate(`${current}.textContent`)).toContain('Hold PRD')
+      expect(
+        await page.evaluate(`document.querySelectorAll('nav.toc .sk-sections a').length`),
+      ).toBeGreaterThan(3)
+      // The search keeps the match and hides the other pages.
+      await page.evaluate(
+        `(() => { const q = ${top}.querySelector('input'); q.value = 'prd'; q.dispatchEvent(new Event('input')) })()`,
+      )
+      expect(
+        await page.evaluate(
+          `[...document.querySelectorAll('nav.toc li.sk-doc')].filter(l => !l.hidden).length`,
+        ),
+      ).toBe(1)
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows one pane of the knowledge base, and the tree links its projects',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/index.html')).href)
+      expect(
+        await page.evaluate(`document.querySelectorAll('.kb-pane:not([hidden])').length`),
+      ).toBe(1)
+      await page.click('nav.toc a[href="#whats-new"]')
+      expect(await page.evaluate(`document.querySelector('#whats-new').hidden`)).toBe(false)
+      expect(
+        await page.evaluate(`document.querySelectorAll('.kb-pane:not([hidden])').length`),
+      ).toBe(1)
+    },
+  )
+})

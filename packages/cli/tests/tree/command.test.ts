@@ -107,6 +107,23 @@ function snapshot(root: string): Map<string, string> {
   return out
 }
 
+interface Nav {
+  here: string
+  kb: string
+  groups: {
+    title: string
+    projects: {
+      title: string
+      href: string
+      docs: { key: string; label: string; title: string; href: string }[]
+    }[]
+  }[]
+}
+const navOf = (text: string): Nav =>
+  JSON.parse(
+    /<script type="application\/json" class="sk-nav">([\s\S]*?)<\/script>/.exec(text)![1]!,
+  ) as Nav
+
 const crumbs = (text: string) =>
   /<!-- skillsaw:crumbs -->([\s\S]*?)<!-- \/skillsaw:crumbs -->/.exec(text)?.[1] ?? ''
 const crumbText = (text: string) =>
@@ -183,16 +200,30 @@ describe('skillsaw tree', () => {
     expect(kb).not.toContain('class="overline"')
     expect(kb).not.toContain('The tree')
     expect(kb).not.toContain('kb-kinds')
-    expect(kb.match(/>Knowledge base</g)?.length).toBe(2) // the <title> and the h1
-    const side = doc.findAll('nav', 'kb-side')[0]!
-    expect(side.findAll('summary').map(s => s.text().trim())).toEqual(['Not placed'])
-    const proj = side.findAll('a', 'kb-proj')
-    expect(proj.map(a => a.attrs.href)).toEqual(['#p-one-pager-2026-11-02-hold-queue'])
-    expect(side.findAll('a', 'kb-doc').map(a => a.attrs.href)).toEqual([
+    expect(kb.match(/>Knowledge base</g)?.length).toBe(3) // the <title>, the hidden h1 and the crumb
+    // The tree of the frame is data in the crumb block; the runtime draws it in nav.toc.
+    const nav = navOf(kb)
+    expect(nav.here).toBe('tree')
+    expect(nav.groups.map(g => g.title)).toEqual(['Not placed'])
+    const proj = nav.groups[0]!.projects
+    expect(proj.map(p => p.href)).toEqual(['#p-one-pager-2026-11-02-hold-queue'])
+    expect(proj[0]!.docs.map(d => d.href)).toEqual([
       'one-pagers/2026-11-02-hold-queue/index.html',
       'prd/2026-11-03-hold-queue/index.html',
       'adr/0001-queue-store/index.html',
     ])
+    expect(proj[0]!.docs.map(d => d.label)).toEqual(['One-pager', 'PRD', 'ADR'])
+    expect(doc.findAll('nav', 'toc').length).toBe(1)
+    const adrNav = navOf(read(root, `${ADR}/index.html`))
+    expect(adrNav.here).toBe('adr/0001-queue-store')
+    expect(adrNav.kb).toBe('../../index.html')
+    expect(adrNav.groups[0]!.projects[0]!.href).toBe(
+      '../../index.html#p-one-pager-2026-11-02-hold-queue',
+    )
+    expect(adrNav.groups[0]!.projects[0]!.docs[2]).toMatchObject({
+      key: 'adr/0001-queue-store',
+      href: '#',
+    })
     const panel = doc.byId('p-one-pager-2026-11-02-hold-queue')!
     expect(panel.findAll('h2')[0]!.text()).toBe('Hold <queue>')
     expect(kb).not.toContain('Hold <queue>')
@@ -204,7 +235,7 @@ describe('skillsaw tree', () => {
     for (const li of panel.findAll('li')) if (lead) expect(li.text()).not.toContain(lead)
     expect(panel.findAll('div', 'kb-row')[2]!.text()).toContain('2 options')
     expect(doc.byId('whats-new')!.findAll('tr').length).toBeGreaterThan(1)
-    expect(doc.findAll('input').length).toBe(1)
+    expect(doc.findAll('input').length).toBe(0) // the search is in the top bar of the runtime
     expect(doc.findAll('select').length).toBe(0)
   })
 
@@ -341,7 +372,7 @@ describe('skillsaw tree', () => {
   it('puts the up link of tree.json first in each crumb and on the knowledge base page', async () => {
     const root = await chain()
     const before = crumbText(read(root, `${PRD}/index.html`))
-    expect(crumbs(read(root, 'docs/index.html'))).toBe('')
+    expect(crumbText(read(root, 'docs/index.html'))).toEqual(['Knowledge base'])
 
     const t = treeJson(root)
     t.up = { title: 'Bench <docs>', url: 'https://bench.example.com/kb/' }
@@ -371,7 +402,7 @@ describe('skillsaw tree', () => {
     writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(t, null, 2))
     expect((await run(root, 'tree', 'build')).code).toBe(0)
     expect(crumbText(read(root, `${PRD}/index.html`))).toEqual(before)
-    expect(crumbs(read(root, 'docs/index.html'))).toBe('')
+    expect(crumbText(read(root, 'docs/index.html'))).toEqual(['Knowledge base'])
 
     // tree check refuses an up link that is not http(s); a bad shape is a usage error.
     t.up = { title: 'Bench', url: 'javascript:alert(1)' }

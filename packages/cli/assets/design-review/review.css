@@ -2,12 +2,12 @@
    from --accent and the state colours of base.css only. */
 .dr-shell{max-width:1320px;margin:0 auto;padding-block:var(--space-8);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-6);align-items:start}
 .dr-main{padding:var(--space-8) var(--space-10) var(--space-8)}
-.dr-main .brand{margin-bottom:var(--space-6)}
+
 body:not([data-view="intro"]) .dr-head,body:not([data-view="intro"]) .dr-record{display:none}
 .dr-record h2{font-size:20px}
 
 /* the rail */
-.dr-rail{position:sticky;top:var(--space-6);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - var(--space-12));overflow-y:auto;padding-right:var(--space-2)}
+.dr-rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - var(--space-12));overflow-y:auto;padding-right:var(--space-2)}
 .dr-rail .overline{margin:var(--space-4) 0 var(--space-1);padding:0 var(--space-3)}
 .dr-rail-title{all:unset;cursor:pointer;font-weight:700;color:var(--ink);font-size:15px;line-height:1.35;padding:var(--space-1) var(--space-3)}
 .dr-rail-title:focus-visible{box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}

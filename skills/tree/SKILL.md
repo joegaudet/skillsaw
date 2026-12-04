@@ -11,6 +11,10 @@ PRDs, ADRs, walkthroughs and the other pages, one row for each kind. Each page g
 for example `Acme › Billing › Billing export › PRD`, that links back to its parents. The first
 crumb is the livery name.
 
+Each page also gets the tree as data in its crumb block. The page runtime shows one frame on each
+page: a top bar with the logo, the crumbs, a search and the theme button, and the tree at the side
+with the sections of the page under it.
+
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 | File | Contents |
