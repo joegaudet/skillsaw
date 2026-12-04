@@ -1,3 +1,4 @@
+import { stripCrumbs } from '../../src/core/crumbs'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -134,7 +135,8 @@ describe('adr command', () => {
       'built docs/adr/0001-queue-choice/index.html',
       'docs/adr/0001-queue-choice/index.html: ok',
     ])
-    expect(readFileSync(path, 'utf8')).toBe(base)
+    // The tree in the crumb block now also lists the second ADR; the rest of the page is the same.
+    expect(stripCrumbs(readFileSync(path, 'utf8'))).toBe(stripCrumbs(base))
     expect(() => command.run(['new', 'x', '--title', 'X'], io(root))).toThrow(UsageError)
     expect(() => command.run(['row', 'x'], io(root))).toThrow(UsageError)
   })

@@ -1,20 +1,21 @@
-/* Knowledge base styles. `skillsaw tree build` inlines this file after base.css. Colour comes from
-   --accent and its tints only. */
-.kb-main{max-width:1040px;margin:var(--space-8) auto}
-.kb-kinds ul{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);list-style:none;margin:0 0 var(--space-6);padding:0;font-size:14px}
-.kb-note,.kb-gsum{color:var(--muted);font-size:14px}
-.kb-controls{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:end;margin:0 0 var(--space-4);font-size:14px}
-.kb-controls label{display:flex;flex-direction:column;gap:2px;color:var(--muted)}
-.kb-group{margin:var(--space-6) 0}
-.kb-group h3{border-bottom:1px solid var(--line);padding-bottom:var(--space-1)}
-.kb-node{margin:var(--space-1) 0;border-left:3px solid var(--accent-soft);padding-left:var(--space-3)}
-.kb-node>summary{cursor:pointer;line-height:1.6}
-.kb-node>summary a{font-weight:600;color:var(--ink);text-decoration:none}
-.kb-node>summary a:hover{color:var(--accent-strong);text-decoration:underline}
-.kb-kind{font:500 12px/1.5 var(--font-mono);color:var(--accent-ink);background:var(--accent-soft);border-radius:var(--radius-sm);padding:0 6px}
-.kb-sub,.kb-count{font-size:13px;color:var(--muted);margin-left:var(--space-2)}
-.kb-body{padding-left:var(--space-4)}
-.kb-lead,.kb-also,.kb-replaced{margin:var(--space-1) 0;font-size:14px;max-width:740px}
-.kb-also,.kb-replaced{color:var(--muted)}
-.kb-node[data-old]>summary,.kb-node[data-old]>.kb-body>.kb-lead{opacity:.6}
-.kb-node[hidden],.kb-group[hidden]{display:none}
+/* Knowledge base styles. `skillsaw tree build` inlines this file after base.css. The frame (top
+   bar and tree) comes from base.css. Colour comes from --accent and its tints only. */
+.kb-pane{min-width:0}
+.kb-pane+.kb-pane{margin-top:var(--space-10)}
+.js-kb .kb-pane+.kb-pane{margin-top:0}
+.kb-path{font-size:13px;color:var(--muted);margin:0}
+.kb-pane h2{margin:var(--space-1) 0 var(--space-2)}
+.kb-tags{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4);font-size:13px;color:var(--muted)}
+.kb-tags a{color:var(--accent)}
+.kb-note,.kb-lead{color:var(--muted);font-size:14px}
+.kb-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--space-4);padding:var(--space-3) 0;border-top:1px solid var(--line)}
+@media (max-width:520px){.kb-row{grid-template-columns:minmax(0,1fr);gap:var(--space-1)}}
+.kb-row>h3{margin:0;font-size:14px}
+.kb-row ul{list-style:none;margin:0;padding:0}
+.kb-row li+li{margin-top:var(--space-2)}
+.kb-row li a{font-weight:600;color:var(--ink);text-decoration:none}
+.kb-row li a:hover{color:var(--accent-strong);text-decoration:underline}
+.kb-row li p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.kb-none{color:var(--muted);font-size:14px}
+.kb-row li[data-old]{opacity:.6}
+.kb-pane[hidden]{display:none}

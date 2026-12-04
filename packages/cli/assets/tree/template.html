@@ -1,58 +1,60 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-__MARK__
-<title>__TITLE__</title>
-<!-- skillsaw:style --><!-- /skillsaw:style -->
-</head>
-<body class="kb">
-<!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
-<main class="sheet kb-main">
-<header>
-  <div class="overline">Knowledge base</div>
-  <h1>__TITLE__</h1>
-  <p class="lead">__LEAD__</p>
-  <dl class="meta">
-  <div><dt>Status</dt><dd data-meta="status" data-status="current"><span class="tag">Current</span></dd></div>
-  <div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
-  <div><dt>Last change</dt><dd data-meta="date">__CHANGED__</dd></div>
-  </dl>
-</header>
-<nav class="kb-kinds" aria-label="Indexes of each kind"><ul>__KINDS__</ul></nav>
-<section id="tree" class="wide">
-  <h2>The tree</h2>
-  <div class="kb-controls" hidden>
-    <label>Search <input type="search" name="q" autocomplete="off"></label>
-    <label>Status <select name="status"><option value="">All</option>__STATUSES__</select></label>
-    <label>Kind <select name="kind"><option value="">All</option>__KINDOPTIONS__</select></label>
-    <button type="button" data-open="1">Expand all</button>
-    <button type="button" data-open="">Collapse all</button>
-  </div>
-__GROUPS__
-</section>
-<section id="whats-new">
-  <h2>What's new</h2>
-  <p class="kb-note">The changes of the 30 days up to the newest change, newest first.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Date</th><th>Page</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody>
-__FEED__
-    </tbody>
-  </table></div>
-</section>
-<section id="changelog">
-  <h2>Changes</h2>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody>
-<tr><td>__CHANGED__</td><td>__OWNER__</td><td>Built from __COUNT__.</td></tr>
-    </tbody>
-  </table></div>
-</section>
-<p class="foot">Built by skillsaw from the pages and tree.json.</p>
-</main>
-<!-- skillsaw:script --><!-- /skillsaw:script -->
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    __MARK__
+    <title>__TITLE__</title>
+    <!-- skillsaw:style -->
+    <!-- /skillsaw:style -->
+  </head>
+  <body class="kb">
+    <!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
+    <div class="shell">
+      <nav class="toc" aria-label="Pages"></nav>
+      <main class="sheet kb-main">
+        <!-- For the readers of the index: the title, the summary and the meta of the page. -->
+        <header hidden>
+          <h1>__TITLE__</h1>
+          <p class="lead">__LEAD__</p>
+          <dl class="meta">
+            <div>
+              <dt>Status</dt>
+              <dd data-meta="status" data-status="current"><span class="tag">Current</span></dd>
+            </div>
+            <div>
+              <dt>Owner</dt>
+              <dd data-meta="owner">__OWNER__</dd>
+            </div>
+            <div>
+              <dt>Last change</dt>
+              <dd data-meta="date">__CHANGED__</dd>
+            </div>
+          </dl>
+        </header>
+        __PANES__
+        <section class="kb-pane" id="whats-new" aria-labelledby="whats-new-h">
+          <h2 id="whats-new-h">What's new</h2>
+          <p class="kb-note">The changes of the 30 days up to the newest change, newest first.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Page</th>
+                  <th>Author</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                __FEED__
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <p class="foot">Built by skillsaw from __COUNT__ and tree.json.</p>
+      </main>
+    </div>
+    <!-- skillsaw:script --><!-- /skillsaw:script -->
+  </body>
 </html>

@@ -80,7 +80,7 @@ describe('the design review in the planning chain', () => {
     const { root, prd } = setup()
     writeFileSync(
       prd,
-      readFileSync(prd, 'utf8').replace(
+      readFileSync(prd, 'utf8').replaceAll(
         '../../design-reviews/2026-12-02-shelf/index.html',
         '../../nothing/index.html',
       ),

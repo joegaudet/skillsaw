@@ -107,6 +107,23 @@ function snapshot(root: string): Map<string, string> {
   return out
 }
 
+interface Nav {
+  here: string
+  kb: string
+  groups: {
+    title: string
+    projects: {
+      title: string
+      href: string
+      docs: { key: string; label: string; title: string; href: string }[]
+    }[]
+  }[]
+}
+const navOf = (text: string): Nav =>
+  JSON.parse(
+    /<script type="application\/json" class="sk-nav">([\s\S]*?)<\/script>/.exec(text)![1]!,
+  ) as Nav
+
 const crumbs = (text: string) =>
   /<!-- skillsaw:crumbs -->([\s\S]*?)<!-- \/skillsaw:crumbs -->/.exec(text)?.[1] ?? ''
 const crumbText = (text: string) =>
@@ -173,26 +190,88 @@ describe('skillsaw tree', () => {
     for (const [file, text] of after) expect(text, file).toBe(before.get(file))
   })
 
-  it('writes a knowledge base page that the index reads, with the tree, the feed and the controls', async () => {
+  it('writes a knowledge base page that the index reads: a tree of projects and a panel of documents', async () => {
     const root = await chain()
     const kb = read(root, 'docs/index.html')
     const row = pageRow(join(root, 'docs/index.html'), 'kb')
     expect(row).toMatchObject({ title: 'Knowledge base', state: 'current', author: 'skillsaw' })
-    expect(row.summary).toBe('3 pages in 1 group.')
     const doc = parse(kb)
-    const nodes = doc.findAll('details', 'kb-node')
-    expect(nodes.map(n => n.attrs['data-kind'])).toEqual(['one-pager', 'prd', 'adr'])
-    expect(nodes.every(n => 'open' in n.attrs)).toBe(true)
-    expect(nodes[0]!.attrs['data-text']).toContain('hold <queue>')
-    expect(kb).toContain('Hold &lt;queue&gt;')
+    // One visible title: no overline, no lead, no "The tree" heading, no row of kind links.
+    expect(kb).not.toContain('class="overline"')
+    expect(kb).not.toContain('The tree')
+    expect(kb).not.toContain('kb-kinds')
+    expect(kb.match(/>Knowledge base</g)?.length).toBe(3) // the <title>, the hidden h1 and the crumb
+    // The tree of the frame is data in the crumb block; the runtime draws it in nav.toc.
+    const nav = navOf(kb)
+    expect(nav.here).toBe('tree')
+    expect(nav.groups.map(g => g.title)).toEqual(['Not placed'])
+    const proj = nav.groups[0]!.projects
+    expect(proj.map(p => p.href)).toEqual(['#p-one-pager-2026-11-02-hold-queue'])
+    expect(proj[0]!.docs.map(d => d.href)).toEqual([
+      'one-pagers/2026-11-02-hold-queue/index.html',
+      'prd/2026-11-03-hold-queue/index.html',
+      'adr/0001-queue-store/index.html',
+    ])
+    expect(proj[0]!.docs.map(d => d.label)).toEqual(['One-pager', 'PRD', 'ADR'])
+    expect(doc.findAll('nav', 'toc').length).toBe(1)
+    const adrNav = navOf(read(root, `${ADR}/index.html`))
+    expect(adrNav.here).toBe('adr/0001-queue-store')
+    expect(adrNav.kb).toBe('../../index.html')
+    expect(adrNav.groups[0]!.projects[0]!.href).toBe(
+      '../../index.html#p-one-pager-2026-11-02-hold-queue',
+    )
+    expect(adrNav.groups[0]!.projects[0]!.docs[2]).toMatchObject({
+      key: 'adr/0001-queue-store',
+      href: '#',
+    })
+    const panel = doc.byId('p-one-pager-2026-11-02-hold-queue')!
+    expect(panel.findAll('h2')[0]!.text()).toBe('Hold <queue>')
     expect(kb).not.toContain('Hold <queue>')
-    expect(nodes[0]!.text()).toContain('1 PRD')
-    expect(doc.byId('group-not-placed')).toBeDefined()
+    const kinds = panel.findAll('div', 'kb-row').map(r => r.attrs['data-kind'])
+    expect(kinds).toEqual(['one-pager', 'prd', 'adr', 'walkthrough'])
+    expect(panel.findAll('div', 'kb-row')[3]!.text()).toContain('None yet')
+    // A row gives what its document holds, and never repeats the lead of the project.
+    const lead = panel.findAll('p', 'kb-lead')[0]?.text() ?? ''
+    for (const li of panel.findAll('li')) if (lead) expect(li.text()).not.toContain(lead)
+    expect(panel.findAll('div', 'kb-row')[2]!.text()).toContain('2 options')
     expect(doc.byId('whats-new')!.findAll('tr').length).toBeGreaterThan(1)
-    expect(kb.indexOf('<section id="tree"')).toBeLessThan(kb.indexOf('<section id="whats-new"'))
-    expect(doc.byId('tree')!.findAll('input').length).toBe(1)
-    expect(doc.byId('tree')!.findAll('select').length).toBe(2)
-    expect(doc.findAll('a').map(a => a.attrs.href)).toContain('adr/index.html')
+    expect(doc.findAll('input').length).toBe(0) // the search is in the top bar of the runtime
+    expect(doc.findAll('select').length).toBe(0)
+  })
+
+  it('names the first crumb with the livery name, and the group with the tracker project', async () => {
+    const root = await chain({ livery: { name: 'Acme' } })
+    const op = join(root, `${OP}/index.html`)
+    writeFileSync(
+      op,
+      read(root, `${OP}/index.html`).replace(
+        '</dl>',
+        '<div><dt>Project</dt><dd data-meta="tracker" data-tracker="project"><a href="https://linear.app/acme/project/hold-queue-0fc3c3aea6e8">https://linear.app/acme/project/hold-queue-0fc3c3aea6e8</a></dd></div></dl>',
+      ),
+    )
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    // With a livery name, the wordmark of the top bar links the knowledge base: no crumb for it.
+    expect(crumbText(read(root, `${ADR}/index.html`))).toEqual([
+      'Hold queue',
+      'Hold <queue>',
+      'Hold queue',
+      'Queue store',
+    ])
+    expect(crumbText(read(root, 'docs/adr/index.html'))).toEqual(['Architecture decision records'])
+    expect(crumbText(read(root, 'docs/index.html'))).toEqual([])
+    // A page with the title of a page above it shows its kind: "PRD", not the title again.
+    const prd = join(root, `${PRD}/index.html`)
+    writeFileSync(
+      prd,
+      read(root, `${PRD}/index.html`).replace('<h1>Hold queue</h1>', '<h1>Hold &lt;queue&gt;</h1>'),
+    )
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    expect(crumbText(read(root, `${ADR}/index.html`))).toEqual([
+      'Hold queue',
+      'Hold <queue>',
+      'PRD',
+      'Queue store',
+    ])
   })
 
   it('takes the owner and the title of tree.json, and the groups, and keeps what the agent wrote', async () => {
@@ -304,7 +383,7 @@ describe('skillsaw tree', () => {
   it('puts the up link of tree.json first in each crumb and on the knowledge base page', async () => {
     const root = await chain()
     const before = crumbText(read(root, `${PRD}/index.html`))
-    expect(crumbs(read(root, 'docs/index.html'))).toBe('')
+    expect(crumbText(read(root, 'docs/index.html'))).toEqual(['Knowledge base'])
 
     const t = treeJson(root)
     t.up = { title: 'Bench <docs>', url: 'https://bench.example.com/kb/' }
@@ -334,7 +413,7 @@ describe('skillsaw tree', () => {
     writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(t, null, 2))
     expect((await run(root, 'tree', 'build')).code).toBe(0)
     expect(crumbText(read(root, `${PRD}/index.html`))).toEqual(before)
-    expect(crumbs(read(root, 'docs/index.html'))).toBe('')
+    expect(crumbText(read(root, 'docs/index.html'))).toEqual(['Knowledge base'])
 
     // tree check refuses an up link that is not http(s); a bad shape is a usage error.
     t.up = { title: 'Bench', url: 'javascript:alert(1)' }

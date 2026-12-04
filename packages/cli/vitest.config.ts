@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config'
 const BROWSER = [
   'tests/design-review/page.test.ts',
   'tests/one-pager/ui-runtime.test.ts',
+  'tests/tree/frame.test.ts',
   'tests/walkthrough/page-runtime.test.ts',
   'tests/walkthrough/playwright.test.ts',
   'tests/walkthrough/video/commands.test.ts',
