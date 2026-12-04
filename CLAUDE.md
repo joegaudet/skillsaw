@@ -115,6 +115,36 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `tree publish-record` keeps the hash of the source. base.js saves **Download .md** with the
   `downloads` capability when `window.claude.use` is there, and hides the button when the
   viewer gives no capability.
+- `skillsaw publish tree [--assets cdn|files] [--out DIR] [--json]` (`src/bundle/`) writes the
+  knowledge base as one artifact, the bundle, to `.skillsaw/publish/tree/`. `index.html` is the
+  viewer (`assets/tree/viewer.*`), and the knowledge base page is `overview.html`. Each page of
+  the knowledge base is at its path under the docs folder, with its `index.md` and its files,
+  and with no crumbs block. A page opened alone goes to the viewer at its page link. The root
+  files are `tree.json` (the data of the viewer), and `index.md` and `llms.txt` (the Markdown
+  map). `assets/` has each asset one time, with its hash in its name: the style of a page is
+  split into its files (`splitStyle`), so `base.css` is there one time. With `cdn` (the
+  default), the scripts and the styles of the package and Mermaid come from jsDelivr at the
+  version of the CLI, with `integrity`; only the livery CSS, the data and the Mermaid licence
+  stay local. `bundle.exclude` of `tree.json` keeps pages out: a link to one gets its public
+  link or becomes text. The pre-check warns on each file that the outside review can refuse.
+- The page link of a key is `<kind>-<folder>` (`prd-2026-12-04-slug`), a kind index is `<kind>`,
+  and a part adds `--<id>` (`pageLink` in `src/share/links.ts`). The viewer reads it from its
+  hash: it shows the page in a frame and swaps two frames when the next page is ready, so a
+  click shows no blank frame. A frame runs the page in embed mode (`?kb=1`): base.js hides its
+  top bar and talks to the viewer with `postMessage` (`skillsawKb: 1`). The page sends `ready`,
+  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown` and
+  `said`. Each side checks `e.source`, and the origin when it is not opaque.
+- `tree publish-record tree` reads the bundle folder and records `published.tree`: the link, the
+  digest of each page (`pages`), the asset names, the digest of the root files, the CLI version
+  and the mode. `publish tree --json` then marks each changed file and lists `remove`; with no
+  `pages`, `replace` is true. `tree stale` lists `tree` for the bundle, and a page only for its
+  own link.
+- `share.js` adds a Share button to the header of each page and a `#` button to each section and
+  card with an id. The links come from `script.sk-share`, which `tree build` writes: the public
+  link under `tracker.pagesUrl`. A page has no claude.ai link of its own in it, because a
+  publish must not change the page that it published. In the viewer, the viewer gives the
+  links: the bundle link and the public viewer, each with the page link.
+  `tracker url <page> [--part ID] [--team]` prints the same links.
 - The header of each page has an `h1`, a `p.lead`, `dd[data-meta="status"][data-status]` with a
   `span.tag`, and `dd[data-meta="owner"]`. A `section#changelog` has rows of date, author and
   change. `pageRow` in `src/core/index-page.ts` reads these for the index.

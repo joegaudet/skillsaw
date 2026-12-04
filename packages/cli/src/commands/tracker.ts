@@ -5,8 +5,9 @@ import { UsageError, type Command } from '../core/command'
 import { loadConfig, saveConfig } from '../core/config'
 import { parse } from '../core/html'
 import { pageUrl, TRACKERS } from '../core/tracker'
-import { withPart } from '../share/links'
-import { keyOf, readRepo, readTree } from '../tree/tree'
+import { pageLink, withPart } from '../share/links'
+import { TREE_KEY } from '../tree/core'
+import { kbPath, keyOf, readRepo, readTree } from '../tree/tree'
 
 const USAGE = `skillsaw tracker <action>
 
@@ -22,6 +23,7 @@ const USAGE = `skillsaw tracker <action>
                With no pages URL, url gives the blob URL of a GitHub remote origin.
   --part       The id of a section or a card of the page, such as FR-2 or rollout. The page must have it.
   --team       Print the claude.ai link of the page (tree publish-record writes it), not the public link.
+               A page in the published bundle gets the link of the bundle with its page link.
   <file>       A page or its folder, relative to the repo root.`
 
 /** The tracker section of the config, with string values only. */
@@ -42,7 +44,36 @@ function checkPart(root: string, path: string, part: string): void {
     throw new UsageError(`${path} has no part with the id ${part}`)
 }
 
-/** The claude.ai link of a page, from `published` of tree.json. */
+/**
+ * The link of a page in the published bundle, with its page link: the claude.ai link of the bundle
+ * (`team`), or the viewer under `tracker.pagesUrl`, as the Share panel of the viewer gives them.
+ * Undefined when the record of the bundle does not have the page, or there is no pages URL.
+ */
+function bundleUrl(
+  root: string,
+  path: string,
+  team: boolean,
+  pagesUrl: string | undefined,
+): string | undefined {
+  const repo = readRepo(root)
+  const record = readTree(root, repo.dir).published[TREE_KEY]
+  if (!record?.pages) return undefined
+  let key: string
+  try {
+    key = keyOf(repo, path)
+  } catch {
+    return undefined // not a page of the knowledge base: its address, as before
+  }
+  if (!(key in record.pages)) return undefined
+  const base = team
+    ? record.url
+    : pagesUrl
+      ? `${pagesUrl.replace(/\/+$/, '')}/${kbPath(repo.dir)}`
+      : ''
+  return base ? withPart(base, pageLink(key)) : undefined
+}
+
+/** The own claude.ai link of a page, from `published` of tree.json. */
 function teamUrl(root: string, path: string): string {
   const repo = readRepo(root)
   const key = keyOf(repo, path)
@@ -90,7 +121,10 @@ export const command: Command = {
       if (!path) throw new UsageError('use `tracker url <file>`')
       const part = flag(args, 'part')
       if (part !== undefined) checkPart(io.cwd, path, part)
-      const url = args.flags.team ? teamUrl(io.cwd, path) : pageUrl(io.cwd, path, tracker?.pagesUrl)
+      const team = args.flags.team === true
+      const url =
+        bundleUrl(io.cwd, path, team, tracker?.pagesUrl) ??
+        (team ? teamUrl(io.cwd, path) : pageUrl(io.cwd, path, tracker?.pagesUrl))
       io.out(withPart(url, part ?? ''))
       return 0
     }

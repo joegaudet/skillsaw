@@ -31,6 +31,9 @@ The skills call the other commands to build and check their pages:
 | `index`                                                        | Write the index page of an artifact type.                                                                                                                                     |
 | `markdown <page>` (`--item WI-n`)                              | Print a page as Markdown for an LLM, or the context of one work item of a PRD.                                                                                                |
 | `publish <page>` (`--json`)                                    | Write the files of one claude.ai artifact: the page, `index.md`, `items/<id>.md` and `assets/`.                                                                               |
+| `publish tree` (`--assets cdn\|files`, `--out DIR`, `--json`)  | Write the bundle of the knowledge base: the viewer and each page, as one artifact. Mark the files that changed since the last publish.                                        |
+| `tree build`, `show`, `check`, `stale`, `publish-record`       | Build the knowledge base, list what to publish, and record a claude.ai link.                                                                                                  |
+| `tracker url <page>` (`--part ID`, `--team`)                   | Print the public link or the claude.ai link of a page, or of one part of it.                                                                                                  |
 
 `prd.regimes` of `.skillsaw/config.json` is empty by default: a PRD then has no compliance
 section. `walkthrough.navigationTimeout` (default 60000 ms) is the time limit of one page load.
@@ -42,7 +45,12 @@ Each page has a **Markdown** button: it shows the page as Markdown for an LLM, w
 source of each diagram, and it can copy or download the text. `markdown <page>` prints the same
 text with no browser, so an agent does not read the styles and the scripts of the HTML.
 `publish <page>` writes the files of one artifact with several files to `.skillsaw/publish/`:
-an agent that reads the artifact on claude.ai then reads `index.md`, not the HTML.
+an agent that reads the artifact on claude.ai then reads `index.md`.
+`publish tree` writes the whole knowledge base as one artifact: a viewer that shows each page in
+place, with a link such as `#adr-0003-scaled-scroll--decision` for a page and its part. The root
+`index.md` is the map of the pages for an agent. With `--assets cdn` (the default), the scripts
+and the styles come from jsDelivr at the version of the CLI. Each page has a **Share** button
+that copies its claude.ai link, its public link or a Markdown link.
 Each page records its interview in one table: question, answer and source.
 
 `playwright` is an optional peer dependency. Only `walkthrough capture` needs it.

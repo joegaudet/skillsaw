@@ -1,4 +1,12 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -71,7 +79,9 @@ describe('the record of the bundle', () => {
   it('refuses a link that is not a claude.ai link', async () => {
     const root = copy(fixture)
     await publish(root)
-    expect((await run(root, 'tree', 'publish-record', 'tree', '--url', 'https://x.test/a')).code).toBe(2)
+    expect(
+      (await run(root, 'tree', 'publish-record', 'tree', '--url', 'https://x.test/a')).code,
+    ).toBe(2)
   })
 
   it('changes only the four root files on the second publish of the first link', async () => {
@@ -84,7 +94,9 @@ describe('the record of the bundle', () => {
     expect(second.remove).toEqual([])
     const data = JSON.parse(readFileSync(join(root, OUT, 'tree.json'), 'utf8')) as ViewerData
     expect(data.team).toBe(URL)
-    expect(readFileSync(join(root, OUT, 'index.md'), 'utf8')).toContain(`${URL}#prd-2026-12-01-example`)
+    expect(readFileSync(join(root, OUT, 'index.md'), 'utf8')).toContain(
+      `${URL}#prd-2026-12-01-example`,
+    )
     // With the second record, nothing changed and nothing is stale.
     await run(root, 'tree', 'publish-record', 'tree', '--url', URL)
     expect(changed(await publish(root))).toEqual([])
@@ -93,7 +105,18 @@ describe('the record of the bundle', () => {
 
   it('sends the files of a new ADR, its kind index, the overview and the root files', async () => {
     const root = await published(fixture)
-    const made = await run(root, 'adr', 'new', 'queue-limit', '--title', 'Limit the queue', '--owner', 'Sam', '--date', '2026-12-04')
+    const made = await run(
+      root,
+      'adr',
+      'new',
+      'queue-limit',
+      '--title',
+      'Limit the queue',
+      '--owner',
+      'Sam',
+      '--date',
+      '2026-12-04',
+    )
     expect(made.code, made.err).toBe(0)
     expect((await run(root, 'adr', 'build', 'docs/adr/0002-queue-limit')).code).toBe(0)
     expect((await run(root, 'tree', 'stale')).out).toBe('tree  docs/index.html')
@@ -138,7 +161,10 @@ describe('the record of the bundle', () => {
     const root = await published(fixture)
     const before = readdirSync(join(root, OUT, 'assets'))
     const prd = join(root, PRD, 'index.html')
-    writeFileSync(prd, readFileSync(prd, 'utf8').replace('</style>', '.kb-test{color:inherit}</style>'))
+    writeFileSync(
+      prd,
+      readFileSync(prd, 'utf8').replace('</style>', '.kb-test{color:inherit}</style>'),
+    )
     const next = await publish(root)
     const assets = changed(next).filter(f => f.startsWith('assets/'))
     expect(assets).toHaveLength(1)
@@ -160,12 +186,54 @@ describe('the record of the bundle', () => {
     expect(next.replace).toBe(true)
     expect(next.files.every(f => f.changed)).toBe(true)
     const res = await run(root, 'publish', 'tree')
-    expect(res.out.split('\n')[1]).toBe('  tree.json records no bundle: publish each file, with the mode replace')
+    expect(res.out.split('\n')[1]).toBe(
+      '  tree.json records no bundle: publish each file, with the mode replace',
+    )
+  })
+
+  it('gives the links of a page in the bundle to tracker url: the viewer with the page link', async () => {
+    const root = await published(fixture)
+    const url = async (...args: string[]) => {
+      const res = await run(root, 'tracker', 'url', ...args)
+      expect(res.code, res.err).toBe(0)
+      return res.out
+    }
+    expect(await url(PRD, '--team')).toBe(`${URL}#prd-2026-12-01-example`)
+    expect(await url(`${PRD}/index.html`, '--team', '--part', 'goals')).toBe(
+      `${URL}#prd-2026-12-01-example--goals`,
+    )
+    expect(await url('docs/adr/index.html', '--team')).toBe(`${URL}#adr`)
+    expect(await url('docs/index.html', '--team')).toBe(URL)
+    // The public link is the viewer under tracker.pagesUrl, as the Share panel of the viewer has it.
+    expect(
+      (await run(root, 'tracker', 'set', '--pages-url', 'https://example.com/site/')).code,
+    ).toBe(0)
+    expect(await url(ADR, '--part', 'decision')).toBe(
+      'https://example.com/site/docs/index.html#adr-0001-example--decision',
+    )
+    // A page with its own link that the bundle does not have keeps its own link.
+    const tree = treeJson(root)
+    tree.bundle = { exclude: ['adr/0001-example'] }
+    tree.published['adr/0001-example'] = {
+      url: 'https://claude.ai/code/artifacts/adr-1',
+      hash: 'x',
+    }
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(tree))
+    await publish(root)
+    await run(root, 'tree', 'publish-record', 'tree', '--url', URL)
+    expect(await url(ADR, '--team')).toBe('https://claude.ai/code/artifacts/adr-1')
   })
 
   it('lists a page with its own stale link in tree stale, next to the bundle', async () => {
     const root = await published(fixture)
-    await run(root, 'tree', 'publish-record', ADR, '--url', 'https://claude.ai/code/artifacts/adr-1')
+    await run(
+      root,
+      'tree',
+      'publish-record',
+      ADR,
+      '--url',
+      'https://claude.ai/code/artifacts/adr-1',
+    )
     await run(root, 'tree', 'publish-record', 'tree', '--url', URL)
     expect((await run(root, 'tree', 'stale')).out).toBe('none')
     const adr = join(root, ADR, 'index.html')

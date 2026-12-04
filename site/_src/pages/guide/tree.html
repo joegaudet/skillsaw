@@ -9,6 +9,7 @@ description: The tree skill builds the knowledge base of a repo: each skillsaw p
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
+  <li><a href="#bundle">On claude.ai</a></li>
   <li><a href="#example">The example</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
@@ -28,7 +29,7 @@ description: The tree skill builds the knowledge base of a repo: each skillsaw p
   <li><strong>The gaps.</strong> Run the skill to name the groups at the top, and to place each page that has no link. The answers go in <code>tree.json</code>.</li>
   <li><strong>Groups for pages with no link.</strong> A root page with no group in <code>tree.json</code> goes in the group of its tracker project. That is the <code>project</code> link in the header of the page.</li>
   <li><strong>Back navigation.</strong> Each page gets a breadcrumb, for example <code>Coverage command › switchyard coverage › PRD</code>. When a page has the title of its parent, its crumb shows its kind.</li>
-  <li><strong>Publish.</strong> Each page and the knowledge base go to claude.ai, parents first, so each breadcrumb opens the published parent. Each artifact also has the page as Markdown (<code>index.md</code>) and the context of each work item (<code>items/WI-n.md</code>). An agent reads these files, so it does not read the HTML. An agent with no publish tool uses your <code>pagesUrl</code>, or relative links.</li>
+  <li><strong>Publish.</strong> The knowledge base goes to claude.ai as one artifact, the bundle. After each build, the agent sends only the files that changed. An agent with no publish tool uses your <code>pagesUrl</code>, or relative links. See <a href="#bundle">On claude.ai</a>.</li>
   <li><strong>A family of repos.</strong> An <code>up</code> link in <code>tree.json</code>, <code>{ "title", "url" }</code>, names a page above the knowledge base. Each breadcrumb then starts at that page. <code>tree check</code> reports a URL that is not http or https.</li>
 </ol>
 
@@ -38,6 +39,7 @@ description: The tree skill builds the knowledge base of a repo: each skillsaw p
   <li><strong>The top bar.</strong> It has the logo and the livery name in large type, which links to the knowledge base. The breadcrumb is under the name. The bar also has a search of the pages, the Markdown button and the theme button.</li>
   <li><strong>The Markdown of the page.</strong> The Markdown button opens a panel at the top of the page with the page as Markdown. Copy it, or download it as a file. A mock-up has no Markdown view.</li>
   <li><strong>The tree at the side.</strong> It shows each group (an initiative), its projects and their documents. The current page is marked, and its sections are under it.</li>
+  <li><strong>The Share button.</strong> It is in the header of each document. It copies the team link (claude.ai), the public link (your <code>pagesUrl</code>) or a Markdown link. Each section and each card has a <code>#</code> button that copies the link to that part.</li>
 </ul>
 
 <h3 id="kb">The knowledge base page</h3>
@@ -46,6 +48,17 @@ description: The tree skill builds the knowledge base of a repo: each skillsaw p
   <li><strong>One row for each kind.</strong> A project shows its one-pager, PRDs, ADRs, design reviews and walkthroughs, each kind in one row.</li>
   <li><strong>The facts of each document.</strong> A row gives what the document holds. For example, it gives the FRs, NFRs and work items of a PRD, or the options and the choice of an ADR. It shows the lead of a document only when it is not the same as the lead of the project.</li>
   <li><strong>What's new.</strong> A pane lists the changes of the last 30 days, newest first.</li>
+</ul>
+
+<h2 id="bundle">On claude.ai: one artifact</h2>
+<p><code>npx @skillsaw/cli publish tree</code> writes the bundle: a viewer, each page of the knowledge base, the Markdown of each page, and the scripts and styles one time. The agent publishes it as one artifact. You share that artifact one time, and each reader who can open it can open each page.</p>
+<ul>
+  <li><strong>The viewer.</strong> It shows the tree, the breadcrumb and a search of the text of all pages. A click shows the next page in place. The page on show stays until the next page is ready, so the screen does not flash. Back and Forward work.</li>
+  <li><strong>Page links.</strong> The hash of the viewer names the page, and a part of it after <code>--</code>. For example, <code>#adr-0003-scaled-scroll--decision</code> opens ADR 0003 at its decision. Copy link of claude.ai keeps the hash.</li>
+  <li><strong>Updates.</strong> After each build, <code>publish tree --json</code> marks the files that changed. A new ADR sends its own files, its kind index, the overview and the four root files. The link of the artifact stays the same, and a new page needs no new share.</li>
+  <li><strong>Agents.</strong> The root <code>index.md</code> (also <code>llms.txt</code>) is the map: one line for each page, with the path of its Markdown. An agent reads the map, then the <code>index.md</code> of one page. It does not read the HTML.</li>
+  <li><strong>Pages for a smaller group.</strong> Put the page key in <code>bundle.exclude</code> of <code>tree.json</code>. The page stays out of the bundle, and the agent can publish it alone.</li>
+  <li><strong>The scripts and styles.</strong> With <code>bundle.assets</code> set to <code>cdn</code> (the default), they come from jsDelivr, at the version of the CLI, with <code>integrity</code>. With <code>files</code>, they are in the bundle.</li>
 </ul>
 
 <h2 id="example">The example</h2>

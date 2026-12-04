@@ -1,7 +1,7 @@
 # tree.json
 
 The CLI makes `tree.json` at the first `tree build` in a repo with pages. The agent edits
-`title`, `owner`, `groups`, `place` and `up`. The CLI writes `published`.
+`title`, `owner`, `groups`, `place`, `up` and `bundle`. The CLI writes `published`.
 
 ```json
 {
@@ -12,8 +12,9 @@ The CLI makes `tree.json` at the first `tree build` in a repo with pages. The ag
     "walkthrough/2026-12-02-export-a-month": { "parent": "prd/2026-12-01-billing-export" },
     "one-pager/2026-12-01-billing-export": { "group": "export", "order": 1 }
   },
-  "published": { "prd/2026-12-01-billing-export": { "url": "https://claude.ai/...", "hash": "..." } },
-  "up": { "title": "All our repos", "url": "https://docs.example.com/knowledge-base/" }
+  "published": { "tree": { "url": "https://claude.ai/...", "hash": "...", "pages": { "...": "..." } } },
+  "up": { "title": "All our repos", "url": "https://docs.example.com/knowledge-base/" },
+  "bundle": { "assets": "cdn", "exclude": ["prd/2026-11-20-pricing"] }
 }
 ```
 
@@ -22,8 +23,9 @@ The CLI makes `tree.json` at the first `tree build` in a repo with pages. The ag
 | `title`, `owner` | The header of the knowledge base page. The default owner is `skillsaw`. |
 | `groups` | The top level, in this order. `id` is a short slug. |
 | `place` | For each page key (`<kind>/<folder>`, for example `one-pager/2026-12-01-billing-export`): `group` (for a root page), `parent` (a page key), `order` (lower first). |
-| `published` | For each page key and `tree`: the claude.ai link and the hash of the published file. Write it only with `tree publish-record`. |
+| `published` | For each page key and `tree`: the claude.ai link and the hash of the published file. The record of the bundle (`tree`) also has the digest of each page (`pages`) and the names of its assets. It also has the digest of its root files, the CLI version and the mode. Write it only with `tree publish-record`. |
 | `up` | Optional. A page above this knowledge base, for example the knowledge base of a family of repos. Each page, each kind index and the knowledge base page get it as their first crumb. `url` must be an `http` or `https` URL. |
+| `bundle` | Optional. The settings of `publish tree`. `assets`: `cdn` (the default) loads the scripts and the styles from jsDelivr, and `files` puts them in the bundle. `exclude`: the page keys that stay out of the bundle. A link to an excluded page gets its public link, or becomes plain text. |
 
 ## How the CLI finds the parent
 
