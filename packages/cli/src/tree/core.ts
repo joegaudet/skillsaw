@@ -30,6 +30,57 @@ export interface Page {
   facts?: string
   /** The tracker project of the header (`data-tracker="project"`), when the page has one. */
   project?: { title: string; url: string }
+  /** The work item cards of a PRD, in the order of the page. */
+  workItems?: WorkItem[]
+}
+
+/** One work item card of a PRD (`article.work`). */
+export interface WorkItem {
+  /** `WI-n`. */
+  id: string
+  title: string
+  /** The `data-issue` URL of the card, or ''. */
+  issue: string
+}
+
+/** The state of the pull request of a ladder. */
+export type LadderState = 'open' | 'merged' | 'closed'
+
+/** Where the parent of a ladder came from. */
+export type ParentFrom = 'flag' | 'pr-body' | 'ticket'
+
+/** One polish round in the tree: the report artifact of the round. */
+export interface Rung {
+  round: number
+  /** The most rounds of the loop, when the loop gave it. */
+  rounds?: number
+  date: string
+  author: string
+  /** The claude.ai link of the report artifact of the round. */
+  url: string
+  /** The short SHA of the head after the round. */
+  head: string
+  /** The health before and after the round. */
+  health: [number | null, number | null]
+  /** The count of the open findings (state not-fixed) by severity. */
+  open: Record<string, number>
+}
+
+/** The rungs of one branch, with the state of its pull request. The CLI writes it. */
+export interface Ladder {
+  /** The title of the pull request, else the branch name. */
+  title: string
+  branch: string
+  pr?: number
+  /** The URL of the pull request. */
+  prUrl?: string
+  state: LadderState
+  /** The date of the merge or the close. */
+  closed?: string
+  /** A page key, or a PRD key and `#WI-n`. No parent: the Maintenance group. */
+  parent?: string
+  parentFrom?: ParentFrom
+  rungs: Rung[]
 }
 
 export interface Group {
@@ -65,6 +116,8 @@ export interface TreeFile {
   published: Record<string, Published>
   /** The first crumb of each page, of each kind index and of the knowledge base page. */
   up?: Up
+  /** The ladders of the polish rounds, by `polish/<branch slug>`. The CLI writes them. */
+  artifacts?: Record<string, Ladder>
 }
 
 export interface TreeNode {
@@ -295,9 +348,49 @@ export function treeErrors(list: Page[], file: TreeFile, strict = false): string
     if (!CLAUDE_URL.test(p?.url ?? ''))
       out.push(`published: the url of ${key} must be an https://claude.ai/ URL`)
   if (file.up && !HTTP_URL.test(file.up.url)) out.push('up: the url must be an http or https URL')
+  out.push(...ladderErrors(list, file))
   if (strict)
     for (const n of groups.find(g => g.id === '')?.nodes ?? [])
       out.push(`${n.key} is not placed: give it a group`)
+  return out
+}
+
+/** The page key and the work item of the parent of a ladder: `prd/x#WI-3` → [`prd/x`, `WI-3`]. */
+export function splitParent(parent: string): [string, string | undefined] {
+  const i = parent.indexOf('#')
+  return i < 0 ? [parent, undefined] : [parent.slice(0, i), parent.slice(i + 1)]
+}
+
+/** "WI-1 to WI-5", "WI-1 and WI-2", "WI-1", or "no work item". */
+export function workItemRange(items: WorkItem[]): string {
+  const ids = items.map(w => w.id)
+  if (ids.length > 2) return `${ids[0]} to ${ids.at(-1)}`
+  return ids.length ? ids.join(' and ') : 'no work item'
+}
+
+/** The problems of the ladders: a parent that is not a page or a work item, a bad URL, a round two times. */
+function ladderErrors(list: Page[], file: TreeFile): string[] {
+  const pages = new Map(list.map(p => [p.key, p]))
+  const out: string[] = []
+  for (const [key, l] of Object.entries(file.artifacts ?? {})) {
+    if (l.parent !== undefined) {
+      const [at, wi] = splitParent(l.parent)
+      const p = pages.get(at)
+      if (!p) out.push(`artifacts: the parent ${l.parent} of ${key} names no page`)
+      else if (wi !== undefined && !(p.workItems ?? []).some(w => w.id === wi))
+        out.push(
+          `artifacts: the parent ${l.parent} of ${key} names no work item of ${at}: it has ${workItemRange(p.workItems ?? [])}`,
+        )
+    }
+    const rounds = l.rungs.map(r => r.round)
+    for (const r of l.rungs)
+      if (!CLAUDE_URL.test(r.url))
+        out.push(
+          `artifacts: the url of round ${r.round} of ${key} must be an https://claude.ai/ URL`,
+        )
+    for (const n of new Set(rounds.filter((n, i) => rounds.indexOf(n) !== i)))
+      out.push(`artifacts: ${key} has round ${n} two times or more`)
+  }
   return out
 }
 

@@ -6,6 +6,7 @@ import { UsageError, type Command, type IO } from '../core/command'
 import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
 import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
 import { diffLines } from '../polish/diff'
+import { ladderAdd, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
@@ -59,7 +60,19 @@ const USAGE = `skillsaw polish <action>
   stack [--repo OWNER/NAME]
                        List the pull requests of the stack of the current branch, bottom up, with
                        the base of each one: from \`gh stack view --json\`, else from the base
-                       branch of each open pull request.`
+                       branch of each open pull request.
+
+  ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
+                       Record the round as one rung of the ladder of the current branch, in
+                       "artifacts" of tree.json, then build the tree. "report" of the record must be
+                       the claude.ai URL of the published report. At the first rung, the parent is
+                       --parent, else the first link of the PR body to a page of the repo, else the
+                       work item whose data-issue is the ticket of the PR. No parent: the
+                       Maintenance group. A later rung keeps the parent, unless it gives --parent.
+
+  ladder sync [--repo OWNER/NAME]
+                       Read the state of the pull request of each open ladder with gh, and write
+                       it: open, merged or closed, with the date. Exit code 1 with no gh.`
 
 interface DiffSource {
   cwd: string
@@ -318,19 +331,27 @@ function appSet(args: Args, io: IO): number {
   return 0
 }
 
+/** `polish ladder add` or `polish ladder sync`. */
+function ladder(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
+  const action = args.positionals[1]
+  if (action === 'add') return ladderAdd(exec, args, io, deps.now)
+  if (action === 'sync') return ladderSync(exec, args, io)
+  throw new UsageError('use `polish ladder add` or `polish ladder sync`')
+}
+
 /** The `polish` command with a given runner of git and gh, and of the app. Tests give fakes. */
 export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Command {
   return {
     name: 'polish',
     usage: USAGE,
     summary:
-      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack, show who posts',
+      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write'] })
-      const action = { review, guides, remap, stack, app }[args.positionals[0] ?? '']
+      const action = { review, guides, remap, stack, app, ladder }[args.positionals[0] ?? '']
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
-        'use `polish review`, `polish guides`, `polish remap`, `polish stack` or `polish app`; run `skillsaw polish --help` for the arguments',
+        'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',
       )
     },
   }

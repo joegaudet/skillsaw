@@ -2,7 +2,7 @@
 // agent), `index.html` (output only) and the breadcrumb block of each page and kind index.
 // `updateIndex` calls `refreshTree`, so each `new` and `build` of a kind updates them.
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, posix, relative, resolve } from 'node:path'
 import { UsageError } from '../core/command'
 import { loadConfig, type Config } from '../core/config'
@@ -27,10 +27,13 @@ import {
   whatsNew,
   type Change,
   type GroupNodes,
+  type Ladder,
   type Page,
   type TreeFile,
   type TreeNode,
+  type WorkItem,
 } from './core'
+import type { PageRef } from './ladders'
 
 const TREE_FILE = 'tree.json'
 /** The mark of a knowledge base page. The build never writes over an index.html with no mark. */
@@ -76,6 +79,18 @@ function linkedKey(from: string, href: string, byPath: Map<string, string>): str
   if (to.endsWith('/')) to += 'index.html'
   else if (!to.endsWith('.html')) to += '/index.html'
   return byPath.get(to)
+}
+
+/** The work item cards of a PRD, in the order of the page. */
+function workItemsOf(doc: Node): WorkItem[] {
+  return doc
+    .findAll('article', 'work')
+    .filter(a => /^WI-\d+$/.test(a.attrs.id ?? ''))
+    .map(a => ({
+      id: a.attrs.id!,
+      title: flat(a.findAll('h3')[0]?.text() ?? '').replace(/^WI-\d+\s*/, ''),
+      issue: a.attrs['data-issue'] ?? '',
+    }))
 }
 
 /** Reads each page of each kind. A file that is not a skillsaw page is left out. */
@@ -129,6 +144,7 @@ function readRepo(root: string): Repo {
       replacedBy: cell('status')?.findAll('a')[0]?.attrs.href,
       project: projectOf(cells),
       facts: factsOf(r.kind, r.doc),
+      ...(r.kind === 'prd' ? { workItems: workItemsOf(r.doc) } : {}),
     })
   }
   return { root, config, dir: config.tree, pages, files }
@@ -145,6 +161,24 @@ function projectOf(cells: Node[]): Page['project'] {
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const isHealth = (v: unknown) =>
+  Array.isArray(v) && v.length === 2 && v.every(x => x === null || typeof x === 'number')
+
+const goodRung = (r: unknown) =>
+  isObject(r) &&
+  Number.isInteger(r.round) &&
+  ['date', 'author', 'url', 'head'].every(k => typeof r[k] === 'string') &&
+  isHealth(r.health) &&
+  isObject(r.open)
+
+const goodLadder = (l: unknown) =>
+  isObject(l) &&
+  typeof l.title === 'string' &&
+  typeof l.branch === 'string' &&
+  ['open', 'merged', 'closed'].includes(l.state as string) &&
+  Array.isArray(l.rungs) &&
+  l.rungs.every(goodRung)
 
 /** Reads tree.json, or gives the empty tree when the file is absent. */
 export function readTree(root: string, dir: string): TreeFile {
@@ -175,7 +209,58 @@ export function readTree(root: string, dir: string): TreeFile {
     !(isObject(t.up) && typeof t.up.title === 'string' && typeof t.up.url === 'string')
   )
     throw fail('up must be { title, url }')
+  if (
+    t.artifacts !== undefined &&
+    !(isObject(t.artifacts) && Object.values(t.artifacts).every(goodLadder))
+  )
+    throw fail(
+      'artifacts must be an object of ladders { title, branch, state, rungs }; `polish ladder add` writes it',
+    )
   return t
+}
+
+/** What `polish ladder add` reads: the tree folder, the pages, tree.json and the pages URL. */
+export function ladderContext(root: string): {
+  dir: string
+  pages: PageRef[]
+  tree: TreeFile
+  pagesUrl?: string
+} {
+  const repo = readRepo(root)
+  const pagesUrl = (repo.config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
+  return {
+    dir: repo.dir,
+    pages: repo.pages.map(p => ({
+      key: p.key,
+      path: repo.files.get(p.key)!,
+      workItems: p.workItems ?? [],
+    })),
+    tree: readTree(root, repo.dir),
+    ...(typeof pagesUrl === 'string' && HTTP.test(pagesUrl) ? { pagesUrl } : {}),
+  }
+}
+
+/**
+ * Writes the ladders that `change` gives into `artifacts` of tree.json, in key order, then builds
+ * the tree again. The other keys of tree.json stay as they are. Returns the repo path of tree.json.
+ */
+export function writeLadders(
+  root: string,
+  change: (ladders: Record<string, Ladder>) => Record<string, Ladder>,
+): string {
+  const dir = loadConfig(root).tree
+  const json = join(root, dir, TREE_FILE)
+  const tree = readTree(root, dir)
+  const raw = (existsSync(json) ? JSON.parse(readFileSync(json, 'utf8')) : tree) as Record<
+    string,
+    unknown
+  >
+  const ladders = change({ ...(tree.artifacts ?? {}) })
+  raw.artifacts = Object.fromEntries(Object.entries(ladders).sort(([a], [b]) => a.localeCompare(b)))
+  mkdirSync(join(root, dir), { recursive: true })
+  writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
+  refreshTree(root)
+  return posix.join(dir, TREE_FILE)
 }
 
 // ---- links ----

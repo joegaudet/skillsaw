@@ -1,0 +1,313 @@
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { polishCommand } from '../../src/commands/polish'
+import type { AppDeps } from '../../src/polish/app'
+import type { Exec } from '../../src/polish/exec'
+import { fakeExec, fakeFetch, record, type Call } from './helpers'
+import { PRD, PRD_DIR, TICKET, ladderRepo, treeJson } from './ladder-fixture'
+
+const REPORT = 'https://claude.ai/artifact/0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRS'
+const BRANCH = 'wi-3-export-dialog'
+const PR_URL = 'https://github.com/fernbook/notebooks/pull/219'
+
+const deps = (now = '2026-12-02T12:00:00'): AppDeps => ({
+  fetch: fakeFetch().fetch,
+  env: {},
+  home: mkdtempSync(join(tmpdir(), 'polish-home-')),
+  now: () => Date.parse(now),
+})
+
+/** git of a repo on BRANCH with a GitHub remote, and gh with pull request 219 and its body. */
+const git = (
+  body: string,
+  over: (c: Call) => ReturnType<Parameters<typeof fakeExec>[0]> = () => undefined,
+) =>
+  fakeExec(c => {
+    const o = over(c)
+    if (o) return o
+    if (c.cmd === 'git' && c.args.includes('--show-current')) return { stdout: `${BRANCH}\n` }
+    if (c.cmd === 'git' && c.args.includes('user.name')) return { stdout: 'Dana Okafor\n' }
+    if (c.cmd === 'git' && c.args.includes('get-url'))
+      return { stdout: 'git@github.com:fernbook/notebooks.git\n' }
+    if (c.cmd === 'gh' && c.args[0] === 'pr' && c.args[1] === 'view')
+      return {
+        stdout: JSON.stringify({
+          number: 219,
+          title: 'Export dialog with progress',
+          body,
+          url: PR_URL,
+        }),
+      }
+    return undefined
+  })
+
+/** No gh on the machine: each gh call gives null. */
+const noGh =
+  (exec: Exec): Exec =>
+  (cmd, args, input, env) =>
+    cmd === 'gh' ? null : exec(cmd, args, input, env)
+
+function writeRecord(root: string, over: Record<string, unknown> = {}, name = 'round.json') {
+  writeFileSync(join(root, name), JSON.stringify({ ...record(), report: REPORT, ...over }))
+  return name
+}
+
+async function run(root: string, argv: string[], exec: Exec, d = deps()) {
+  const out: string[] = []
+  const err: string[] = []
+  const io = { cwd: root, out: (l: string) => out.push(l), err: (l: string) => err.push(l) }
+  const code = await polishCommand(exec, d).run(argv, io)
+  return { code, out: out.join('\n'), err: err.join('\n') }
+}
+
+const LINK = `Builds [WI-3](${PRD_DIR}/index.html#WI-3).`
+
+describe('polish ladder add', () => {
+  it('records the round as a rung of the ladder of the branch, under the work item of the PR body (FR-1, FR-3)', async () => {
+    const root = await ladderRepo()
+    const r = await run(root, ['ladder', 'add', '--record', writeRecord(root)], git(LINK).exec)
+    expect(r.code).toBe(0)
+    expect(r.out.split('\n')).toEqual([
+      'polish/wi-3-export-dialog: round 2 of 5, health 71 → 74',
+      `parent: ${PRD}#WI-3 (from the PR body of #219)`,
+      'docs/tree.json: written',
+    ])
+    expect(treeJson(root).artifacts).toEqual({
+      'polish/wi-3-export-dialog': {
+        title: 'Export dialog with progress',
+        branch: BRANCH,
+        pr: 219,
+        prUrl: PR_URL,
+        state: 'open',
+        parent: `${PRD}#WI-3`,
+        parentFrom: 'pr-body',
+        rungs: [
+          {
+            round: 2,
+            rounds: 5,
+            date: '2026-12-02',
+            author: 'Dana Okafor (agent)',
+            url: REPORT,
+            head: '3f9c2ab',
+            health: [71, 74],
+            open: { Nit: 1 },
+          },
+        ],
+      },
+    })
+    // The other keys of tree.json stay.
+    expect(treeJson(root).groups).toEqual([{ id: 'notebooks', title: 'Notebooks' }])
+  })
+
+  it('writes one rung for a round that runs again, with the values of the new record', async () => {
+    const root = await ladderRepo()
+    const g = git(LINK)
+    await run(root, ['ladder', 'add', '--record', writeRecord(root)], g.exec)
+    await run(
+      root,
+      ['ladder', 'add', '--record', writeRecord(root, { score: { before: 71, after: 76 } })],
+      g.exec,
+    )
+    const rungs = treeJson(root).artifacts!['polish/wi-3-export-dialog']!.rungs
+    expect(rungs.map(x => [x.round, x.health])).toEqual([[2, [71, 76]]])
+  })
+
+  it('keeps the parent of the ladder at a later round, and takes a new one only from --parent', async () => {
+    const root = await ladderRepo()
+    await run(root, ['ladder', 'add', '--record', writeRecord(root, { round: 1 })], git(LINK).exec)
+    const later = git('No links now.')
+    const r = await run(root, ['ladder', 'add', '--record', writeRecord(root)], later.exec)
+    expect(r.out).toContain(`parent: ${PRD}#WI-3 (from the PR body of #219)`)
+    const moved = await run(
+      root,
+      ['ladder', 'add', '--record', writeRecord(root, { round: 3 }), '--parent', `${PRD_DIR}#WI-2`],
+      later.exec,
+    )
+    expect(moved.out).toContain(`parent: ${PRD}#WI-2 (from --parent)`)
+    const l = treeJson(root).artifacts!['polish/wi-3-export-dialog']!
+    expect([l.parent, l.parentFrom, l.rungs.length]).toEqual([`${PRD}#WI-2`, 'flag', 3])
+  })
+
+  it('takes the work item of the ticket when the body links no page', async () => {
+    const root = await ladderRepo()
+    const r = await run(
+      root,
+      ['ladder', 'add', '--record', writeRecord(root)],
+      git(`Closes ${TICKET}`).exec,
+    )
+    expect(r.out).toContain(`parent: ${PRD}#WI-4 (from the ticket of #219)`)
+    expect(treeJson(root).artifacts!['polish/wi-3-export-dialog']!.parentFrom).toBe('ticket')
+  })
+
+  it('refuses a work item that is not on the PRD, names its work items and writes nothing', async () => {
+    const root = await ladderRepo()
+    const before = readFileSync(join(root, 'docs/tree.json'), 'utf8')
+    const g = git(LINK)
+    await expect(
+      run(
+        root,
+        ['ladder', 'add', '--record', writeRecord(root), '--parent', `${PRD_DIR}#WI-9`],
+        g.exec,
+      ),
+    ).rejects.toThrow(`WI-9 is not a work item of ${PRD}: it has WI-1 to WI-5`)
+    expect(readFileSync(join(root, 'docs/tree.json'), 'utf8')).toBe(before)
+    expect(g.calls.filter(c => c.cmd === 'gh')).toEqual([])
+  })
+
+  it('refuses a record with no https claude.ai report link, names the field and writes nothing', async () => {
+    const root = await ladderRepo()
+    const before = readFileSync(join(root, 'docs/tree.json'), 'utf8')
+    for (const report of [undefined, 'docs/quality/2026-12-02-x/index.html', 'http://claude.ai/a'])
+      await expect(
+        run(root, ['ladder', 'add', '--record', writeRecord(root, { report })], git(LINK).exec),
+      ).rejects.toThrow(/"report" must be the https:\/\/claude\.ai\/ URL/)
+    expect(readFileSync(join(root, 'docs/tree.json'), 'utf8')).toBe(before)
+  })
+
+  it('uses only --parent with no gh: the title is the branch, and with no flag there is no parent', async () => {
+    const root = await ladderRepo()
+    const r = await run(
+      root,
+      ['ladder', 'add', '--record', writeRecord(root)],
+      noGh(git(LINK).exec),
+    )
+    expect(r.out).toContain('parent: none: the ladder goes to the Maintenance group')
+    expect(treeJson(root).artifacts!['polish/wi-3-export-dialog']).toMatchObject({
+      title: BRANCH,
+      state: 'open',
+    })
+    expect(treeJson(root).artifacts!['polish/wi-3-export-dialog']).not.toHaveProperty('parent')
+    const given = await run(
+      root,
+      [
+        'ladder',
+        'add',
+        '--record',
+        writeRecord(root, { round: 3 }),
+        '--pr',
+        '219',
+        '--parent',
+        `${PRD_DIR}#WI-3`,
+      ],
+      noGh(git(LINK).exec),
+    )
+    expect(given.code).toBe(0)
+    expect(treeJson(root).artifacts!['polish/wi-3-export-dialog']).toMatchObject({
+      pr: 219,
+      parent: `${PRD}#WI-3`,
+    })
+  })
+
+  it('needs a branch', async () => {
+    const root = await ladderRepo()
+    const detached = git(LINK, c =>
+      c.args.includes('--show-current') ? { stdout: '\n' } : undefined,
+    )
+    await expect(
+      run(root, ['ladder', 'add', '--record', writeRecord(root)], detached.exec),
+    ).rejects.toThrow(/needs a branch/)
+  })
+
+  it('writes tree.json in a repo with no tree.json yet', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'skillsaw-ladder-empty-'))
+    const r = await run(root, ['ladder', 'add', '--record', writeRecord(root)], noGh(git('').exec))
+    expect(r.code).toBe(0)
+    expect(existsSync(join(root, 'docs/tree.json'))).toBe(true)
+    expect(Object.keys(treeJson(root).artifacts!)).toEqual(['polish/wi-3-export-dialog'])
+  })
+})
+
+/** Writes ladders into tree.json, as `polish ladder add` does. */
+function seed(root: string, artifacts: Record<string, unknown>) {
+  const file = join(root, 'docs/tree.json')
+  writeFileSync(file, JSON.stringify({ ...treeJson(root), artifacts }, null, 2) + '\n')
+}
+
+const rung = (round: number) => ({
+  round,
+  date: '2026-11-10',
+  author: 'Dana Okafor (agent)',
+  url: REPORT,
+  head: '1d0c4e2',
+  health: [70, 79],
+  open: {},
+})
+
+const ladderOf = (pr: number, state = 'open', over: Record<string, unknown> = {}) => ({
+  title: `PR ${pr}`,
+  branch: `b-${pr}`,
+  pr,
+  state,
+  rungs: [rung(1)],
+  ...over,
+})
+
+describe('polish ladder sync', () => {
+  const states: Record<string, unknown> = {
+    '212': { state: 'MERGED', mergedAt: '2026-11-12T09:30:00Z', closedAt: '2026-11-12T09:30:00Z' },
+    '215': { state: 'CLOSED', mergedAt: null, closedAt: '2026-11-20T16:00:00Z' },
+    '219': { state: 'OPEN', mergedAt: null, closedAt: null },
+  }
+  const gh = () =>
+    git('', c =>
+      c.cmd === 'gh' && c.args[0] === 'pr' && c.args[1] === 'view'
+        ? { stdout: JSON.stringify(states[c.args[2]!]) }
+        : undefined,
+    )
+
+  it('writes the state and the date of each open ladder with a pull request (FR-2)', async () => {
+    const root = await ladderRepo()
+    seed(root, {
+      'polish/b-200': ladderOf(200, 'merged', { closed: '2026-10-01' }),
+      'polish/b-212': ladderOf(212),
+      'polish/b-215': ladderOf(215),
+      'polish/b-219': ladderOf(219),
+      'polish/no-pr': { ...ladderOf(1), pr: undefined },
+    })
+    const g = gh()
+    const r = await run(root, ['ladder', 'sync'], g.exec)
+    expect(r.code).toBe(0)
+    expect(r.out.split('\n')).toEqual([
+      '#212 merged 2026-11-12',
+      '#215 closed 2026-11-20',
+      '#219 open',
+      'docs/tree.json: written',
+    ])
+    const a = treeJson(root).artifacts!
+    expect([a['polish/b-212']!.state, a['polish/b-212']!.closed]).toEqual(['merged', '2026-11-12'])
+    expect([a['polish/b-215']!.state, a['polish/b-215']!.closed]).toEqual(['closed', '2026-11-20'])
+    expect(a['polish/b-219']).toEqual(ladderOf(219))
+    expect(a['polish/b-200']).toEqual(ladderOf(200, 'merged', { closed: '2026-10-01' }))
+    // One gh call for each open ladder with a pull request, and nothing else.
+    const views = g.calls.filter(c => c.cmd === 'gh' && c.args[1] === 'view').map(c => c.args[2])
+    expect(views).toEqual(['212', '215', '219'])
+  })
+
+  it('prints that gh is not available, exits 1 and does not change tree.json', async () => {
+    const root = await ladderRepo()
+    seed(root, { 'polish/b-212': ladderOf(212) })
+    const before = readFileSync(join(root, 'docs/tree.json'), 'utf8')
+    const r = await run(root, ['ladder', 'sync'], noGh(gh().exec))
+    expect(r.code).toBe(1)
+    expect(r.err).toContain('gh is not available')
+    expect(readFileSync(join(root, 'docs/tree.json'), 'utf8')).toBe(before)
+  })
+
+  it('keeps the state of a pull request that gh cannot read, and exits 1', async () => {
+    const root = await ladderRepo()
+    seed(root, { 'polish/b-212': ladderOf(212), 'polish/b-219': ladderOf(219) })
+    const g = git('', c =>
+      c.cmd === 'gh' && c.args[2] === '212'
+        ? { code: 1, stderr: 'no pull requests found' }
+        : c.cmd === 'gh' && c.args[1] === 'view'
+          ? { stdout: JSON.stringify(states['219']) }
+          : undefined,
+    )
+    const r = await run(root, ['ladder', 'sync'], g.exec)
+    expect(r.code).toBe(1)
+    expect(r.err).toContain('#212: cannot read the pull request: no pull requests found')
+    expect(treeJson(root).artifacts!['polish/b-212']!.state).toBe('open')
+  })
+})
