@@ -1,7 +1,12 @@
 {
   "livery": {
     "name": "Switchyard",
-    "accent": "#4f46e5"
+    "logo": ".skillsaw/logo.svg",
+    "accent": "#4f46e5",
+    "accentDark": "#818cf8"
+  },
+  "walkthrough": {
+    "baseUrl": "http://localhost:4327/switchyard/guide/"
   },
   "docs": {
     "one-pager": "skillsaw/one-pagers",

@@ -7,6 +7,8 @@
 // Output: site/examples/pr/round-<n>.record.json, the round record of the findings, and
 //         site/examples/pr/round-<n>.review.json, what `polish review --out` writes from it: the
 //         review body, one inline comment for each finding with a line, and the reply to each.
+//         The quality report of the round in site/examples/skillsaw/quality/ also gets the
+//         section of the round that `quality report --record` writes: the review links it.
 //
 // The run had no pull request. So the script makes a scratch git repo whose diff has the line of
 // each finding, and the CLI puts each finding with a line in an inline comment. The commit dates
@@ -138,6 +140,31 @@ function scratch(findings) {
   return { repo, base, head: git(repo, 'rev-parse', 'HEAD') }
 }
 
+const ROUND = /[ \t]*<section id="round">[\s\S]*?<\/section>\n*/
+
+/**
+ * Puts the section of the round into the example report that the review links. The scratch repo
+ * gives the section only: the rest of the example report is the page of the real run.
+ */
+function addRoundSection(r, recordPath, repo, base) {
+  const out = join(repo, 'report')
+  const run = spawnSync(
+    'node',
+    [cli, 'quality', 'report', '--base', base, '--record', recordPath, '--out', out],
+    { cwd: repo, encoding: 'utf8' },
+  )
+  if (run.status !== 0)
+    throw new Error(`quality report, round ${r.round}:\n${run.stdout}${run.stderr}`)
+  const section = ROUND.exec(readFileSync(join(out, 'index.html'), 'utf8'))
+  if (!section) throw new Error(`quality report, round ${r.round}: the page has no round section`)
+  const page = join(root, 'site', r.report.slice('https://joegaudet.com/skillsaw/'.length))
+  const html = readFileSync(page, 'utf8').replace(ROUND, '')
+  const trend = html.indexOf('<section id="trend">')
+  if (trend < 0) throw new Error(`${page}: no history section`)
+  const at = html.lastIndexOf('\n', trend) + 1
+  writeFileSync(page, `${html.slice(0, at)}  ${section[0].trim()}\n\n${html.slice(at)}`)
+}
+
 for (const n of [1, 2]) {
   let md = readFileSync(join(dir, `round-${n}.md`), 'utf8')
   for (const [from, to] of STE) md = md.replace(from, to)
@@ -154,6 +181,7 @@ for (const n of [1, 2]) {
   )
   if (run.status !== 0) throw new Error(`polish review, round ${n}:\n${run.stdout}${run.stderr}`)
   writeFileSync(join(dir, `round-${n}.review.json`), readFileSync(out, 'utf8'))
+  addRoundSection(r, recordPath, repo, base)
   rmSync(repo, { recursive: true, force: true })
   console.log(`round ${n}: ${r.findings.length} findings, review written`)
 }

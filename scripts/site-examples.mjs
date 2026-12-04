@@ -1,11 +1,15 @@
-// Copies the example artifacts of a real run into site/examples.
+// Copies the example artifacts of a real run into site/examples, and builds each page again.
 //
 //   node scripts/site-examples.mjs <source folder> [target folder]
+//   node scripts/site-examples.mjs --rebuild [target folder]
 //
 // The copy has the folder layout of a host repo, `skillsaw/<kind>/<id>/`, so each relative
 // link of a page (`../../prd/<id>/index.html`, `../_assets/mermaid.min.js`) works with no
-// change. The script does not edit a page; then `tree build` of the CLI writes the knowledge base
-// and a breadcrumb in each page. Do not edit the copies by hand: run it again.
+// change. A page of a run keeps the runtime of the CLI that built it, so the script builds each
+// page again with the CLI of this repo: the text of the run stays, the styles and the scripts are
+// current. Then `index all` and `tree build` write the indexes, the knowledge base and a
+// breadcrumb in each page. `--rebuild` does the same for the copy that is in the target folder,
+// with no source. Do not edit the copies by hand: run it again. Run `pnpm build` first.
 //
 // The source folder has one folder for each kind:
 //
@@ -29,7 +33,10 @@ import {
 } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { basename, dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const CLI = join(ROOT, 'packages/cli')
 
 // Source folder, to the folder of the kind in a host repo.
 const KINDS = {
@@ -67,8 +74,16 @@ const INTERVIEWS = {
 // The knowledge base of the examples (`tree build`). The copy removes the target folder, so the
 // script writes these inputs again each time. No claude.ai link: those are private.
 const EXAMPLE_CONFIG = {
-  // The livery of switchyard, as in the pages of the run.
-  livery: { name: 'Switchyard', accent: '#4f46e5' },
+  // The livery of switchyard, as in the pages of the run. The logo is a copy of
+  // site/_src/examples-logo.svg.
+  livery: {
+    name: 'Switchyard',
+    logo: '.skillsaw/logo.svg',
+    accent: '#4f46e5',
+    accentDark: '#818cf8',
+  },
+  // The address of the app in the run. The walkthrough page shows it in its steps.
+  walkthrough: { baseUrl: 'http://localhost:4327/switchyard/guide/' },
   docs: {
     ...Object.fromEntries(
       Object.entries({ ...KINDS, triage: 'triage' }).map(([source, folder]) => [
@@ -102,6 +117,8 @@ const EXAMPLE_TREE = {
     'quality/2026-12-02-feat-design-skill-02': { group: 'quality', order: 2 },
     'quality/2026-12-02-feat-design-skill-03': { group: 'quality', order: 3 },
   },
+  // The page above the knowledge base, as in the knowledge base of this repo (docs/tree.json).
+  up: { title: 'Ember Workbench', url: 'https://ember-workbench.dev/knowledge-base/' },
 }
 
 // The files of a page when the source has them in the kind folder, with other files of the run.
@@ -150,6 +167,7 @@ function copyKind(from, to, pages = from) {
 export function writeTreeInputs(dest) {
   mkdirSync(join(dest, '.skillsaw'), { recursive: true })
   writeFileSync(join(dest, '.skillsaw/config.json'), `${JSON.stringify(EXAMPLE_CONFIG, null, 2)}\n`)
+  cpSync(join(ROOT, 'site/_src/examples-logo.svg'), join(dest, EXAMPLE_CONFIG.livery.logo))
   mkdirSync(join(dest, 'skillsaw'), { recursive: true })
   writeFileSync(join(dest, 'skillsaw/tree.json'), `${JSON.stringify(EXAMPLE_TREE, null, 2)}\n`)
 }
@@ -186,25 +204,88 @@ export function copyExamples(src, dest) {
   }
 }
 
+// The kinds that the CLI builds from the page itself: the folder in the copy, and the command.
+const BUILT = {
+  'one-pagers': 'one-pager',
+  prd: 'prd',
+  adr: 'adr',
+  walkthroughs: 'walkthrough',
+}
+
+// The kinds that the CLI writes from a source that the copy does not have: a quality report from
+// a measurement of the code, and a design review from review.json, which is private. The script
+// fills only the runtime blocks of these pages, with the assets that src/quality/report.ts and
+// src/design-review/build.ts give `buildText`. Keep these lists the same as those files.
+const RUNTIME_ONLY = {
+  quality: { area: 'quality', css: ['report.css'], js: ['report.js'] },
+  'design-reviews': { area: 'design-review', css: ['review.css'], js: ['core.js', 'review.js'] },
+}
+
+// The folders of the pages of one kind in the copy.
+const pageDirs = dir =>
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true })
+        .filter(e => e.isDirectory() && existsSync(join(dir, e.name, 'index.html')))
+        .map(e => join(dir, e.name))
+        .sort()
+    : []
+
+/** Runs the CLI of this repo in `dest`. The CLI takes `dest` as the repo, not skillsaw itself. */
+function cli(dest, ...args) {
+  const run = spawnSync(process.execPath, [join(CLI, 'dist/cli.js'), ...args], {
+    cwd: dest,
+    // The ceiling stops git at dest.
+    env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dest) },
+    encoding: 'utf8',
+  })
+  if (run.status !== 0)
+    throw new Error(`skillsaw ${args.join(' ')} failed:\n${run.stdout}${run.stderr}`)
+}
+
+/**
+ * Builds each page of the copy in `dest` with the current CLI, then writes the kind indexes, the
+ * knowledge base and the breadcrumbs. The text of each page stays. Needs `pnpm build` first.
+ */
+export async function rebuildExamples(dest) {
+  const kinds = join(dest, 'skillsaw')
+  for (const [folder, kind] of Object.entries(BUILT))
+    for (const dir of pageDirs(join(kinds, folder)))
+      cli(dest, kind, 'build', join(dir, 'index.html'))
+
+  const { assetDir, buildText } = await import(pathToFileURL(join(CLI, 'dist/index.js')).href)
+  for (const [folder, { area, css, js }] of Object.entries(RUNTIME_ONLY)) {
+    const assets = names => names.map(n => readFileSync(assetDir(area, n), 'utf8'))
+    for (const dir of pageDirs(join(kinds, folder))) {
+      const page = join(dir, 'index.html')
+      const text = readFileSync(page, 'utf8')
+      writeFileSync(page, buildText(text, { root: dest, css: assets(css), js: assets(js) }))
+    }
+  }
+
+  cli(dest, 'index', 'all')
+  cli(dest, 'tree', 'build')
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-  const src = process.argv[2] ?? process.env.SKILLSAW_EXAMPLES
-  const dest = resolve(process.argv[3] ?? join(root, 'site/examples'))
-  if (!src) {
-    // The runs are not in this repo. With no source, the committed copy stays.
-    console.log('site-examples: no source folder given, site/examples stays as it is')
-  } else {
+  const args = process.argv.slice(2)
+  const rebuild = args.includes('--rebuild')
+  const [first, second] = args.filter(a => a !== '--rebuild')
+  const src = rebuild ? undefined : (first ?? process.env.SKILLSAW_EXAMPLES)
+  const dest = resolve((rebuild ? first : second) ?? join(ROOT, 'site/examples'))
+  if (src) {
     copyExamples(resolve(src), dest)
     console.log(`site-examples: copied ${src} to ${dest}`)
-    // The CLI writes the knowledge base and the breadcrumbs. It needs `pnpm build` first.
-    const cli = join(root, 'packages/cli/dist/cli.js')
-    // The ceiling stops git at dest, so the CLI takes dest as the repo, not skillsaw itself.
-    const env = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dest) }
-    const run = spawnSync(process.execPath, [cli, 'tree', 'build'], {
-      cwd: dest,
-      env,
-      stdio: 'inherit',
-    })
-    if (run.status !== 0) process.exit(run.status ?? 1)
+  } else if (rebuild) {
+    if (basename(dest) !== 'examples')
+      throw new Error(`the target folder must have the name "examples": ${dest}`)
+    writeTreeInputs(dest)
+  } else {
+    // The runs are not in this repo. With no source, the committed copy stays.
+    console.log('site-examples: no source folder given, site/examples stays as it is')
+    console.log('site-examples: use --rebuild to build the committed copy with the current CLI')
+  }
+  if (src || rebuild) {
+    await rebuildExamples(dest)
+    console.log(`site-examples: built the pages of ${dest} with the current CLI`)
   }
 }

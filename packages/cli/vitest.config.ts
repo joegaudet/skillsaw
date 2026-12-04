@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 // 240 s limit, while alone it takes about 35 s. They run one file at a time in their own project.
 const BROWSER = [
   'tests/design-review/page.test.ts',
+  'tests/markdown/page.test.ts',
   'tests/one-pager/ui-runtime.test.ts',
   'tests/tree/frame.test.ts',
   'tests/walkthrough/page-runtime.test.ts',

@@ -201,7 +201,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <p>Configure the repo one time. Then find each page from one place.</p>
         <ol>
           <li><a class="node" href="guide/configure.html"><b>configure</b>One interview: the livery, the folders, the issue tracker and the design system of the mock-ups.</a></li>
-          <li><a class="node" href="guide/tree.html"><b>tree</b>One knowledge base of all the pages, with a breadcrumb on each page.</a></li>
+          <li><a class="node" href="guide/tree.html"><b>tree</b>One knowledge base of all the pages, with the tree and a breadcrumb on each page.</a></li>
         </ol>
       </li>
       <li class="lane">
@@ -538,9 +538,9 @@ claude plugin install skillsaw@skillsaw</code></pre>
     <ul class="gallery">
       <li>
         <a class="shot" href="examples/skillsaw/index.html">
-          <img src="images/tree-light.png" alt="The knowledge base of the switchyard examples: the one-pager, the PRD, the design review and the ADR as a tree" width="1280" height="800" loading="lazy">
+          <img src="images/tree-light.png" alt="The knowledge base of the switchyard examples: the tree of projects at the side, and the one-pager, the PRD, the ADR and the design review of the coverage command in the main column" width="1280" height="800" loading="lazy">
           <b>Knowledge base</b>
-          <span>All the pages below as one tree. Each page has a breadcrumb back to its parents. An <code>up</code> link joins the trees of a family of repos.</span>
+          <span>All the pages below as one tree of projects. Each page has the same frame: the tree, a search and a breadcrumb back to its parents. An <code>up</code> link joins the trees of a family of repos.</span>
         </a>
       </li>
       <li>
@@ -683,6 +683,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
           <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
           <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
+          <tr><td><code>markdown</code></td><td>Print a page as Markdown for an LLM, or the context of one work item of a PRD.</td></tr>
+          <tr><td><code>publish</code></td><td>Write the files of one page for claude.ai: the page, its Markdown and the Markdown of each work item.</td></tr>
         </tbody>
       </table>
     </div>

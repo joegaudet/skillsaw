@@ -6,11 +6,20 @@
       "id": "design",
       "title": "Design",
       "summary": "The design reviews of the skills and the CLI."
+    },
+    {
+      "id": "agents",
+      "title": "Pages for agents",
+      "summary": "How skillsaw publishes its pages to claude.ai, and how an agent reads them."
     }
   ],
   "place": {
     "design-review/2026-12-03-polish-review-voice": {
       "group": "design"
+    },
+    "one-pager/2026-12-03-artifact-files": {
+      "group": "agents",
+      "order": 1
     }
   },
   "published": {},
