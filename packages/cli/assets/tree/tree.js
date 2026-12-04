@@ -1,31 +1,36 @@
-// The filters of the knowledge base. With no script, the full tree shows and the controls stay hidden.
-(() => {
-  const tree = document.getElementById('tree');
-  const bar = tree && tree.querySelector('.kb-controls');
-  if (!bar) return;
-  bar.hidden = false;
-  const q = bar.querySelector('[name=q]');
-  const status = bar.querySelector('[name=status]');
-  const kind = bar.querySelector('[name=kind]');
-  const nodes = [...tree.querySelectorAll('details.kb-node')];
-  const childrenOf = n => [...n.querySelectorAll(':scope > .kb-body > .kb-children > details.kb-node')];
-  function apply() {
-    const t = q.value.trim().toLowerCase();
-    const s = status.value;
-    const k = kind.value;
-    const any = Boolean(t || s || k);
-    const hit = n =>
-      (!t || n.dataset.text.includes(t)) && (!s || n.dataset.status === s) && (!k || n.dataset.kind === k);
-    // Reverse document order: each child before its parent, so an ancestor of a match stays visible.
-    for (const n of nodes.slice().reverse()) {
-      const self = hit(n);
-      const below = childrenOf(n).some(c => !c.hidden);
-      n.hidden = !(self || below);
-      if (any && below) n.open = true;
+// The knowledge base: one pane at a time by the #hash, and the search of the tree. With no
+// script, all panes show, one after the other.
+;(() => {
+  const side = document.querySelector('.kb-side')
+  const panes = [...document.querySelectorAll('.kb-pane')]
+  if (!side || !panes.length) return
+  document.body.classList.add('js-kb')
+  const links = [...side.querySelectorAll('a[href^="#"]')]
+  function show() {
+    const id = location.hash.slice(1)
+    const pane = panes.find(p => p.id === id) || panes[0]
+    for (const p of panes) p.hidden = p !== pane
+    for (const a of links) {
+      if (a.getAttribute('href') === '#' + pane.id) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
     }
-    for (const g of tree.querySelectorAll('.kb-group')) g.hidden = !g.querySelector('details.kb-node:not([hidden])');
   }
-  for (const el of [q, status, kind]) el.addEventListener('input', apply);
-  for (const b of bar.querySelectorAll('button[data-open]'))
-    b.addEventListener('click', () => nodes.forEach(n => (n.open = Boolean(b.dataset.open))));
-})();
+  addEventListener('hashchange', show)
+  show()
+  const q = document.querySelector('.kb-search input')
+  if (!q) return
+  q.addEventListener('input', () => {
+    const t = q.value.trim().toLowerCase()
+    for (const li of side.querySelectorAll('li[data-text]')) {
+      const hit =
+        !t ||
+        li.dataset.text.includes(t) ||
+        [...li.querySelectorAll('li[data-text]')].some(c => c.dataset.text.includes(t))
+      li.hidden = !hit
+    }
+    for (const g of side.querySelectorAll('details')) {
+      g.hidden = !g.querySelector('li[data-text]:not([hidden])')
+      if (t) g.open = true
+    }
+  })
+})()

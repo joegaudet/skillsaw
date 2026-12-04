@@ -173,26 +173,59 @@ describe('skillsaw tree', () => {
     for (const [file, text] of after) expect(text, file).toBe(before.get(file))
   })
 
-  it('writes a knowledge base page that the index reads, with the tree, the feed and the controls', async () => {
+  it('writes a knowledge base page that the index reads: a tree of projects and a panel of documents', async () => {
     const root = await chain()
     const kb = read(root, 'docs/index.html')
     const row = pageRow(join(root, 'docs/index.html'), 'kb')
     expect(row).toMatchObject({ title: 'Knowledge base', state: 'current', author: 'skillsaw' })
-    expect(row.summary).toBe('3 pages in 1 group.')
     const doc = parse(kb)
-    const nodes = doc.findAll('details', 'kb-node')
-    expect(nodes.map(n => n.attrs['data-kind'])).toEqual(['one-pager', 'prd', 'adr'])
-    expect(nodes.every(n => 'open' in n.attrs)).toBe(true)
-    expect(nodes[0]!.attrs['data-text']).toContain('hold <queue>')
-    expect(kb).toContain('Hold &lt;queue&gt;')
+    // One visible title: no overline, no lead, no "The tree" heading, no row of kind links.
+    expect(kb).not.toContain('class="overline"')
+    expect(kb).not.toContain('The tree')
+    expect(kb).not.toContain('kb-kinds')
+    expect(kb.match(/>Knowledge base</g)?.length).toBe(2) // the <title> and the h1
+    const side = doc.findAll('nav', 'kb-side')[0]!
+    expect(side.findAll('summary').map(s => s.text().trim())).toEqual(['Not placed'])
+    const proj = side.findAll('a', 'kb-proj')
+    expect(proj.map(a => a.attrs.href)).toEqual(['#p-one-pager-2026-11-02-hold-queue'])
+    expect(side.findAll('a', 'kb-doc').map(a => a.attrs.href)).toEqual([
+      'one-pagers/2026-11-02-hold-queue/index.html',
+      'prd/2026-11-03-hold-queue/index.html',
+      'adr/0001-queue-store/index.html',
+    ])
+    const panel = doc.byId('p-one-pager-2026-11-02-hold-queue')!
+    expect(panel.findAll('h2')[0]!.text()).toBe('Hold <queue>')
     expect(kb).not.toContain('Hold <queue>')
-    expect(nodes[0]!.text()).toContain('1 PRD')
-    expect(doc.byId('group-not-placed')).toBeDefined()
+    const kinds = panel.findAll('div', 'kb-row').map(r => r.attrs['data-kind'])
+    expect(kinds).toEqual(['one-pager', 'prd', 'adr', 'walkthrough'])
+    expect(panel.findAll('div', 'kb-row')[3]!.text()).toContain('None yet')
     expect(doc.byId('whats-new')!.findAll('tr').length).toBeGreaterThan(1)
-    expect(kb.indexOf('<section id="tree"')).toBeLessThan(kb.indexOf('<section id="whats-new"'))
-    expect(doc.byId('tree')!.findAll('input').length).toBe(1)
-    expect(doc.byId('tree')!.findAll('select').length).toBe(2)
-    expect(doc.findAll('a').map(a => a.attrs.href)).toContain('adr/index.html')
+    expect(doc.findAll('input').length).toBe(1)
+    expect(doc.findAll('select').length).toBe(0)
+  })
+
+  it('names the first crumb with the livery name, and the group with the tracker project', async () => {
+    const root = await chain({ livery: { name: 'Acme' } })
+    const op = join(root, `${OP}/index.html`)
+    writeFileSync(
+      op,
+      read(root, `${OP}/index.html`).replace(
+        '</dl>',
+        '<div><dt>Project</dt><dd data-meta="tracker" data-tracker="project"><a href="https://linear.app/acme/project/hold-queue-0fc3c3aea6e8">https://linear.app/acme/project/hold-queue-0fc3c3aea6e8</a></dd></div></dl>',
+      ),
+    )
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    expect(crumbText(read(root, `${ADR}/index.html`))).toEqual([
+      'Acme',
+      'Hold queue',
+      'Hold <queue>',
+      'Hold queue',
+      'Queue store',
+    ])
+    expect(crumbText(read(root, 'docs/adr/index.html'))).toEqual([
+      'Acme',
+      'Architecture decision records',
+    ])
   })
 
   it('takes the owner and the title of tree.json, and the groups, and keeps what the agent wrote', async () => {

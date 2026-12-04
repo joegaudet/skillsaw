@@ -1,13 +1,15 @@
 ---
 name: tree
-description: Build the knowledge base of the repo - one page that shows each skillsaw page (one-pager, design review, PRD, ADR, walkthrough, quality report, triage run) as a hierarchy, with search, filters and a What's new feed - and a breadcrumb on each page back to its parents. Publishes the pages to claude.ai. Use when the user asks for a knowledge base, a doc tree, a project tree or a map of the docs, asks where a document is, or asks to place, group or publish the docs.
+description: Build the knowledge base of the repo - one page that shows each skillsaw page (one-pager, design review, PRD, ADR, walkthrough, quality report, triage run) in two columns - initiatives and projects at the side, the documents of the selected project in the main column - with search and a What's new feed - and a breadcrumb on each page back to its parents. Publishes the pages to claude.ai. Use when the user asks for a knowledge base, a doc tree, a project tree or a map of the docs, asks where a document is, or asks to place, group or publish the docs.
 ---
 
 # Tree
 
-The knowledge base is one page that shows each skillsaw page of the repo as a tree. Each page
-gets a breadcrumb, for example `Knowledge base › Billing › Billing export › PRD`, that links
-back to its parents.
+The knowledge base is one page in two columns. The side column shows each group (an initiative),
+its projects (root pages) and their documents. The main column shows one project: its one-pager,
+PRDs, ADRs, walkthroughs and the other pages, one row for each kind. Each page gets a breadcrumb,
+for example `Acme › Billing › Billing export › PRD`, that links back to its parents. The first
+crumb is the livery name.
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 

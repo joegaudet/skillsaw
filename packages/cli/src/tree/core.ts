@@ -26,6 +26,8 @@ export interface Page {
   cites: string[]
   /** The href of the link in the status cell, when the page has one. */
   replacedBy?: string
+  /** The tracker project of the header (`data-tracker="project"`), when the page has one. */
+  project?: { title: string; url: string }
 }
 
 export interface Group {
@@ -185,6 +187,31 @@ function parentsOf(list: Page[], file: TreeFile): Parents {
   return { parent, also, loops }
 }
 
+/**
+ * The name of a tracker project: the link text, or for a link text that is a URL, the last part
+ * of its path without the id at the end ("unified-viewer-chrome-0fc3c3aea6e8" → "Unified viewer chrome").
+ */
+export function projectName(p: { title: string; url: string }): string {
+  if (!HTTP_URL.test(p.title)) return p.title
+  const last =
+    p.url
+      .replace(/[?#].*$/, '')
+      .replace(/\/+$/, '')
+      .split('/')
+      .at(-1) ?? ''
+  const words = decodeURIComponent(last)
+    .replace(/-[0-9a-f]{6,}$/i, '')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+  return words ? words[0]!.toUpperCase() + words.slice(1) : p.title
+}
+
+const projectId = (name: string) =>
+  `project-${name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '')}`
+
 const orderOf = (file: TreeFile, key: string) => {
   const o = file.place[key]?.order
   return typeof o === 'number' && Number.isFinite(o) ? o : Infinity
@@ -214,13 +241,25 @@ export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; lo
     also: [...(also.get(p.key) ?? [])].sort(),
   })
   const known = new Set(file.groups.map(g => g.id))
+  // A root with no manual group goes in the group of its tracker project: the initiative.
+  const auto = new Map<string, Group>()
+  for (const p of roots)
+    if (p.project && !known.has(file.place[p.key]?.group ?? '')) {
+      const title = projectName(p.project)
+      const id = projectId(title)
+      if (!known.has(id)) auto.set(id, { id, title })
+    }
   const groupOf = (p: Page) => {
     const g = file.place[p.key]?.group
-    return g && known.has(g) ? g : ''
+    if (g && known.has(g)) return g
+    if (!p.project) return ''
+    const id = projectId(projectName(p.project))
+    return known.has(id) || auto.has(id) ? id : ''
   }
+  const autos = [...auto.values()].sort((a, b) => a.title.localeCompare(b.title))
   const seen = new Set<string>()
   const groups: GroupNodes[] = []
-  for (const g of [...file.groups, { id: '', title: NOT_PLACED }]) {
+  for (const g of [...file.groups, ...autos, { id: '', title: NOT_PLACED }]) {
     if (seen.has(g.id)) continue
     seen.add(g.id)
     const nodes = sort(roots.filter(p => groupOf(p) === g.id)).map(node)

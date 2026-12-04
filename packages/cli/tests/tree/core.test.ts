@@ -233,3 +233,39 @@ describe('tree core: views', () => {
     ])
   })
 })
+
+describe('tree core: initiatives from the tracker project', () => {
+  it('puts a root with a tracker project in a group with the name of that project', () => {
+    const project = {
+      title: 'https://linear.app/acme/project/unified-viewer-chrome-0fc3c3aea6e8',
+      url: 'https://linear.app/acme/project/unified-viewer-chrome-0fc3c3aea6e8',
+    }
+    const pages = [
+      page('one-pager/a', { project }),
+      page('prd/b', { cites: ['one-pager/a'] }),
+      page('one-pager/c', { project: { title: 'Hold queue', url: 'https://x.test/p/1' } }),
+      page('adr/0001-d'),
+    ]
+    expect(outline(pages, file())).toEqual([
+      '# Hold queue',
+      '  one-pager/c',
+      '# Unified viewer chrome',
+      '  one-pager/a',
+      '    prd/b',
+      '# Not placed',
+      '  adr/0001-d',
+    ])
+    expect(treeErrors(pages, file(), true)).toEqual(['adr/0001-d is not placed: give it a group'])
+  })
+
+  it('keeps a manual group before the tracker project', () => {
+    const pages = [
+      page('one-pager/a', { project: { title: 'Hold queue', url: 'https://x.test/p/1' } }),
+    ]
+    const f = file({
+      groups: [{ id: 'ops', title: 'Operations' }],
+      place: { 'one-pager/a': { group: 'ops' } },
+    })
+    expect(outline(pages, f)).toEqual(['# Operations', '  one-pager/a'])
+  })
+})

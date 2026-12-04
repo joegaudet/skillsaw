@@ -15,10 +15,11 @@ import { buildText } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
 import {
   CLAUDE_URL,
-  childCounts,
   emptyTree,
   layout,
   OLD_STATES,
+  projectName,
+  RANK,
   publishOrder,
   TREE_KEY,
   treeErrors,
@@ -125,9 +126,19 @@ function readRepo(root: string): Repo {
       changes: changesOf(r.doc),
       cites,
       replacedBy: cell('status')?.findAll('a')[0]?.attrs.href,
+      project: projectOf(cells),
     })
   }
   return { root, config, dir: config.tree, pages, files }
+}
+
+/** The first http(s) link of the tracker project cell of a header, when there is one. */
+function projectOf(cells: Node[]): Page['project'] {
+  const dd = cells.find(
+    c => c.attrs['data-meta'] === 'tracker' && c.attrs['data-tracker'] === 'project',
+  )
+  const a = dd?.findAll('a').find(x => HTTP.test(x.attrs.href ?? ''))
+  return a ? { title: flat(a.text()) || a.attrs.href!, url: a.attrs.href! } : undefined
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -219,7 +230,9 @@ function writeIfChanged(file: string, text: string): boolean {
 
 function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
   const top = tree.up ? [link(tree.up.url, tree.up.title)] : []
-  const kb = (from: string) => link(hrefOf(repo, tree, TREE_KEY, from), 'Knowledge base')
+  // The first crumb has the project name of the livery, as the brand bar does.
+  const kb = (from: string) =>
+    link(hrefOf(repo, tree, TREE_KEY, from), repo.config.livery.name || 'Knowledge base')
   const walk = (g: GroupNodes, nodes: TreeNode[], up: TreeNode[]) => {
     for (const n of nodes) {
       const from = repo.files.get(n.key)!
@@ -255,73 +268,107 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
 
 const asset = (name: string) => readFileSync(assetDir('tree', name), 'utf8')
 
-function nodeHtml(repo: Repo, tree: TreeFile, n: TreeNode, from: string): string {
-  const p = n.page
-  const old = OLD_STATES.includes(p.state)
-  const title = (key: string) => repo.pages.find(x => x.key === key)?.title ?? key
-  const updated = p.changes
+/** The id of the pane of a project: `p-` and its key, with each `/` as `-`. */
+const paneId = (key: string) => `p-${key.replace(/[^A-Za-z0-9-]+/g, '-')}`
+
+/** The kinds that each project pane always shows, with "None yet" when it has no page of the kind. */
+const CORE_KINDS: Kind[] = ['one-pager', 'prd', 'adr', 'walkthrough']
+
+/** The node and each node below it, in tree order. */
+const flatten = (n: TreeNode): TreeNode[] => [n, ...n.children.flatMap(flatten)]
+
+const kindOrder = (Object.keys(KINDS) as Kind[]).sort(
+  (a, b) => (RANK[a] ?? 99) - (RANK[b] ?? 99) || CORE_KINDS.indexOf(b) - CORE_KINDS.indexOf(a),
+)
+
+const lastChange = (p: Page) =>
+  p.changes
     .map(c => c.date)
     .filter(d => DATE.test(d))
     .sort()
     .at(-1)
-  const counts = childCounts(n)
-  const sub = [p.owner, updated && `changed ${updated}`].filter(Boolean).join(' · ')
-  const lines = n.also.map(
-    k => `<p class="kb-also">Also cites: ${link(hrefOf(repo, tree, k, from), title(k))}</p>`,
-  )
-  if (old && p.replacedBy) {
-    const by = linkedKey(
-      repo.files.get(p.key)!,
-      p.replacedBy,
-      new Map([...repo.files].map(([k, v]) => [v, k])),
-    )
-    lines.push(
-      `<p class="kb-replaced">Replaced by ${by ? link(hrefOf(repo, tree, by, from), title(by)) : link(p.replacedBy, p.replacedBy)}</p>`,
-    )
-  }
-  const children = n.children.length
-    ? `<div class="kb-children">\n${n.children.map(c => nodeHtml(repo, tree, c, from)).join('\n')}\n</div>`
-    : ''
-  return `<details class="kb-node" open data-kind="${esc(p.kind)}" data-status="${esc(p.state)}" data-text="${esc(`${p.title} ${p.summary}`.toLowerCase())}"${old ? ' data-old' : ''}>
-<summary><span class="kb-kind">${esc(KINDS[p.kind as Kind]?.label ?? p.kind)}</span> ${link(hrefOf(repo, tree, p.key, from), p.title)} <span class="tag">${esc(p.status)}</span>${sub ? ` <span class="kb-sub">${esc(sub)}</span>` : ''}${counts ? ` <span class="kb-count">${esc(counts)}</span>` : ''}</summary>
-<div class="kb-body">${p.summary ? `<p class="kb-lead">${esc(p.summary)}</p>` : ''}${lines.join('')}
-${children}</div>
-</details>`
+
+/** The left column: each group (initiative) with its projects, and the documents of each project. */
+function sideHtml(repo: Repo, tree: TreeFile, groups: GroupNodes[], from: string): string {
+  const text = (p: Page) => esc(`${p.title} ${p.summary}`.toLowerCase())
+  return groups
+    .map(g => {
+      const items = g.nodes
+        .map(n => {
+          const docs = flatten(n)
+            .map(
+              d =>
+                `<li data-text="${text(d.page)}"><a class="kb-doc" href="${esc(hrefOf(repo, tree, d.key, from))}"><b>${esc(KINDS[d.page.kind as Kind]?.label ?? d.page.kind)}</b>${esc(d.page.title)}</a></li>`,
+            )
+            .join('')
+          return `<li data-text="${text(n.page)}"><a class="kb-proj" href="#${esc(paneId(n.key))}">${esc(n.page.title)}</a><ul>${docs}</ul></li>`
+        })
+        .join('\n')
+      return `<details open id="${esc(groupAnchor(g.id))}"><summary>${esc(g.title)}</summary><ul>\n${items}\n</ul></details>`
+    })
+    .join('\n')
 }
 
-const options = (values: [string, string][]) =>
-  values.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('')
+/** The right column: one pane for each project, with its documents in one row for each kind. */
+function paneHtml(repo: Repo, tree: TreeFile, g: GroupNodes, n: TreeNode, from: string): string {
+  const p = n.page
+  const docs = flatten(n)
+  const byPath = new Map([...repo.files].map(([k, v]) => [v, k]))
+  const title = (key: string) => repo.pages.find(x => x.key === key)?.title ?? key
+  const tags = [
+    `<span class="tag">${esc(p.status)}</span>`,
+    p.owner && `<span>${esc(p.owner)}</span>`,
+    p.project && `<span>${link(p.project.url, projectName(p.project))}</span>`,
+    lastChange(p) && `<span>Changed ${esc(lastChange(p))}</span>`,
+  ].filter(Boolean)
+  const rows = kindOrder
+    .map(kind => {
+      const of = docs.filter(d => d.page.kind === kind)
+      if (!of.length && !CORE_KINDS.includes(kind)) return ''
+      const items = of.map(d => {
+        const q = d.page
+        const old = OLD_STATES.includes(q.state)
+        const by =
+          old && q.replacedBy ? linkedKey(repo.files.get(q.key)!, q.replacedBy, byPath) : undefined
+        const replaced =
+          old && q.replacedBy
+            ? ` Replaced by ${by ? link(hrefOf(repo, tree, by, from), title(by)) : link(q.replacedBy, q.replacedBy)}.`
+            : ''
+        const sub = [q.summary, lastChange(q) && `Changed ${lastChange(q)}.`]
+          .filter(Boolean)
+          .join(' ')
+        return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}</li>`
+      })
+      const body = items.length ? `<ul>${items.join('')}</ul>` : '<p class="kb-none">None yet</p>'
+      return `<div class="kb-row" data-kind="${esc(kind)}"><h3>${esc(KINDS[kind].title)}</h3>${body}</div>`
+    })
+    .filter(Boolean)
+    .join('\n')
+  const id = paneId(n.key)
+  return `<section class="kb-pane" id="${esc(id)}" aria-labelledby="${esc(id)}-h">
+<p class="kb-path">${esc(g.title)}</p>
+<h2 id="${esc(id)}-h">${esc(p.title)}</h2>
+<p class="kb-tags">${tags.join('')}</p>${p.summary ? `\n<p class="kb-lead">${esc(p.summary)}</p>` : ''}
+${rows}
+</section>`
+}
 
 /** The text of the knowledge base page. It writes nothing. */
 function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
   const from = kbPath(repo.dir)
   const feed = whatsNew(repo.pages)
   const title = (key: string) => repo.pages.find(p => p.key === key)?.title ?? key
-  const kinds = (Object.keys(KINDS) as Kind[]).filter(k => repo.files.has(`${k}/index`))
-  const used = (Object.keys(KINDS) as Kind[]).filter(k => repo.pages.some(p => p.kind === k))
-  const states = [...new Set(repo.pages.map(p => p.state))].sort()
   const values: Record<string, string> = {
     MARK,
     TITLE: esc(tree.title),
     LEAD: esc(`${plural(repo.pages.length, 'page')} in ${plural(groups.length, 'group')}.`),
     OWNER: esc(tree.owner),
-    KINDS: kinds
-      .map(k => `<li>${link(hrefOf(repo, tree, `${k}/index`, from), KINDS[k].title)}</li>`)
-      .join(''),
+    SIDE: sideHtml(repo, tree, groups, from),
+    PANES: groups.flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from))).join('\n'),
     FEED: feed
       .map(
         r =>
           `<tr><td>${esc(r.date)}</td><td>${link(hrefOf(repo, tree, r.key, from), title(r.key))}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
-      )
-      .join('\n'),
-    STATUSES: options(states.map(s => [s, s])),
-    KINDOPTIONS: options(used.map(k => [k, KINDS[k].label])),
-    GROUPS: groups
-      .map(
-        g => `<section class="kb-group" id="${esc(groupAnchor(g.id))}" aria-labelledby="${esc(groupAnchor(g.id))}-h">
-<h3 id="${esc(groupAnchor(g.id))}-h">${esc(g.title)}</h3>${g.summary ? `\n<p class="kb-gsum">${esc(g.summary)}</p>` : ''}
-${g.nodes.map(n => nodeHtml(repo, tree, n, from)).join('\n')}
-</section>`,
       )
       .join('\n'),
     CHANGED: esc(feed[0]?.date ?? ''),
@@ -335,7 +382,7 @@ ${g.nodes.map(n => nodeHtml(repo, tree, n, from)).join('\n')}
     js: [asset('tree.js')],
   })
   return tree.up
-    ? setCrumbs(page, crumbBlock([link(tree.up.url, tree.up.title), here('Knowledge base')]))
+    ? setCrumbs(page, crumbBlock([link(tree.up.url, tree.up.title), here(tree.title)]))
     : page
 }
 
