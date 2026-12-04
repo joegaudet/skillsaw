@@ -714,9 +714,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-12">
     <h3><span class="req-id">FR-12</span>A loop publishes the knowledge base once</h3>
-    <p>After its last round, <code>polish-loop</code> runs <code>tree build</code> and the publish procedure. <code>polish-once</code> alone does the same after its round.</p>
+    <p>After its last round, <code>polish-loop</code> runs <code>tree build</code> and the publish procedure. <code>polish-once</code> alone does the same after its round. Each round puts its change to <code>tree.json</code> in the commit of the round.</p>
     <ul class="ac">
       <li><b>Given</b> a loop of 3 rounds, and an agent with a tool that publishes to claude.ai<br><b>When</b> the loop ends<br><b>Then</b> the agent publishes the knowledge base one time<br><b>And</b> no round before the last one publishes it<br></li>
+      <li><b>Given</b> round 2 with <code>comments=yes</code>, and a rung for round 2 in <code>docs/tree.json</code><br><b>When</b> step 9 makes the commit of the round<br><b>Then</b> the commit has <code>docs/tree.json</code><br><b>And</b> the commit has no file of <code>.skillsaw/polish/</code><br></li>
     </ul>
   </article>
   <article class="req" id="NFR-1">
@@ -987,7 +988,7 @@ Report: /tmp/r2/index.html</code></pre></div>
 <section id="security">
   <h2>Security and permissions</h2>
   <p>The CLI reads the PR body and the PR title from GitHub. They are text from other persons. The parent finder uses only the links that resolve to a page of this repo. The tree escapes each title and branch name, as it does for the page titles today. A rung URL must be an https claude.ai URL, as <code>published</code> must be (<code class="path">packages/cli/src/tree/core.ts:59</code>).</p>
-  <p>A report artifact is private to its owner until the owner shares it. The knowledge base links it, so a reader with no access sees the refusal page of claude.ai. <code>tree build</code> makes no network call. <code>polish ladder sync</code> uses the <code>gh</code> login of the user, and only reads.</p>
+  <p>A report artifact is private to its owner until the owner shares it. Each rung links to its artifact on each site, the public site too. A reader with no access sees the refusal page of claude.ai. The owner shares an artifact on claude.ai. <code>tree build</code> makes no network call. <code>polish ladder sync</code> uses the <code>gh</code> login of the user, and only reads.</p>
 </section>
 
 <section id="observability">
@@ -1040,7 +1041,7 @@ Report: /tmp/r2/index.html</code></pre></div>
   </article>
   <article class="work" id="WI-8" data-depends="WI-3 WI-5 WI-6 WI-7" data-reqs="FR-12" data-estimate="2" data-team="Skills" data-issue="">
     <h3><span class="work-id">WI-8</span>The polish and tree skills use the ladder</h3>
-    <p><code>polish-once</code> step 8 runs <code>polish ladder add</code>. <code>polish-loop</code> runs <code>tree build</code>, <code>polish ladder sync</code> and the publish once at its end. The tree skill, <code>tree-json.md</code>, the artifact contract and the site guide describe the ladder.</p>
+    <p><code>polish-once</code> step 8 runs <code>polish ladder add</code>. Step 9 stages <code>docs/tree.json</code> in the commit of the round. <code>.skillsaw/polish/</code> stays out of the commit. <code>polish-loop</code> runs <code>tree build</code>, <code>polish ladder sync</code> and the publish once at its end. The tree skill, <code>tree-json.md</code>, the artifact contract and the site guide describe the ladder.</p>
   </article>
 </section>
 
@@ -1128,6 +1129,7 @@ Report: /tmp/r2/index.html</code></pre></div>
         <tr><td>A ledger file in docs</td><td>A second file to keep</td><td>No gain over tree.json.</td></tr>
       </tbody>
     </table></div>
+    <p>This card is the record of the decision. It needs no ADR, because a tree.json with no <code>artifacts</code> key stays valid.</p>
     <p class="revisit"><b>Revisit if:</b> FW-1 finds a conflict in more than 2 of 10 merges.</p>
   </article>
   <article class="decision" id="DEC-6" data-kind="technical" data-reqs="NFR-1">
@@ -1163,7 +1165,7 @@ Report: /tmp/r2/index.html</code></pre></div>
     <tbody>
       <tr><td>The parent finder puts a ladder under the wrong work item</td><td>Medium</td><td>Medium</td><td>The CLI prints the parent and its source. <code>--parent</code> moves a ladder. Only links to pages of this repo count.</td></tr>
       <tr><td>Two branches that add ladders make a merge conflict in tree.json</td><td>Medium</td><td>Low</td><td>Sorted keys, one block for each ladder. FW-1 measures it.</td></tr>
-      <tr><td>A reader of a public site cannot open a private report artifact</td><td>High</td><td>Low</td><td>The knowledge base links published pages the same way today. An open question asks for a site rule.</td></tr>
+      <tr><td>A reader of a public site cannot open a private report artifact</td><td>High</td><td>Low</td><td>Accepted: each rung stays a link, on the public site too. The knowledge base links published pages the same way today.</td></tr>
       <tr><td>The new review body is too long on GitHub</td><td>Low</td><td>Medium</td><td>The notes, guides, gates and verify are folded. The table has 20 rows or fewer.</td></tr>
     </tbody>
   </table></div>
@@ -1171,11 +1173,7 @@ Report: /tmp/r2/index.html</code></pre></div>
 
 <section id="open-questions">
   <h2>Open questions</h2>
-  <ul>
-    <li>On the public site (<code>tracker.pagesUrl</code>), do the rungs stay links to private artifacts, or show as text? Joe Gaudet answers before the status Approved.</li>
-    <li>Does DEC-5 need an ADR, because it changes the contract of tree.json? Joe Gaudet answers before WI-1 starts.</li>
-    <li>Does <code>polish ladder add</code> commit tree.json in the commit of the round, or leave it for the user, as <code>.skillsaw/polish/</code> is today? Joe Gaudet answers before WI-8.</li>
-  </ul>
+  <p>None. Joe Gaudet answered the three questions of the first draft on 2026-12-04. The interview record has the answers.</p>
 </section>
 
 <section id="interview">
@@ -1195,6 +1193,9 @@ Report: /tmp/r2/index.html</code></pre></div>
       <tr><td>Which status tag does a ladder show?</td><td>The PR state and the health (recommended option).</td><td>User</td></tr>
       <tr><td>When does the knowledge base publish again?</td><td>Once, at the end of the loop (recommended option).</td><td>User</td></tr>
       <tr><td>Does the GitHub review change too?</td><td>Yes. Align it with the report: keep the information, align the information architecture, and show a mock-up.</td><td>User</td></tr>
+      <tr><td>On the public site, do the rungs link to the private artifacts, or show as text?</td><td>They link to the artifacts on each site.</td><td>User</td></tr>
+      <tr><td>Does DEC-5 need an ADR, because it changes the contract of tree.json?</td><td>No. The decision card in the plan is enough (recommended option).</td><td>User</td></tr>
+      <tr><td>Does the change to tree.json go into the commit of the round?</td><td>Yes. The skill stages it with the fixes of the round (recommended option).</td><td>User</td></tr>
       <tr><td>Where does the report of a round go today?</td><td>A temporary folder and a claude.ai artifact. The knowledge base is not published in the round.</td><td>Code: <code>skills/polish-once/SKILL.md:150</code></td></tr>
       <tr><td>Does the tree read anything outside the page folders?</td><td>No. It reads each folder of each kind and tree.json.</td><td>Code: <code>packages/cli/src/tree/tree.ts:86</code></td></tr>
       <tr><td>What happens to the rungs of a merged PR?</td><td>All rungs stay links. The question was not asked.</td><td>Assumption</td></tr>
@@ -1210,7 +1211,8 @@ Report: /tmp/r2/index.html</code></pre></div>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, with the mock-ups of the knowledge base, the polish report and the GitHub review.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Record the answers to the three open questions. Rungs link on each site, DEC-5 has no ADR, and tree.json goes into the commit of the round.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, with the mock-ups of the knowledge base, the polish report and the GitHub review.</td></tr></tbody>
   </table></div>
 </section>
 
