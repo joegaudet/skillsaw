@@ -264,7 +264,7 @@ img{max-width:100%;height:auto}
   <h2>The change and its purpose</h2>
   <p>GitHub stacked pull requests became generally available on 2026-10-06. A stack is a chain of pull requests in one repo, each on the branch of the one below it. The page of one pull request shows its stack. The pull request lists (<code>github.com/pulls</code> and the list of a repo) show each pull request as one row. They do not group the rows by stack, and they do not show the order.</p>
   <p>The result: to find the next action, you open each pull request of each stack. You must remember which pull request waits for which. A review request on pull request 3 of 4 does not tell you what is below it. This is the same for each of the accounts that you use.</p>
-  <p>This feature adds one command to the skillsaw CLI. The command serves a page on <code>127.0.0.1</code> and opens it in your browser. The page lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Start with the <a href="#examples">UI examples</a>. The first tab shows the list in its three views, on a desktop and on a phone.</p>
+  <p>This feature adds one command to the skillsaw CLI. The command serves a page on <code>127.0.0.1</code> and opens it in your browser. The page lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Each pull request links to its Linear issue, and through the issue to its work item, its PRD and its ADRs in the knowledge base. Start with the <a href="#examples">UI examples</a>. The first tab shows the list in its three views, on a desktop and on a phone.</p>
   <div class="grid concepts">
     <div class="card"><span class="id">1</span><h3>One command, one page on your computer</h3><p><code>skillsaw stacks</code> starts a server on <code>127.0.0.1</code> and opens the page. The tokens stay in the GitHub CLI. skillsaw stores no token and no data.</p></div>
     <div class="card"><span class="id">2</span><h3>GitHub stacks first, then branch chains</h3><p>A pull request with a GitHub <code>stack</code> goes into that stack at its position. Pull requests that sit on the branch of another open pull request make a branch chain. A fork shows as a tree.</p></div>
@@ -274,6 +274,7 @@ img{max-width:100%;height:auto}
     <div class="card"><span class="id">6</span><h3>Switch the account of the page only</h3><p>The switcher lists the <code>github.com</code> accounts of <code>gh auth</code>. The page uses the token of the selected account for its own calls. It does not run <code>gh auth switch</code>.</p></div>
     <div class="card"><span class="id">7</span><h3>Three views of one list</h3><p>Tree, Cards and Graph show the same model. A switch in the page changes the view. The view is in the URL, and <code>--view</code> opens the page in a view.</p></div>
     <div class="card"><span class="id">8</span><h3>What is still yours to review</h3><p>In Review requests, a mark on each pull request tells your part: to review, re-review, waits for the author, or approved. Each stack names what is still yours to do, bottom first.</p></div>
+    <div class="card"><span class="id">9</span><h3>Each pull request links to its plan</h3><p>The view finds the issue ID with the rules of Linear. The links file of the knowledge base gives the work item, the PRD and the ADRs of that issue. Each link opens the one knowledge base artifact on claude.ai at that part.</p></div>
   </div>
 </section>
 
@@ -281,15 +282,15 @@ img{max-width:100%;height:auto}
   <h2>UI examples, in delivery order</h2>
   <p>Each page is interactive and uses the same invented data. The tabs follow the order of the release steps. Step 1 has no screen: its JSON output is under the hood of the first tab. Tabs 1 and 2 have the view switch. Tab 3 uses the Tree view. Each tab shows the page on a desktop, then on a phone.</p>
   <div class="tabs" data-group="ui">
-    <button data-tab="stack-list"><span class="id">1</span>The stack list<span class="pr">Steps 1 and 2</span></button>
-    <button data-tab="review-in-stack"><span class="id">2</span>Review in a stack<span class="pr">Step 3</span></button>
-    <button data-tab="merge-and-restack"><span class="id">3</span>Restack and merge<span class="pr">Step 4</span></button>
+    <button data-tab="stack-list"><span class="id">1</span>The stack list<span class="pr">Steps 1 to 3</span></button>
+    <button data-tab="review-in-stack"><span class="id">2</span>Review in a stack<span class="pr">Step 4</span></button>
+    <button data-tab="merge-and-restack"><span class="id">3</span>Restack and merge<span class="pr">Step 5</span></button>
   </div>
 
   <div class="tab-panel" data-group="ui" data-tab="stack-list">
     <div class="viewer">
       <div class="viewer-bar">
-        <p class="viewer-say">The list of GitHub shows each pull request alone. This page shows the same pull requests as stacks, in three views: Tree, Cards and Graph. Switch the view, the account and the list.</p>
+        <p class="viewer-say">The list of GitHub shows each pull request alone. This page shows the same pull requests as stacks, in three views: Tree, Cards and Graph. Switch the view, the account and the list. Select a chip, such as LAT-42 or WI-8, to see the links of a pull request.</p>
         <a href="ui/stack-list.html" target="_blank" rel="noopener">Open full page</a>
       </div>
       <iframe src="ui/stack-list.html" title="The stack list, with three views" loading="lazy"></iframe>
@@ -328,6 +329,29 @@ img{max-width:100%;height:auto}
      {"number": 226, "position": 2, "review": "approved", "checks": "success",
       "restack": true, "state": "behind"}, …]}, …]}</code></pre>
     </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 3</span>
+      <h3>One links file in each knowledge base</h3>
+      <p>The view does not call Linear. It finds the issue ID with the rules of Linear, then reads the links file of the repo. <code>tree build</code> writes <code>links.json</code> next to <code>tree.json</code>, and the knowledge base artifact has the same file. Each link of the plan is a team link of that artifact.</p>
+      <div class="models">
+        <div class="entity new"><h4>LinkIndex <span class="tag">new</span></h4><ul><li class="new">issues <small>issue ID to work items</small></li><li class="new">items <small>title, issue, reqs, decisions, ADRs, depends</small></li><li class="new">pages <small>title, kind, one-pager, tracker link</small></li><li class="new">tracker <small>kind, space, issueUrl</small></li></ul></div>
+        <div class="entity"><h4>PullRequest</h4><ul><li class="new">issue <small>id, source: branch | title | description</small></li><li class="new">plan <small>page key, work item, team link</small></li><li class="new">gap <small>no issue | not in a plan | no knowledge base</small></li></ul></div>
+        <div class="entity"><h4>StackGroup</h4><ul><li class="new">plan <small>the PRDs, the work items, the project</small></li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">src/stacks/links.ts</span><div><b>The server finds the issue ID</b>It uses the rules of Linear. The ID is in the branch name or the title, or after a magic word in the description, such as "Fixes LAT-42". Only the keys of the spaces in the links files count.</div></li>
+        <li><span class="where">POST /graphql</span><div><b>The server reads the links file of each repo</b>The same call reads <code>.skillsaw/config.json</code> and <code>docs/links.json</code> on the default branch, with <code>Repository.object</code>. A file with the same object ID is not read again.</div></li>
+        <li><span class="where">src/share/</span><div><b>The server makes each link</b>The share module of the knowledge base plan gives the team link of a page and a part, such as <code>#prd-2026-12-01-lattice-plan--WI-8</code>. No link goes to GitHub Pages or to a GitHub blob.</div></li>
+        <li><span class="where">The page</span><div><b>The page shows the links and the gaps</b>Each pull request gets chips, and each stack gets a plan line. A dialog shows the issue, the work item, the requirements, the ADRs, the one-pager and the project.</div></li>
+      </ol>
+      <p><code>tree build</code> writes the links file from the pages. The tickets skill already writes the URL of each issue into <code>data-issue</code> of its work item.</p>
+      <pre><code>{"version": 1,
+ "tracker": {"kind": "linear", "space": "LAT", "issueUrl": "https://linear.app/workbench/issue/{id}"},
+ "issues": {"LAT-42": ["prd/2026-12-01-lattice-plan#WI-8"]},
+ "items": {"prd/2026-12-01-lattice-plan#WI-8": {"title": "Port the virtualizer tests",
+   "reqs": ["FR-3"], "decisions": ["DEC-2"], "adrs": ["adr/0003-port-tests-first"], "depends": ["WI-7"]}},
+ "pages": {"prd/2026-12-01-lattice-plan": {"title": "Lattice plan", "onePager": null, "tracker": null}}}</code></pre>
+    </div>
   </div>
 
   <div class="tab-panel" data-group="ui" data-tab="review-in-stack">
@@ -358,7 +382,7 @@ img{max-width:100%;height:auto}
         <li><span class="where">GET /api/lists/review</span><div><b>The server finds the requests</b>One search, <code>is:pr is:open review-requested:@me</code>. Then it reads the entries of each stack that it found.</div></li>
         <li><span class="where">src/stacks/part.ts</span><div><b>The server works out your part</b>"Review": your review is requested, and you have no review. "Re-review": your review is requested again, or the pull request has commits after your last review. "Waits": you asked for changes, and no commit came after. "Approved": your approval is the last review, with no commit after it.</div></li>
         <li><span class="where">The list</span><div><b>The list shows what is still yours</b>A count at the top, a mark on each pull request, and a to-do line on each stack. The to-do names the pull requests bottom first, because GitHub merges a stack from the bottom.</div></li>
-        <li><span class="where">The review dialog</span><div><b>You choose the result and write the text</b>The dialog names the account, the stack and the position of the pull request.</div></li>
+        <li><span class="where">The review dialog</span><div><b>You choose the result and write the text</b>The dialog names the account, the stack and the position of the pull request. It links the work item, so you can read the scope before you approve.</div></li>
         <li><span class="where">POST /api/reviews</span><div><b>The server sends the review</b>It calls <code>POST /repos/{owner}/{repo}/pulls/{number}/reviews</code> with the token of the selected account, then reads the pull request again.</div></li>
         <li><span class="where">The page</span><div><b>The row changes</b>The mark, the to-do of the stack and the count change. If the call fails, the mark shows "Not sent" and the dialog keeps the text.</div></li>
       </ol>
@@ -406,6 +430,9 @@ img{max-width:100%;height:auto}
     <tbody>
       <tr><td>Command (new)</td><td><code>packages/cli/src/commands/stacks.ts</code>, <code>packages/cli/src/cli.ts</code></td><td>The <code>stacks</code> command and its flags. <code>cli.ts</code> adds it to the list of commands.</td></tr>
       <tr><td>Stack model (new)</td><td><code>packages/cli/src/stacks/</code></td><td>The accounts, the GraphQL query, the grouping into stacks and chains, the four signals, the merge line, and your part as a reviewer.</td></tr>
+      <tr><td>Links (new)</td><td><code>packages/cli/src/stacks/links.ts</code>, <code>packages/cli/src/tree/links.ts</code></td><td>The issue ID of a pull request, and the join to the links file. <code>tree build</code> writes <code>links.json</code> from the work items, the decisions and the ADR links of the pages.</td></tr>
+      <tr><td>Share links (from the knowledge base plan)</td><td><code>packages/cli/src/share/</code></td><td>No new code. The PRD "The Knowledge Base as One Artifact" adds <code>pageLink</code> and <code>shareLinks</code>. The view uses them, so its links are the same as the links of the bundle.</td></tr>
+      <tr><td>Skills</td><td><code>skills/pr/SKILL.md</code>, <code>skills/tickets/SKILL.md</code></td><td>The description of a pull request names its issue with a magic word and links its work item. Each ticket links the part of its work item with <code>tracker url --part</code>.</td></tr>
       <tr><td>Local server (new)</td><td><code>packages/cli/src/stacks/server.ts</code>, <code>packages/cli/src/stacks/actions.ts</code></td><td>The server on <code>127.0.0.1</code>, the session token, the read and write routes, and the operations.</td></tr>
       <tr><td>Page (new)</td><td><code>packages/cli/assets/stacks/</code></td><td>The page template, its CSS and its script, with the three views. The page gets the livery and the base styles from <code>packages/cli/src/core/runtime.ts</code> and <code>packages/cli/assets/runtime/base.css</code>.</td></tr>
       <tr><td>Stack of one branch (no change)</td><td><code>packages/cli/src/polish/stack.ts</code>, <code>packages/cli/src/polish/exec.ts</code></td><td><code>polish stack</code> stays the same. The new code uses <code>Exec</code>, which runs <code>gh</code> and <code>git</code> with no shell and can give an environment.</td></tr>
@@ -417,7 +444,7 @@ img{max-width:100%;height:auto}
 
 <section id="release">
   <h2>Release logistics</h2>
-  <p>Four steps, one pull request for each, each in a minor version of <code>@skillsaw/cli</code>. A changeset goes into each pull request, and a version tag publishes it. The command is new, so a user who does not run it sees no change. There is no feature flag.</p>
+  <p>Five steps, one pull request for each, each in a minor version of <code>@skillsaw/cli</code>. A changeset goes into each pull request, and a version tag publishes it. The command is new, so a user who does not run it sees no change. There is no feature flag.</p>
   <ol class="steps">
     <li>
       <h3>The stack model and <code>stacks --json</code></h3>
@@ -431,6 +458,13 @@ img{max-width:100%;height:auto}
       <dl class="parts">
         <dt>Ships</dt><dd data-part="ships">The server and the page, with the three views and the view switch. The page has the two lists, the four signals, the merge line, the account switcher and the refresh. It has the Open and Copy actions.</dd>
         <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. <code>stacks --json</code> stays.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>Links to the issues and the plan</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships"><code>tree build</code> writes <code>links.json</code>. The view shows the issue chips, the plan line, the links dialog and the three gap marks. <code>stacks --json</code> adds <code>issue</code> and <code>plan</code>. The <code>pr</code> skill writes the issue and the link of the work item into the description.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The links files stay in the repos, and no other command needs them.</dd>
       </dl>
     </li>
     <li>
@@ -459,6 +493,9 @@ img{max-width:100%;height:auto}
       <tr><td><code>skillsaw stacks</code></td><td>Developers and agents</td><td>New command. Flags: <code>--port</code>, <code>--no-open</code>, <code>--root</code>, <code>--json</code>, <code>--list</code>, <code>--user</code>, <code>--view</code>.</td></tr>
       <tr><td>The stack page on <code>127.0.0.1</code></td><td>Developers</td><td>New: the account switcher, the view switch (Tree, Cards, Graph), the Created and Review requests tabs, the stack list and the Refresh button.</td></tr>
       <tr><td>Marks of your part and the to-do line</td><td>Reviewers</td><td>New: a mark on each pull request of Review requests, and a to-do line on each stack. A count shows the pull requests that wait for you.</td></tr>
+      <tr><td>Issue chips, plan line and links dialog</td><td>Developers and reviewers</td><td>New: the issue, the work item and the ADRs of each pull request, and the plan of each stack. Three marks show a missing link.</td></tr>
+      <tr><td><code>links.json</code> in the folder of the knowledge base, and in the bundle</td><td>The stack view and agents</td><td>New: the issue of each work item, with its requirements, decisions, ADRs and pages. An agent that has an issue ID finds its plan in one file.</td></tr>
+      <tr><td><code>tracker.issueUrl</code> in <code>.skillsaw/config.json</code></td><td>Repos that use Linear</td><td>New and optional: the URL of an issue, such as <code>https://linear.app/workbench/issue/{id}</code>. With no value, the view takes the start of a <code>data-issue</code> URL.</td></tr>
       <tr><td>Review dialog</td><td>Reviewers</td><td>New: Approve, Request changes or Comment, with the text and the account.</td></tr>
       <tr><td>Restack and merge dialogs, operation log</td><td>Authors of stacks</td><td>New: the commands, the branches and the pull requests that each write changes.</td></tr>
       <tr><td><code>GET /api/accounts</code>, <code>GET /api/lists/{list}</code>, <code>POST /api/reviews</code>, <code>POST /api/stacks/restack</code>, <code>POST /api/stacks/merge</code>, <code>GET /api/operations/{id}</code></td><td>The page</td><td>New routes of the local server. Each route needs the session token.</td></tr>
@@ -476,6 +513,9 @@ img{max-width:100%;height:auto}
       <tr><td>"Merge up to here" merges more than you expect.</td><td>GitHub merges each open pull request below the one that you choose.</td><td>The dialog lists each pull request that merges and the account. The button says the count, for example "Merge 2 pull requests".</td></tr>
       <tr><td>The GitHub stack API changes. It became generally available on 2026-10-06.</td><td>The groups are wrong or empty.</td><td>Tests use recorded answers. When the stack fields are missing, the server groups by branch chains and shows a notice.</td></tr>
       <tr><td>The refresh uses the rate limit of the account.</td><td>Other tools of the user get rate-limit errors.</td><td>The page refreshes only while its tab is visible. One refresh sends one search for each list. The page shows the remaining points.</td></tr>
+      <tr><td>The links file on the default branch and the published knowledge base are not the same version.</td><td>A link opens a part that the artifact does not have yet.</td><td>The viewer shows "No page has the link" for a part that it does not have. <code>tree stale</code> names the pages to publish, and the dialog shows the date of the last publish.</td></tr>
+      <tr><td>A name in a branch looks like an issue ID by chance.</td><td>A pull request links to the wrong issue.</td><td>Only the keys of the spaces in the links files count, and the rules are the rules of Linear. So the view and Linear show the same link.</td></tr>
+      <tr><td>A reader has no access to the knowledge base artifact.</td><td>A team link does not open.</td><td>The owner shares the bundle one time, as the knowledge base plan says. The dialog says that the links open in that artifact.</td></tr>
       <tr><td>A restack changes the head commit of each pull request above it.</td><td>"Re-review" shows on a pull request whose own change is the same. The reviewer reads it again for nothing.</td><td>Count only the commits that change the diff of the pull request. Compare the patch of the pull request at your review and now. A spike in the PRD checks how.</td></tr>
       <tr><td>Your part needs more data for each pull request: your reviews, the commits after them and your threads.</td><td>The Review requests list uses more points of the rate limit.</td><td>Read these fields only for the Review requests list, and only for the pull requests that ask for your review. Read the threads only when your last review asked for changes.</td></tr>
       <tr><td>A restack runs in a checkout with work in progress.</td><td>The rebase stops, or it changes work that is not committed.</td><td>The server refuses a checkout where <code>git status --porcelain</code> is not empty, and shows the commands to run by hand.</td></tr>
@@ -516,6 +556,11 @@ img{max-width:100%;height:auto}
       <tr><td>Which of the three designs of the list ships?</td><td>All three, as views of one list with a switch.</td><td>User</td></tr>
       <tr><td>What must the list tell a reviewer?</td><td>What still needs doing: your part in each pull request, the to-do of each stack, and a count.</td><td>User</td></tr>
       <tr><td>Which view opens first, and where does the page keep the view?</td><td>Tree. The view is in the URL, and <code>--view</code> opens a view. Nothing is stored.</td><td>Assumption: the feature stores no data.</td></tr>
+      <tr><td>What must each pull request link to?</td><td>Its Linear issue, and the work items, the PRDs and the ADRs of that issue. "Connect all the things."</td><td>User</td></tr>
+      <tr><td>Where do the links of the plan go?</td><td>To the one knowledge base artifact on claude.ai, with a page link such as <code>#prd-2026-12-01-lattice-plan--WI-8</code>. No link goes to GitHub Pages or to a GitHub blob.</td><td>User, and the PRD "The Knowledge Base as One Artifact" (draft, branch <code>claude/admiring-tesla-fo1baq</code>)</td></tr>
+      <tr><td>How does the view find the issue of a pull request?</td><td>With the rules of Linear: the ID in the branch name or the title, or a magic word and the ID in the description.</td><td>Linear docs, GitHub integration: search results only, because this session cannot reach linear.app</td></tr>
+      <tr><td>Does the CLI call Linear?</td><td>No. The CLI never calls a tracker. The URL of an issue comes from its work item, or from <code>tracker.issueUrl</code>.</td><td>Code: the triage rule in <code>CLAUDE.md</code></td></tr>
+      <tr><td>Where does the view read the links?</td><td>In <code>links.json</code> on the default branch of each repo, in the same GraphQL call as the lists. The CLI has no API to read a claude.ai artifact.</td><td>Assumption</td></tr>
       <tr><td>When does a pull request need a re-review?</td><td>When your review is requested again, or when commits came after your last review. A restack alone does not count.</td><td>Assumption: a spike in the PRD checks the restack case.</td></tr>
       <tr><td>How does skillsaw read a stack today?</td><td><code>polish stack</code> reads the stack of the current branch from <code>gh stack view --json</code>, else from the base branches of the open pull requests. It refuses a fork.</td><td>Code: <code>packages/cli/src/polish/stack.ts:84</code></td></tr>
       <tr><td>Does GitHub give the stack of a pull request in its API?</td><td>Yes. REST pull requests have a <code>stack</code> object. GraphQL has <code>PullRequest.stack</code> and <code>PullRequest.stackEntry</code>. <code>gh stack view --json</code> gives only the local stack of the current branch.</td><td>gh-stack docs (github.github.com/gh-stack) and the GraphQL schema of github/docs</td></tr>
@@ -523,8 +568,8 @@ img{max-width:100%;height:auto}
       <tr><td>How does the view get a token for one account?</td><td><code>gh auth status --json hosts</code> lists the accounts. <code>gh auth token --user &lt;login&gt;</code> gives the token of one account.</td><td>gh 2.89 help</td></tr>
       <tr><td>Is this feature for an epic or a project of the issue tracker?</td><td>None. The tracker config has only <code>pagesUrl</code>, and the request names no epic.</td><td>Code: <code>.skillsaw/config.json</code></td></tr>
       <tr><td>Which design system do the mock-ups use?</td><td>The skillsaw page runtime: <code>packages/cli/assets/runtime/base.css</code>. Saved with <code>design set</code>.</td><td>Code</td></tr>
-      <tr><td>What is not in scope?</td><td>GitHub Enterprise Server, a new stack or a new layer from the page, pull requests that you did not create and that do not ask for your review, notifications, and a publish of the page to claude.ai.</td><td>Assumption: the user named the scope "my PRs across all repos".</td></tr>
-      <tr><td>In how many slices does the feature ship?</td><td>Four: the model, the read-only page, review, and restack and merge.</td><td>Assumption: one slice for each user-visible part.</td></tr>
+      <tr><td>What is not in scope?</td><td>GitHub Enterprise Server, a new stack or a new layer from the page, pull requests that you did not create and that do not ask for your review, notifications, a publish of the page to claude.ai, and a write to Linear.</td><td>Assumption: the user named the scope "my PRs across all repos".</td></tr>
+      <tr><td>In how many slices does the feature ship?</td><td>Five: the model, the read-only page, the links, review, and restack and merge.</td><td>Assumption: one slice for each user-visible part.</td></tr>
       <tr><td>Is there a feature flag?</td><td>No. skillsaw has no flag system, and the command is new.</td><td>Code</td></tr>
       <tr><td>Where does a restack run?</td><td>In a checkout that the scan of <code>--root</code> finds. With no checkout, the dialog shows the commands to copy.</td><td>Assumption: <code>gh stack</code> keeps its state in <code>.git/gh-stack</code> of a checkout.</td></tr>
       <tr><td>In which order does a stack show?</td><td>The top pull request first and the trunk at the bottom, as the stack map of GitHub shows it.</td><td>gh-stack docs, the UI guide</td></tr>
@@ -544,6 +589,7 @@ img{max-width:100%;height:auto}
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Add a phone layout to each of the three designs.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Show each UI example on a desktop and on a phone.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>The owner keeps all three designs, as views with a switch. Add the marks of your part and the to-do of each stack for a reviewer.</td></tr>
+      <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Link each pull request to its Linear issue, and through the links file to its work item, PRD and ADRs in the knowledge base artifact. Add step 3 for the links.</td></tr>
     </tbody>
   </table></div>
 </section>
