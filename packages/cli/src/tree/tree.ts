@@ -157,6 +157,11 @@ export function readTree(root: string, dir: string): TreeFile {
     throw fail('place must be an object of { group, parent, order }')
   if (!isObject(t.published) || !Object.values(t.published).every(isObject))
     throw fail('published must be an object of { url, hash }')
+  if (
+    t.up !== undefined &&
+    !(isObject(t.up) && typeof t.up.title === 'string' && typeof t.up.url === 'string')
+  )
+    throw fail('up must be { title, url }')
   return t
 }
 
@@ -213,6 +218,7 @@ function writeIfChanged(file: string, text: string): boolean {
 }
 
 function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
+  const top = tree.up ? [link(tree.up.url, tree.up.title)] : []
   const kb = (from: string) => link(hrefOf(repo, tree, TREE_KEY, from), 'Knowledge base')
   const walk = (g: GroupNodes, nodes: TreeNode[], up: TreeNode[]) => {
     for (const n of nodes) {
@@ -224,7 +230,7 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
         file,
         setCrumbs(
           readFileSync(file, 'utf8'),
-          crumbBlock([kb(from), group, ...ancestors, here(n.page.title)]),
+          crumbBlock([...top, kb(from), group, ...ancestors, here(n.page.title)]),
         ),
       )
       walk(g, n.children, [...up, n])
@@ -237,7 +243,10 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
     const file = join(repo.root, from)
     writeIfChanged(
       file,
-      setCrumbs(readFileSync(file, 'utf8'), crumbBlock([kb(from), here(KINDS[kind].title)])),
+      setCrumbs(
+        readFileSync(file, 'utf8'),
+        crumbBlock([...top, kb(from), here(KINDS[kind].title)]),
+      ),
     )
   }
 }
@@ -320,7 +329,14 @@ ${g.nodes.map(n => nodeHtml(repo, tree, n, from)).join('\n')}
   }
   // One pass with a callback: a value that has `__X__` in it is not filled again.
   const text = asset('template.html').replace(/__([A-Z]+)__/g, (all, k: string) => values[k] ?? all)
-  return buildText(text, { root: repo.root, css: [asset('tree.css')], js: [asset('tree.js')] })
+  const page = buildText(text, {
+    root: repo.root,
+    css: [asset('tree.css')],
+    js: [asset('tree.js')],
+  })
+  return tree.up
+    ? setCrumbs(page, crumbBlock([link(tree.up.url, tree.up.title), here('Knowledge base')]))
+    : page
 }
 
 // ---- the actions ----
