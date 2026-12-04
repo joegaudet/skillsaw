@@ -182,14 +182,16 @@ npx @skillsaw/cli local</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the livery command">Copy</button>
 </div>
 <p>
-  One accent colour is sufficient. Each page gets it as the CSS variable <code>--accent</code>.
+  The project name and the logo are in the top bar of each page. The name links to the
+  <a href="tree.html">knowledge base</a>. One accent colour is sufficient. Each page gets it as
+  the CSS variable <code>--accent</code>.
   The page makes each tint from it, for light and for dark. The values are in
   <code>.skillsaw/config.json</code>:
 </p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
-<tr><td><code>livery.name</code></td><td>empty</td><td>The project name in the brand bar.</td><td>CLI: <code>src/core/config.ts</code>. Write with <code>livery set --name</code>.</td></tr>
+<tr><td><code>livery.name</code></td><td>empty</td><td>The project name in the top bar of each page. It links to the knowledge base.</td><td>CLI: <code>src/core/config.ts</code>. Write with <code>livery set --name</code>.</td></tr>
 <tr><td><code>livery.logo</code></td><td>empty</td><td>The path of an SVG or PNG logo in the repo.</td><td>CLI. <code>livery set --logo</code>.</td></tr>
 <tr><td><code>livery.accent</code></td><td><code>#475569</code></td><td>The signal colour on a light page, as <code>#rrggbb</code>.</td><td>CLI. <code>livery set --accent</code>.</td></tr>
 <tr><td><code>livery.accentDark</code></td><td>made from <code>accent</code></td><td>The signal colour on a dark page.</td><td>CLI. <code>livery set --accent-dark</code>.</td></tr>
@@ -235,12 +237,14 @@ npx @skillsaw/cli local</code></pre>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
-<tr><td><code>docs.adr</code></td><td><code>docs/adr</code></td><td>The folder of the ADR pages.</td><td>CLI: <code>src/core/config.ts</code>. Write the six folders with <code>docs set</code>.</td></tr>
+<tr><td><code>docs.adr</code></td><td><code>docs/adr</code></td><td>The folder of the ADR pages.</td><td>CLI: <code>src/core/config.ts</code>. Write the folders with <code>docs set</code>.</td></tr>
 <tr><td><code>docs.prd</code></td><td><code>docs/prd</code></td><td>The folder of the PRD pages.</td><td>CLI</td></tr>
 <tr><td><code>docs.one-pager</code></td><td><code>docs/one-pagers</code></td><td>The folder of the one-pagers.</td><td>CLI</td></tr>
 <tr><td><code>docs.walkthrough</code></td><td><code>docs/walkthroughs</code></td><td>The folder of the walkthroughs.</td><td>CLI</td></tr>
 <tr><td><code>docs.quality</code></td><td><code>docs/quality</code></td><td>The folder of the quality reports.</td><td>CLI</td></tr>
 <tr><td><code>docs.design-review</code></td><td><code>docs/design-reviews</code></td><td>The folder of the design reviews.</td><td>CLI</td></tr>
+<tr><td><code>docs.triage</code></td><td><code>docs/triage</code></td><td>The folder of the triage runs.</td><td>CLI</td></tr>
+<tr><td><code>docs.tree</code></td><td>The common parent of the kind folders, else <code>docs</code></td><td>The folder of the knowledge base page and <code>tree.json</code>. It is not a kind.</td><td>CLI. <code>docs set --tree</code>.</td></tr>
 </tbody>
 </table></div>
 <p>
@@ -255,6 +259,11 @@ npx @skillsaw/cli local</code></pre>
   ADR loads the diagram library from one shared file in its folder, <code>_assets/</code>. To
   send one page as one file, <code>prd build --inline</code> and <code>adr build --inline</code>
   write a copy with the library in it.
+</p>
+<p>
+  Each page shows the same frame. The top bar has the logo, the project name, the breadcrumb, a
+  search of the pages and the theme button. The side column has the tree of the pages, with the
+  sections of the current page. The <a href="tree.html"><code>tree</code></a> page tells more.
 </p>
 
 <h2 id="chain">The chain of skills</h2>
@@ -281,7 +290,7 @@ npx @skillsaw/cli local</code></pre>
   <li><code>adr new --prd &lt;dir&gt;</code> links the ADR and the PRD. With <code>--decision DEC-n</code>, it also writes the link on that decision card.</li>
   <li><code>review new --from-prd &lt;dir&gt; --decisions DEC-n</code> writes "In review" on each decision card. <code>--from-one-pager &lt;dir&gt;</code> links the review in the header of the one-pager. The PRD stays a Draft until the owner applies the results of the review.</li>
   <li>An ADR cites a closed review in its Related cell. The agent writes this link by hand.</li>
-  <li>The agent sets the walkthrough link of a PRD by hand. The link is necessary from the status Shipped.</li>
+  <li>The agent sets the walkthrough links of a PRD by hand: one link for each walkthrough of a feature. A link is necessary from the status Shipped.</li>
 </ul>
 
 <h2 id="examples">The examples in this guide are real</h2>
@@ -298,6 +307,7 @@ npx @skillsaw/cli local</code></pre>
   <li>The polish rounds made real fixes, in a scratch clone. Nothing went to the switchyard repo.</li>
   <li>The first runs found problems in the skills and in the CLI. Each skill page lists them, and says which ones are fixed.</li>
   <li>After the fixes, the corrected CLI built the pages again, on the same day. No interview ran again: the answers and the assumptions are those of the first runs.</li>
+  <li>On 2026-12-04, the current CLI built the pages again, so they show the page frame. The text of each page stayed the same.</li>
   <li>The CLI computed the quality scores again, because the first base score had a defect. The <a href="polish-loop.html#artifact"><code>polish-loop</code></a> page gives the two sets of numbers.</li>
   <li>The example pages are in <code>examples/skillsaw/</code>, with the folder layout of a real repo. So each link between the pages works.</li>
 </ul>

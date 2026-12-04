@@ -1,18 +1,23 @@
 // Tests for the copy of the example artifacts into site/examples.
 import assert from 'node:assert/strict'
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
-import { copyExamples } from './site-examples.mjs'
+import { copyExamples, rebuildExamples, writeTreeInputs } from './site-examples.mjs'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const put = (root, path, text) => {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -168,5 +173,101 @@ describe('copyExamples', () => {
 
   it('refuses a target folder that is not named examples', () => {
     assert.throws(() => copyExamples(fixture(), mkdtempSync(join(tmpdir(), 'x-'))), /examples/)
+  })
+})
+
+describe('writeTreeInputs', () => {
+  it('writes the livery and the walkthrough address of the run, and an up link', () => {
+    const dest = join(mkdtempSync(join(tmpdir(), 'skillsaw-examples-out-')), 'examples')
+    writeTreeInputs(dest)
+    const config = JSON.parse(readFileSync(join(dest, '.skillsaw/config.json'), 'utf8'))
+    assert.equal(config.livery.accentDark, '#818cf8')
+    assert.match(readFileSync(join(dest, config.livery.logo), 'utf8'), /<svg/)
+    assert.equal(config.walkthrough.baseUrl, 'http://localhost:4327/switchyard/guide/')
+    const tree = JSON.parse(readFileSync(join(dest, 'skillsaw/tree.json'), 'utf8'))
+    assert.match(tree.up.url, /^https:\/\//)
+    assert.ok(tree.up.title)
+  })
+})
+
+// The text of a page with no runtime blocks and no crumbs: the part that the run wrote.
+const content = text =>
+  text
+    .replace(/<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/, '')
+    .replace(/<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/, '')
+    .replace(/<!-- skillsaw:crumbs -->[\s\S]*?<!-- \/skillsaw:crumbs -->/, '')
+
+// Each page of a run, and each mock-up of the one-pager. Not the kind indexes or the stages.
+function pages(root) {
+  const out = []
+  for (const kind of readdirSync(join(root, 'skillsaw'), { withFileTypes: true })) {
+    if (!kind.isDirectory() || kind.name === '_assets') continue
+    for (const id of readdirSync(join(root, 'skillsaw', kind.name), { withFileTypes: true })) {
+      const dir = join('skillsaw', kind.name, id.name)
+      if (!id.isDirectory() || !existsSync(join(root, dir, 'index.html'))) continue
+      out.push(join(dir, 'index.html'))
+      if (existsSync(join(root, dir, 'ui')))
+        for (const ui of readdirSync(join(root, dir, 'ui'))) out.push(join(dir, 'ui', ui))
+    }
+  }
+  return out
+}
+
+describe('rebuildExamples', () => {
+  // The committed copy of the runs, built again with the CLI of this repo (`pnpm build` first).
+  const committed = join(ROOT, 'site/examples')
+  const rebuilt = (async () => {
+    const dest = join(mkdtempSync(join(tmpdir(), 'skillsaw-examples-out-')), 'examples')
+    cpSync(committed, dest, { recursive: true })
+    writeTreeInputs(dest)
+    await rebuildExamples(dest)
+    return dest
+  })()
+  const base = readFileSync(join(ROOT, 'packages/cli/assets/runtime/base.js'), 'utf8')
+  const marker = /function topBar\(\)/.exec(base)?.[0]
+
+  it('gives each page of each kind the runtime of the current CLI', async () => {
+    const dest = await rebuilt
+    assert.ok(marker, 'base.js has the top bar')
+    const list = pages(dest)
+    for (const kind of ['one-pagers', 'prd', 'adr', 'walkthroughs', 'quality', 'design-reviews'])
+      assert.ok(
+        list.some(p => p.includes(`/${kind}/`)),
+        `the examples have a page of ${kind}`,
+      )
+    for (const page of list)
+      assert.ok(readFileSync(join(dest, page), 'utf8').includes(marker), `${page} is not current`)
+  })
+
+  it('keeps the text that the run wrote in each page', async () => {
+    const dest = await rebuilt
+    for (const page of pages(dest)) {
+      if (!existsSync(join(committed, page))) continue
+      const before = content(readFileSync(join(committed, page), 'utf8'))
+      assert.equal(content(readFileSync(join(dest, page), 'utf8')), before, page)
+    }
+  })
+
+  it('gives the same bytes when it runs two times', async () => {
+    const dest = await rebuilt
+    const first = pages(dest).map(p => readFileSync(join(dest, p), 'utf8'))
+    const tree = readFileSync(join(dest, 'skillsaw/index.html'), 'utf8')
+    await rebuildExamples(dest)
+    assert.deepEqual(
+      pages(dest).map(p => readFileSync(join(dest, p), 'utf8')),
+      first,
+    )
+    assert.equal(readFileSync(join(dest, 'skillsaw/index.html'), 'utf8'), tree)
+  })
+
+  it('puts the up link first in the crumbs of each page', async () => {
+    const dest = await rebuilt
+    const prd = readFileSync(
+      join(dest, 'skillsaw/prd/2026-12-02-coverage-command/index.html'),
+      'utf8',
+    )
+    const tree = JSON.parse(readFileSync(join(dest, 'skillsaw/tree.json'), 'utf8'))
+    const crumbs = /<!-- skillsaw:crumbs -->([\s\S]*?)<!-- \/skillsaw:crumbs -->/.exec(prd)[1]
+    assert.match(crumbs, new RegExp(`<li><a href="${tree.up.url.replace(/[.]/g, '\\.')}"`))
   })
 })

@@ -112,6 +112,7 @@
   <li><strong>Code-review pass.</strong> Defects, and the rules of each <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish guides</code> lists them. <code>polish review</code> refuses a round record that does not include all of them. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
   <li><strong>Security-review pass.</strong> Input paths, links, dependencies and outside requests.</li>
   <li><strong>Gates.</strong> The lint, type and test commands of your repo, with the pass and fail counts. Then a second measurement.</li>
+  <li><strong>Quality report.</strong> <code>quality report --out</code> writes the report of the round to a temporary folder outside the repo. The agent publishes it as a claude.ai artifact, and the round record keeps the link. The repo gets no report page.</li>
   <li><strong>Round record.</strong> With <code>comments=yes</code>: one commit and one pull request comment, or a file when there is no pull request.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The review levels">
@@ -211,9 +212,10 @@
 <h2 id="artifact">The artifact from that run</h2>
 <p>
   The artifact of a round is its record. <code>polish review</code> makes a pull request
-  review from it. The review body has the score, the gates and a link to the quality report.
-  Each finding with a line is an inline comment. The reply under it says what the round did.
-  The threads stay open for the people who review the pull request.
+  review from it. The review body has the score, the gates and the link to the published
+  quality report. Each finding with a line is an inline comment. The reply under it says what
+  the round did. The body lists only the findings that have no line, so it stays short. The
+  threads stay open for the people who review the pull request.
 </p>
 <p>
   The run of 2026-12-02 had no pull request. The current CLI wrote the reviews below from the

@@ -37,5 +37,9 @@
       "group": "quality",
       "order": 3
     }
+  },
+  "up": {
+    "title": "Ember Workbench",
+    "url": "https://ember-workbench.dev/knowledge-base/"
   }
 }
