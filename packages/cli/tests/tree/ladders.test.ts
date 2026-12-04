@@ -2,9 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { treeErrors, type Ladder, type Page, type TreeFile } from '../../src/tree/core'
 import {
   findParent,
+  ladderFacts,
+  ladderFeed,
   ladderKey,
+  ladderTag,
+  ladderTree,
+  noPullRequest,
   putRung,
   resolveParent,
+  rollText,
+  rollUp,
+  rungLabel,
   rungOf,
   type PageRef,
 } from '../../src/tree/ladders'
@@ -241,5 +249,175 @@ describe('the checks of the ladders in tree.json', () => {
       'artifacts: the url of round 1 of polish/a must be an https://claude.ai/ URL',
       'artifacts: polish/b has round 1 two times or more',
     ])
+  })
+})
+
+/** A rung with only what the layout reads. */
+const step = (n: number, date: string, health: [number | null, number | null], open = {}) => ({
+  ...rungOf(round(n, { score: { before: health[0], after: health[1] }, findings: [] }), {
+    ...AT,
+    date,
+  }),
+  open,
+})
+
+/** The ladders of the mock-up: three PRs under WI-1 to WI-3, and two with no plan. */
+const LADDERS: Record<string, Ladder> = {
+  'polish/wi-1-model': {
+    title: 'Add the ExportJob model and the worker',
+    branch: 'wi-1-model',
+    pr: 212,
+    state: 'merged',
+    closed: '2026-11-12',
+    parent: `${PRD}#WI-1`,
+    parentFrom: 'pr-body',
+    rungs: [
+      step(1, '2026-11-08', [60, 64]),
+      step(2, '2026-11-09', [64, 77]),
+      step(3, '2026-11-10', [77, 81]),
+    ],
+  },
+  'polish/wi-2-endpoints': {
+    title: 'Endpoints to start and read a job',
+    branch: 'wi-2-endpoints',
+    pr: 215,
+    state: 'merged',
+    closed: '2026-11-20',
+    parent: `${PRD}#WI-2`,
+    rungs: [step(1, '2026-11-17', [66, 70]), step(2, '2026-11-18', [70, 79])],
+  },
+  'polish/wi-3-export-dialog': {
+    title: 'Export dialog with progress',
+    branch: 'wi-3-export-dialog',
+    pr: 219,
+    state: 'open',
+    parent: `${PRD}#WI-3`,
+    rungs: [
+      { ...step(1, '2026-12-01', [68, 71]), rounds: 5 },
+      { ...step(2, '2026-12-02', [71, 74], { Nit: 1 }), rounds: 5 },
+    ],
+  },
+  'polish/bump-pdf': {
+    title: 'Update the PDF library',
+    branch: 'bump-pdf',
+    pr: 226,
+    state: 'open',
+    rungs: [step(1, '2026-12-02', [90, 90]), step(2, '2026-12-03', [90, 92])],
+  },
+  'polish/fix-label': {
+    title: 'Fix the label of the export button',
+    branch: 'fix-label',
+    pr: 224,
+    state: 'merged',
+    closed: '2026-12-01',
+    rungs: [step(1, '2026-12-01', [85, 88])],
+  },
+}
+
+const TREE: TreeFile = {
+  title: 'Knowledge base',
+  owner: 'Dana',
+  groups: [],
+  place: {},
+  published: {},
+  artifacts: LADDERS,
+}
+
+describe('the ladders in the tree', () => {
+  const pages = [page(PRD, { workItems: WORK }), page('adr/0001-export-jobs-on-the-queue')]
+
+  it('puts each ladder under its work item, in the order of the work items (FR-5)', () => {
+    const { byPage } = ladderTree(pages, TREE)
+    const blocks = byPage.get(PRD)!
+    expect(blocks.map(b => [b.wi?.id, b.ladders.map(l => l.ladder.pr)])).toEqual([
+      ['WI-1', [212]],
+      ['WI-2', [215]],
+      ['WI-3', [219]],
+    ])
+    expect(noPullRequest(pages[0]!, blocks)).toBe('WI-4 and WI-5: no pull request yet.')
+  })
+
+  it('puts the ladders with no parent in the Maintenance list, the newest first (FR-4)', () => {
+    expect(ladderTree(pages, TREE).maintenance.map(n => n.ladder.pr)).toEqual([226, 224])
+    const placed = { ...TREE, artifacts: { 'polish/wi-1-model': LADDERS['polish/wi-1-model']! } }
+    expect(ladderTree(pages, placed).maintenance).toEqual([])
+  })
+
+  it('puts a ladder whose parent names no page in the Maintenance list, and keeps a page with a bad work item', () => {
+    const bad: TreeFile = {
+      ...TREE,
+      artifacts: {
+        'polish/a': { ...LADDERS['polish/fix-label']!, parent: 'prd/nothing' },
+        'polish/b': { ...LADDERS['polish/fix-label']!, parent: `${PRD}#WI-9` },
+      },
+    }
+    const t = ladderTree(pages, bad)
+    expect(t.maintenance.map(n => n.key)).toEqual(['polish/a'])
+    expect(t.byPage.get(PRD)!.map(b => [b.wi, b.ladders.map(l => l.key)])).toEqual([
+      [undefined, ['polish/b']],
+    ])
+  })
+
+  it('rolls up the counts, the health range and the open findings (FR-6)', () => {
+    const three = ['polish/wi-1-model', 'polish/wi-2-endpoints', 'polish/wi-3-export-dialog'].map(
+      k => LADDERS[k]!,
+    )
+    expect(rollText(rollUp(three), true)).toBe('3 PRs · 7 rounds · health 74–81 · 1 open Nit')
+    expect(rollText(rollUp(three), false)).toBe('3 PRs · 7 rounds · health 74–81')
+    expect(rollText(rollUp([LADDERS['polish/fix-label']!]), true)).toBe(
+      '1 PR · 1 round · health 88',
+    )
+  })
+
+  it('tags a ladder with the state of the PR and the health after its last round (FR-7)', () => {
+    expect(ladderTag(LADDERS['polish/wi-3-export-dialog']!)).toEqual({
+      text: 'Open · 74',
+      status: 'up',
+    })
+    const down = { ...LADDERS['polish/wi-1-model']!, rungs: [step(1, '2026-11-08', [72, 70])] }
+    expect(ladderTag(down)).toEqual({ text: 'Merged · 70', status: 'down' })
+    const none = { ...down, state: 'closed' as const, rungs: [step(1, '2026-11-08', [null, null])] }
+    expect(ladderTag(none)).toEqual({ text: 'Closed', status: '' })
+  })
+
+  it('writes the rounds and the health of a ladder as one facts line', () => {
+    expect(ladderFacts(LADDERS['polish/wi-1-model']!)).toBe(
+      '3 rounds · health 60 → 81 · 0 open · merged 2026-11-12.',
+    )
+    expect(ladderFacts(LADDERS['polish/wi-3-export-dialog']!)).toBe(
+      '2 rounds · health 68 → 74 · 1 open Nit · round 2 of 5 · changed 2026-12-02.',
+    )
+  })
+
+  it('gives each rung a text and a title with the direction in words (NFR-4)', () => {
+    expect(rungLabel(step(2, '2026-12-02', [71, 74]))).toEqual({
+      text: 'R2 74 ▲',
+      title: 'Round 2: health 74, up',
+    })
+    expect(rungLabel(step(3, '2026-12-02', [74, 70]))).toEqual({
+      text: 'R3 70 ▼',
+      title: 'Round 3: health 70, down',
+    })
+    expect(rungLabel(step(1, '2026-12-02', [70, 70]))).toEqual({
+      text: 'R1 70',
+      title: 'Round 1: health 70, no change',
+    })
+    expect(rungLabel(step(1, '2026-12-02', [null, null]))).toEqual({
+      text: 'R1',
+      title: 'Round 1: no health',
+    })
+  })
+
+  it("gives one What's new row for each rung (FR-8)", () => {
+    const rows = ladderFeed(TREE).filter(r => r.date === '2026-12-02')
+    expect(rows.map(r => [r.date, r.title, r.change])).toEqual([
+      ['2026-12-02', '#226 Update the PDF library', 'Polish round 1 of 5: health 90 → 90.'],
+      [
+        '2026-12-02',
+        '#219 Export dialog with progress',
+        'Polish round 2 of 5: health 71 → 74. 1 open Nit.',
+      ],
+    ])
+    expect(rows[1]!.href).toBe(URL1)
   })
 })

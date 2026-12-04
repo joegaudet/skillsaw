@@ -4,9 +4,12 @@ import { UsageError } from '../core/command'
 import {
   splitParent,
   workItemRange,
+  type FeedRow,
   type Ladder,
+  type Page,
   type ParentFrom,
   type Rung,
+  type TreeFile,
   type WorkItem,
 } from './core'
 
@@ -60,6 +63,13 @@ export function rungOf(r: RoundLike, at: { date: string; author: string }): Rung
     health: [r.score?.before ?? null, r.score?.after ?? null],
     open,
   }
+}
+
+/** "health 71 → 74", "health 74", or "no health". */
+export function healthText([before, after]: Rung['health']): string {
+  if (before !== null && after !== null) return `health ${before} → ${after}`
+  const one = after ?? before
+  return one === null ? 'no health' : `health ${one}`
 }
 
 /** The ladder with its keys in the order of the data model, and no key with no value. */
@@ -202,4 +212,205 @@ export function findParent(input: ParentInput): { parent: string; from: ParentFr
   }
   const ticket = parentOfTicket(input)
   return ticket ? { parent: ticket, from: 'ticket' } : undefined
+}
+
+// ---- the ladders in the knowledge base ----
+
+/** One ladder of tree.json with its key. */
+export interface LadderNode {
+  key: string
+  ladder: Ladder
+}
+
+/** The ladders of one page: with no work item, or under one work item of a PRD. */
+export interface LadderBlock {
+  page: string
+  wi?: WorkItem
+  ladders: LadderNode[]
+}
+
+const lastRung = (l: Ladder): Rung | undefined => l.rungs.at(-1)
+const lastDate = (l: Ladder) => lastRung(l)?.date ?? ''
+const firstDate = (l: Ladder) => l.rungs[0]?.date ?? ''
+
+/**
+ * The ladders by page, in blocks: the block of the page itself first, then one block for each
+ * work item, in the order of the PRD. A parent that names no page puts the ladder with the ones
+ * that have no parent: the Maintenance list, newest first. A work item that is not on its PRD puts
+ * the ladder in the block of the page. `tree check` reports both.
+ */
+export function ladderTree(
+  list: Page[],
+  file: TreeFile,
+): { byPage: Map<string, LadderBlock[]>; maintenance: LadderNode[] } {
+  const pages = new Map(list.map(p => [p.key, p]))
+  const placed = new Map<string, Map<string, LadderNode[]>>()
+  const maintenance: LadderNode[] = []
+  for (const [key, ladder] of Object.entries(file.artifacts ?? {})) {
+    const [at, wi] = ladder.parent === undefined ? ['', undefined] : splitParent(ladder.parent)
+    const p = pages.get(at)
+    if (!p) {
+      maintenance.push({ key, ladder })
+      continue
+    }
+    const id = wi && (p.workItems ?? []).some(w => w.id === wi) ? wi : ''
+    const blocks = placed.get(at) ?? new Map<string, LadderNode[]>()
+    blocks.set(id, [...(blocks.get(id) ?? []), { key, ladder }])
+    placed.set(at, blocks)
+  }
+  const oldest = (a: LadderNode, b: LadderNode) =>
+    firstDate(a.ladder).localeCompare(firstDate(b.ladder)) || a.key.localeCompare(b.key)
+  const byPage = new Map<string, LadderBlock[]>()
+  for (const [key, blocks] of placed) {
+    const items = pages.get(key)!.workItems ?? []
+    const order = ['', ...items.map(w => w.id)]
+    byPage.set(
+      key,
+      order
+        .filter(id => blocks.has(id))
+        .map(id => ({
+          page: key,
+          ...(id ? { wi: items.find(w => w.id === id)! } : {}),
+          ladders: blocks.get(id)!.sort(oldest),
+        })),
+    )
+  }
+  maintenance.sort(
+    (a, b) => lastDate(b.ladder).localeCompare(lastDate(a.ladder)) || a.key.localeCompare(b.key),
+  )
+  return { byPage, maintenance }
+}
+
+/** "WI-4", "WI-4 and WI-5" or "WI-1, WI-3 and WI-5". */
+const listText = (ids: string[]) =>
+  ids.length > 1 ? `${ids.slice(0, -1).join(', ')} and ${ids.at(-1)}` : (ids[0] ?? '')
+
+/** The work items of a PRD that have no ladder, as a line, or '' when each has one. */
+export function noPullRequest(p: Page, blocks: LadderBlock[]): string {
+  const done = new Set(blocks.map(b => b.wi?.id))
+  const idle = (p.workItems ?? []).filter(w => !done.has(w.id)).map(w => w.id)
+  return idle.length ? `${listText(idle)}: no pull request yet.` : ''
+}
+
+/** The health after the last round of a ladder. */
+const lastHealth = (l: Ladder) => {
+  const r = lastRung(l)
+  return r ? (r.health[1] ?? r.health[0]) : null
+}
+
+/** The roll-up of some ladders: the counts, the range of the last health and the open findings. */
+export interface Roll {
+  prs: number
+  rounds: number
+  low: number | null
+  high: number | null
+  open: Record<string, number>
+}
+
+export function rollUp(ladders: Ladder[]): Roll {
+  const health = ladders.map(lastHealth).filter((h): h is number => h !== null)
+  const open: Record<string, number> = {}
+  for (const l of ladders)
+    for (const [sev, n] of Object.entries(lastRung(l)?.open ?? {})) open[sev] = (open[sev] ?? 0) + n
+  return {
+    prs: ladders.length,
+    rounds: ladders.reduce((n, l) => n + l.rungs.length, 0),
+    low: health.length ? Math.min(...health) : null,
+    high: health.length ? Math.max(...health) : null,
+    open,
+  }
+}
+
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** "1 open Nit", "2 open Important · 1 open Nit", or '' with no open finding. */
+const openText = (open: Record<string, number>) =>
+  Object.entries(open)
+    .filter(([, n]) => n > 0)
+    .map(([sev, n]) => `${n} open ${sev}`)
+    .join(' · ')
+
+/** "3 PRs · 7 rounds · health 74–81 · 1 open Nit". With no `withOpen`, no open findings. */
+export function rollText(r: Roll, withOpen: boolean): string {
+  const health =
+    r.low === null ? '' : r.low === r.high ? `health ${r.low}` : `health ${r.low}–${r.high}`
+  return [count(r.prs, 'PR'), count(r.rounds, 'round'), health, withOpen ? openText(r.open) : '']
+    .filter(Boolean)
+    .join(' · ')
+}
+
+const STATE_LABEL: Record<Ladder['state'], string> = {
+  open: 'Open',
+  merged: 'Merged',
+  closed: 'Closed',
+}
+
+/** The direction of a round: `up`, `down`, `same`, or '' when a health is missing. */
+const direction = ([before, after]: Rung['health']) =>
+  before === null || after === null ? '' : after > before ? 'up' : after < before ? 'down' : 'same'
+
+/** The tag of a ladder: the PR state and the last health, and the direction of the last round. */
+export function ladderTag(l: Ladder): { text: string; status: string } {
+  const h = lastHealth(l)
+  const r = lastRung(l)
+  return {
+    text: `${STATE_LABEL[l.state]}${h === null ? '' : ` · ${h}`}`,
+    status: r ? direction(r.health) : '',
+  }
+}
+
+/** "3 rounds · health 60 → 81 · 0 open · merged 2026-11-12." */
+export function ladderFacts(l: Ladder): string {
+  const first = l.rungs[0]?.health[0] ?? null
+  const last = lastHealth(l)
+  const health =
+    first !== null && last !== null
+      ? `health ${first} → ${last}`
+      : last !== null
+        ? `health ${last}`
+        : ''
+  const r = lastRung(l)
+  const when =
+    l.state === 'open'
+      ? [r?.rounds ? `round ${r.round} of ${r.rounds}` : '', r ? `changed ${r.date}` : '']
+      : [l.closed ? `${l.state} ${l.closed}` : l.state]
+  return `${[count(l.rungs.length, 'round'), health, openText(r?.open ?? {}) || '0 open', ...when]
+    .filter(Boolean)
+    .join(' · ')}.`
+}
+
+const ARROW: Record<string, string> = { up: '▲', down: '▼' }
+const WORDS: Record<string, string> = { up: 'up', down: 'down', same: 'no change' }
+
+/** The text of a rung link, such as "R2 74 ▲", and its title, such as "Round 2: health 74, up". */
+export function rungLabel(r: Rung): { text: string; title: string } {
+  const h = r.health[1] ?? r.health[0]
+  const d = direction(r.health)
+  if (h === null) return { text: `R${r.round}`, title: `Round ${r.round}: no health` }
+  return {
+    text: [`R${r.round}`, String(h), ARROW[d]].filter(Boolean).join(' '),
+    title: `Round ${r.round}: health ${h}${WORDS[d] ? `, ${WORDS[d]}` : ''}`,
+  }
+}
+
+/** The label of a ladder: "#219 Export dialog with progress", or the title with no PR. */
+export const ladderLabel = (l: Ladder) => (l.pr === undefined ? l.title : `#${l.pr} ${l.title}`)
+
+/** One What's new row for each rung, newest first: the row links the report of the round. */
+export function ladderFeed(file: TreeFile): FeedRow[] {
+  const rows = Object.entries(file.artifacts ?? {}).flatMap(([key, l]) =>
+    l.rungs.map(r => {
+      const open = openText(r.open)
+      const of = r.rounds ? ` of ${r.rounds}` : ''
+      return {
+        key,
+        date: r.date,
+        author: r.author,
+        change: `Polish round ${r.round}${of}: ${healthText(r.health)}.${open ? ` ${open.replace(/ · /g, ', ')}.` : ''}`,
+        title: ladderLabel(l),
+        href: r.url,
+      }
+    }),
+  )
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || a.key.localeCompare(b.key))
 }

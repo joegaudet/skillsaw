@@ -4,8 +4,16 @@ import { isAbsolute, join } from 'node:path'
 import { flag, required, type Args } from '../core/args'
 import { UsageError, type IO } from '../core/command'
 import { today } from '../core/repo'
-import { CLAUDE_URL, type Ladder, type ParentFrom, type Rung } from '../tree/core'
-import { findParent, ladderKey, orderLadder, putRung, resolveParent, rungOf } from '../tree/ladders'
+import { CLAUDE_URL, type Ladder, type ParentFrom } from '../tree/core'
+import {
+  findParent,
+  ladderKey,
+  orderLadder,
+  putRung,
+  resolveParent,
+  rungOf,
+  healthText,
+} from '../tree/ladders'
 import { ladderContext, writeLadders } from '../tree/tree'
 import type { Exec } from './exec'
 import { resolveRepo } from './post'
@@ -47,13 +55,6 @@ function prView(exec: Exec, target: string, repo: string | undefined): PrView | 
 const checkPr = (pr: string | undefined) => {
   if (pr !== undefined && !/^[1-9]\d*$/.test(pr))
     throw new UsageError('--pr must be a pull request number')
-}
-
-/** "health 71 → 74", "health 74", or "no health". */
-export function healthText([before, after]: Rung['health']): string {
-  if (before !== null && after !== null) return `health ${before} → ${after}`
-  const one = after ?? before
-  return one === null ? 'no health' : `health ${one}`
 }
 
 const FROM: Record<ParentFrom, (pr: string) => string> = {

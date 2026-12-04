@@ -79,3 +79,82 @@ export const treeJson = (root: string) =>
     artifacts?: Record<string, Record<string, unknown> & { rungs: Record<string, unknown>[] }>
     [key: string]: unknown
   }
+
+/** The claude.ai link of the report of a round. */
+export const reportUrl = (pr: number, round: number) =>
+  `https://claude.ai/artifact/r${pr}-${round}-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ`
+
+const rung = (pr: number, round: number, date: string, health: [number, number], open = {}) => ({
+  round,
+  rounds: 5,
+  date,
+  author: 'Dana Okafor (agent)',
+  url: reportUrl(pr, round),
+  head: '1d0c4e2',
+  health,
+  open,
+})
+
+/** The ladders of the mock-up: three PRs under WI-1 to WI-3, and two with no plan. */
+export const LADDERS = {
+  'polish/bump-pdf': {
+    title: 'Update the PDF library',
+    branch: 'bump-pdf',
+    pr: 226,
+    prUrl: 'https://github.com/fernbook/notebooks/pull/226',
+    state: 'open',
+    rungs: [rung(226, 1, '2026-12-02', [90, 90]), rung(226, 2, '2026-12-03', [90, 92])],
+  },
+  'polish/fix-label': {
+    title: 'Fix the label of the export button',
+    branch: 'fix-label',
+    pr: 224,
+    prUrl: 'https://github.com/fernbook/notebooks/pull/224',
+    state: 'merged',
+    closed: '2026-12-01',
+    rungs: [rung(224, 1, '2026-12-01', [85, 88])],
+  },
+  'polish/wi-1-model': {
+    title: 'Add the ExportJob model and the worker',
+    branch: 'wi-1-model',
+    pr: 212,
+    prUrl: 'https://github.com/fernbook/notebooks/pull/212',
+    state: 'merged',
+    closed: '2026-11-12',
+    parent: `${PRD}#WI-1`,
+    parentFrom: 'pr-body',
+    rungs: [
+      rung(212, 1, '2026-11-08', [60, 64]),
+      rung(212, 2, '2026-11-09', [64, 77]),
+      rung(212, 3, '2026-11-10', [77, 81]),
+    ],
+  },
+  'polish/wi-2-endpoints': {
+    title: 'Endpoints to start and read a job',
+    branch: 'wi-2-endpoints',
+    pr: 215,
+    prUrl: 'https://github.com/fernbook/notebooks/pull/215',
+    state: 'merged',
+    closed: '2026-11-20',
+    parent: `${PRD}#WI-2`,
+    parentFrom: 'pr-body',
+    rungs: [rung(215, 1, '2026-11-17', [66, 70]), rung(215, 2, '2026-11-18', [70, 79])],
+  },
+  'polish/wi-3-export-dialog': {
+    title: 'Export dialog with progress',
+    branch: 'wi-3-export-dialog',
+    pr: 219,
+    prUrl: 'https://github.com/fernbook/notebooks/pull/219',
+    state: 'open',
+    parent: `${PRD}#WI-3`,
+    parentFrom: 'pr-body',
+    rungs: [rung(219, 1, '2026-12-01', [68, 71]), rung(219, 2, '2026-12-02', [71, 74], { Nit: 1 })],
+  },
+}
+
+/** Writes ladders into tree.json, as `polish ladder add` does, and builds the tree. */
+export async function seedLadders(root: string, artifacts: Record<string, unknown> = LADDERS) {
+  const file = join(root, 'docs/tree.json')
+  writeFileSync(file, JSON.stringify({ ...treeJson(root), artifacts }, null, 2) + '\n')
+  await cli(root, 'tree', 'build')
+}

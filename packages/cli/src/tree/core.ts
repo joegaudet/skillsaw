@@ -409,16 +409,23 @@ export function childCounts(node: TreeNode): string {
 
 export interface FeedRow extends Change {
   key: string
+  /** The text of the link, when the row is not of a page: a polish round. */
+  title?: string
+  /** The link of the row, when the row is not of a page. */
+  href?: string
 }
 
 /**
- * The changelog rows of all pages from the 30 days up to the newest change, newest first, 50 at
- * most. The window ends at the newest change, not today, so a build is the same on each day.
+ * The changelog rows of all pages and the `more` rows (one for each polish round) from the 30 days
+ * up to the newest change, newest first, 50 at most. The window ends at the newest change, not today, so a build is the same on each day.
  */
-export function whatsNew(list: Page[], days = 30, max = 50): FeedRow[] {
-  const rows = list.flatMap(p =>
-    p.changes.filter(c => DATE_RE.test(c.date)).map((c, i) => ({ row: { key: p.key, ...c }, i })),
-  )
+export function whatsNew(list: Page[], days = 30, max = 50, more: FeedRow[] = []): FeedRow[] {
+  const rows = [
+    ...list.flatMap(p =>
+      p.changes.filter(c => DATE_RE.test(c.date)).map((c, i) => ({ row: { key: p.key, ...c }, i })),
+    ),
+    ...more.filter(r => DATE_RE.test(r.date)).map((row, i) => ({ row, i })),
+  ]
   const newest = rows
     .map(r => r.row.date)
     .sort()

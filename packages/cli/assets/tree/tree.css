@@ -19,3 +19,18 @@
 .kb-none{color:var(--muted);font-size:14px}
 .kb-row li[data-old]{opacity:.6}
 .kb-pane[hidden]{display:none}
+/* The Polish row: the ladders of the polish rounds, one block for each work item or page. */
+.kb-ladders>.kb-none{margin:var(--space-2) 0 0}
+.kb-wi+.kb-wi{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--line)}
+.kb-wi-h{margin:0 0 var(--space-1);font-size:13px;color:var(--muted)}
+.kb-row .kb-wi-h a{font-weight:700;color:var(--accent-strong);margin-right:4px}
+.kb-roll{font-weight:600;color:var(--accent-ink)}
+.kb-row li p.kb-roll-line{color:var(--accent-ink);font-weight:600}
+.kb-row .kb-rungs{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:6px 0 0;padding:0}
+.kb-row .kb-rungs li{display:flex;align-items:center;margin:0}
+.kb-row .kb-rungs li+li{margin-top:0}
+.kb-row .kb-rungs li+li::before{content:"";width:14px;border-top:2px solid var(--line-strong)}
+.kb-row .kb-rungs a{font-weight:500;font-size:12px;line-height:1.6;padding:0 9px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);color:var(--text);background:var(--surface);font-variant-numeric:tabular-nums}
+.kb-row .kb-rungs a b{font-weight:700}
+.kb-row .kb-rungs a:hover{border-color:var(--accent);text-decoration:none}
+.kb-row .kb-rungs li:last-child a{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
