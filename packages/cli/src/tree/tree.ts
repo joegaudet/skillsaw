@@ -231,7 +231,9 @@ const groupAnchor = (id: string) => `group-${id || 'not-placed'}`
 /** `tracker.pagesUrl` with no slash at its end, when it is an http(s) URL. */
 function publicBase(repo: Repo): string | undefined {
   const pagesUrl = (repo.config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
-  return typeof pagesUrl === 'string' && HTTP.test(pagesUrl) ? pagesUrl.replace(/\/+$/, '') : undefined
+  return typeof pagesUrl === 'string' && HTTP.test(pagesUrl)
+    ? pagesUrl.replace(/\/+$/, '')
+    : undefined
 }
 
 /**

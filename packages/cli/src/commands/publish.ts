@@ -48,11 +48,15 @@ const size = (bytes: number) => {
 function publishTree(argv: string[], io: IO): number {
   const args = parseArgs(argv, { booleans: ['json'] })
   const [, extra] = args.positionals
-  if (extra !== undefined) throw new UsageError('use `publish tree [--assets cdn|files] [--out DIR] [--json]`')
+  if (extra !== undefined)
+    throw new UsageError('use `publish tree [--assets cdn|files] [--out DIR] [--json]`')
   const assets = flag(args, 'assets')
   if (assets !== undefined && !ASSET_MODES.includes(assets as AssetMode))
     throw new UsageError(`--assets must be ${ASSET_MODES.join(' or ')}`)
-  const out = writeBundle(io.cwd, { assets: assets as AssetMode | undefined, out: flag(args, 'out') })
+  const out = writeBundle(io.cwd, {
+    assets: assets as AssetMode | undefined,
+    out: flag(args, 'out'),
+  })
   for (const w of out.warnings) io.err(`warning: ${w}`)
   if (args.flags.json === true) {
     io.out(JSON.stringify(out, null, 2))
@@ -61,8 +65,7 @@ function publishTree(argv: string[], io: IO): number {
   io.out(
     `${shown(io.cwd, out.dir)}: ${out.pages} ${out.pages === 1 ? 'page' : 'pages'}, ${out.files.length} files, ${size(out.size)}`,
   )
-  if (out.replace)
-    io.out('  tree.json records no bundle: publish each file, with the mode replace')
+  if (out.replace) io.out('  tree.json records no bundle: publish each file, with the mode replace')
   for (const f of out.files) if (f.changed) io.out(`  changed ${f.as}`)
   for (const r of out.remove) io.out(`  remove ${r}`)
   return 0

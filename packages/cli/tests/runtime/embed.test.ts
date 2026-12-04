@@ -71,7 +71,19 @@ describe(`embed mode of a page in a browser${reason}`, () => {
     writeFileSync(join(root, '.skillsaw/config.json'), JSON.stringify({ livery: { name: 'Acme' } }))
     const run = (...argv: string[]) => main(argv, io(root))
     await run('prd', 'new', 'hold', '--title', 'Hold PRD', '--owner', 'Ann', '--date', '2026-11-03')
-    await run('adr', 'new', 'store', '--title', 'Store', '--owner', 'Bo', '--prd', PRD, '--date', '2026-11-04')
+    await run(
+      'adr',
+      'new',
+      'store',
+      '--title',
+      'Store',
+      '--owner',
+      'Bo',
+      '--prd',
+      PRD,
+      '--date',
+      '2026-11-04',
+    )
     await run('prd', 'build', `${PRD}/index.html`)
     writeFileSync(join(root, 'viewer.html'), VIEWER)
     browser = await launch<Browser>(found)
@@ -92,7 +104,8 @@ describe(`embed mode of a page in a browser${reason}`, () => {
     return { page, frame }
   }
   const got = (page: Page) => page.evaluate<Message[]>('window.__got')
-  const last = async (page: Page, type: string) => (await got(page)).filter(m => m.type === type).pop()
+  const last = async (page: Page, type: string) =>
+    (await got(page)).filter(m => m.type === type).pop()
   const prdUrl = (query = '?kb=1', hash = '') => `${base}/${PRD}/index.html${query}${hash}`
   const shown = (f: Frame, selector: string) =>
     f.evaluate<boolean>(`(() => { const el = document.querySelector('${selector}');
@@ -103,7 +116,9 @@ describe(`embed mode of a page in a browser${reason}`, () => {
     { timeout: 60_000 },
     async () => {
       const { page, frame } = await framed(prdUrl())
-      expect(await frame.evaluate(`document.documentElement.hasAttribute('data-sk-embed')`)).toBe(true)
+      expect(await frame.evaluate(`document.documentElement.hasAttribute('data-sk-embed')`)).toBe(
+        true,
+      )
       expect(await shown(frame, '.sk-top')).toBe(false)
       expect(await shown(frame, 'nav.toc')).toBe(false)
       expect(await shown(frame, 'main.sheet > header .sk-share-btn')).toBe(true)
@@ -117,14 +132,20 @@ describe(`embed mode of a page in a browser${reason}`, () => {
     async () => {
       const page = await browser!.newPage({ viewport: { width: 1200, height: 800 } })
       await page.goto(prdUrl())
-      expect(await page.evaluate(`document.documentElement.hasAttribute('data-sk-embed')`)).toBe(false)
+      expect(await page.evaluate(`document.documentElement.hasAttribute('data-sk-embed')`)).toBe(
+        false,
+      )
       expect(await shown(page, '.sk-top')).toBe(true)
       expect(await shown(page, 'nav.toc')).toBe(true)
       await page.goto(`${base}/viewer.html`)
       await page.evaluate(`document.getElementById('f').src = ${JSON.stringify(prdUrl(''))}`)
-      await page.waitForFunction(`document.getElementById('f').contentDocument?.querySelector('.sk-top')`)
+      await page.waitForFunction(
+        `document.getElementById('f').contentDocument?.querySelector('.sk-top')`,
+      )
       const frame = page.frames().find(f => f.url().includes(PRD))!
-      expect(await frame.evaluate(`document.documentElement.hasAttribute('data-sk-embed')`)).toBe(false)
+      expect(await frame.evaluate(`document.documentElement.hasAttribute('data-sk-embed')`)).toBe(
+        false,
+      )
       expect(await got(page)).toEqual([])
       await page.close()
     },
@@ -182,7 +203,11 @@ describe(`embed mode of a page in a browser${reason}`, () => {
       })
       await frame.click('#to-site')
       await page.waitForFunction(`window.__got.some((m) => m.type === 'open')`)
-      expect(await last(page, 'open')).toEqual({ skillsawKb: 1, type: 'open', href: 'https://example.com/a' })
+      expect(await last(page, 'open')).toEqual({
+        skillsawKb: 1,
+        type: 'open',
+        href: 'https://example.com/a',
+      })
       // The frame stays on the page: the viewer swaps the page or opens the tab.
       expect(frame.url()).toBe(prdUrl())
       // A # link of a section changes the hash of the frame: the viewer puts the part in its hash.
@@ -205,24 +230,30 @@ describe(`embed mode of a page in a browser${reason}`, () => {
     await page.close()
   })
 
-  it.skipIf(!found)('takes the theme, go and share from the viewer', { timeout: 60_000 }, async () => {
-    const { page, frame } = await framed(prdUrl('?kb=1&theme=dark'))
-    await page.evaluate(`send({ theme: 'light' })`)
-    await frame.waitForFunction(`document.documentElement.dataset.theme === 'light'`)
-    await page.evaluate(`send({ theme: '' })`)
-    await frame.waitForFunction(`!('theme' in document.documentElement.dataset)`)
-    await page.evaluate(`send({ go: 'users' })`)
-    await frame.waitForFunction(
-      `Math.abs(document.getElementById('users').getBoundingClientRect().top) < 4`,
-    )
-    await page.evaluate(`send({ share: { title: 'Hold PRD', links: [
+  it.skipIf(!found)(
+    'takes the theme, go and share from the viewer',
+    { timeout: 60_000 },
+    async () => {
+      const { page, frame } = await framed(prdUrl('?kb=1&theme=dark'))
+      await page.evaluate(`send({ theme: 'light' })`)
+      await frame.waitForFunction(`document.documentElement.dataset.theme === 'light'`)
+      await page.evaluate(`send({ theme: '' })`)
+      await frame.waitForFunction(`!('theme' in document.documentElement.dataset)`)
+      await page.evaluate(`send({ go: 'users' })`)
+      await frame.waitForFunction(
+        `Math.abs(document.getElementById('users').getBoundingClientRect().top) < 4`,
+      )
+      await page.evaluate(`send({ share: { title: 'Hold PRD', links: [
       { kind: 'team', url: 'https://claude.ai/artifact/0f0e#prd-2026-11-03-hold' }] } })`)
-    await frame.click('.sk-share-btn')
-    expect(
-      await frame.evaluate(`[...document.querySelectorAll('.sk-share-row input')].map((i) => i.value)`),
-    ).toEqual(['https://claude.ai/artifact/0f0e#prd-2026-11-03-hold'])
-    await page.close()
-  })
+      await frame.click('.sk-share-btn')
+      expect(
+        await frame.evaluate(
+          `[...document.querySelectorAll('.sk-share-row input')].map((i) => i.value)`,
+        ),
+      ).toEqual(['https://claude.ai/artifact/0f0e#prd-2026-11-03-hold'])
+      await page.close()
+    },
+  )
 
   it.skipIf(!found)(
     'opens the Markdown view for the viewer, and sends Download .md to the viewer',
@@ -237,7 +268,9 @@ describe(`embed mode of a page in a browser${reason}`, () => {
       await frame.click('[data-act="save"]')
       const save = (await last(page, 'save'))!
       expect(save.filename).toBe('2026-11-03-hold.md')
-      expect(save.data).toBe(await frame.evaluate(`document.querySelector('#skillsaw-markdown code').textContent`))
+      expect(save.data).toBe(
+        await frame.evaluate(`document.querySelector('#skillsaw-markdown code').textContent`),
+      )
       await page.evaluate(`send({ said: 'Saved.' })`)
       expect(await frame.evaluate(`document.querySelector('.md-said').textContent`)).toBe('Saved.')
       await page.evaluate(`send({ markdown: true })`)
@@ -275,12 +308,16 @@ describe(`embed mode of a page in a browser${reason}`, () => {
       for (const [name, [file]] of Object.entries(pages)) {
         const page = await browser!.newPage({ viewport: { width: 1200, height: 800 } })
         await page.goto(pathToFileURL(join(dir, 'viewer.html')).href)
-        await page.evaluate(`document.getElementById('f').src = ${JSON.stringify(`${pathToFileURL(file).href}?kb=1`)}`)
+        await page.evaluate(
+          `document.getElementById('f').src = ${JSON.stringify(`${pathToFileURL(file).href}?kb=1`)}`,
+        )
         await page.waitForFunction(`window.__got.some((m) => m.type === 'ready')`)
         const frame = page.frames().find(f => f.url().includes('kb=1'))!
         expect(await shown(frame, '.sk-top'), name).toBe(false)
         expect(await shown(frame, 'main.sheet'), name).toBe(true)
-        expect((await last(page, 'ready'))!.path, name).toBe(new URL(pathToFileURL(file).href).pathname)
+        expect((await last(page, 'ready'))!.path, name).toBe(
+          new URL(pathToFileURL(file).href).pathname,
+        )
         await page.close()
       }
     },

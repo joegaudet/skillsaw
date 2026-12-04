@@ -42,7 +42,17 @@ export async function launch<B>(found: string): Promise<B> {
 async function triage(): Promise<string> {
   const root = mkdtempSync(join(tmpdir(), 'skillsaw-share-triage-'))
   const run = (...argv: string[]) => main(argv, io(root))
-  await run('triage', 'new', 'acme', '--title', 'ACME triage', '--owner', 'Sam', '--date', '2026-12-01')
+  await run(
+    'triage',
+    'new',
+    'acme',
+    '--title',
+    'ACME triage',
+    '--owner',
+    'Sam',
+    '--date',
+    '2026-12-01',
+  )
   writeFileSync(
     join(root, 'items.json'),
     JSON.stringify([
@@ -51,7 +61,13 @@ async function triage(): Promise<string> {
         type: 'project',
         title: 'Billing export',
         url: 'https://tracker.example.com/ACME/project/1',
-        signals: { updated: '2026-11-20', description: 'ok', owner: 'Sam', openIssues: 2, doneIssues: 1 },
+        signals: {
+          updated: '2026-11-20',
+          description: 'ok',
+          owner: 'Sam',
+          openIssues: 2,
+          doneIssues: 1,
+        },
       },
     ]),
   )

@@ -11,7 +11,10 @@ const label = (text: string) => text.replace(/([[\]\\])/g, '\\$1')
  * link or the address in the bundle.
  */
 export function mapText(data: ViewerData, link: (pageLink: string) => string): string {
-  const pages = data.groups.reduce((n, g) => n + g.projects.reduce((m, p) => m + p.docs.length, 0), 0)
+  const pages = data.groups.reduce(
+    (n, g) => n + g.projects.reduce((m, p) => m + p.docs.length, 0),
+    0,
+  )
   const groups = data.groups.filter(g => g.projects.length)
   const lines = [
     `# ${data.title}`,

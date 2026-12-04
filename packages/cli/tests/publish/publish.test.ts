@@ -94,9 +94,13 @@ describe('publishFolder', () => {
     ])
     // Each file has the text of one script of the page, and the CSS is the style of the runtime.
     // The first script is the embed mark in the head.
-    const [head, ...scripts] = [...source.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1])
+    const [head, ...scripts] = [...source.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(
+      m => m[1],
+    )
     expect(read(out.dir, 'assets/skillsaw-head.js')).toBe(head)
-    expect(html.indexOf('assets/skillsaw-head.js')).toBeLessThan(html.indexOf('<main class="sheet">'))
+    expect(html.indexOf('assets/skillsaw-head.js')).toBeLessThan(
+      html.indexOf('<main class="sheet">'),
+    )
     for (const [i, s] of scripts.entries())
       expect(read(out.dir, `assets/skillsaw-${i + 1}.js`)).toBe(s)
     expect(source).toContain(`<style>\n${read(out.dir, 'assets/skillsaw.css')}</style>`)

@@ -22,8 +22,32 @@ async function repo(config?: unknown): Promise<string> {
     mkdirSync(join(root, '.skillsaw'))
     writeFileSync(join(root, '.skillsaw/config.json'), JSON.stringify(config))
   }
-  await run(root, 'prd', 'new', 'hold-queue', '--title', 'Hold queue', '--owner', 'Ann', '--date', '2026-11-03')
-  await run(root, 'adr', 'new', 'queue-store', '--title', 'Queue store', '--owner', 'Bo', '--prd', PRD, '--date', '2026-11-04')
+  await run(
+    root,
+    'prd',
+    'new',
+    'hold-queue',
+    '--title',
+    'Hold queue',
+    '--owner',
+    'Ann',
+    '--date',
+    '2026-11-03',
+  )
+  await run(
+    root,
+    'adr',
+    'new',
+    'queue-store',
+    '--title',
+    'Queue store',
+    '--owner',
+    'Bo',
+    '--prd',
+    PRD,
+    '--date',
+    '2026-11-04',
+  )
   await run(root, 'prd', 'build', `${PRD}/index.html`)
   return root
 }
@@ -50,7 +74,9 @@ describe('the share links of tree build', () => {
       key: 'adr/0001-queue-store',
       title: 'Queue store',
       publicBase: 'https://example.com/acme',
-      links: [{ kind: 'public', url: 'https://example.com/acme/docs/adr/0001-queue-store/index.html' }],
+      links: [
+        { kind: 'public', url: 'https://example.com/acme/docs/adr/0001-queue-store/index.html' },
+      ],
     })
   })
 
@@ -88,7 +114,10 @@ describe('the share links of tree build', () => {
   })
 })
 
-async function out(root: string, ...argv: string[]): Promise<{ code: number; out: string[]; err: string[] }> {
+async function out(
+  root: string,
+  ...argv: string[]
+): Promise<{ code: number; out: string[]; err: string[] }> {
   const o: string[] = []
   const e: string[] = []
   const code = await main(argv, { cwd: root, out: l => o.push(l), err: l => e.push(l) })
@@ -99,7 +128,10 @@ describe('tracker url --part and --team', () => {
   it('adds the id of a part to the public link', async () => {
     const root = await repo({ tracker: { pagesUrl: 'https://example.com/acme' } })
     const r = await out(root, 'tracker', 'url', PRD, '--part', 'summary')
-    expect(r).toMatchObject({ code: 0, out: ['https://example.com/acme/docs/prd/2026-11-03-hold-queue/index.html#summary'] })
+    expect(r).toMatchObject({
+      code: 0,
+      out: ['https://example.com/acme/docs/prd/2026-11-03-hold-queue/index.html#summary'],
+    })
   })
 
   it('refuses a part that the page does not have, so no ticket gets a broken link', async () => {
@@ -116,8 +148,8 @@ describe('tracker url --part and --team', () => {
     expect(none.err.join('\n')).toMatch(/no claude\.ai link.*tree publish-record/)
     await run(root, 'tree', 'publish-record', PRD, '--url', URL)
     expect((await out(root, 'tracker', 'url', PRD, '--team')).out).toEqual([URL])
-    expect((await out(root, 'tracker', 'url', `${PRD}/index.html`, '--team', '--part', 'goals')).out).toEqual([
-      `${URL}#goals`,
-    ])
+    expect(
+      (await out(root, 'tracker', 'url', `${PRD}/index.html`, '--team', '--part', 'goals')).out,
+    ).toEqual([`${URL}#goals`])
   })
 })

@@ -1,5 +1,13 @@
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -20,7 +28,9 @@ const sha256 = (file: string) => createHash('sha256').update(readFileSync(file))
 /** Changes .skillsaw/config.json of the repo. */
 function setConfig(root: string, change: (c: Record<string, unknown>) => Record<string, unknown>) {
   const file = join(root, '.skillsaw/config.json')
-  const now = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>) : {}
+  const now = existsSync(file)
+    ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>)
+    : {}
   mkdirSync(join(root, '.skillsaw'), { recursive: true })
   writeFileSync(file, JSON.stringify(change(now)))
 }
@@ -66,7 +76,9 @@ describe('publish tree: the bundle', () => {
     dir = join(root, OUT)
     files = listFiles(dir)
     // The pages of the repo do not change.
-    expect(listFiles(join(root, 'docs')).map(f => [f, sha256(join(root, 'docs', f))])).toEqual(before)
+    expect(listFiles(join(root, 'docs')).map(f => [f, sha256(join(root, 'docs', f))])).toEqual(
+      before,
+    )
   }, 120_000)
 
   it('writes the viewer, its data, the map, the overview and each page at its docs path', () => {
@@ -85,7 +97,15 @@ describe('publish tree: the bundle', () => {
     }
     expect(files.some(f => /^walkthroughs\/[^/]+\/index\.html$/.test(f))).toBe(true)
     expect(files.some(f => /^quality\/[^/]+\/index\.html$/.test(f))).toBe(true)
-    for (const kind of ['prd', 'adr', 'one-pagers', 'design-reviews', 'triage', 'walkthroughs', 'quality'])
+    for (const kind of [
+      'prd',
+      'adr',
+      'one-pagers',
+      'design-reviews',
+      'triage',
+      'walkthroughs',
+      'quality',
+    ])
       expect(files, kind).toContain(`${kind}/index.html`)
     expect(readFileSync(join(root, '.skillsaw/publish/.gitignore'), 'utf8')).toBe('*\n')
   })
@@ -100,7 +120,10 @@ describe('publish tree: the bundle', () => {
     const assets = files.filter(f => f.startsWith('assets/'))
     for (const a of assets) {
       const name = a.slice('assets/'.length)
-      const hash = createHash('sha256').update(readFileSync(join(dir, a))).digest('hex').slice(0, 12)
+      const hash = createHash('sha256')
+        .update(readFileSync(join(dir, a)))
+        .digest('hex')
+        .slice(0, 12)
       expect(name.startsWith(hash), a).toBe(true)
     }
     // The same bytes never go in two files.
@@ -110,16 +133,22 @@ describe('publish tree: the bundle', () => {
     expect(assets.filter(a => a.endsWith('-mermaid.min.js'))).toHaveLength(1)
     expect(assets.filter(a => a.endsWith('-mermaid.LICENSE.txt'))).toHaveLength(1)
     // No runtime block keeps an inline style or script.
-    for (const f of files.filter(f => f.endsWith('.html') && !f.includes('/ui/') && !f.includes('stages/'))) {
+    for (const f of files.filter(
+      f => f.endsWith('.html') && !f.includes('/ui/') && !f.includes('stages/'),
+    )) {
       const html = read(dir, f)
-      const blocks = [...html.matchAll(/<!-- skillsaw:(style|script) -->[\s\S]*?<!-- \/skillsaw:\1 -->/g)]
+      const blocks = [
+        ...html.matchAll(/<!-- skillsaw:(style|script) -->[\s\S]*?<!-- \/skillsaw:\1 -->/g),
+      ]
       for (const b of blocks) expect(b[0], f).not.toMatch(/<style>|<script>\n/)
     }
   })
 
   it('puts base.css in the bundle one time, for all the pages', () => {
     const base = readFileSync(assetDir('runtime', 'base.css'), 'utf8')
-    const copies = files.filter(f => f.endsWith('.css') && read(dir, f).includes(base.slice(0, 400)))
+    const copies = files.filter(
+      f => f.endsWith('.css') && read(dir, f).includes(base.slice(0, 400)),
+    )
     expect(copies).toHaveLength(1)
     expect(read(dir, copies[0]!)).toBe(base)
     const style = read(dir, 'adr/0001-example/index.html').match(/<link rel="stylesheet"[^>]*>/g)!
@@ -128,7 +157,8 @@ describe('publish tree: the bundle', () => {
 
   it('has each file that an HTML file of the bundle links', () => {
     // A link that is dead in the repo too, such as a link of an example page, does not count.
-    const dead = (r: string) => !r.startsWith('assets/') && r !== 'index.html' && !existsSync(join(root, 'docs', r))
+    const dead = (r: string) =>
+      !r.startsWith('assets/') && r !== 'index.html' && !existsSync(join(root, 'docs', r))
     for (const f of files.filter(f => f.endsWith('.html')))
       for (const r of refs(dir, f))
         if (!dead(r)) expect(existsSync(join(dir, r)), `${f} → ${r}`).toBe(true)
@@ -158,7 +188,9 @@ describe('publish tree: the bundle', () => {
     const prd = read(dir, 'prd/2026-12-01-example/index.html')
     expect(prd).toContain('<link rel="alternate" type="text/markdown" href="index.md"')
     expect(prd).toMatch(/items\/WI-1\.md/)
-    const quality = files.find(f => /^quality\/[^/]+\/index\.html$/.test(f) && f !== 'quality/index.html')!
+    const quality = files.find(
+      f => /^quality\/[^/]+\/index\.html$/.test(f) && f !== 'quality/index.html',
+    )!
     expect(read(dir, quality)).not.toContain('type="text/markdown"')
     expect(files).not.toContain(quality.replace('index.html', 'index.md'))
   })
@@ -232,7 +264,9 @@ describe('publish tree: the Markdown for agents', () => {
     expect(data.cli).toBe(cliVersion())
     expect(data.mode).toBe('cdn')
     expect(data.overview).toBe('overview.html')
-    const prd = data.groups.flatMap(g => g.projects.flatMap(p => p.docs)).find(d => d.kind === 'prd')!
+    const prd = data.groups
+      .flatMap(g => g.projects.flatMap(p => p.docs))
+      .find(d => d.kind === 'prd')!
     expect(prd).toMatchObject({
       key: 'prd/2026-12-01-example',
       label: 'PRD',
@@ -264,7 +298,20 @@ describe('publish tree: the Markdown for agents', () => {
     })
     const big: ViewerData = {
       ...data,
-      groups: [{ id: 'g', title: 'Group', projects: [{ key: 'x', title: 'x', pane: 'p-x', docs: Array.from({ length: 50 }, (_, i) => doc(i)) }] }],
+      groups: [
+        {
+          id: 'g',
+          title: 'Group',
+          projects: [
+            {
+              key: 'x',
+              title: 'x',
+              pane: 'p-x',
+              docs: Array.from({ length: 50 }, (_, i) => doc(i)),
+            },
+          ],
+        },
+      ],
     }
     const team = 'https://claude.ai/code/artifacts/00000000-0000-0000-0000-000000000000'
     expect(Buffer.byteLength(mapText(big, l => `${team}#${l}`))).toBeLessThan(20 * 1024)
@@ -304,7 +351,8 @@ describe('publish tree: the runtime from the CDN', () => {
     expect(adr).toContain('/assets/adr/adr.css"')
     const local = files.filter(f => f.endsWith('.css'))
     expect(local.length).toBeGreaterThan(0)
-    for (const f of local) expect(read(dir, f), f).not.toContain(bytes.toString('utf8').slice(0, 200))
+    for (const f of local)
+      expect(read(dir, f), f).not.toContain(bytes.toString('utf8').slice(0, 200))
   })
 
   it('loads Mermaid from jsDelivr at its version, and keeps its licence and the livery local', () => {
@@ -313,7 +361,9 @@ describe('publish tree: the runtime from the CDN', () => {
       .split('\n')[0]!
       .split(' ')[1]
     expect(prd).toMatch(
-      new RegExp(`<script src="https://cdn\\.jsdelivr\\.net/npm/mermaid@${version}/dist/mermaid\\.min\\.js" integrity="sha384-[^"]+" crossorigin="anonymous"></script>`),
+      new RegExp(
+        `<script src="https://cdn\\.jsdelivr\\.net/npm/mermaid@${version}/dist/mermaid\\.min\\.js" integrity="sha384-[^"]+" crossorigin="anonymous"></script>`,
+      ),
     )
     expect(files.filter(f => f.endsWith('mermaid.min.js'))).toEqual([])
     expect(files.filter(f => f.endsWith('-mermaid.LICENSE.txt'))).toHaveLength(1)
@@ -345,9 +395,22 @@ describe('publish tree: the options and the checks', () => {
     expect(existsSync(join(root, 'site/docs/index.html'))).toBe(true)
     const json = await run(root, 'publish', 'tree', '--json')
     const out = JSON.parse(json.out) as Record<string, unknown>
-    expect(out).toMatchObject({ key: 'tree', dir: join(root, OUT), pages: 7, mode: 'cdn', replace: true, remove: [], warnings: [] })
+    expect(out).toMatchObject({
+      key: 'tree',
+      dir: join(root, OUT),
+      pages: 7,
+      mode: 'cdn',
+      replace: true,
+      remove: [],
+      warnings: [],
+    })
     const listed = out.files as { as: string; path: string; changed: boolean }[]
-    expect(listed.slice(0, 4).map(f => f.as)).toEqual(['index.html', 'index.md', 'llms.txt', 'tree.json'])
+    expect(listed.slice(0, 4).map(f => f.as)).toEqual([
+      'index.html',
+      'index.md',
+      'llms.txt',
+      'tree.json',
+    ])
     expect(listed.every(f => f.changed && f.path === join(root, OUT, f.as))).toBe(true)
   })
 
@@ -368,7 +431,9 @@ describe('publish tree: the options and the checks', () => {
     writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(tree))
     let plan = planBundle(root)
     expect([...plan.files.keys()].some(f => f.startsWith('adr/0001-example/'))).toBe(false)
-    expect(plan.warnings).toEqual(['tree.json: bundle.exclude names adr/9999-nothing, which is not a page'])
+    expect(plan.warnings).toEqual([
+      'tree.json: bundle.exclude names adr/9999-nothing, which is not a page',
+    ])
     expect(plan.files.get('prd/2026-12-01-example/index.html')).toContain('<span>The ADR</span>')
     expect(plan.files.get('adr/index.html')).not.toContain('0001-example')
     expect(plan.files.get('overview.html')).not.toContain('0001-example')
@@ -427,7 +492,9 @@ describe('publish tree: the options and the checks', () => {
   it('keeps publish <page> for one page, and sends the knowledge base to publish tree', async () => {
     const root = copy(fixture)
     expect((await run(root, 'publish', OP)).code).toBe(0)
-    expect(readdirSync(join(root, '.skillsaw/publish/one-pager/2026-03-01-hold-queue'))).toContain('index.html')
+    expect(readdirSync(join(root, '.skillsaw/publish/one-pager/2026-03-01-hold-queue'))).toContain(
+      'index.html',
+    )
     const kb = await run(root, 'publish', 'docs/index.html')
     expect(kb.code).toBe(2)
     expect(kb.err).toContain('run `publish tree`')

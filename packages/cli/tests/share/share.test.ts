@@ -52,7 +52,10 @@ describe(`the Share button of a page in a browser${reason}`, () => {
         res.statusCode = 404
         return res.end()
       }
-      res.setHeader('content-type', path.endsWith('.html') ? 'text/html' : 'application/octet-stream')
+      res.setHeader(
+        'content-type',
+        path.endsWith('.html') ? 'text/html' : 'application/octet-stream',
+      )
       res.end(readFileSync(path))
     })
     await new Promise<void>(done => server.listen(0, '127.0.0.1', done))
@@ -91,12 +94,18 @@ describe(`the Share button of a page in a browser${reason}`, () => {
   const file = (path: string) => pathToFileURL(join(root, path)).href
   const say = (page: Page) => page.evaluate(`document.querySelector('.sk-share-said').textContent`)
 
-  it.skipIf(!found)('puts one Share button in the header of the page', { timeout: 60_000 }, async () => {
-    const page = await open(file(`${PRD}/index.html`))
-    expect(await page.evaluate(`document.querySelectorAll('.sk-share-btn').length`)).toBe(1)
-    expect(await page.evaluate(`!!document.querySelector('main.sheet > header .sk-share-btn')`)).toBe(true)
-    expect(await page.evaluate(`document.querySelector('.sk-share-panel').hidden`)).toBe(true)
-  })
+  it.skipIf(!found)(
+    'puts one Share button in the header of the page',
+    { timeout: 60_000 },
+    async () => {
+      const page = await open(file(`${PRD}/index.html`))
+      expect(await page.evaluate(`document.querySelectorAll('.sk-share-btn').length`)).toBe(1)
+      expect(
+        await page.evaluate(`!!document.querySelector('main.sheet > header .sk-share-btn')`),
+      ).toBe(true)
+      expect(await page.evaluate(`document.querySelector('.sk-share-panel').hidden`)).toBe(true)
+    },
+  )
 
   it.skipIf(!found)(
     'shows the team link first away from the public site, and copies each link',
@@ -105,9 +114,15 @@ describe(`the Share button of a page in a browser${reason}`, () => {
       const page = await open(file(`${PRD}/index.html`))
       await both(page)
       await page.click('.sk-share-btn')
-      expect(await page.evaluate(`document.querySelector('.sk-share-btn').getAttribute('aria-expanded')`)).toBe('true')
       expect(
-        await page.evaluate(`[...document.querySelectorAll('.sk-share-row input')].map(i => i.value)`),
+        await page.evaluate(
+          `document.querySelector('.sk-share-btn').getAttribute('aria-expanded')`,
+        ),
+      ).toBe('true')
+      expect(
+        await page.evaluate(
+          `[...document.querySelectorAll('.sk-share-row input')].map(i => i.value)`,
+        ),
       ).toEqual([`${TEAM}#prd-2026-11-03-hold`, publicUrl()])
       await page.click('.sk-share-panel [data-copy="0"]')
       expect(await page.evaluate(`window.__copied`)).toBe(`${TEAM}#prd-2026-11-03-hold`)
@@ -117,14 +132,20 @@ describe(`the Share button of a page in a browser${reason}`, () => {
     },
   )
 
-  it.skipIf(!found)('shows the public link first on the public site', { timeout: 60_000 }, async () => {
-    const page = await open(`${base}/${PRD}/index.html`)
-    await both(page)
-    await page.click('.sk-share-btn')
-    expect(
-      await page.evaluate(`[...document.querySelectorAll('.sk-share-panel .sk-share-label')].map(l => l.textContent)`),
-    ).toEqual(['Public link · 127.0.0.1', 'Team link · claude.ai'])
-  })
+  it.skipIf(!found)(
+    'shows the public link first on the public site',
+    { timeout: 60_000 },
+    async () => {
+      const page = await open(`${base}/${PRD}/index.html`)
+      await both(page)
+      await page.click('.sk-share-btn')
+      expect(
+        await page.evaluate(
+          `[...document.querySelectorAll('.sk-share-panel .sk-share-label')].map(l => l.textContent)`,
+        ),
+      ).toEqual(['Public link · 127.0.0.1', 'Team link · claude.ai'])
+    },
+  )
 
   it.skipIf(!found)(
     'selects the link in its field when the browser refuses the clipboard',
@@ -152,7 +173,9 @@ describe(`the Share button of a page in a browser${reason}`, () => {
       expect(await page.evaluate(`document.activeElement.dataset.copy`)).toBe('0')
       await page.keyboard.press('Escape')
       expect(await page.evaluate(`document.querySelector('.sk-share-panel').hidden`)).toBe(true)
-      expect(await page.evaluate(`document.activeElement.classList.contains('sk-share-btn')`)).toBe(true)
+      expect(await page.evaluate(`document.activeElement.classList.contains('sk-share-btn')`)).toBe(
+        true,
+      )
     },
   )
 
@@ -161,26 +184,38 @@ describe(`the Share button of a page in a browser${reason}`, () => {
     { timeout: 60_000 },
     async () => {
       const page = await open(file(`${PRD}/index.html`))
-      expect(await page.evaluate(`document.querySelector('#summary > h2').textContent`)).toBe('Summary')
-      expect(await page.evaluate(`!!document.querySelector('#summary > h2 .sk-part-link')`)).toBe(true)
+      expect(await page.evaluate(`document.querySelector('#summary > h2').textContent`)).toBe(
+        'Summary',
+      )
+      expect(await page.evaluate(`!!document.querySelector('#summary > h2 .sk-part-link')`)).toBe(
+        true,
+      )
       expect(await page.evaluate(`!!document.querySelector('#FR-1 > h3 .sk-part-link')`)).toBe(true)
       await page.click('#FR-1 > h3 .sk-part-link')
       expect(await page.evaluate(`window.__copied`)).toBe(`${publicUrl()}#FR-1`)
       expect(await page.evaluate(`location.hash`)).toBe('#FR-1')
-      expect(await page.evaluate(`document.querySelector('.sk-toast').textContent`)).toContain('copied')
+      expect(await page.evaluate(`document.querySelector('.sk-toast').textContent`)).toContain(
+        'copied',
+      )
       await both(page)
       await page.click('#summary > h2 .sk-part-link')
       expect(await page.evaluate(`window.__copied`)).toBe(`${TEAM}#prd-2026-11-03-hold--summary`)
     },
   )
 
-  it.skipIf(!found)('leaves the share controls out of the Markdown', { timeout: 60_000 }, async () => {
-    const page = await open(file(`${PRD}/index.html`))
-    await page.click('.md-toggle')
-    const md = (await page.evaluate(`document.querySelector('#skillsaw-markdown code').textContent`)) as string
-    expect(md).toContain('## Summary')
-    expect(md).not.toMatch(/Share|Team link|Copy the link/)
-  })
+  it.skipIf(!found)(
+    'leaves the share controls out of the Markdown',
+    { timeout: 60_000 },
+    async () => {
+      const page = await open(file(`${PRD}/index.html`))
+      await page.click('.md-toggle')
+      const md = (await page.evaluate(
+        `document.querySelector('#skillsaw-markdown code').textContent`,
+      )) as string
+      expect(md).toContain('## Summary')
+      expect(md).not.toMatch(/Share|Team link|Copy the link/)
+    },
+  )
 
   it.skipIf(!found)(
     'puts the Share button in the top bar of the knowledge base and of a kind index',
@@ -189,7 +224,9 @@ describe(`the Share button of a page in a browser${reason}`, () => {
       for (const path of ['docs/index.html', 'docs/prd/index.html']) {
         const page = await open(file(path))
         expect(await page.evaluate(`document.querySelectorAll('.sk-share-btn').length`)).toBe(1)
-        expect(await page.evaluate(`!!document.querySelector('.sk-top .sk-tools .sk-share-btn')`)).toBe(true)
+        expect(
+          await page.evaluate(`!!document.querySelector('.sk-top .sk-tools .sk-share-btn')`),
+        ).toBe(true)
       }
     },
   )
@@ -198,7 +235,11 @@ describe(`the Share button of a page in a browser${reason}`, () => {
     'points to Copy link of the claude.ai menu in the claude.ai viewer',
     { timeout: 60_000 },
     async () => {
-      const page = await open(file(`${PRD}/index.html`), true, ';window.claude = { use: () => Promise.resolve(null) }')
+      const page = await open(
+        file(`${PRD}/index.html`),
+        true,
+        ';window.claude = { use: () => Promise.resolve(null) }',
+      )
       await page.click('.sk-share-btn')
       expect(await page.evaluate(`document.querySelector('.sk-share-claude').textContent`)).toMatch(
         /Copy link in the claude.ai menu/,
@@ -208,14 +249,20 @@ describe(`the Share button of a page in a browser${reason}`, () => {
     },
   )
 
-  it.skipIf(!found)('says how to get a link when a page has none', { timeout: 60_000 }, async () => {
-    const page = await open(file(`${PRD}/index.html`))
-    await page.evaluate(`(() => {
+  it.skipIf(!found)(
+    'says how to get a link when a page has none',
+    { timeout: 60_000 },
+    async () => {
+      const page = await open(file(`${PRD}/index.html`))
+      await page.evaluate(`(() => {
       const s = document.querySelector('script.sk-share'); const d = JSON.parse(s.textContent); d.links = []
       window.SkillsawShare.render(d)
     })()`)
-    await page.click('.sk-share-btn')
-    expect(await page.evaluate(`document.querySelector('.sk-share-none').textContent`)).toMatch(/no link yet/)
-    expect(await page.evaluate(`document.querySelector('.sk-share-md').hidden`)).toBe(true)
-  })
+      await page.click('.sk-share-btn')
+      expect(await page.evaluate(`document.querySelector('.sk-share-none').textContent`)).toMatch(
+        /no link yet/,
+      )
+      expect(await page.evaluate(`document.querySelector('.sk-share-md').hidden`)).toBe(true)
+    },
+  )
 })

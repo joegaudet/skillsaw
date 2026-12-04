@@ -5,7 +5,13 @@ import { main } from '../../src/cli'
 import type { IO } from '../../src/core/command'
 import { buildReview } from '../../src/design-review/build'
 import { buildOnePager } from '../../src/one-pager/one-pager'
-import { buildPage, EMPTY_SCRIPT, SCRIPT_BLOCK, syncVendor, type PageKind } from '../../src/prd/build'
+import {
+  buildPage,
+  EMPTY_SCRIPT,
+  SCRIPT_BLOCK,
+  syncVendor,
+  type PageKind,
+} from '../../src/prd/build'
 import { measure } from '../../src/quality/measure'
 import { writeReport } from '../../src/quality/report'
 import { buildPage as buildWalkthrough, newPage } from '../../src/walkthrough/page'
@@ -86,7 +92,18 @@ export async function kbRepo(): Promise<string> {
   const m = measure(root, { base: 'main', run: fakeRun(root) })
   writeReport(root, m, undefined, { owner: 'Dev' })
 
-  await run(root, 'triage', 'new', 'acme', '--title', 'ACME triage', '--owner', 'Sam', '--date', '2026-12-01')
+  await run(
+    root,
+    'triage',
+    'new',
+    'acme',
+    '--title',
+    'ACME triage',
+    '--owner',
+    'Sam',
+    '--date',
+    '2026-12-01',
+  )
   writeFileSync(
     join(root, 'items.json'),
     JSON.stringify([
@@ -95,7 +112,13 @@ export async function kbRepo(): Promise<string> {
         type: 'project',
         title: 'Billing export',
         url: 'https://tracker.example.com/ACME/project/1',
-        signals: { updated: '2026-11-20', description: 'ok', owner: 'Sam', openIssues: 2, doneIssues: 1 },
+        signals: {
+          updated: '2026-11-20',
+          description: 'ok',
+          owner: 'Sam',
+          openIssues: 2,
+          doneIssues: 1,
+        },
       },
     ]),
   )

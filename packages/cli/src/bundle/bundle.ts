@@ -10,7 +10,15 @@
 //   assets/                each style and script one time, named by its hash (or jsDelivr links)
 // A page in the bundle has no crumbs block: the viewer gives the tree and the links. The pages in
 // the repo do not change.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, posix, relative, resolve, sep } from 'node:path'
 import { UsageError } from '../core/command'
 import { stripCrumbs } from '../core/crumbs'
@@ -22,14 +30,7 @@ import { itemMarkdown, pageMarkdown } from '../markdown/page'
 import { ownFiles, PUBLISH_DIR, TOP } from '../publish/publish'
 import { pageLink } from '../share/links'
 import { TREE_KEY, type Page, type TreeNode } from '../tree/core'
-import {
-  kbPath,
-  linkedKey,
-  overviewText,
-  readRepo,
-  readTree,
-  treeGroups,
-} from '../tree/tree'
+import { kbPath, linkedKey, overviewText, readRepo, readTree, treeGroups } from '../tree/tree'
 import { Assets, CDN, cliVersion, integrity, vendorVersion, type AssetMode } from './assets'
 import { docsOf, type ViewerData, type ViewerDoc, type ViewerIndex } from './data'
 import { mapText } from './map'
@@ -103,9 +104,7 @@ function redirect(viewer: string, link: string): string {
   const js =
     `(function(){if(window.parent!==window||/[?&]kb=1(&|$)/.test(location.search))return;` +
     `var p=location.hash.slice(1);location.replace(${JSON.stringify(viewer)}+` +
-    (link
-      ? `${JSON.stringify(`#${link}`)}+(p?'--'+p:''))})()`
-      : `(p?'#'+p:''))})()`)
+    (link ? `${JSON.stringify(`#${link}`)}+(p?'--'+p:''))})()` : `(p?'#'+p:''))})()`)
   return `<script>${inlineJs(js)}</script>\n`
 }
 
@@ -164,7 +163,8 @@ function cutExcluded(
 /** The bundle in memory. It writes nothing. */
 export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   const repo = readRepo(root)
-  if (!repo.pages.length) throw new UsageError('the repo has no pages: the bundle needs one or more')
+  if (!repo.pages.length)
+    throw new UsageError('the repo has no pages: the bundle needs one or more')
   const tree = readTree(root, repo.dir)
   const mode = opts.assets ?? tree.bundle?.assets ?? 'cdn'
   const cli = cliVersion()
@@ -178,9 +178,14 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   const assets = new Assets(mode, cli, put)
 
   const pagesUrl = (repo.config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
-  const base = typeof pagesUrl === 'string' && HTTP.test(pagesUrl) ? pagesUrl.replace(/\/+$/, '') : ''
+  const base =
+    typeof pagesUrl === 'string' && HTTP.test(pagesUrl) ? pagesUrl.replace(/\/+$/, '') : ''
   const byPath = new Map([...repo.files].map(([k, p]) => [p, k]))
-  const out = new Map([...exclude].filter(k => repo.files.has(k)).map(k => [k, base ? `${base}/${repo.files.get(k)}` : undefined]))
+  const out = new Map(
+    [...exclude]
+      .filter(k => repo.files.has(k))
+      .map(k => [k, base ? `${base}/${repo.files.get(k)}` : undefined]),
+  )
   /** The path of a repo file in the bundle: under the folder of the knowledge base. */
   const at = (path: string) => {
     const rel = posix.relative(repo.dir, path)
@@ -200,7 +205,8 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     html.replace(/(<a\b[^>]*?\shref=")([^"]*)(")/g, (all, a: string, href: string, b: string) => {
       const raw = href.replaceAll('&amp;', '&')
       const key = linkedKey(from, raw, linkable)
-      if (!key || out.has(key) || (key.startsWith('quality/') && key !== 'quality/index')) return all
+      if (!key || out.has(key) || (key.startsWith('quality/') && key !== 'quality/index'))
+        return all
       const cut = raw.search(/[?#]/)
       const path = cut === -1 ? raw : raw.slice(0, cut)
       const rest = cut === -1 ? '' : raw.slice(cut)
@@ -229,7 +235,12 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
           .replace(/<script>\n([\s\S]*?)<\/script>/g, (_all, js: string) => assets.script(js, up))
           .replace(/<script src="\.\.\/_assets\/([\w.-]+)"><\/script>/g, (all, name: string) => {
             // Mermaid from the CDN, at the version of the vendor file of the page.
-            const licence = join(pageDir, '..', '_assets', name.replace(/\.min\.js$/, '.LICENSE.txt'))
+            const licence = join(
+              pageDir,
+              '..',
+              '_assets',
+              name.replace(/\.min\.js$/, '.LICENSE.txt'),
+            )
             const lib = name.replace(/\.min\.js$/, '')
             const version = mode === 'cdn' ? vendorVersion(licence, lib) : undefined
             const file = join(pageDir, '..', '_assets', name)
@@ -278,7 +289,10 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
       for (const rel of ownFiles(pageDir, html))
         put(posix.join(dir, rel), readFileSync(join(pageDir, ...rel.split('/'))))
     }
-    return { md: md === undefined ? undefined : posix.join(dir, 'index.md'), sections: sectionsOf(doc) }
+    return {
+      md: md === undefined ? undefined : posix.join(dir, 'index.md'),
+      sections: sectionsOf(doc),
+    }
   }
 
   const source = (key: string, from: string) => {
@@ -333,7 +347,14 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     if (!from) continue
     const link = pageLink(key)
     const { md } = add(key, from, source(key, from), link, false)
-    indexes.push({ key, kind, title: KINDS[kind].title, path: at(from), ...(md ? { md } : {}), link })
+    indexes.push({
+      key,
+      kind,
+      title: KINDS[kind].title,
+      path: at(from),
+      ...(md ? { md } : {}),
+      link,
+    })
   }
   add(TREE_KEY, kbPath(repo.dir), overviewText(repo, tree, exclude), '', false)
 
@@ -356,12 +377,17 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     .replace('__MARK__', () => BUNDLE_MARK)
     .replaceAll('__TITLE__', () => escapeHtml(tree.title))
     .replace('__DATA__', () => inlineJson(data))
-    .replace('__EXAMPLE__', () => escapeHtml(docsOf(data).find(d => d.md)?.md ?? 'adr/0001-slug/index.md'))
+    .replace('__EXAMPLE__', () =>
+      escapeHtml(docsOf(data).find(d => d.md)?.md ?? 'adr/0001-slug/index.md'),
+    )
   const page = buildText(viewer, {
     root,
     markdown: false,
     css: [readFileSync(assetDir('tree', 'viewer.css'), 'utf8')],
-    js: [readFileSync(assetDir('tree', 'viewer.js'), 'utf8'), readFileSync(assetDir('runtime', 'share.js'), 'utf8')],
+    js: [
+      readFileSync(assetDir('tree', 'viewer.js'), 'utf8'),
+      readFileSync(assetDir('runtime', 'share.js'), 'utf8'),
+    ],
   })
   put('index.html', externalize(page, 'index.html', join(root, repo.dir)))
   put('tree.json', JSON.stringify(data, null, 2) + '\n')

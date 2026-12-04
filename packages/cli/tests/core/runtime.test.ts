@@ -64,7 +64,9 @@ describe('buildText', () => {
 
   it('leaves the embed mark out of a page that is not a document', () => {
     const out = buildText(page(), { root, markdown: false })
-    expect(/<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/.exec(out)![0]).not.toContain('<script>')
+    expect(/<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/.exec(out)![0]).not.toContain(
+      '<script>',
+    )
   })
 
   it('throws when a marker is missing', () => {

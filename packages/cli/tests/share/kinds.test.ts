@@ -49,19 +49,27 @@ describe(`the Share button of each page type${reason}`, () => {
         const page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
         await page.goto(pathToFileURL(file).href)
         await page.waitForSelector('.sk-share-btn')
-        expect(await page.evaluate(`document.querySelectorAll('.sk-share-btn').length`), name).toBe(1)
+        expect(await page.evaluate(`document.querySelectorAll('.sk-share-btn').length`), name).toBe(
+          1,
+        )
         const parent =
           where === 'header' ? 'main.sheet > header > .sk-share' : '.sk-top .sk-tools > .sk-share'
-        expect(await page.evaluate(`!!document.querySelector('${parent} .sk-share-btn')`), name).toBe(
-          true,
-        )
+        expect(
+          await page.evaluate(`!!document.querySelector('${parent} .sk-share-btn')`),
+          name,
+        ).toBe(true)
         // The links that the viewer gives, so the audit also reads the link fields.
         await page.evaluate(`SkillsawShare.render({ title: 'T', links: [
           { kind: 'team', url: 'https://claude.ai/artifact/0f0e#x' },
           { kind: 'public', url: 'https://example.com/docs/index.html#x' }] })`)
         await page.click('.sk-share-btn')
-        expect(await page.evaluate(`document.querySelector('.sk-share-panel').hidden`), name).toBe(false)
-        expect(await page.evaluate(`document.querySelectorAll('.sk-share-row input').length`), name).toBe(2)
+        expect(await page.evaluate(`document.querySelector('.sk-share-panel').hidden`), name).toBe(
+          false,
+        )
+        expect(
+          await page.evaluate(`document.querySelectorAll('.sk-share-row input').length`),
+          name,
+        ).toBe(2)
         await page.evaluate(AXE)
         const audit = await page.evaluate<{ violations: Violation[]; passes: string[] }>(
           `axe.run({ include: [['.sk-share'], ['.sk-part-link']] }).then(r => ({

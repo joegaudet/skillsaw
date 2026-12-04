@@ -107,8 +107,7 @@ export function changesOf(
 ): { changed: Set<string>; remove: string[]; replace: boolean } {
   const now = digestOf(plan.files, plan.data)
   const owner = ownerOf(plan.data)
-  if (!record?.pages)
-    return { changed: new Set(plan.files.keys()), remove: [], replace: true }
+  if (!record?.pages) return { changed: new Set(plan.files.keys()), remove: [], replace: true }
   const assets = new Set(record.assets ?? [])
   const changed = new Set(
     [...plan.files.keys()].filter(as => {

@@ -75,7 +75,11 @@ function runPublishRecord(c: Call): number {
   const url = required(c.args, 'url')
   // The knowledge base: the bundle of \`publish tree\`, when its folder has one.
   const viewer = join(c.io.cwd, BUNDLE_DIR, 'index.html')
-  if (c.rest[0] === TREE_KEY && existsSync(viewer) && readFileSync(viewer, 'utf8').includes(BUNDLE_MARK)) {
+  if (
+    c.rest[0] === TREE_KEY &&
+    existsSync(viewer) &&
+    readFileSync(viewer, 'utf8').includes(BUNDLE_MARK)
+  ) {
     const { pages, assets } = recordBundle(c.io.cwd, url)
     c.io.out(
       `${TREE_KEY}: published at ${url}, ${pages} ${pages === 1 ? 'page' : 'pages'}, ${assets} ${assets === 1 ? 'asset' : 'assets'}`,

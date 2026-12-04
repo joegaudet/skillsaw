@@ -97,7 +97,12 @@ function relink(html: string, from: string, root: string): string {
  * A data file (`.json`) and a response (`responses/`) never go: the page has what it shows of
  * them, and a raw response can have the name of a reviewer that the page does not show.
  */
-export function ownFiles(dir: string, html: string, found = new Set<string>(), at = ''): Set<string> {
+export function ownFiles(
+  dir: string,
+  html: string,
+  found = new Set<string>(),
+  at = '',
+): Set<string> {
   for (const m of html.matchAll(/(["'])([^"'\s<>{}()]+?)\1/g)) {
     const ref = m[2]!.split('#')[0]!.split('?')[0]!
     if (!ref || SCHEME.test(ref) || ref.startsWith('/') || ref.startsWith('//')) continue
