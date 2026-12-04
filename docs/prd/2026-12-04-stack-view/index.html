@@ -373,7 +373,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 <header>
   <div class="overline">Product requirements</div>
   <h1>Stack View</h1>
-  <p class="lead">A local app, <code>skillsaw stacks</code>, shows your open pull requests as stacks in all repos. It opens each pull request in place, with its review, its checks and its documents from the knowledge base. You review a stack and read its plan in one app.</p>
+  <p class="lead">A local app, <code>skillsaw stacks</code>, shows your open pull requests as stacks in all repos. It opens each pull request in place, with its review, its checks and its documents from the knowledge base. You review a stack and read its plan in one app. When each part of a stack is green, Collapse stack lands it with one squash commit for each pull request.</p>
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
@@ -386,7 +386,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>The pull request lists of GitHub show each pull request of a stack alone. The plan of a change is in other pages: the PRD, the ADRs, the one-pager and the polish reports. This PRD adds <code>skillsaw stacks</code>, an app on <code>127.0.0.1</code>. It lists your pull requests as stacks and opens each one in place, with the tabs Conversation, Commits, Checks, Files changed, Documents and Polish. You do each action of the GitHub review page in the app. The app uses the viewer of the knowledge base. Each document opens in situ at the head of the pull request, with a rendered diff. polish-once saves each report into the knowledge base. The PRD has 20 functional and 6 non-functional requirements, 7 work items, 5 future-work items and 12 decisions. The most risk is in the untrusted documents of a pull request (<a href="#NFR-2">NFR-2</a>). The GitHub API names are not checked yet (<a href="#FW-1">FW-1</a>).</p>
+  <p>The pull request lists of GitHub show each pull request of a stack alone. The plan of a change is in other pages: the PRD, the ADRs, the one-pager and the polish reports. This PRD adds <code>skillsaw stacks</code>, an app on <code>127.0.0.1</code>. It lists your pull requests as stacks and opens each one in place, with the tabs Conversation, Commits, Checks, Files changed, Documents and Polish. You do each action of the GitHub review page in the app. The app uses the viewer of the knowledge base. Each document opens in situ at the head of the pull request, with a rendered diff. polish-once saves each report into the knowledge base. Collapse stack lands a green stack on the trunk, bottom first, as one squash commit for each pull request. The PRD has 22 functional and 6 non-functional requirements, 7 work items, 6 future-work items and 14 decisions. The most risk is in the untrusted documents of a pull request (<a href="#NFR-2">NFR-2</a>). The GitHub API names are not checked yet (<a href="#FW-1">FW-1</a>).</p>
 </section>
 
 <section id="glossary">
@@ -396,6 +396,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Branch chain</dt><dd>Open pull requests with no GitHub stack, where each one has the head branch of another open pull request as its base.</dd></div>
     <div><dt>Group</dt><dd>One row group of the list (<code>StackGroup</code>): a stack, a branch chain or a single pull request.</dd></div>
     <div><dt>Merge line</dt><dd>The highest pull request of a group that can merge together with each open pull request below it.</dd></div>
+    <div><dt>Green</dt><dd>A pull request that can land now. It is ready for review, the required reviews approve it, and the required checks pass. It needs no restack, and GitHub says that it can merge. When the branch rules need it, it has no open thread.</dd></div>
+    <div><dt>Collapse</dt><dd>One action, Collapse stack, that lands each pull request of a green stack on the trunk, bottom first. Each pull request becomes one squash commit.</dd></div>
     <div><dt>Your part</dt><dd>What a pull request that asks for your review still needs from the selected account: Review, Re-review, Waits or Approved.</dd></div>
     <div><dt>PR frame</dt><dd>The area of the app that shows one pull request: its header, its tabs, the stack rail and the plan panel.</dd></div>
     <div><dt>Part</dt><dd>A section or a card of a skillsaw page with an id, such as <code>WI-8</code> or <code>DEC-2</code>. A page link of the knowledge base opens a part.</dd></div>
@@ -426,6 +428,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <ul>
     <li>One page lists the open pull requests of an account in all repos as stacks. A list of 100 pull requests shows in 3 seconds or less (<a href="#NFR-3">NFR-3</a>).</li>
     <li>A reviewer reviews a stack of 4 pull requests from the app with 0 visits to github.com. Each action of the review page of GitHub is in the app (<a href="#FR-7">FR-7</a> to <a href="#FR-14">FR-14</a>, <a href="#FR-19">FR-19</a> and <a href="#FR-20">FR-20</a>).</li>
+    <li>An author lands a green stack with one action, Collapse stack. A stack of 4 pull requests gives 4 squash commits on the trunk (<a href="#FR-22">FR-22</a>).</li>
     <li>Each pull request with an issue ID that a links file knows shows its issue, work item, PRD and ADRs. The target is 100% of those pull requests.</li>
     <li>A change to a skillsaw page reads as a rendered page with marked parts. A reviewer comments on a part, and the comment goes to GitHub.</li>
     <li>After WI-6 ships, 100% of polish rounds put their report into the knowledge base, and the app opens it in situ.</li>
@@ -434,6 +437,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <ul>
     <li>GitHub Enterprise Server. The stack fields are on github.com only.</li>
     <li>A new stack, a new layer or a new pull request from the app.</li>
+    <li>One squash commit for the whole stack. Collapse stack gives one commit for each pull request (<a href="#DEC-13">DEC-13</a>).</li>
     <li>Pull requests that you did not create and that do not ask for your review.</li>
     <li>Notifications, a mail digest, and a write to Linear.</li>
     <li>The edits of the GitHub side bar: labels, assignees, projects and milestones. The app shows the labels and the assignees.</li>
@@ -445,7 +449,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 <section id="customers">
   <h2>Customers</h2>
   <ul class="customers">
-    <li>Authors of stacks: one list of their stacks in all repos, with the signals, the links to the plan and the restack and merge actions.</li>
+    <li>Authors of stacks: one list of their stacks in all repos, with the signals and the links to the plan. Restack, merge and collapse are actions of the list.</li>
     <li>Reviewers: the requests as whole stacks, and their part in each pull request. The full review of GitHub is next to the plan and the polish reports.</li>
     <li>Agents: <code>skillsaw stacks --json</code> for the stacks, and <code>links.json</code> for the plan of an issue in one file.</li>
     <li>Users of polish-once: each report goes into the knowledge base of the repo, and its link is a team link.</li>
@@ -465,6 +469,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       flowchart LR
         AU([Author]) --> UL((See my stacks))
         AU --> UM((Restack and merge))
+        AU --> UC((Collapse the stack))
         RV([Reviewer]) --> UR((Review a stack))
         RV --> UD((Read the plan in situ))
         RV --> UP((Read the polish rounds))
@@ -472,18 +477,21 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     </script>
     <script type="application/json" class="uml-details">
       {"AU": {"title": "Author", "summary": "Owns the stacks of the Created list.", "body": "Opens the app with `skillsaw stacks`, reads the signals of each stack, and acts on the merge line.", "reqs": ["FR-1", "FR-2"]},
-       "RV": {"title": "Reviewer", "summary": "Gets review requests.", "body": "Opens Review requests, sees the part that is still to do, and reviews each pull request in the app.", "reqs": ["FR-6", "FR-9"]},
-       "UL": {"title": "See my stacks", "summary": "The list in three views.", "body": "Tree, Cards and Graph show the same groups, with the four signals and the merge line.", "reqs": ["FR-1", "FR-3"]},
-       "UM": {"title": "Restack and merge", "summary": "The write actions of an author.", "body": "Restack runs in a checkout. Merge up to here runs on GitHub with the async merge API.", "reqs": ["FR-19", "FR-20"]},
-       "UR": {"title": "Review a stack", "summary": "The review page of GitHub, in the app.", "body": "The diff, comments, suggestions, the pending review, threads and the review progress.", "reqs": ["FR-10", "FR-11", "FR-12", "FR-13"]},
-       "UD": {"title": "Read the plan in situ", "summary": "Documents at the head of the pull request.", "body": "The work item, the PRD, the ADRs and the changed pages open in the viewer frame, with a rendered diff.", "reqs": ["FR-14", "FR-15"]},
-       "UP": {"title": "Read the polish rounds", "summary": "The Polish tab.", "body": "Each round with its score, findings and report. The report opens in situ.", "reqs": ["FR-16"]}}
+       "RV": {"title": "Reviewer", "summary": "Gets review requests.", "body": "Opens Review requests, sees the part that is still to do, and reviews each pull request in the app.", "reqs": ["FR-6", "FR-7"]},
+       "UL": {"title": "See my stacks", "summary": "The list in three views.", "body": "Tree, Cards and Graph show the same groups, with the four signals and the merge line.", "reqs": ["FR-2", "FR-3"]},
+       "UM": {"title": "Restack and merge", "summary": "The write actions of an author.", "body": "Restack runs in a checkout. Merge up to here runs on GitHub with the async merge API.", "reqs": ["FR-20", "FR-21"]},
+       "UC": {"title": "Collapse the stack", "summary": "A main action of an author.", "body": "On only when each pull request is green. It lands the whole stack, bottom first, as one squash commit for each pull request.", "reqs": ["FR-22"]},
+       "UR": {"title": "Review a stack", "summary": "The review page of GitHub, in the app.", "body": "The diff, comments, suggestions, the pending review, threads and the review progress.", "reqs": ["FR-10", "FR-11", "FR-12", "FR-13", "FR-14"]},
+       "UD": {"title": "Read the plan in situ", "summary": "Documents at the head of the pull request.", "body": "The work item, the PRD, the ADRs and the changed pages open in the viewer frame, with a rendered diff.", "reqs": ["FR-15", "FR-16"]},
+       "UP": {"title": "Read the polish rounds", "summary": "The Polish tab.", "body": "Each round with its score, findings and report. The report opens in situ.", "reqs": ["FR-17", "FR-18"]}}
     </script>
   </figure>
   <ul>
     <li>An author opens Created. Stack #12 of <code>joegaudet/ember-lattice</code> says "needs restack" on #226. The author restacks it, then merges up to #226.</li>
     <li>A reviewer opens Review requests. #142 of <code>joegaudet/harnessed</code> says Re-review. The reviewer reads "Since your last review", adds a suggestion on two lines, resolves a thread, and approves. The to-do line of the stack changes.</li>
     <li>A reviewer opens a pull request that changes the Lattice plan. Documents shows the plan with WI-8 marked Changed and DEC-2 marked Added. The reviewer comments on DEC-2, and the comment goes on its HTML lines.</li>
+    <li>An author selects the account acme-joe. Stack #7 of <code>acme/billing-api</code> is green: #510 and #512 are approved, and their checks pass. The author clicks Collapse stack and confirms. <code>main</code> gets 2 squash commits, #510 first.</li>
+    <li>In stack #12 of <code>joegaudet/ember-lattice</code>, Collapse stack is off and says "1/4 green". The author selects it, and it lists the reasons: #231 is a draft, #229 has a failing check and #226 needs a restack.</li>
     <li>A reviewer opens Polish: round 2 went from 71 to 84, with one accepted finding. The reviewer opens the report in situ.</li>
     <li>Error case: a pull request from another person changes a page and adds a script to it. The script runs in the sandbox of the viewer frame. It cannot read the session token, call the local server or read the app.</li>
   </ul>
@@ -599,7 +607,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
        "1": {"title": "Start a review", "summary": "A range of 5 lines.", "body": "A drag over the line numbers selects a range. The form has Add a suggestion, Add single comment and Start a review.", "reqs": ["FR-11"]},
        "2": {"title": "The comment request", "summary": "pending is true.", "body": "With pending false, the server posts a single comment, which GitHub shows at once.", "reqs": ["FR-11"]},
        "3": {"title": "The pending review", "summary": "One for each account and pull request.", "body": "GitHub keeps one pending review for each author. The server makes it only when it is absent.", "reqs": ["FR-12"]},
-       "4": {"title": "The thread", "summary": "On the lines of the diff.", "body": "line and startLine are lines of the side of the diff. A line outside the diff goes to a file-level comment (DEC-8).", "reqs": ["FR-11", "FR-16"]},
+       "4": {"title": "The thread", "summary": "On the lines of the diff.", "body": "line and startLine are lines of the side of the diff. A line outside the diff goes to a file-level comment (DEC-8).", "reqs": ["FR-11", "FR-13"]},
        "5": {"title": "The thread id", "summary": "Kept for a reply or a resolve.", "body": "The page keeps the id of the thread with the diff line."},
        "6": {"title": "Pending mark", "summary": "Only the author sees it.", "body": "The Review button counts the pending comments.", "reqs": ["FR-12"]},
        "7": {"title": "Finish your review", "summary": "The review dialog.", "body": "Comment, Approve or Request changes, with the text, the pending comments and the account.", "reqs": ["FR-12"]},
@@ -629,6 +637,31 @@ ul.assumptions li::marker{color:var(--accent-strong)}
        "Waits": {"title": "Waits", "summary": "You asked for changes.", "body": "No commit came after your review. The author must act, so the to-do line skips it.", "reqs": ["FR-6"]},
        "Commented": {"title": "Commented", "summary": "Your last review is a comment.", "body": "The pull request shows no mark until a request or a commit comes.", "reqs": ["FR-6"]},
        "ReReview": {"title": "Re-review", "summary": "Requested again, or the diff changed.", "body": "A commit after your last review changed the patch of the pull request. A restack that keeps the patch does not count (FW-2).", "reqs": ["FR-6", "FR-14"]}}
+    </script>
+  </figure>
+  <p>Collapse stack is one run with a state for each pull request. It starts only when each pull request is green, and it stops at the first failure (<a href="#FR-22">FR-22</a>).</p>
+  <figure class="uml" id="fig-collapse" data-title="The states of Collapse stack" data-new>
+    <script type="text/x-mermaid" data-state="proposed">
+      stateDiagram-v2
+        [*] --> Off: a part is not green
+        [*] --> Ready: each part is green
+        Off --> Ready: all green
+        Ready --> Off: a part changes
+        Ready --> Merging: the user confirms
+        Merging --> Merged: it lands
+        Merged --> Merging: the next one
+        Merged --> Collapsed: the top one landed
+        Merging --> Stopped: a merge fails
+        Collapsed --> [*]
+        Stopped --> [*]: the rest stay open
+    </script>
+    <script type="application/json" class="uml-details">
+      {"Off": {"title": "Off", "summary": "A part is not green.", "body": "The button is off and shows the count, such as 1/4 green. Select it for the reasons of each pull request: a draft, a review, a failing check, a restack, a conflict or a fork.", "reqs": ["FR-22"]},
+       "Ready": {"title": "Ready", "summary": "Each pull request is green.", "body": "The button is on in the three views, the stack rail and the merge box. A refresh that changes a part turns it off again.", "reqs": ["FR-22"]},
+       "Merging": {"title": "Merging", "summary": "One pull request lands.", "body": "The progress shows Merging on the lowest open pull request. GitHub squash-merges it into the trunk (DEC-14).", "reqs": ["FR-22"]},
+       "Merged": {"title": "Merged", "summary": "One squash commit is on the trunk.", "body": "The next pull request then targets the trunk. FW-6 finds how GitHub retargets it.", "reqs": ["FR-22"]},
+       "Collapsed": {"title": "Collapsed", "summary": "The whole stack is on the trunk.", "body": "The trunk has one squash commit for each pull request, bottom first. The stack leaves the Created list at the next refresh.", "reqs": ["FR-22"]},
+       "Stopped": {"title": "Stopped", "summary": "A merge failed.", "body": "The run names the pull request and the cause. The pull requests below it stay merged. It and the pull requests above it stay open, and no other merge starts.", "reqs": ["FR-22"]}}
     </script>
   </figure>
   <p>A document of a pull request is untrusted HTML with scripts. It reaches the viewer frame through the document origin only.</p>
@@ -913,6 +946,18 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     </ul>
   </article>
 
+  <article class="req" id="FR-22">
+    <h3><span class="req-id">FR-22</span>Collapse stack, when each part is green</h3>
+    <p>Collapse stack lands each pull request of a stack on the trunk, bottom first. Each pull request becomes one squash commit. The action is in the three views of the list, in the stack rail and in the merge box. It is on only when each pull request of the stack is green. Otherwise the button is off, shows the count of green pull requests, and lists what is not green for each pull request.</p>
+    <p>The dialog lists each commit that lands, with its title, and the trunk, the method and the account. The button gives the count. The progress shows each pull request in order: Merging, then Merged. A failure stops the run. The progress names the pull request and the cause, and the pull requests above it stay open.</p>
+    <ul class="ac">
+      <li><b>Given</b> stack #7 of <code>acme/billing-api</code>, with #510 and #512 green, and the account acme-joe<br><b>When</b> the user clicks Collapse stack<br><b>Then</b> the dialog lists "Add the export table (#510)" and "Add the invoice export job (#512)", the trunk <code>main</code>, the method squash and the account<br><b>And</b> the button says "Collapse 2 pull requests"<br><b>And</b> after the confirm, <code>main</code> gets 2 squash commits, #510 first, then #512<br></li>
+      <li><b>Given</b> stack #12 of <code>joegaudet/ember-lattice</code>, where only #224 is green<br><b>When</b> the user selects Collapse stack<br><b>Then</b> the button stays off and says "1/4 green"<br><b>And</b> the list gives the reasons for each pull request: #231 "draft, checks run", #229 "review required, 1 failing check" and #226 "needs a restack"<br></li>
+      <li><b>Given</b> a collapse of a stack of 4 that runs<br><b>When</b> the merge of the pull request at position 2 fails<br><b>Then</b> the run stops, and the progress names that pull request and the cause<br><b>And</b> the pull request at position 1 shows Merged, and the pull requests at positions 2, 3 and 4 stay open<br></li>
+      <li><b>Given</b> a branch chain with a fork, where #90 and #91 both stand on #88<br><b>When</b> the user selects Collapse stack<br><b>Then</b> the button stays off with the reason "A collapse needs one line of pull requests"<br></li>
+    </ul>
+  </article>
+
   <article class="req" id="NFR-1">
     <h3><span class="req-id">NFR-1</span>The local server accepts only its own page</h3>
     <p>The server listens on <code>127.0.0.1</code> only. Each request needs the session token in a header. The server checks the <code>Host</code> and the <code>Origin</code> header, and sends no CORS header. Each write opens a dialog first that names the account and each pull request or branch that it changes.</p>
@@ -1150,14 +1195,14 @@ ul.assumptions li::marker{color:var(--accent-strong)}
          "POLISH_ROUND": {"title": "Polish round (new, in memory)", "summary": "From the marker of a polish review.", "body": "The round, the page key of the report and the score before and after.", "why": "The Polish tab must find each round with no scan of the text of a review.", "reqs": ["FR-17"]},
          "DOCUMENT": {"title": "Document (new, in memory)", "summary": "A page at one commit.", "body": "The page key, the commit SHA and its group: changed, linked or polish report.", "why": "The Documents tab lists them, and the viewer frame opens them.", "reqs": ["FR-15"]},
          "DOC_PART": {"title": "Part of a document (new, in memory)", "summary": "One part with its change and its lines.", "body": "The part id, Added, Changed, Removed or none, and its line range in the HTML at the head.", "why": "The rendered diff marks the parts, and a comment on a part needs its lines.", "reqs": ["FR-16"]},
-         "OPERATION": {"title": "Operation (new, in memory)", "summary": "A restack or a merge.", "body": "The kind, the state (running, done, failed) and the log lines.", "why": "A restack and a merge take seconds or minutes, and the page shows their progress.", "reqs": ["FR-20", "FR-21"]}}
+         "OPERATION": {"title": "Operation (new, in memory)", "summary": "A restack, a merge or a collapse.", "body": "The kind, the state (running, done, failed) and the log lines. A collapse also keeps the state of each pull request.", "why": "A restack, a merge and a collapse take seconds or minutes, and the page shows their progress.", "reqs": ["FR-20", "FR-21", "FR-22"]}}
       </script>
     </figure>
     <p>No migration and no backfill. <code>links.json</code> appears at the next <code>tree build</code> of each repo. The polish reports of the rounds before WI-6 stay in their own artifacts. The Polish tab shows those rounds from their review title (FR-17).</p>
   </div>
   <div class="api">
     <h3 id="api">API</h3>
-    <p>One command is new and two change. The app origin has 18 routes, and each one needs the session token. The document origin has one route, with no token. Open a card for its semantics and an example.</p>
+    <p>One command is new and two change. The app origin has 19 routes, and each one needs the session token. The document origin has one route, with no token. Open a card for its semantics and an example.</p>
     <details class="endpoint" id="api-stacks" data-change="added" data-kind="command" data-reqs="FR-1 FR-3 FR-21 NFR-6">
       <summary><code class="signature">skillsaw stacks [--json] [--list created|review] [--user LOGIN] [--view tree|cards|graph] [--port N] [--no-open] [--root DIR]</code><span class="purpose">Serve the app, or print the groups of one list</span></summary>
       <div class="semantics"><p>With no <code>--json</code>, the command serves the app and runs until Ctrl+C. <code>--root</code> names the folder that the checkout scan reads, two levels deep. Exit code 2 when gh has no <code>github.com</code> account.</p></div>
@@ -1331,9 +1376,18 @@ X-Skillsaw-Session: 9f2c…</code></pre></div>
  "folder": "~/code/ember-lattice"}</code></pre></div>
       </div>
     </details>
-    <details class="endpoint" id="api-operation" data-change="added" data-reqs="FR-20 FR-21">
+    <details class="endpoint" id="api-collapse" data-change="added" data-reqs="FR-22">
+      <summary><span class="method">POST</span><code class="route">/api/stacks/collapse</code><span class="purpose">Land each pull request of a green stack as one squash commit</span></summary>
+      <div class="semantics"><p>The server reads the stack again and checks that each pull request is green. Then it lands the stack, bottom first, as DEC-14 says. The answer is an operation with one step for each pull request. 409 when a pull request is not green, with the reasons for each pull request. 409 also when <code>expect</code> is not the stack as GitHub has it now.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Request</div><pre class="request"><code>{"repo": "acme/billing-api", "stack": 7, "method": "squash", "expect": [510, 512]}</code></pre></div>
+        <div><div class="overline">Response</div><pre class="response"><code>{"operation": "op-4", "kind": "collapse", "state": "running",
+ "steps": [{"number": 510, "state": "merging"}, {"number": 512, "state": "waits"}]}</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-operation" data-change="added" data-reqs="FR-20 FR-21 FR-22">
       <summary><span class="method">GET</span><code class="route">/api/operations/{id}</code><span class="purpose">The state and the log of an operation</span></summary>
-      <div class="semantics"><p><code>after</code> gives only the lines after a line number, so the page reads the log in parts.</p></div>
+      <div class="semantics"><p><code>after</code> gives only the lines after a line number, so the page reads the log in parts. A collapse also gives <code>steps</code>: the state of each pull request, and the cause of a failure.</p></div>
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>GET /api/operations/op-2?after=4</code></pre></div>
         <div><div class="overline">Response</div><pre class="response"><code>{"state": "done", "lines": ["$ gh stack push", "Pushed 3 branches."]}</code></pre></div>
@@ -1431,6 +1485,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
           class Grouper {
             +group(prs) StackGroup[]
             +mergeLine(group) number
+            +blockers(pr) string[]
           }
           class PartRules {
             +yourPart(pr, login) string
@@ -1466,6 +1521,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
           class Operations {
             +restack(repo, stack) Operation
             +merge(pr, method) Operation
+            +collapse(repo, stack) Operation
             +log(id, after) string[]
           }
           class Checkouts {
@@ -1507,7 +1563,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
          "Accounts": {"title": "Accounts (new)", "summary": "`src/stacks/accounts.ts`.", "body": "Lists the accounts with `gh auth status --json hosts`, and gets a token with `gh auth token --user`.", "why": "The tokens stay in the GitHub CLI, and the app can use more than one account.", "reqs": ["FR-4"]},
          "GitHubClient": {"title": "GitHubClient (new)", "summary": "`src/stacks/github.ts`.", "body": "Calls GraphQL and REST with fetch and the token of the account, and reads the rate limit of each answer.", "why": "One place for the calls, the errors and the points.", "reqs": ["NFR-4"]},
          "ListReader": {"title": "ListReader (new)", "summary": "`src/stacks/lists.ts`.", "body": "The search of each list, and the extra reads of Review requests.", "why": "The two lists need different queries and the same model.", "reqs": ["FR-2", "FR-6"]},
-         "Grouper": {"title": "Grouper (new)", "summary": "`src/stacks/group.ts`.", "body": "Stacks by stack number and position, chains by branches, then singles. Pure, with no import.", "why": "The rules of the groups need unit tests with no network.", "reqs": ["FR-2"]},
+         "Grouper": {"title": "Grouper (new)", "summary": "`src/stacks/group.ts`.", "body": "Stacks by stack number and position, chains by branches, then singles. The merge line, and the blockers of each pull request for Collapse stack. Pure, with no import.", "why": "The rules of the groups need unit tests with no network.", "reqs": ["FR-2", "FR-22"]},
          "PartRules": {"title": "PartRules (new)", "summary": "`src/stacks/part.ts`.", "body": "Your part from the reviews, the commits and the patch IDs, and the to-do of each group.", "why": "The rule of Re-review depends on FW-2, and must be in one place.", "reqs": ["FR-6"]},
          "LinkIndex": {"title": "LinkIndex (new)", "summary": "`src/stacks/links.ts`.", "body": "The issue ID by the rules of Linear, and the join to links.json.", "why": "The chips, the plan line and the plan panel read it.", "reqs": ["FR-5"]},
          "Server": {"title": "Server (new)", "summary": "`src/stacks/server.ts`.", "body": "Two origins on 127.0.0.1: the app with the routes, and the documents with the sandbox.", "why": "The page cannot call GitHub with a token of gh by itself.", "reqs": ["NFR-1", "NFR-2"]},
@@ -1516,7 +1572,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
          "ReviewWriter": {"title": "ReviewWriter (new)", "summary": "`src/stacks/review.ts`.", "body": "Comments, the pending review, the submit, threads and Viewed marks.", "why": "Each write needs the same checks: the account, the session and a read after the write.", "reqs": ["FR-11", "FR-12", "FR-13", "FR-14"]},
          "DocumentStore": {"title": "DocumentStore (new)", "summary": "`src/stacks/documents.ts`.", "body": "The files of a commit from the contents API, cached by blob SHA while the command runs.", "why": "The viewer frame needs the pages at the head of the pull request.", "reqs": ["FR-15"]},
          "PageDiff": {"title": "PageDiff (new)", "summary": "`src/stacks/page-diff.ts`.", "body": "The parts of a page at the base and the head, their change and their lines, with the HTML parser of `src/core/html.ts`.", "why": "The rendered diff and the comment on a part need it.", "reqs": ["FR-16"]},
-         "Operations": {"title": "Operations (new)", "summary": "`src/stacks/actions.ts`.", "body": "Restack in a checkout and merge up to here, with a log that the page reads in parts.", "why": "These writes take time, and the page must show their progress.", "reqs": ["FR-20", "FR-21"]},
+         "Operations": {"title": "Operations (new)", "summary": "`src/stacks/actions.ts`.", "body": "Restack in a checkout, merge up to here and Collapse stack, with a log that the page reads in parts.", "why": "These writes take time, and the page must show their progress.", "reqs": ["FR-20", "FR-21", "FR-22"]},
          "Checkouts": {"title": "Checkouts (new)", "summary": "`src/stacks/checkouts.ts`.", "body": "Scans `--root` two levels deep and maps each GitHub remote to its folder.", "why": "A restack needs the branches on the computer.", "reqs": ["FR-21"]}}
       </script>
     </figure>
@@ -1613,6 +1669,11 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
             +merge(method) void
             +restack() void
           }
+          class CollapseDialog {
+            +reasons(group) void
+            +open(group) void
+            +progress(operation) void
+          }
           StacksApp --> Router
           StacksApp --> AccountSwitch
           StacksApp --> ListView
@@ -1627,6 +1688,9 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
           PrFrame --> DocumentsTab
           PrFrame --> PolishTab
           ConversationTab --> MergeBox
+          ListView --> CollapseDialog
+          StackRail --> CollapseDialog
+          MergeBox --> CollapseDialog
           FilesTab --> ThreadView
           FilesTab --> CommentForm
           FilesTab --> ReviewDialog
@@ -1654,7 +1718,8 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
          "ViewerFrame": {"title": "ViewerFrame (new)", "summary": "The viewer of the knowledge base.", "body": "An iframe on the document origin with the two-frame swap. It accepts only the message shapes of the viewer.", "why": "The pages are full documents with their own scripts, and they are untrusted.", "reqs": ["FR-15", "NFR-2"]},
          "DiffOverlay": {"title": "DiffOverlay (new)", "summary": "Marks of the rendered diff.", "body": "Added, Changed and Removed marks, the Base, Head and Side by side switch, and Next change.", "why": "A change to a page reads as a page.", "reqs": ["FR-16"]},
          "PolishTab": {"title": "PolishTab (new)", "summary": "One card for each round.", "body": "The score, the gates, the verify result, the findings and Open the report.", "why": "The polish rounds are part of the review.", "reqs": ["FR-17"]},
-         "MergeBox": {"title": "MergeBox (new)", "summary": "Merge, update, auto-merge, restack.", "body": "Shows the required checks and reviews, and opens the dialogs with the count of pull requests.", "why": "The merge box of GitHub, with the stack rules.", "reqs": ["FR-20", "FR-21"]}}
+         "MergeBox": {"title": "MergeBox (new)", "summary": "Merge, update, auto-merge, restack, collapse.", "body": "Shows the required checks and reviews, and opens the dialogs with the count of pull requests.", "why": "The merge box of GitHub, with the stack rules.", "reqs": ["FR-20", "FR-21", "FR-22"]},
+         "CollapseDialog": {"title": "CollapseDialog (new)", "summary": "Collapse stack.", "body": "The reasons when the action is off, the dialog with each commit that lands, and the progress of each pull request.", "why": "The action is in the three views, the stack rail and the merge box, so one component owns it.", "reqs": ["FR-22", "NFR-5"]}}
       </script>
     </figure>
   </div>
@@ -1665,7 +1730,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
   <ul>
     <li><b>Who can act.</b> The app acts as the selected GitHub account, with its token from <code>gh auth token --user</code>. GitHub decides what the account can read and change. The app adds no permission.</li>
     <li><b>The local server.</b> It listens on <code>127.0.0.1</code> only. The session token is random (32 bytes) for each run. It goes to the page in the URL fragment, so no request line or log has it. Each route of the app origin needs it in a header. The server checks the <code>Host</code> and the <code>Origin</code> header, and sends no CORS header (<a href="#NFR-1">NFR-1</a>).</li>
-    <li><b>Writes.</b> Each write opens a dialog first. The dialog names the account and each pull request, branch or thread that the write changes. "Merge up to here" names each pull request that merges.</li>
+    <li><b>Writes.</b> Each write opens a dialog first. The dialog names the account and each pull request, branch or thread that the write changes. "Merge up to here" names each pull request that merges. Collapse stack names each commit that lands, the trunk, the method and the account. The server reads the stack again before the first merge, and refuses a stack that changed.</li>
     <li><b>Untrusted documents.</b> A page of a pull request can come from another person and can have scripts. The document origin is a second port with a sandbox CSP. The frame has no <code>allow-same-origin</code>, so a script cannot read the app, the token or the cookies of the origin. The viewer frame sends only the message shapes of the viewer, and the app checks each shape (<a href="#NFR-2">NFR-2</a>).</li>
     <li><b>Text from GitHub.</b> The app sets diff text, titles, branch names and log lines as text. GitHub cleans the HTML of a description or a comment (<code>bodyHTML</code>). The app sets it only after an allowlist: no <code>script</code>, <code>style</code>, <code>iframe</code> or <code>on*</code> attribute, and links that start with <code>https://</code> only.</li>
     <li><b>Polish markers and links files.</b> The server parses a marker as JSON and keeps only <code>round</code> (an integer) and <code>report</code> (a page key that matches <code>quality/YYYY-MM-DD-slug</code>). It refuses a <code>links.json</code> of an unknown version.</li>
@@ -1681,6 +1746,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
     <li>The app shows the GitHub points that remain, and a notice under 100 points (<a href="#NFR-4">NFR-4</a>).</li>
     <li>Target: the owner reviews a stack of 4 pull requests with 0 visits to github.com, in the test of WI-5.</li>
     <li>Target: the list of 100 pull requests in 3 seconds, and a PR frame in 2 seconds (<a href="#NFR-3">NFR-3</a>), measured in the performance test of WI-4.</li>
+    <li>Target: a collapse of a green stack of 4 gives 4 squash commits on the trunk, bottom first, in the test of WI-7.</li>
     <li>Target: after WI-6, each polish round of the skillsaw repo has its report in <code>docs/quality/</code>. The quality index of the repo lists them.</li>
   </ul>
 </section>
@@ -1695,7 +1761,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
     <li>The pull request pages, read only (WI-4). Rollback: revert. The list stays.</li>
     <li>Review in the app (WI-5). Rollback: revert. The reviews that users sent stay on GitHub as normal reviews.</li>
     <li>Documents in situ, and the polish reports in the knowledge base (WI-6). It needs the embed mode, the viewer and the share links of the knowledge base bundle PRD. Rollback: revert the CLI and the polish-once skill. The reports in <code>docs/quality/</code> stay as pages of the knowledge base.</li>
-    <li>Conversation, checks and merge writes, and restack (WI-7). Rollback: revert. The merges and pushes stay on GitHub. To undo a merge, revert it on GitHub.</li>
+    <li>Conversation, checks and merge writes, restack, and Collapse stack (WI-7). Rollback: revert. The merges and pushes stay on GitHub. To undo a merge or a collapse, revert each merged pull request on GitHub.</li>
   </ol>
   <p>No step has a migration. The polish reports of the rounds before WI-6 stay in their own artifacts.</p>
 </section>
@@ -1728,15 +1794,15 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
     <h3><span class="work-id">WI-6</span>Documents in situ, and the polish reports in the knowledge base</h3>
     <p>The document origin with the sandbox, and the viewer frame. The page diff and the comment on a part. polish-once writes its report into the quality folder and commits it, and <code>polish review</code> adds the marker. A test runs a hostile page in the frame. Needs WI-2, WI-3 and WI-6 of the knowledge base bundle PRD.</p>
   </article>
-  <article class="work" id="WI-7" data-depends="WI-5" data-reqs="FR-19 FR-20 FR-21" data-estimate="8" data-team="skillsaw" data-issue="">
-    <h3><span class="work-id">WI-7</span>Conversation, checks and merge writes, and restack</h3>
-    <p>The comment box, Re-request review, Re-run failed jobs, the merge box with merge up to here, Update branch and auto-merge. The checkout scan of <code>--root</code>, restack with <code>gh stack</code>, and the operation log.</p>
+  <article class="work" id="WI-7" data-depends="WI-5" data-reqs="FR-19 FR-20 FR-21 FR-22" data-estimate="13" data-team="skillsaw" data-issue="">
+    <h3><span class="work-id">WI-7</span>Conversation, checks and merge writes, restack, and Collapse stack</h3>
+    <p>The comment box, Re-request review, Re-run failed jobs, the merge box with merge up to here, Update branch and auto-merge. The checkout scan of <code>--root</code>, restack with <code>gh stack</code>, and the operation log. Collapse stack in the three views, the stack rail and the merge box: the blockers of each pull request, the dialog and the progress. FW-6 comes first.</p>
   </article>
 </section>
 
 <section id="future-work">
   <h2>Future work and research</h2>
-  <p>Four spikes answer the open facts before the work items that need them. One stretch goal moves the app onto claude.ai.</p>
+  <p>Five spikes answer the open facts before the work items that need them. One stretch goal moves the app onto claude.ai.</p>
   <article class="future" id="FW-1" data-kind="spike" data-timebox="2d" data-reqs="FR-2 FR-10 FR-11 FR-12 FR-13 FR-14">
     <h3><span class="future-id">FW-1</span>Are the GitHub field and mutation names of this PRD correct?</h3>
     <p>Run a GraphQL introspection with a real account, and check each name of the Data model and API section. The names are the stack fields, <code>reviewThreads</code>, <code>viewerViewedState</code>, the review and thread mutations, and the async merge API. Record the cost in points of the list query and of the PR frame query.</p>
@@ -1757,6 +1823,11 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
     <p>Merge up to position 2 of a test stack of 3 pull requests with the async merge API. Record the answers of the PUT and of each poll, the time to the end, and the errors.</p>
     <p class="decides"><b>Decides:</b> The poll interval, the time limit and the error text of FR-20. Joe Gaudet decides, before WI-7.</p>
   </article>
+  <article class="future" id="FW-6" data-kind="spike" data-timebox="2d" data-reqs="FR-22">
+    <h3><span class="future-id">FW-6</span>Does the stack merge of GitHub with squash give one commit for each pull request?</h3>
+    <p>Make a test stack of 3 pull requests. Merge the top one with the async merge API and the method squash, then count the commits on the trunk. Then squash-merge the bottom pull request of a second test stack alone. Record how GitHub retargets the next pull request, and whether it needs <code>gh stack rebase</code> before its checks run.</p>
+    <p class="decides"><b>Decides:</b> The option of DEC-14, and the steps of the collapse in FR-22. Joe Gaudet decides, before WI-7.</p>
+  </article>
   <article class="future" id="FW-5" data-kind="stretch" data-depends="WI-6">
     <h3><span class="future-id">FW-5</span>The app inside the knowledge base artifact on claude.ai</h3>
     <p>A read-only stack view in the bundle, with the <code>mcp</code> capability of the artifact and the GitHub and Linear connectors of the viewer. It cannot restack, because an artifact cannot run git or gh.</p>
@@ -1765,7 +1836,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
 
 <section id="alternatives">
   <h2>Alternatives considered</h2>
-  <p>Five product decisions and seven technical decisions had real alternatives. The owner answered DEC-1 to DEC-4 on 2026-12-04.</p>
+  <p>Six product decisions and eight technical decisions had real alternatives. The owner answered DEC-1 to DEC-4 and DEC-13 on 2026-12-04.</p>
   <h3>Product decisions</h3>
   <article class="decision" id="DEC-1" data-kind="product" data-reqs="FR-1 FR-15 NFR-1">
     <h3><span class="decision-id">DEC-1</span>Where does the app run?</h3>
@@ -1833,6 +1904,20 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> one view is used for less than 5% of the time of the owner.</p>
+  </article>
+  <article class="decision" id="DEC-13" data-kind="product" data-reqs="FR-22">
+    <h3><span class="decision-id">DEC-13</span>What does Collapse stack do?</h3>
+    <p>The owner asked for a collapse of the stack as a main feature, only when all parts are green. "Collapse" can change the trunk or only the row of the list.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Land the whole stack, bottom first, as one squash commit for each pull request</td><td>The green rule, the dialog and the progress of each pull request</td><td>The trunk keeps one commit for each reviewed pull request, and each commit links to its review. The owner chose it. <a href="#FR-22">FR-22</a></td></tr>
+        <tr class="do-nothing"><td>Do nothing: Merge up to here on the top pull request</td><td>No new work</td><td>The author checks each part by hand, and the merge method is the default of the repo.</td></tr>
+        <tr><td>One squash commit for the whole stack</td><td>A new branch with all the changes, and a new pull request for it</td><td>The trunk loses the line between the pull requests, and no commit links to the review of one pull request.</td></tr>
+        <tr><td>Fold the row of the stack in the list</td><td>A toggle in each view</td><td>It changes only the view. The stack stays open.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> the owner of a repo asks for one commit for each stack.</p>
   </article>
   <h3>Technical decisions</h3>
   <article class="decision" id="DEC-6" data-kind="technical" data-reqs="FR-2 NFR-4 NFR-6">
@@ -1927,6 +2012,19 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
     </table></div>
     <p class="revisit"><b>Revisit if:</b> the app moves into the knowledge base artifact (<a href="#FW-5">FW-5</a>).</p>
   </article>
+  <article class="decision" id="DEC-14" data-kind="technical" data-reqs="FR-22">
+    <h3><span class="decision-id">DEC-14</span>How does a collapse land the stack?</h3>
+    <p>A squash merge makes a new commit on the trunk. The branch of the next pull request still has the old commits of the pull request below it.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>One async merge call on the top pull request, with the method squash</td><td>One call and a poll, as in FR-20</td><td>GitHub merges the stack from the bottom and retargets each pull request. It is correct only if GitHub makes one squash commit for each pull request, and FW-6 checks that. <a href="#api-collapse">The collapse route</a></td></tr>
+        <tr><td>A loop from the bottom: squash-merge one pull request, retarget the next one to the trunk, wait for its checks, then repeat</td><td>A retarget, a wait for the checks and a stop rule at each step</td><td>Each step gives one commit, and a stop is clear. A stack of 4 runs the checks 4 times.</td></tr>
+        <tr><td>The same loop, with <code>gh stack rebase</code> and <code>gh stack push</code> in a checkout after each merge</td><td>A checkout, and a push at each step</td><td>It works when GitHub does not retarget. It needs the checkout scan of FR-21.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> FW-6 shows that the stack merge with squash makes one commit for the whole stack, or does not retarget the next pull request. Then use the loop from the bottom.</p>
+  </article>
 </section>
 
 <section id="risks">
@@ -1944,6 +2042,9 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
       <tr><td>A comment on a part lands on the wrong lines.</td><td>Medium</td><td>Medium</td><td>The page diff uses the parser of the CLI. FW-3 checks 10 pages. A part outside the diff gets a file-level comment.</td></tr>
       <tr><td>The polish reports make the diff of a pull request long.</td><td>Medium</td><td>Low</td><td>Files changed folds the files of the quality folder, and Documents shows them as pages.</td></tr>
       <tr><td>The viewer of the knowledge base bundle PRD is late.</td><td>Medium</td><td>Medium</td><td>Only WI-6 needs it. WI-1 to WI-5 and WI-7 do not.</td></tr>
+      <tr><td>A collapse fails partway, and the trunk has only the lower pull requests of the stack.</td><td>Medium</td><td>Medium</td><td>The run stops at the first failure and names the pull request and the cause. The pull requests above it stay open, and Restack and Merge up to here still work (FR-22).</td></tr>
+      <tr><td>The stack merge of GitHub with squash makes one commit for the whole stack.</td><td>Medium</td><td>High</td><td>FW-6 checks it before WI-7. Then DEC-14 uses the loop from the bottom.</td></tr>
+      <tr><td>A part changes between the dialog and the merge.</td><td>Low</td><td>High</td><td>The request has the pull requests that the user saw. The server reads the stack again, and answers 409 when the stack changed or a part is not green.</td></tr>
       <tr><td>A restack runs in a checkout with work in progress.</td><td>Medium</td><td>High</td><td>The server refuses a checkout with changes and shows the commands to run by hand (FR-21).</td></tr>
       <tr><td>A name in a branch looks like an issue ID by chance.</td><td>Low</td><td>Low</td><td>Only the keys of the spaces in the links files count, with the rules of Linear (FR-5).</td></tr>
     </tbody>
@@ -1959,6 +2060,7 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
     <li>Write the ADR for DEC-6 (how the server reads and writes GitHub) after the owner reviews the cards. Joe Gaudet, before WI-1.</li>
     <li>Write the ADR for DEC-7 (the sandbox of untrusted documents) after the owner reviews the cards. Joe Gaudet, before WI-6.</li>
     <li>Write the ADR for DEC-11 (restack with gh stack) after the owner reviews the cards. Joe Gaudet, before WI-7.</li>
+    <li>Write the ADR for DEC-14 (how a collapse lands the stack) after the owner reviews the cards. Joe Gaudet, after FW-6 and before WI-7.</li>
     <li>Does <code>links.json</code> go into the knowledge base bundle PRD, so that the bundle has it? Joe Gaudet, before WI-3.</li>
     <li>Does the knowledge base keep the report of each polish round, or only the last report of each branch? Joe Gaudet, before WI-6.</li>
     <li>The GraphQL points of one list and one PR frame are Unknown. FW-1 measures them, before WI-1.</li>
@@ -1979,6 +2081,8 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
       <tr><td>Which version of a document does the app show?</td><td>The page at the head of the pull request, with a rendered diff, and a comment on a part goes to its HTML lines (DEC-2).</td><td>User</td></tr>
       <tr><td>Which parts of the review page ship first?</td><td>All four: the diff and comments, threads, the review progress, and the conversation, checks and merge (DEC-3).</td><td>User</td></tr>
       <tr><td>Do the code polish reports go into the app?</td><td>"Code polish reports should be in here too." On how: "everything should be in the knowledge base" (DEC-4).</td><td>User</td></tr>
+      <tr><td>What does Collapse stack do, and when is it on?</td><td>"We should support collapsing the stack as one of the main features, only when all parts are green." Then: "Land the whole stack, as squash commits for each PR" (DEC-13).</td><td>User</td></tr>
+      <tr><td>Does the stack merge of GitHub with squash give one commit for each pull request?</td><td>Unknown. FW-6 checks it before WI-7 (DEC-14).</td><td>Assumption</td></tr>
       <tr><td>Which pull requests does the view show?</td><td>My pull requests across all repos, and the requests for my review, with an account switcher.</td><td>One-pager</td></tr>
       <tr><td>Which signals must each row show?</td><td>The review decision, the checks, the restack need, and the draft and merge state.</td><td>One-pager</td></tr>
       <tr><td>Which design of the list ships?</td><td>All three, as views of one list with a switch. Tree is the first view.</td><td>One-pager</td></tr>
@@ -2008,7 +2112,8 @@ Content-Security-Policy: sandbox allow-scripts; connect-src 'none'
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the one-pager and the answers of the owner on 2026-12-04. The scope: the app on 127.0.0.1 with the viewer of the knowledge base, and the pull request pages. Also the documents in situ, and the polish reports in the knowledge base.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Added Collapse stack as a main feature, from the answer of the owner: FR-22, DEC-13, DEC-14, FW-6, the collapse route and its state diagram. WI-7 grows to 13 points.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the one-pager and the answers of the owner on 2026-12-04. The scope: the app on 127.0.0.1 with the viewer of the knowledge base, and the pull request pages. Also the documents in situ, and the polish reports in the knowledge base.</td></tr></tbody>
   </table></div>
 </section>
 
