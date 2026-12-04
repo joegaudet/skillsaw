@@ -106,10 +106,11 @@ function scoreLine(score: RoundRecord['score']): string | undefined {
   return `Quality score: ${score.before} before, ${score.after} after (${way}).`
 }
 
-function table(r: RoundRecord, l: ReturnType<typeof links>): string[] {
+/** The table of the given findings: the findings that have no inline comment. */
+function table(r: RoundRecord, l: ReturnType<typeof links>, findings: RoundFinding[]): string[] {
   const rank = (f: RoundFinding) =>
     SEVERITIES.indexOf(f.severity) * 2 + (f.state === 'fixed' ? 0 : 1)
-  const sorted = r.findings
+  const sorted = findings
     .map((f, i) => ({ f, i }))
     .sort((a, b) => rank(a.f) - rank(b.f) || a.i - b.i)
   const rows = sorted
@@ -188,17 +189,23 @@ function verifyLine(v: NonNullable<RoundRecord['verify']>): string {
   return [`Verify: ${v.by} ${what}`, ...(v.notes ?? [])].join(' ')
 }
 
-/** The count of each pass, the table, and the count of inline and body-only findings. */
-function findingParts(r: RoundRecord, l: ReturnType<typeof links>, inline: number): string[] {
-  const only = r.findings.length - inline
+/**
+ * The count of each pass, the count of inline and body-only findings, and a table of the
+ * body-only findings. An inline finding is not in the table: its comment and reply hold it.
+ */
+function findingParts(r: RoundRecord, l: ReturnType<typeof links>, inline: Set<number>): string[] {
+  const only = r.findings.filter((_, i) => !inline.has(i))
+  const n = inline.size
+  const count = `${plural(n, 'finding')} ${n === 1 ? 'is an inline comment on its line' : 'are inline comments on their lines'}.`
+  if (!only.length) return [passLines(r), count]
   return [
     passLines(r),
-    table(r, l).join('\n'),
-    `${plural(inline, 'finding')} ${inline === 1 ? 'is an inline comment on its line' : 'are inline comments on their lines'}. ${only} ${only === 1 ? 'is' : 'are'} only in this table.`,
+    table(r, l, only).join('\n'),
+    `${count} ${only.length} ${only.length === 1 ? 'is' : 'are'} only in this table.`,
   ]
 }
 
-function body(r: RoundRecord, l: ReturnType<typeof links>, inline: number): string {
+function body(r: RoundRecord, l: ReturnType<typeof links>, inline: Set<number>): string {
   const heading = `### ${EMOJI.saw} Polish round ${r.round}${r.rounds ? ` of ${r.rounds}` : ''} · level ${r.level}`
   const parts = [heading, commitLine(r, l), ...fixableSection(r, l)]
   if (r.findings.length) parts.push(...findingParts(r, l, inline))
@@ -230,7 +237,7 @@ export function buildPlan(r: RoundRecord, ctx: PlanContext): Plan {
     review: {
       commit_id: r.head,
       event: 'COMMENT',
-      body: sign(body(r, l, inline.length)),
+      body: sign(body(r, l, new Set(inline.map(({ i }) => i)))),
       comments,
     },
     replies: inline.map(({ f }, n) => ({

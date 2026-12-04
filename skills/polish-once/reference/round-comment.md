@@ -3,7 +3,8 @@
 The round record is the result of one round: a JSON file that you write.
 `npx @skillsaw/cli polish review` makes one GitHub review from it:
 
-- The body: the round table, the gates and the line about the AI agent.
+- The body: the passes, a table of the findings that have no inline comment (only those), the
+  report link, the gates and the line about the AI agent.
 - One inline comment (the call) for each finding on a line of the diff: the pass, the
   severity, the metric ID and the finding.
 - One reply (the response) to each inline comment: the remediation and the state.
@@ -114,12 +115,7 @@ To fix them: `/skillsaw:polish-once level=high`
 - 🔍 Code review: 1 finding (1 ✅).
 - 🛡️ Security review: no finding. Checked: the new shell calls.
 
-| # | Pass | Severity | Location | Finding | Remediation | State |
-|---|------|----------|----------|---------|-------------|-------|
-| 1 | 🔍 Code review | 🟠 Important | `src/jobs/retry.ts:42` | The retry count does not go back to zero after a success. | `finish()` now sets the count to zero. A new test shows the defect. | ✅ Fixed in `3f9c2ab` |
-| 2 | 📏 Code quality | 🟡 Nit | `src/jobs/queue.ts:88` | `nextJob` has the same logic as `peek`. |  | ⏸️ Not fixed: Below the level of this round. |
-
-2 findings are inline comments on their lines. 0 are only in this table.
+2 findings are inline comments on their lines.
 
 The quality report: https://claude.ai/artifact/…
 
