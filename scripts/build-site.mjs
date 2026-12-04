@@ -222,6 +222,59 @@ ${tabs(
 </div>`
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** One question of the agent in the chat, with its options, and the answer of the user. */
+function chatAsk(q) {
+  const clean = text => text.replace(/ \(Recommended\)$/, '')
+  const head = q.header ? `<p class="chip">${inline(q.header)}</p>` : ''
+  let opts = ''
+  let typed = !q.options
+  if (q.options) {
+    const recommended =
+      q.recommendedAsShown ?? clean(q.options.find(o => o.recommended)?.label ?? '')
+    typed = !!q.freeText || !q.options.some(o => clean(o.label) === q.answer)
+    const items = q.options.map(o => {
+      const name = clean(o.label)
+      const rec = name === recommended
+      const chosen = !typed && name === q.answer
+      return `<li class="chat-opt${rec ? ' is-rec' : ''}"${chosen ? ' data-chosen' : ''}><b>${inline(name)}</b>${rec ? ' <small>Recommended</small>' : ''}<span>${inline(o.description)}</span></li>`
+    })
+    opts = `\n<ol class="chat-opts">\n${items.join('\n')}\n</ol>`
+  }
+  const answerClass = q.options && typed ? 'msg user is-typed' : 'msg user'
+  const effect = q.effect
+    ? `\n<li class="msg agent note"><p><strong>This answer changed the later questions.</strong> ${inline(q.effect)}</p></li>`
+    : ''
+  return `<li class="msg agent ask">${head}<p>${inline(q.question)}</p>${opts}</li>
+<li class="${answerClass}"><p>${inline(q.answer)}</p></li>${effect}`
+}
+
+/** A real interview as a chat. site.js plays it; with no script, the chat shows in full. */
+export function chatView(run) {
+  const shown = run.found.slice(0, 3)
+  const more = run.found.length - shown.length
+  const found = `<li class="msg agent"><p>I read the repo first. I found ${plural(run.found.length, 'answer')} in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+${shown.map(f => `<li><b>${inline(f.question)}</b> ${inline(f.answer)}</li>`).join('\n')}
+</ul>${more > 0 ? `\n<p class="chat-more">and ${more} more</p>` : ''}</li>`
+  const skip = run.skipped[0]
+  const skipped = run.skipped.length
+    ? `<li class="msg agent"><p>A skip rule removed ${plural(run.skipped.length, 'question')}. For example: <b>${inline(skip.question)}</b> ${inline(skip.why)}</p></li>`
+    : ''
+  const asked = run.asked.length
+    ? run.asked.map(chatAsk).join('\n')
+    : '<li class="msg agent"><p>I asked nothing: the caller gave each answer.</p></li>'
+  const end = `<li class="msg agent"><p>I recorded ${plural(run.assumptions.length, 'assumption')} and wrote the page. The page keeps each question, answer and source.</p></li>`
+  return `<figure class="chat" data-chat aria-label="The interview of a real run of ${esc(run.skill)}, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:${esc(run.skill)} · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>${inline(run.request)}</p></li>
+${[found, skipped, asked, end].filter(Boolean).join('\n')}
+</ol>
+</figure>`
+}
+
 function commandsView(run) {
   const lines = run.commands.map(c => {
     if (/^[#(]/.test(c)) return `<span class="c">${esc(c)}</span>`
@@ -277,6 +330,46 @@ function historyView(history) {
   )
 }
 
+// The site address of the example pages. A review links its quality report with it.
+const SITE = 'https://joegaudet.com/skillsaw/'
+
+/** Inline comment `i` of a review plan, with its reply, as one item of a list of threads. */
+export function reviewThread(plan, i) {
+  const c = plan.review.comments[i]
+  const reply = plan.replies.find(r => r.comment === i)
+  return `<li class="thread">
+<p class="thread-file"><code>${esc(c.path)}</code> line ${c.line}</p>
+<div class="thread-msg md">\n${markdown(c.body)}\n</div>${
+    reply ? `\n<div class="thread-msg reply md">\n${markdown(reply.body)}\n</div>` : ''
+  }
+</li>`
+}
+
+/**
+ * A plan of `polish review --out` as a pull request review: the body, then one thread for each
+ * inline comment, with the reply of the round below it. `base` is the way from the page to the
+ * site root. It makes the report link work in a local copy of the site.
+ */
+export function reviewView(plan, base = '../') {
+  const link = html =>
+    html.replaceAll(new RegExp(`${SITE.replace(/\./g, '\\.')}([^\\s<]+)`, 'g'), (_, path) => {
+      return `<a href="${base}${path}">${path}</a>`
+    })
+  const all = plan.review.comments.map((_, i) => reviewThread(plan, i))
+  const shown = all.slice(0, 4)
+  const rest = all.slice(4)
+  const more = rest.length
+    ? `\n<details class="threads-more"><summary>The other ${rest.length} comments</summary>
+<ol class="threads" start="5">\n${rest.join('\n')}\n</ol>
+</details>`
+    : ''
+  return `<div class="review">
+<div class="review-body md">\n${link(markdown(plan.review.body))}\n</div>
+<h4>The inline comments (${all.length}), each with its reply</h4>
+<ol class="threads">\n${shown.join('\n')}\n</ol>${more}
+</div>`
+}
+
 // The score of each round, what each round fixed, the pull request text and the comments.
 function polishView(loop, files, history) {
   const rounds = loop.result.rounds
@@ -320,8 +413,8 @@ ${fixed.join('\n')}`,
   ],
   ['Pull request text', `<div class="md">\n${markdown(files['pull-request.md'])}\n</div>`],
   ...rounds.map(r => [
-    `Round ${r.round} comment`,
-    `<div class="md">\n${markdown(files[`round-${r.round}.md`])}\n</div>`,
+    `Round ${r.round} review`,
+    reviewView(files[`round-${r.round}.review.json`]),
   ]),
 ])}
 </div>`
@@ -428,6 +521,7 @@ export function build(root) {
 
   const directives = {
     interview: (skill, tab = '0') => interviewView(interview(skill), Number(tab)),
+    chat: skill => chatView(interview(skill)),
     count: (skill, part) => String(interview(skill)[part].length),
     commands: skill => commandsView(interview(skill)),
     config: (...prefixes) => configKeys(readme, prefixes),
@@ -435,13 +529,24 @@ export function build(root) {
       polishView(
         interview('polish-loop'),
         Object.fromEntries(
-          ['pull-request.md', 'round-1.md', 'round-2.md'].map(n => [
-            n,
-            read(`site/examples/pr/${n}`),
-          ]),
+          [
+            'pull-request.md',
+            'round-1.md',
+            'round-2.md',
+            'round-1.review.json',
+            'round-2.review.json',
+          ].map(n => {
+            const text = read(`site/examples/pr/${n}`)
+            return [n, n.endsWith('.json') ? JSON.parse(text) : text]
+          }),
         ),
         history(),
       ),
+    thread: (round, i) =>
+      `<ol class="threads">\n${reviewThread(
+        JSON.parse(read(`site/examples/pr/round-${round}.review.json`)),
+        Number(i),
+      )}\n</ol>`,
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),

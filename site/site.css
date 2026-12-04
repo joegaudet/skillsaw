@@ -706,10 +706,10 @@ code {
   font-size: 1.15rem;
 }
 
-/* The skills as a flow of four lanes. */
+/* The skills as a flow of five lanes. */
 .flow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
   gap: var(--gap);
   margin: 0;
   padding: 0;
@@ -1102,6 +1102,12 @@ a.node:hover {
   align-items: start;
 }
 
+/* The design system of the mock-ups, below the livery demo. */
+.design-system {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  align-items: center;
+}
+
 .livery > * {
   min-width: 0;
 }
@@ -1430,6 +1436,86 @@ tr:last-child td {
 .md td:nth-child(5),
 .md td:nth-child(6) {
   min-width: 17rem;
+}
+
+/* A polish round as a pull request review: the body, then one thread for each inline comment. */
+.review-body {
+  padding: 1rem 1.1rem 0.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.review-body p,
+.review-body li {
+  overflow-wrap: anywhere;
+}
+
+.review-body h4 {
+  margin-top: 0;
+}
+
+.threads {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.thread {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.thread-file {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.thread-msg {
+  padding: 0.75rem 1rem 0.1rem;
+}
+
+.thread-msg p {
+  margin: 0 0 0.65rem;
+}
+
+.thread-msg p:first-child {
+  font-size: 0.85rem;
+}
+
+.thread-msg.reply {
+  margin-left: 1rem;
+  border-top: 1px solid var(--line);
+  border-left: 3px solid var(--accent-line);
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.review-sample .threads {
+  margin-bottom: 1rem;
+}
+
+.threads-more {
+  margin: 0 0 1.25rem;
+}
+
+.threads-more > summary {
+  margin-bottom: 1rem;
+  cursor: pointer;
+  font-weight: 600;
 }
 
 .term {
@@ -1907,4 +1993,233 @@ td:first-child code {
   background: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'1600'%20height%3D'900'%20viewBox%3D'0%200%201600%20900'%20preserveAspectRatio%3D'none'%3E%3Cfilter%20id%3D'g'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.0006%200.009'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%201%20%200%200%200%200%200.83%20%200%200%200%200%200.64%20%201%200%200%200%200'%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D'table'%20tableValues%3D'0%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200'%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D'1600'%20height%3D'900'%20filter%3D'url(%23g)'%20opacity%3D'1'%2F%3E%3C%2Fsvg%3E")
     center / cover no-repeat;
   opacity: 0.12;
+}
+
+/* An interview as a chat. site.js plays it one message at a time; with no script, or with
+   reduced motion, the full chat shows. */
+.chat {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.chat-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.chat-dots {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.chat-dots i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.chat-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-play {
+  flex: none;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat-play:hover {
+  border-color: var(--accent);
+}
+
+.chat-log {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 34rem;
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.msg p {
+  margin: 0;
+}
+
+.msg.agent {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 0.3rem;
+  background: var(--bg-soft);
+}
+
+.msg.note {
+  border-color: transparent;
+  background: var(--accent-soft);
+}
+
+.msg.user {
+  align-self: flex-end;
+  border-bottom-right-radius: 0.3rem;
+  background: var(--button);
+  color: #fff;
+}
+
+.msg.user code {
+  background: rgb(255 255 255 / 0.18);
+  color: inherit;
+}
+
+.msg.is-typed::before {
+  content: 'Typed answer';
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.msg .chip {
+  margin-bottom: 0.35rem;
+}
+
+.chat-found {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.chat-found li + li {
+  margin-top: 0.3rem;
+}
+
+.chat-found b {
+  display: block;
+  font-weight: 600;
+}
+
+.chat-more {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.chat-opts {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-opt {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+
+.chat-opt b {
+  font-weight: 600;
+}
+
+.chat-opt small {
+  margin-left: 0.35rem;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.chat-opt span {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chat-opt.is-chosen,
+.chat:not(.is-playing) .chat-opt[data-chosen] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.chat.is-playing .msg {
+  animation: chat-in 0.35s ease-out;
+}
+
+.chat.is-playing .msg.is-waiting {
+  display: none;
+}
+
+.msg.is-typing > *,
+.msg.is-typing::before {
+  display: none;
+}
+
+.msg.is-typing::after {
+  content: '• • •';
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  animation: chat-blink 1s ease-in-out infinite;
+}
+
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@keyframes chat-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.iv-after {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.92rem;
 }

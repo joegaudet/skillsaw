@@ -67,8 +67,10 @@ description: The pr skill opens a pull request, then polishes it. Each polish ro
   </table>
 </div>
 <p>
-  The body lists the findings that a higher level fixes, with the command to fix them. A
-  thread of a fixed or accepted finding is resolved; the others stay open for the reviewer.
+  The body lists the findings that a higher level fixes, with the command to fix them. It
+  names each <code>REVIEW.md</code> guide of the diff, and it links the quality report of the
+  round, published on claude.ai. Each thread stays open, so the reviewer sees each finding and
+  its reply with no click.
 </p>
 <h3>Who posts it</h3>
 <p>
@@ -90,12 +92,15 @@ description: The pr skill opens a pull request, then polishes it. Each polish ro
   This run is the case with no GitHub: the remote of the scratch clone was a local bare repo.
   <strong>No pull request opened.</strong> The four answers are from the maintainer.
 </p>
+<!--@chat pr-->
+<p class="iv-after">The full record of the same interview, by part:</p>
 <!--@interview pr 2-->
 
 <h2 id="artifact">The artifact from that run</h2>
 <p>
-  The agent wrote the pull request text and two round comments to files. Select a tab to read
-  each one. The "Polish" part of the pull request text was added after the loop.
+  The agent wrote the pull request text to a file. The "Polish" part of the text was added
+  after the loop. Each round tab shows the review of that round. The current CLI wrote it from
+  the round record: the body, then one inline comment for each finding with its reply.
 </p>
 <!--@polish-->
 

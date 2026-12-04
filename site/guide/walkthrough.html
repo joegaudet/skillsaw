@@ -125,6 +125,35 @@
   The subject is the example "Fetch, with retries" in the guide of switchyard. The flow has no
   account and no data, so skip rules removed 7 questions. The maintainer answered 2.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of walkthrough, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:walkthrough · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Make a walkthrough of the Fetch, with retries demo on the Getting started page of the guide.</p></li>
+<li class="msg agent"><p>I read the repo first. I found 6 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>Which flow does this document show?</b> The example 'Fetch, with retries' on the Getting started page of the Switchyard guide.</li>
+<li><b>Where does the flow start and where does it end?</b> Start: the Getting started page with the state Idle and 'The API is down' selected. End: the state Done with 'user: Ada Lovelace', then Reset to Idle.</li>
+<li><b>Which command starts the app?</b> <code>pnpm --filter docs-app exec vite --port 4327 --strictPort</code>, after <code>pnpm install</code>, <code>pnpm build</code> and one build of the two design pages. The start script of docs-app fails in a new clone with <code>switchyard: command not found</code>.</li>
+</ul>
+<p class="chat-more">and 3 more</p></li>
+<li class="msg agent"><p>A skip rule removed 7 questions. For example: <b>Which role or account does the reader use?</b> Skip when the app has one role: the guide has no accounts.</p></li>
+<li class="msg agent ask"><p class="chip">Readers</p><p>Who reads the walkthrough of the 'Fetch, with retries' demo in the Switchyard guide?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>QA and end users</b> <small>Recommended</small><span>One capture gives the two documents as tabs: a test script with pass and fail controls, and a help guide.</span></li>
+<li class="chat-opt"><b>QA only</b><span>The page has only the test script, with an expected result for each step.</span></li>
+<li class="chat-opt"><b>End users only</b><span>The page has only the help guide, in task language with no expected results.</span></li>
+</ol></li>
+<li class="msg user"><p>QA and end users</p></li>
+<li class="msg agent ask"><p class="chip">Devices</p><p>The Switchyard guide has a layout for narrow screens (860 px or less). Do you want phone screenshots in the walkthrough of the Fetch demo?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Desktop only</b> <small>Recommended</small><span>One set of screenshots at 1280×800; the capture is faster and the page is smaller.</span></li>
+<li class="chat-opt"><b>Desktop and phone</b><span>Each step also has a phone screenshot, which shows the narrow layout of the guide.</span></li>
+</ol></li>
+<li class="msg user"><p>Desktop only</p></li>
+<li class="msg agent"><p>I recorded 9 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>Make a walkthrough of the Fetch, with retries demo on the Getting started page of the guide.</p></div>
 <p class="iv-note"><strong>Note.</strong> <code>skillsaw</code> in the commands is <code>node ~/dev/skillsaw/packages/cli/dist/cli.js</code>, run from the root of the clone. The question about folders (skillsaw-interviews.md section 7) applied but the maintainer was not asked, so it is in <code>assumptions</code>, not in <code>asked</code>.</p>

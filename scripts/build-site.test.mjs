@@ -8,12 +8,15 @@ import { fileURLToPath } from 'node:url'
 import { check } from './workbench-footer/footer.mjs'
 import {
   build,
+  chatView,
   configKeys,
   dataUri,
   footer,
   inline,
   interviewView,
   markdown,
+  reviewThread,
+  reviewView,
 } from './build-site.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -120,6 +123,161 @@ describe('interviewView, with no recorded options', () => {
     assert.doesNotMatch(view, /The maintainer typed this answer/)
     assert.doesNotMatch(view, /The first option is the recommended one/)
     assert.match(view, /The run did not record their options/)
+  })
+})
+
+describe('chatView', () => {
+  const run = {
+    skill: 'x',
+    request: 'Plan `it`',
+    found: [
+      { question: 'Who?', answer: 'Developers.', source: 'README.md:37' },
+      { question: 'Data?', answer: 'No <db>.', source: 'src' },
+      { question: 'Infra?', answer: 'No.', source: 'ci' },
+      { question: 'Owner?', answer: 'Sam.', source: 'git log' },
+    ],
+    skipped: [{ question: 'Flag?', why: 'No flag system.' }],
+    asked: [
+      {
+        header: 'Scope',
+        question: 'What is out?',
+        options: [
+          { label: 'A', description: 'First.', recommended: true },
+          { label: 'B', description: 'Second.', recommended: false },
+        ],
+        answer: 'All runners',
+        freeText: true,
+        effect: 'The next question changed.',
+      },
+      {
+        question: 'Which one?',
+        options: [
+          { label: 'A', description: 'First.', recommended: true },
+          { label: 'B', description: 'Second.', recommended: false },
+        ],
+        answer: 'A',
+      },
+      { question: 'Approve?', answer: 'Approve as is' },
+    ],
+    assumptions: ['No date.', 'No flag.'],
+  }
+  const view = chatView(run)
+  const messages = [...view.matchAll(/<li class="msg ([a-z -]+)"/g)].map(m => m[1])
+
+  it('is one chat that site.js plays, and that shows in full with no script', () => {
+    assert.match(view, /^<figure class="chat" data-chat/)
+    assert.match(view, /\/skillsaw:x/)
+    assert.match(
+      view,
+      /<button[^>]*data-chat-play hidden>/,
+      'the button shows only with the script',
+    )
+    assert.doesNotMatch(view, /<li[^>]*\shidden/, 'no message is hidden in the HTML')
+  })
+
+  it('starts with the request of the user and the answers that the agent found', () => {
+    assert.deepEqual(messages.slice(0, 3), ['user', 'agent', 'agent'])
+    assert.match(view, /Plan <code>it<\/code>/)
+    assert.match(view, /4 answers in the repo/)
+    assert.match(view, /No &lt;db&gt;\./)
+    assert.match(view, /and 1 more/)
+    assert.match(view, /1 question/)
+    assert.match(view, /No flag system\./)
+  })
+
+  it('asks each question with its options, then gives the answer of the user', () => {
+    const first = view.slice(view.indexOf('What is out?'))
+    assert.match(first, /<li class="chat-opt is-rec"[^>]*>[\s\S]*?A[\s\S]*?Recommended/)
+    assert.match(first, /<li class="msg user is-typed"[\s\S]*?All runners/)
+    assert.match(first, /The next question changed\./)
+    const second = view.slice(view.indexOf('Which one?'))
+    assert.match(second, /<li class="chat-opt is-rec" data-chosen>/)
+    assert.match(second, /<li class="msg user"[^>]*><p>A<\/p>/)
+  })
+
+  it('gives an answer with no recorded options as a plain answer', () => {
+    const third = view.slice(view.indexOf('Approve?'))
+    assert.doesNotMatch(third.slice(0, third.indexOf('</li>')), /class="chat-opts"/)
+    assert.match(third, /<li class="msg user"[^>]*><p>Approve as is<\/p>/)
+  })
+
+  it('ends with the assumptions and the page', () => {
+    assert.match(messages.at(-1), /agent/)
+    assert.match(view.slice(view.lastIndexOf('<li class="msg')), /2 assumptions/)
+  })
+
+  it('says that the agent asked nothing when a caller gave each answer', () => {
+    const quiet = chatView({ ...run, asked: [] })
+    assert.match(quiet, /I asked nothing/)
+  })
+})
+
+describe('reviewView', () => {
+  const comment = (path, line, text) => ({
+    path,
+    line,
+    side: 'RIGHT',
+    body: `🧹 **Simplify** · 🟡 Nit · level medium\n\n${text}`,
+  })
+  const plan = {
+    review: {
+      commit_id: 'abc',
+      event: 'COMMENT',
+      body: [
+        '### 🪚 Polish round 1 of 2 · level medium',
+        '',
+        'The quality report: https://joegaudet.com/skillsaw/examples/q/index.html',
+      ].join('\n'),
+      comments: [1, 2, 3, 4, 5, 6].map(n => comment(`src/f${n}.ts`, n * 10, `Finding <${n}>.`)),
+    },
+    replies: [
+      { comment: 1, path: 'src/f2.ts', line: 20, body: '**✅ Fixed** in `d1`\n\nThe fix.' },
+      { comment: 0, path: 'src/f1.ts', line: 10, body: '**⏸️ Not fixed**\n\nBelow the level.' },
+    ],
+  }
+  const html = reviewView(plan)
+
+  it('renders the review body as Markdown, with the report as a link in the site', () => {
+    assert.match(html, /<h4>🪚 Polish round 1 of 2 · level medium<\/h4>/)
+    assert.match(html, /<a href="\.\.\/examples\/q\/index\.html">examples\/q\/index\.html<\/a>/)
+    assert.doesNotMatch(html, /href="https:/)
+  })
+
+  it('gives one thread for each comment, with its file, its line and its text', () => {
+    assert.equal(html.match(/<li class="thread">/g).length, 6)
+    assert.match(html, /<code>src\/f3\.ts<\/code> line 30/)
+    assert.match(html, /<strong>Simplify<\/strong> · 🟡 Nit/)
+    assert.match(html, /Finding &lt;3&gt;\./)
+  })
+
+  it('puts each reply below the comment that it answers', () => {
+    const first = html.slice(html.indexOf('src/f1.ts'), html.indexOf('src/f2.ts'))
+    assert.match(first, /class="thread-msg reply md"[\s\S]*Not fixed/)
+    const second = html.slice(html.indexOf('src/f2.ts'), html.indexOf('src/f3.ts'))
+    assert.match(second, /class="thread-msg reply md"[\s\S]*Fixed<\/strong> in <code>d1<\/code>/)
+    const third = html.slice(html.indexOf('src/f3.ts'), html.indexOf('src/f4.ts'))
+    assert.doesNotMatch(third, /reply/)
+  })
+
+  it('shows four threads, and the others in a details element', () => {
+    const [open, more] = html.split('<details')
+    assert.equal(open.match(/<li class="thread">/g).length, 4)
+    assert.match(more, /<summary>The other 2 comments<\/summary>/)
+    assert.match(more, /<ol class="threads" start="5">/)
+  })
+
+  it('gives one thread alone, for a page that shows one example', () => {
+    const one = reviewThread(plan, 1)
+    assert.equal(one.match(/<li class="thread">/g).length, 1)
+    assert.match(one, /src\/f2\.ts<\/code> line 20[\s\S]*Finding &lt;2&gt;[\s\S]*The fix\./)
+  })
+
+  it('has no details element with four comments or fewer', () => {
+    const short = {
+      ...plan,
+      review: { ...plan.review, comments: plan.review.comments.slice(0, 4) },
+    }
+    assert.doesNotMatch(reviewView(short), /<details/)
   })
 })
 

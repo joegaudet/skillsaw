@@ -1,0 +1,308 @@
+{
+  "round": 1,
+  "rounds": 2,
+  "level": "medium",
+  "commit": "debe71e",
+  "head": "c70d6f5dda588c6bf2271873027ce5d9b4c23077",
+  "score": {
+    "before": 64,
+    "after": 69
+  },
+  "gates": [
+    {
+      "command": "pnpm format:check",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm lint",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm build",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "vitest run (the two changed packages)",
+      "result": "101 passed, 0 failed"
+    }
+  ],
+  "report": "https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html",
+  "notes": [
+    "The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them."
+  ],
+  "guides": [],
+  "findings": [
+    {
+      "pass": "Simplify",
+      "severity": "Important",
+      "file": "packages/cli/src/design/player.ts",
+      "line": 17,
+      "finding": "The page script had its own copy of the graph types and of the page data type. The copy had `type: string`, so the compiler did not check `=== 'parallel'`.",
+      "remediation": "The three interfaces are gone. The page data type is now `Analysis` without the three fields that `page.ts` removes.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Simplify",
+      "severity": "Nit",
+      "file": "packages/cli/src/design/page.ts",
+      "line": 15,
+      "finding": "The change has three functions that escape HTML text, in `analyze.ts`, `page.ts` and `player.ts`. Only one of them escapes the single quote.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    },
+    {
+      "pass": "Simplify",
+      "severity": "Nit",
+      "file": "packages/cli/src/design/commands.ts",
+      "line": 63,
+      "finding": "The text of a design with problems is made in two places, here and in `page.ts:110`.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    },
+    {
+      "pass": "Simplify",
+      "severity": "Nit",
+      "file": "packages/cli/src/design/player.ts",
+      "line": 617,
+      "finding": "The close button of a note clears `noted` and then shows a note for a path that no state has, which sets `noted` again.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 717,
+      "finding": "`analyzeDesign` did nine jobs in one body: complexity 115, 232 code lines, 7 nested levels, and too many statements for the linter.",
+      "remediation": "Each job is now one function (`readNotes`, `readReasons`, `checkEvents`, `checkActions`, `checkUi`, `checkHeader`, `checkedScxml`, `readTargets`, `runTours`). `analyzeDesign` calls them in the same order, so the list of problems has the same order. It is now at complexity 13 and 57 lines, which is still above the limits. The fix is in part.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 637,
+      "finding": "The step function of a tour had complexity 19.",
+      "remediation": "`expectFailures` now checks the `expect` of one step. The step function is at complexity 11. The fix is in part.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/index.ts",
+      "line": 192,
+      "finding": "`run` went from complexity 15 and 46 lines on the base to 21 and 67, because the `design` branch was in the same body.",
+      "remediation": "`runDesign` (`packages/cli/src/index.ts:171`) has the branch. `run` is at 17 and 54. The fix is in part.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "docs-app/designs/order/design.ts",
+      "line": 8,
+      "finding": "The timeline had its own list of the four fulfilment values as strings. A changed value in `machine.ts` gave no error and a timeline with no marks.",
+      "remediation": "The list is made from the members of `Fulfilment`.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design.ts",
+      "line": 88,
+      "finding": "The three statuses of a design were in two places: the type, and a list in the check.",
+      "remediation": "`DESIGN_STATUSES` is the one list. The type and the check (`packages/cli/src/design/analyze.ts:338`) use it.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "docs-app/designs/order/design.ts",
+      "line": 16,
+      "finding": "The `Balance` text was a ternary chain with five levels over the payment state. The linter gave four findings for it.",
+      "remediation": "`balance()` has one `if` and one `return` for each state.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/interop/src/orm.ts",
+      "line": 64,
+      "finding": "`visit` in `tableOf` was one step above the complexity limit (11).",
+      "remediation": "The state path is now a join of the parts that are not empty. The function is in the limit.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 145,
+      "finding": "`visit` in `readDocs` reads five kinds of code in one function: complexity 47, 63 code lines, 12 nested levels.",
+      "remediation": "None in this round.",
+      "state": "not-fixed",
+      "reason": "The round limit of one sitting; it is the first item of round 2."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 257,
+      "finding": "`body` in `scxml` has complexity 14.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Left for round 2."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 222,
+      "finding": "Two ternaries with two levels (lines 222 and 286).",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Left for round 2."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "finding": "The file has more than 400 code lines (575 before the round, 678 after it: the new functions have signatures and comments).",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "A split of the file is a move of code that round 2 must decide."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/commands.ts",
+      "line": 20,
+      "finding": "`newDesign` has complexity 12. Each branch is one check of an input.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Left for round 2."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/player.ts",
+      "line": 148,
+      "finding": "Four functions of the page script are above the complexity limit: `send` (14, and 7 nested levels), `drawUi` (11), `showNote` (19) and `drawXml` (11). The file has 635 code lines.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "No test runs the page script, so a refactor has no check (see row 18)."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "packages/cli/src/design/player.ts",
+      "line": 148,
+      "finding": "No test loads the page. The page script can break with a green test run.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "The repo has no browser test for a built page; this needs a decision of the maintainer."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Important",
+      "file": "docs-app/designs/order/design.ts",
+      "line": 95,
+      "finding": "Three ternaries with two levels in the order design (lines 95, 97, 105) and two in the text editor design (`docs-app/designs/text-editor/design.ts:118`).",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Each one is short and reads well. The rule comes from the linter rules of skillsaw, and the linter config of the repo does not have it."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Nit",
+      "file": "docs-app/designs/text-editor/design.ts",
+      "finding": "The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Nit",
+      "file": "packages/interop/src/orm.ts",
+      "line": 238,
+      "finding": "`toRowCodec` has 69 code lines. Most of them are the template of the source text that it generates.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    },
+    {
+      "pass": "Code quality",
+      "severity": "Nit",
+      "file": "packages/cli/src/design/page.ts",
+      "line": 70,
+      "finding": "The status key goes into the page with no escape. It is safe only because the check refuses an unknown status.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    },
+    {
+      "pass": "Code review",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 705,
+      "finding": "When `design.ts` threw as it loaded, `switchyard design check` gave a stack trace from a cache file. The other commands print one message.",
+      "remediation": "`loadDesign` now gives a `DesignError` with the path and the message. A new test (`packages/cli/tests/design.test.ts:132`) failed before the change.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code review",
+      "severity": "Important",
+      "file": "packages/interop/src/orm.ts",
+      "line": 171,
+      "finding": "`toDrizzle` with the option `table: '2024_orders'` wrote source with a constant name that starts with a digit. That source does not compile.",
+      "remediation": "The constant name now goes through `identifier()`, which throws a clear error. A new test (`packages/interop/tests/orm.test.ts:313`) failed before the change.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Code review",
+      "severity": "Nit",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 644,
+      "finding": "A tour step that needs the page for its arguments gets a failure, and then the check calls the arguments function with no page. One cause can give two failures.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    },
+    {
+      "pass": "Security review",
+      "severity": "Important",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 314,
+      "finding": "`isSafeLink` accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical.",
+      "remediation": "The function refuses each link with a tab or a line break. A new test (`packages/cli/tests/design.test.ts:255`) failed before the change.",
+      "state": "fixed",
+      "sha": "debe71e"
+    },
+    {
+      "pass": "Security review",
+      "severity": "Nit",
+      "file": "packages/cli/src/design/analyze.ts",
+      "line": 314,
+      "finding": "A link that starts with `//` passes as a relative path, but it goes to a different host.",
+      "remediation": "None.",
+      "state": "not-fixed",
+      "reason": "Below the level."
+    }
+  ]
+}
