@@ -1,0 +1,21 @@
+{
+  "title": "Skillsaw knowledge base",
+  "owner": "Joe Gaudet",
+  "groups": [
+    {
+      "id": "design",
+      "title": "Design",
+      "summary": "The design reviews of the skills and the CLI."
+    }
+  ],
+  "place": {
+    "design-review/2026-12-03-polish-review-voice": {
+      "group": "design"
+    }
+  },
+  "published": {},
+  "up": {
+    "title": "Ember Workbench",
+    "url": "https://ember-workbench.dev/knowledge-base/"
+  }
+}
