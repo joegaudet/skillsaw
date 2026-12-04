@@ -48,7 +48,7 @@ Find the case before the interview, and tell the user.
   `gh pr view` finds a pull request. `comments=yes` makes one commit, pushes it and posts the
   review.
 - **(b)** Any test of (a) fails. `comments=yes` makes one commit, and writes the review to
-  `.skillsaw/polish/<branch-slug>/round-<n>.json` and `round-<n>.md`. Push only to a GitHub host.
+  `.skillsaw/polish/<branch-slug>/round-<n>.json` and `round-<n>.md`.
 
 `<branch-slug>` is the branch name, with `-` for each character that is not a letter, a digit,
 `.`, `_` or `-`. `<n>` is the round number, or with no loop the first free number.
@@ -67,8 +67,7 @@ or a config value answers its question. When a caller gives the arguments, ask n
 
 ### 2. Check the scope
 
-1. Find the base. The default branch is `git symbolic-ref --short refs/remotes/origin/HEAD`,
-   not always `main`.
+1. Find the base. The default branch is `git symbolic-ref --short refs/remotes/origin/HEAD`.
 2. With `pr`, if `git rev-parse HEAD` is not the head of that pull request, stop and tell the
    user to check out the branch.
 3. Tell the user the counts of `git diff --shortstat <base>...HEAD` and `git status --short`.
@@ -103,12 +102,11 @@ If the command is not available, tell the user and skip this pass.
 
 #### Accepted findings
 
-When the correct decision is to keep the code of an `Important` or `Nit` finding, accept it.
-Do not leave it open, and do not change its level.
+To keep the code of an `Important` or `Nit` finding, accept it. Do not leave it open, and do
+not change its level.
 
-- The reason must be one that a reviewer can check: the complexity is part of the problem, a
-  rule of the repo permits the code, or the fix makes the code harder to read. "No time" is
-  not a reason.
+- Give a reason that a reviewer can check: the complexity is part of the problem, a rule of
+  the repo permits the code, or the fix makes the code harder to read. "No time" is no reason.
 - Add `{ "id", "file", "name", "reason", "by" }` to the `accepted` list of `accepted.json`
   (`code-quality/reference/findings.md`). `by` is the name of the user who decided, or
   "AI agent (polish-once)".
@@ -117,14 +115,13 @@ Do not leave it open, and do not change its level.
 
 ### 5. Code-review pass
 
-1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`). It prints each review
-   guide of the diff: the `REVIEW.md` of the root and of each folder above a changed file. Read
-   each guide.
+1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`), and read each guide
+   that it prints: the `REVIEW.md` of the root and of each folder above a changed file.
 2. The command is `/code-review <level>`. Fix each real finding that the level includes.
 3. The command can miss a rule of a guide. Check the diff against each rule of each guide. A
    break is `Important`, unless the guide gives a different level.
-4. Put their paths in `guides` of the round record. `polish review` refuses a record
-   that does not list each guide of the diff.
+4. Put their paths in `guides` of the round record: `polish review` refuses a record that
+   leaves one out.
 
 ### 6. Security-review pass
 
@@ -139,31 +136,27 @@ Run the gates: `polish.gates`, else the commands of the agent instructions, mani
 or CI config. Fix the cause of each failure and run the gate again. Record the pass and fail
 counts.
 
-If step 4 ran, build the report when each gate has stopped, so that it shows the committed
-code:
+If step 4 ran, build the report after the gates, so that it shows the committed code:
 
 1. Write the findings file again with the open findings only.
 2. Run
    `npx @skillsaw/cli quality report --base <base> --findings <file> [--accepted .skillsaw/polish/<branch-slug>/accepted.json] --out <dir>`.
-   `<dir>` is a new temporary folder outside the repo (`mktemp -d`). The CLI writes
-   `<dir>/index.html` and one point in `.skillsaw/quality-history.json`. The repo gets no
-   report page.
+   `<dir>` is a new temporary folder outside the repo (`mktemp -d`). The CLI also writes one
+   point in `.skillsaw/quality-history.json`.
 3. Record the score after the round: the number after the arrow in the health line, or the
    only number. Put each `Warning:` line in the round record.
-4. Read the page, then publish it as a new claude.ai artifact (for example with the `Artifact`
-   tool of Claude Code). The `report` of the round record is the link. The review links the
-   report; it does not hold the report. Do not run the publish procedure of the knowledge
-   base. If the agent has no tool that publishes a page, leave `report` out, and add a line to
-   `notes` that says the round has no report link.
+4. Read the page. Publish it as a new claude.ai artifact (for example with the `Artifact` tool
+   of Claude Code), and put the link in `report`. With no tool for that, leave `report` out and
+   say so in `notes`. Do not run the publish procedure of the knowledge base.
 
-A round saves exactly one report. At other times, use `quality measure --json` or
+Make one report for each round. At other times, use `quality measure --json` or
 `quality report --no-save`.
 
 ### 8. Round record
 
-Write the JSON record as `reference/round-comment.md` says, in your own words, in STE. Do not
-paste tool output. `polish review` refuses a record whose text fails `prose check`. Add `passes` and the `anchor` of each finding. Then do the verify phase of
-`reference/stack-and-verify.md`.
+Write the JSON record as `reference/round-comment.md` says, in your own words, in STE: `polish
+review` refuses a record whose text fails `prose check`. Do not paste tool output. Add `passes`
+and the `anchor` of each finding. Then do the verify phase of `reference/stack-and-verify.md`.
 
 ### 9. Commit and review (only with `comments=yes`)
 
@@ -171,15 +164,14 @@ If the round changed files:
 
 1. Stage the changed paths by name and make one commit, in the style of
    `git log --oneline -10`. Stage `.skillsaw/quality-history.json` only if git tracks it.
-   Never stage the report page: the link is the record.
 2. If the remote is a GitHub host, run `git push`; if it fails, stop and tell the user. Else
    tell the user that the commit is local.
 3. Put the short SHA into `commit`.
 
 Then put `git rev-parse HEAD` into `head`. In a loop, add the stop line of `polish-loop` to
-`notes`. Give the review, also for a round that found
-nothing, as "Post it" in `reference/round-comment.md` says. Case (a): `polish review --post`. Case (b):
-`polish review --out`, then `round-<n>.md`; give the user the paths.
+`notes`. Give the review as "Post it" in `reference/round-comment.md` says, also for a round
+that found nothing. Case (a): `polish review --post`. Case (b): `polish review --out`, then
+`round-<n>.md`; give the user the paths.
 
 ## Result
 
