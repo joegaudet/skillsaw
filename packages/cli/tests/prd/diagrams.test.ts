@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { assetDir } from '../../src/core/paths'
 import { diagramDiff, diagramElements } from '../../src/prd/diagrams'
+import { workGantt } from '../../src/prd/diagrams-mermaid'
 
 const els = (code: string) => {
   const found = diagramElements(code)
@@ -174,6 +175,10 @@ describe('prd.js pure functions', () => {
     expect(code).toContain('WI-2 :wi2, after wi1, 5d')
     expect(code).toContain('WI-3 :wi3, after wi1 wi2, 1d')
     expect(code).toContain('barHeight')
+    // `skillsaw markdown` makes the gantt with no browser: the copy in the CLI gives the same text.
+    expect(workGantt(items)).toBe(code)
+    const odd = [{ id: 'WI-7', title: '', team: '', estimate: Number.NaN, depends: [] }]
+    expect(workGantt(odd)).toBe(js(`workGantt(${JSON.stringify(odd)})`))
   })
 
   it('puts the diff classes after the declaration, not into front matter', () => {

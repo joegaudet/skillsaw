@@ -76,8 +76,17 @@ body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--
 .toc .sk-tree a[aria-current]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
 .sk-sections{margin:2px 0 var(--space-2) var(--space-3);border-left:1px solid var(--line)}
 .toc .sk-sections a{font-size:13px;padding:3px var(--space-3)}
-.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
-.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+.theme-toggle,.md-toggle,.md-actions button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover,.md-toggle:hover,.md-actions button:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+.md-toggle[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+
+/* Markdown of the page: closed until the reader opens it with the button in the top bar */
+.md-panel{margin:0 0 var(--space-8);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+.md-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+.md-bar p{margin:0;font-size:13px;color:var(--muted)}
+.md-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.md-said{font-size:13px;color:var(--muted)}
+.md-text{margin:0;border:0;border-radius:0;background:none;max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 
 .overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
@@ -162,4 +171,4 @@ figure{margin:var(--space-6) 0}
 figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
 img{max-width:100%;height:auto}
 .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-@media print{.toc,.sk-top,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+@media print{.toc,.sk-top,.md-panel,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}

@@ -31,6 +31,20 @@ describe('buildText', () => {
     expect(out).toContain('window.K=1')
   })
 
+  it('adds the Markdown view after the base script and before the scripts of the kind', () => {
+    const out = buildText(page(), { root, js: ['window.K=1'] })
+    const base = out.indexOf('data.markdownFor')
+    const markdown = out.indexOf('window.SkillsawMarkdown = ')
+    expect(base).toBeGreaterThan(-1)
+    expect(markdown).toBeGreaterThan(base)
+    expect(out.indexOf('window.K=1')).toBeGreaterThan(markdown)
+  })
+
+  it('leaves the Markdown view out of a page that is not a document', () => {
+    const out = buildText(page(), { root, markdown: false })
+    expect(out).not.toContain('window.SkillsawMarkdown = ')
+  })
+
   it('throws when a marker is missing', () => {
     expect(() => buildText('<h1>T</h1>', { root })).toThrow(/skillsaw:style/)
   })

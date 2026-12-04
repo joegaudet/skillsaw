@@ -298,3 +298,47 @@ export function diagramDiff(
     removed: [...c.names].filter(n => !p.names.has(n)).sort(),
   }
 }
+
+/** A work item of a PRD, as the gantt of the work items reads it. */
+export interface GanttItem {
+  id: string
+  team: string
+  estimate: number
+  depends: string[]
+}
+
+/**
+ * The work items as a Mermaid gantt: one section for each team, each bar as long as its points,
+ * after the items that it depends on. `workGantt` in prd.js does the same.
+ */
+export function workGantt(items: GanttItem[]): string {
+  const gid = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '')
+  const label = (t: string) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim()
+  const teams = [...new Set(items.map(i => i.team || 'Unassigned'))]
+  const lines = [
+    '---',
+    'config:',
+    '  gantt:',
+    '    barHeight: 22',
+    '    barGap: 6',
+    '    fontSize: 13',
+    '    sectionFontSize: 13',
+    '    leftPadding: 110',
+    '    rightPadding: 40',
+    '    topPadding: 36',
+    '    useWidth: 1100',
+    '---',
+    'gantt',
+    '  dateFormat YYYY-MM-DD',
+    '  axisFormat %d',
+    '  todayMarker off',
+  ]
+  for (const team of teams) {
+    lines.push(`  section ${label(team)}`)
+    for (const i of items.filter(x => (x.team || 'Unassigned') === team)) {
+      const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05'
+      lines.push(`  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`)
+    }
+  }
+  return lines.join('\n')
+}

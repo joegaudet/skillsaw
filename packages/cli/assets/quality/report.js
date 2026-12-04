@@ -315,5 +315,33 @@
     if (changed[0]) pick(changed[0]);
   }
 
+  // ---------- Markdown ----------
+  // The Markdown view of the page (base.js) cannot read a drawn graph: it gets the coupling graph
+  // as a Mermaid flowchart, with the numbers of each module. The module that is picked is in it.
+  const ratio = (p) => (p.after === null ? (p.before === null ? 'n/a' : `${p.before} → removed`) : p.before === null || p.before === p.after ? String(p.after) : `${p.before} → ${p.after}`);
+  function graphMarkdown() {
+    const c = m.coupling;
+    if (!c) return 'The coupling was not measured for this change. See "Not measured".';
+    if (!c.nodes.length) return 'The changed modules have no import in the project and no importer.';
+    const ids = new Map(c.nodes.map((n, i) => [n.id, `m${i + 1}`]));
+    const arrow = { added: '==>|new|', removed: '-.->|removed|' };
+    const lines = [
+      'flowchart LR',
+      ...c.nodes.map((n) => `  ${ids.get(n.id)}["${n.id.replace(/"/g, '#quot;')}"]${n.changed ? ':::changed' : ''}`),
+      ...c.edges.filter((e) => ids.has(e.from) && ids.has(e.to)).map((e) => `  ${ids.get(e.from)} ${arrow[e.state] || '-->'} ${ids.get(e.to)}`),
+      '  classDef changed stroke-width:3px',
+    ];
+    const rows = c.nodes.map((n) => `| \`${n.id}\` | ${n.changed ? 'Yes' : 'No'} | ${ratio(n.ce)} | ${ratio(n.ca)} | ${ratio(n.instability)} |`);
+    return [
+      'A thick arrow is a new import. A dotted arrow is a removed import.',
+      ['```mermaid', ...lines, '```'].join('\n'),
+      ['| Module | Changed | Ce: imports out | Ca: imports in | Instability |', '| --- | --- | --- | --- | --- |', ...rows].join('\n'),
+    ].join('\n\n');
+  }
+  if (window.SKILLSAW && window.SKILLSAW.markdownFor) {
+    window.SKILLSAW.markdownFor('#q-graph', graphMarkdown);
+    window.SKILLSAW.markdownFor('#q-node', () => '');
+  }
+
   for (const part of [score, matrix, findings, trend, graph]) part();
 })();

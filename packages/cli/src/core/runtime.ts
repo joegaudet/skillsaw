@@ -39,6 +39,11 @@ export interface BuildOptions {
   js?: string[]
   /** Scripts that go before the base script, as they are, for example a vendor library with its licence. */
   vendor?: string[]
+  /**
+   * False: the page gets no Markdown view. A document page has one: a button in its brand bar
+   * shows the page as Markdown, with the Mermaid source of each diagram (`src/markdown/core.ts`).
+   */
+  markdown?: boolean
 }
 
 /**
@@ -47,7 +52,7 @@ export interface BuildOptions {
  */
 export function buildText(
   text: string,
-  { root, css = [], js = [], vendor = [] }: BuildOptions,
+  { root, css = [], js = [], vendor = [], markdown = true }: BuildOptions,
 ): string {
   if (!STYLE.test(text) || !SCRIPT.test(text)) {
     throw new UsageError('missing <!-- skillsaw:style --> or <!-- skillsaw:script --> markers')
@@ -59,7 +64,8 @@ export function buildText(
     `<!-- skillsaw:style --><link rel="icon" href="${faviconUri(livery, root)}">${fonts}` +
     `<style>\n${[liveryCss(livery), base, ...css].join('\n')}</style><!-- /skillsaw:style -->`
   const data = `window.SKILLSAW=${inlineJson({ brand: logoMarkup(livery, root), name: livery.name })}`
-  const scripts = [data, readFileSync(assetDir('runtime', 'base.js'), 'utf8'), ...js]
+  const runtime = (name: string) => readFileSync(assetDir('runtime', name), 'utf8')
+  const scripts = [data, runtime('base.js'), ...(markdown ? [runtime('markdown.js')] : []), ...js]
   const script =
     `<!-- skillsaw:script -->${vendor.join('\n')}` +
     scripts.map(s => `<script>\n${inlineJs(s)}</script>`).join('\n') +
