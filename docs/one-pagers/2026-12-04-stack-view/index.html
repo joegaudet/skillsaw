@@ -250,7 +250,7 @@ img{max-width:100%;height:auto}
 <header>
   <div class="overline">Feature one-pager</div>
   <h1>Stack view: your pull requests as stacks</h1>
-  <p class="lead">A new command, <code>npx @skillsaw/cli stacks</code>, opens an app on your computer that shows your open pull requests in all repos, grouped as stacks. The pull request list of GitHub shows each pull request alone. You cannot see the order, the state or the next action of a stack. The app shows the four signals of each pull request. A pull request opens in the same app, with its Conversation, Commits, Checks and Files changed pages, and you review it there. Its plan, its ADRs and its polish reports open in situ, from the knowledge base, at the version of the pull request.</p>
+  <p class="lead">A new command, <code>npx @skillsaw/cli stacks</code>, opens an app on your computer that shows your open pull requests in all repos, grouped as stacks. The pull request list of GitHub shows each pull request alone. You cannot see the order, the state or the next action of a stack. The app shows the four signals of each pull request. A pull request opens in the same app, with its Conversation, Commits, Checks and Files changed pages, and you review it there. Its plan, its ADRs and its polish reports open in situ, from the knowledge base, at the version of the pull request. When every part of a stack is green, Collapse stack lands the whole stack, with one squash commit for each pull request.</p>
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="in-review"><span class="tag">In review</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
@@ -266,6 +266,7 @@ img{max-width:100%;height:auto}
   <p>The result: to find the next action, you open each pull request of each stack. You must remember which pull request waits for which. A review request on pull request 3 of 4 does not tell you what is below it. This is the same for each of the accounts that you use.</p>
   <p>This feature adds one command to the skillsaw CLI. The command serves an app on <code>127.0.0.1</code> and opens it in your browser. The app lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Each pull request links to its Linear issue, and through the issue to its work item, its PRD and its ADRs in the knowledge base.</p>
   <p>A click on a pull request opens it in place, in the same app. The app draws the pages of GitHub from its API: Conversation, Commits, Checks and Files changed. You do each step of a code review there: comments on a line or a range, suggestions, threads, Viewed marks and the result. The Documents tab uses the viewer of the knowledge base. It shows each page at the head of the pull request, with the changed parts marked. The Polish tab shows the polish rounds, and each polish report is a page of the knowledge base.</p>
+  <p>Collapse stack is a main action of each stack. It lands each pull request of the stack on the trunk, from the bottom up, as one squash commit. A stack of 4 pull requests gives 4 commits. The action is on only when every part is green. Otherwise it lists what is not green, for each pull request.</p>
   <p>Start with the <a href="#examples">UI examples</a>. The first tab shows the list in its three views, on a desktop and on a phone. The second tab shows one pull request in the app.</p>
   <div class="grid concepts">
     <div class="card"><span class="id">1</span><h3>One command, one page on your computer</h3><p><code>skillsaw stacks</code> starts a server on <code>127.0.0.1</code> and opens the page. The tokens stay in the GitHub CLI. skillsaw stores no token and no data.</p></div>
@@ -280,6 +281,7 @@ img{max-width:100%;height:auto}
     <div class="card"><span class="id">10</span><h3>The pull request pages in the app</h3><p>A pull request opens in place, with its stack on the left and its plan on the right. The tabs come from the GitHub API, with each action of a code review.</p></div>
     <div class="card"><span class="id">11</span><h3>Documents in situ, at the version of the pull request</h3><p>The Documents tab is the viewer of the knowledge base. It shows each page at the head of the pull request. A changed page shows its added, changed and removed parts.</p></div>
     <div class="card"><span class="id">12</span><h3>Polish reports in the knowledge base</h3><p><code>polish-once</code> saves each report as a page of the knowledge base, on the branch. The Polish tab shows each round, and the findings show as marks in the diff.</p></div>
+    <div class="card"><span class="id">13</span><h3>Collapse a green stack</h3><p>Collapse stack lands the whole stack on the trunk, with one squash commit for each pull request. It is on only when each part is green.</p></div>
   </div>
 </section>
 
@@ -291,13 +293,13 @@ img{max-width:100%;height:auto}
     <button data-tab="pull-request"><span class="id">2</span>The pull request<span class="pr">Steps 4 and 5</span></button>
     <button data-tab="review-in-stack"><span class="id">3</span>Review requests<span class="pr">Step 5</span></button>
     <button data-tab="document-in-situ"><span class="id">4</span>Documents in situ<span class="pr">Step 6</span></button>
-    <button data-tab="merge-and-restack"><span class="id">5</span>Checks, merge and restack<span class="pr">Step 7</span></button>
+    <button data-tab="merge-and-restack"><span class="id">5</span>Merge, collapse and restack<span class="pr">Step 7</span></button>
   </div>
 
   <div class="tab-panel" data-group="ui" data-tab="stack-list">
     <div class="viewer">
       <div class="viewer-bar">
-        <p class="viewer-say">The list of GitHub shows each pull request alone. This page shows the same pull requests as stacks, in three views: Tree, Cards and Graph. Switch the view, the account and the list. Select a chip, such as LAT-42 or WI-8, to see the links of a pull request.</p>
+        <p class="viewer-say">The list of GitHub shows each pull request alone. This page shows the same pull requests as stacks, in three views: Tree, Cards and Graph. Switch the view, the account and the list. Select a chip, such as LAT-42 or WI-8, to see the links of a pull request. Select Collapse stack to see why it is off. The stack of acme-joe is green, so its Collapse stack is on.</p>
         <a href="ui/stack-list.html" target="_blank" rel="noopener">Open full page</a>
       </div>
       <iframe src="ui/stack-list.html" title="The stack list, with three views" loading="lazy"></iframe>
@@ -387,7 +389,7 @@ img{max-width:100%;height:auto}
         <div class="entity new"><h4>PolishRound <span class="tag">new</span></h4><ul><li class="new">round, level</li><li class="new">score <small>before, after</small></li><li class="new">gates, verify</li><li class="new">findings <small>file, line, severity, state</small></li><li class="new">report <small>page key</small></li></ul></div>
       </div>
       <ol class="flow">
-        <li><span class="where">GET /api/prs/{owner}/{repo}/{n}</span><div><b>The page asks for the pull request</b>The server sends one GraphQL query: the header, the timeline, the commits, the reviews, the threads, the files and the check rollup.</div></li>
+        <li><span class="where">GET /api/prs/{owner}/{repo}/{n}</span><div><b>The page asks for the pull request</b>The server sends one GraphQL query. It reads the header, the timeline, the commits, the reviews, the threads, the files and the check rollup.</div></li>
         <li><span class="where">GET /api/prs/…/diff?range=since-review</span><div><b>The server reads the diff</b>All changes come from <code>GET /repos/{o}/{r}/pulls/{n}/files</code>. A range or one commit comes from the compare and commit routes of REST. A restack that changed no line of the pull request is left out.</div></li>
         <li><span class="where">GET /api/jobs/{owner}/{repo}/{id}/log</span><div><b>The server reads the log of a failed job</b>It sends the last 200 lines and the annotations. The diff shows each annotation as a mark on its line.</div></li>
         <li><span class="where">src/stacks/polish.ts</span><div><b>The server finds the polish rounds</b>Each polish review has a hidden marker with the round and the page key of its report. The findings show as marks in the diff.</div></li>
@@ -488,34 +490,40 @@ img{max-width:100%;height:auto}
   <div class="tab-panel" data-group="ui" data-tab="merge-and-restack">
     <div class="viewer">
       <div class="viewer-bar">
-        <p class="viewer-say">Stack #12 of joegaudet/ember-lattice: #224 changed, so #226 needs a restack. Restack the stack, then merge up to #226. Try the state with no checkout.</p>
+        <p class="viewer-say">Stack #12 of joegaudet/ember-lattice: #224 changed, so #226 needs a restack. Restack the stack, then merge up to #226. Try the state with no checkout. Collapse stack is off, and its list tells why. Select All green, then Collapse stack. Then try Collapse ends and Collapse fails.</p>
         <a href="ui/merge-and-restack.html" target="_blank" rel="noopener">Open full page</a>
       </div>
-      <iframe src="ui/merge-and-restack.html" title="Restack and merge a stack" loading="lazy"></iframe>
+      <iframe src="ui/merge-and-restack.html" title="Restack, merge and collapse a stack" loading="lazy"></iframe>
     </div>
     <div class="viewer">
       <div class="viewer-bar">
-        <p class="viewer-say">The same page on a phone, at a width of 390 px.</p>
+        <p class="viewer-say">The same page on a phone, at a width of 390 px: the start state, and the stack when all its parts are green.</p>
         <a href="ui/merge-and-restack-phone.html" target="_blank" rel="noopener">Open full page</a>
       </div>
-      <iframe src="ui/merge-and-restack-phone.html" title="Restack and merge a stack, on a phone" loading="lazy"></iframe>
+      <iframe src="ui/merge-and-restack-phone.html" title="Restack, merge and collapse a stack, on a phone" loading="lazy"></iframe>
     </div>
     <div class="hood">
       <span class="overline">Under the hood of step 7</span>
-      <h3>A merge runs on GitHub, and a restack runs in your checkout</h3>
+      <h3>A merge and a collapse run on GitHub, and a restack runs in your checkout</h3>
       <p>GitHub merges a pull request of a stack together with each open pull request below it. So the page offers "Merge up to here" only on a pull request that is on the merge line or below it. A restack needs the branches on your computer, so it runs in a checkout.</p>
+      <p>Collapse stack lands all the pull requests of a stack, each as one squash commit. The server checks that each part is green before it starts, and again before each merge.</p>
       <div class="models">
         <div class="entity new"><h4>Checkout <span class="tag">new</span></h4><ul><li class="new">repo, folder</li><li class="new">clean <small>git status --porcelain is empty</small></li></ul></div>
-        <div class="entity new"><h4>Operation <span class="tag">new</span></h4><ul><li class="new">kind <small>restack | merge</small></li><li class="new">state <small>running | done | failed</small></li><li class="new">log</li></ul></div>
+        <div class="entity new"><h4>Operation <span class="tag">new</span></h4><ul><li class="new">kind <small>restack | merge | collapse</small></li><li class="new">state <small>running | done | failed</small></li><li class="new">log</li></ul></div>
+        <div class="entity new"><h4>CollapseCheck <span class="tag">new</span></h4><ul><li class="new">pull request</li><li class="new">green <small>true | false</small></li><li class="new">reasons <small>draft, review, checks, restack, conflicts, threads</small></li></ul></div>
+        <div class="entity new"><h4>CollapseRun <span class="tag">new</span></h4><ul><li class="new">stack, trunk, account</li><li class="new">method <small>squash</small></li><li class="new">steps <small>pull request, state, commit SHA</small></li><li class="new">stoppedAt, cause</li></ul></div>
       </div>
       <ol class="flow">
         <li><span class="where">skillsaw stacks --root ~/code</span><div><b>The server finds the checkouts</b>It reads the folders of the root, two levels deep. It maps the remote of each git checkout to its folder.</div></li>
         <li><span class="where">POST /api/stacks/restack</span><div><b>The server restacks in the checkout</b>It stops if the checkout has changes. Then it runs <code>gh stack rebase</code> and <code>gh stack push</code> there and streams the output.</div></li>
         <li><span class="where">POST /api/stacks/merge</span><div><b>The server merges up to a pull request</b>It calls <code>PUT /repos/{owner}/{repo}/pulls/{number}/merge-async</code> on that pull request, then reads the stack until GitHub reports the merge.</div></li>
+        <li><span class="where">GET /api/stacks/{owner}/{repo}/{n}/collapse</span><div><b>The server checks each part</b>A part is green when it is not a draft and the required reviews approve. Its required checks pass, it needs no restack, and GitHub says that it can merge. When the branch rules need it, it has no open thread.</div></li>
+        <li><span class="where">POST /api/stacks/collapse</span><div><b>The server collapses the stack</b>It merges the lowest pull request with the method <code>squash</code>. The next one then targets the trunk, and the server waits for its checks. It repeats up to the top. A failure stops the run.</div></li>
         <li><span class="where">POST /api/runs/{owner}/{repo}/{id}/rerun-failed</span><div><b>The server runs the failed jobs again</b>It calls <code>POST /repos/{o}/{r}/actions/runs/{id}/rerun-failed-jobs</code>. The Checks tab shows the new run.</div></li>
         <li><span class="where">POST /api/prs/…/comments</span><div><b>You comment, or ask for a review again</b><code>addComment</code> and <code>requestReviews</code>, from the comment box and the merge box of Conversation.</div></li>
         <li><span class="where">The page</span><div><b>The rows change</b>The merged rows show Merged. The pull requests above them stay in the stack, and the lowest one targets the trunk.</div></li>
       </ol>
+      <p>A spike decides how a collapse lands. Option A: one <code>merge-async</code> call on the top pull request with the method <code>squash</code>. It works only if the stack merge of GitHub makes one squash commit for each pull request, and that is not known. Option B: the loop above, from the bottom. GitHub retargets the next pull request, or <code>gh stack rebase</code> runs in a checkout.</p>
     </div>
   </div>
 </section>
@@ -593,14 +601,14 @@ img{max-width:100%;height:auto}
       </dl>
     </li>
     <li>
-      <h3>Checks, merge and restack</h3>
+      <h3>Checks, merge, collapse and restack</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">Comments and review requests from Conversation, and Re-run failed jobs. The merge box with Merge up to here, Update branch and auto-merge. The restack in a checkout (<code>--root</code>) with its operation log.</dd>
-        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The merges and pushes that users did stay on GitHub. To undo a merge, revert it on GitHub.</dd>
+        <dt>Ships</dt><dd data-part="ships">Comments and review requests from Conversation, and Re-run failed jobs. The merge box with Merge up to here, Update branch and auto-merge. Collapse stack in the three views, the stack rail and the merge box, with its dialog and its progress. The restack in a checkout (<code>--root</code>) with its operation log.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the pull request and release a patch version. The merges, collapses and pushes that users did stay on GitHub. To undo a merge, revert its commit on GitHub. A collapse gives one commit for each pull request, so you can revert each one alone.</dd>
       </dl>
     </li>
   </ol>
-  <div class="callout warn" data-part="no-return"><p><strong>No rollback after:</strong> each release step has a rollback. A review, a comment, a re-run, a push or a merge that a user does from the app is a real GitHub action. A rollback of the release does not undo it.</p></div>
+  <div class="callout warn" data-part="no-return"><p><strong>No rollback after:</strong> each release step has a rollback. A review, a comment, a re-run, a push, a merge or a collapse that a user does from the app is a real GitHub action. A rollback of the release does not undo it.</p></div>
 </section>
 
 <section id="interface">
@@ -616,12 +624,15 @@ img{max-width:100%;height:auto}
       <tr><td><code>tracker.issueUrl</code> in <code>.skillsaw/config.json</code></td><td>Repos that use Linear</td><td>New and optional: the URL of an issue, such as <code>https://linear.app/workbench/issue/{id}</code>. With no value, the view takes the start of a <code>data-issue</code> URL.</td></tr>
       <tr><td>Review dialog</td><td>Reviewers</td><td>New: Approve, Request changes or Comment, with the text and the account.</td></tr>
       <tr><td>Restack and merge dialogs, operation log</td><td>Authors of stacks</td><td>New: the commands, the branches and the pull requests that each write changes.</td></tr>
+      <tr><td>Collapse stack</td><td>Authors of stacks</td><td>New: an action on each stack in Tree, Cards and Graph, in the stack rail and in the merge box. It is on only when each part is green. Off, it shows "1/4 green" and lists what is not green.</td></tr>
+      <tr><td>Collapse dialog and progress</td><td>Authors of stacks</td><td>New: each commit that lands, the trunk, the method (squash) and the account. The button says the count, for example "Collapse 4 pull requests". The progress shows Merging and Merged for each pull request.</td></tr>
+      <tr><td><code>GET /api/stacks/{owner}/{repo}/{n}/collapse</code>, <code>POST /api/stacks/collapse</code></td><td>The page</td><td>New routes of the local server: the green check of each part, and the collapse run. Each route needs the session token.</td></tr>
       <tr><td><code>GET /api/accounts</code>, <code>GET /api/lists/{list}</code>, <code>POST /api/reviews</code>, <code>POST /api/stacks/restack</code>, <code>POST /api/stacks/merge</code>, <code>GET /api/operations/{id}</code></td><td>The page</td><td>New routes of the local server. Each route needs the session token.</td></tr>
       <tr><td><code>GET /api/prs/{owner}/{repo}/{n}</code>, <code>GET /api/prs/…/diff</code>, <code>GET /api/jobs/…/log</code>, <code>POST /api/prs/…/reviews</code>, <code>POST /api/threads/{id}/replies</code>, <code>POST /api/threads/{id}/resolve</code>, <code>POST /api/prs/…/viewed</code>, <code>POST /api/prs/…/comments</code>, <code>POST /api/runs/…/rerun-failed</code>, <code>POST /api/prs/…/update-branch</code>, <code>POST /api/prs/…/auto-merge</code>, <code>GET /api/docs/diff</code></td><td>The pull request page</td><td>New routes of the local server. Each route needs the session token.</td></tr>
-      <tr><td>The pull request page</td><td>Developers and reviewers</td><td>New: the stack rail, the plan panel and the tabs Conversation, Commits, Checks, Files changed, Documents and Polish. A pull request opens in place.</td></tr>
-      <tr><td>Files changed</td><td>Reviewers</td><td>New: the range menu (all, since your last review, one commit), Unified and Split, Hide whitespace, Viewed marks, threads, the comment form with Add a suggestion, and the keys j, k, n and p.</td></tr>
+      <tr><td>The pull request page</td><td>Developers and reviewers</td><td>New: the stack rail with Collapse stack, the plan panel and the tabs Conversation, Commits, Checks, Files changed, Documents and Polish. A pull request opens in place. The merge box of Conversation has Merge up to here and Collapse stack.</td></tr>
+      <tr><td>Files changed</td><td>Reviewers</td><td>New: the range menu (all, since your last review, one commit), Unified and Split, and Hide whitespace. Also the Viewed marks, the threads, the comment form with Add a suggestion, and the keys j, k, n and p.</td></tr>
       <tr><td>Finish your review dialog</td><td>Reviewers</td><td>New: the pending comments, the text, Comment, Approve or Request changes, and the account.</td></tr>
-      <tr><td>Documents tab</td><td>Reviewers and authors</td><td>New: the viewer of the knowledge base at the head of the pull request, Base, Head and Side by side, Next change, and Comment on this part.</td></tr>
+      <tr><td>Documents tab</td><td>Reviewers and authors</td><td>New: the viewer of the knowledge base at the head of the pull request. It has Base, Head and Side by side, Next change, and Comment on this part.</td></tr>
       <tr><td>Second origin for the pages</td><td>The app</td><td>New: a second port on <code>127.0.0.1</code> serves the pages of a commit with a sandbox policy. It has no API route and gets no token.</td></tr>
       <tr><td>Polish tab and the polish marker</td><td>Reviewers and the <code>polish-once</code> skill</td><td>New: each round with its score, gates and findings. The body of a polish review starts with a hidden marker, <code>&lt;!-- skillsaw:polish {…} --&gt;</code>.</td></tr>
       <tr><td><code>polish-once</code>, step 8</td><td>Agents</td><td>Changed: the report goes to the <code>quality</code> folder of the knowledge base on the branch. <code>report</code> in the round record is its page key.</td></tr>
@@ -636,6 +647,9 @@ img{max-width:100%;height:auto}
     <thead><tr><th>Risk</th><th>Effect</th><th>Mitigation</th></tr></thead>
     <tbody>
       <tr><td>A web site in the same browser sends requests to the local server.</td><td>The site approves or merges pull requests with your token.</td><td>The server listens on <code>127.0.0.1</code> only. Each request needs the session token in a header. The server checks the <code>Host</code> and <code>Origin</code> headers and sends no CORS headers.</td></tr>
+      <tr><td>A collapse fails partway: a check fails after the retarget, or GitHub refuses a merge.</td><td>Part of the stack is on the trunk, and the rest is open.</td><td>The run stops at the pull request that failed, and names it and the cause. The pull requests above it stay open, and the lowest one targets the trunk. Each merged pull request is one commit, so a revert is simple.</td></tr>
+      <tr><td>A part stops being green during a collapse: a new push, a new review, or a check that fails.</td><td>The collapse lands a pull request that is not green.</td><td>The server checks each part again before each merge. The required reviews and checks of the branch rules also stop a merge on GitHub.</td></tr>
+      <tr><td>The stack merge of GitHub makes one commit for the whole stack, and not one for each pull request.</td><td>The trunk gets one commit in place of 4.</td><td>A spike checks it first. If the stack merge cannot keep one commit for each pull request, the collapse uses the loop from the bottom (option B).</td></tr>
       <tr><td>"Merge up to here" merges more than you expect.</td><td>GitHub merges each open pull request below the one that you choose.</td><td>The dialog lists each pull request that merges and the account. The button says the count, for example "Merge 2 pull requests".</td></tr>
       <tr><td>The GitHub stack API changes. It became generally available on 2026-10-06.</td><td>The groups are wrong or empty.</td><td>Tests use recorded answers. When the stack fields are missing, the server groups by branch chains and shows a notice.</td></tr>
       <tr><td>The refresh uses the rate limit of the account.</td><td>Other tools of the user get rate-limit errors.</td><td>The page refreshes only while its tab is visible. One refresh sends one search for each list. The page shows the remaining points.</td></tr>
@@ -719,6 +733,9 @@ img{max-width:100%;height:auto}
       <tr><td>How does the app find the polish rounds of a pull request?</td><td>From a hidden marker at the top of the body of each polish review, with the round and the page key of its report.</td><td>Assumption: today the body starts with a heading only (<code>packages/cli/src/polish/review.ts:268</code>).</td></tr>
       <tr><td>Where does a comment on a part outside the diff go?</td><td>Into a file comment, with a quote and the page link of the part. GitHub takes a line comment only on a line of the diff.</td><td>Assumption: a spike of the PRD checks the rules of review comments.</td></tr>
       <tr><td>Which pull request do the new examples show?</td><td>#142 of joegaudet/harnessed, a re-review in stack #5. It changes code and its PRD, and it has one polish round.</td><td>Assumption</td></tr>
+      <tr><td>Is a collapse of the stack a main feature?</td><td>Yes. "We should support collapsing the stack as one of the main features, only when all parts are green."</td><td>User</td></tr>
+      <tr><td>What does Collapse stack do?</td><td>"Land the whole stack, as squash commits for each PR." Each pull request becomes one squash commit on the trunk, from the bottom up.</td><td>User</td></tr>
+      <tr><td>Does the stack merge of GitHub make one squash commit for each pull request?</td><td>Unknown. A spike checks it. If it does not, the collapse merges from the bottom in a loop.</td><td>Assumption</td></tr>
       <tr><td>Who approves the one-pager?</td><td>Joe Gaudet.</td><td>Code: <code>docs/tree.json</code></td></tr>
     </tbody>
   </table></div>
@@ -735,7 +752,8 @@ img{max-width:100%;height:auto}
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Show each UI example on a desktop and on a phone.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>The owner keeps all three designs, as views with a switch. Add the marks of your part and the to-do of each stack for a reviewer.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Link each pull request to its Linear issue, and through the links file to its work item, PRD and ADRs in the knowledge base artifact. Add step 3 for the links.</td></tr>
-      <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Add the pull request pages with each step of a code review, the documents in situ from the knowledge base, and the polish reports as pages of the knowledge base. Seven release steps.</td></tr>
+      <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Add the pull request pages with each step of a code review. Add the documents in situ from the knowledge base, and the polish reports as its pages. Seven release steps.</td></tr>
+      <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Add Collapse stack: it lands a green stack with one squash commit for each pull request. Add its states to the examples, and add it to step 7.</td></tr>
     </tbody>
   </table></div>
 </section>
