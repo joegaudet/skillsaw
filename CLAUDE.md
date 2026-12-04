@@ -181,6 +181,16 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   common parent of the kind folders), with `tree.json`: groups, places and the claude.ai links.
   `updateIndex` rebuilds it, so each `new` and `build` updates it. A page in a repo with no
   pages is not written.
+- The `artifacts` section of `tree.json` has the polish ladders: one for each branch
+  (`polish/<branch slug>`), with one rung for each round. `polish ladder add --record` writes
+  a rung of a round with a published report, and finds the parent (`--parent`, the PR body,
+  the ticket, else the Maintenance group). `polish ladder sync` writes the PR state with gh.
+  `tree build` calls no network. The pure logic is `src/tree/ladders.ts`.
+- Only the knowledge base lists the ladders (the Polish row and the side tree), so a new rung
+  makes only the knowledge base stale. The report of a round with a ladder shows its place:
+  the crumbs, the Plan and Pull request cells and the strip of rounds (`reportFrame`).
+- The review body of `polish review` has the order and the words of the report. The command
+  gives it the base, the date and the place of the round (`reviewFacts`).
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the

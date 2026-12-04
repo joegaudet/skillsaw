@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Polish review today (mock-up)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0f1216;color:#e3e7ec;font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;padding:24px 16px 48px}
+.wrap{max-width:880px;margin:0 auto}
+.cap{margin:28px 0 10px;font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#9aa4b0}
+.cap:first-child{margin-top:0}
+.event{display:flex;gap:12px;align-items:flex-start}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:#3b4250;display:grid;place-items:center;font-size:18px}
+.box{flex:1;min-width:0;border:1px solid #333a44;border-radius:8px;overflow:hidden}
+.box>header{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#161a20;border-bottom:1px solid #333a44;color:#9aa4b0;font-size:13px}
+.box>header b{color:#e3e7ec}
+.bot{border:1px solid #4a525e;border-radius:999px;padding:0 7px;font-size:11px}
+.md{padding:14px 16px}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md h3{font-size:18px;margin:0 0 6px}
+.md h4{font-size:14px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #2a3039}
+.md p{margin:0 0 12px}
+.md ul{margin:0 0 12px;padding-left:22px}
+.md li+li{margin-top:4px}
+.md a{color:#5b9bf0;text-decoration:none}
+.md code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#2b313a;padding:1px 5px;border-radius:5px}
+.md table{border-collapse:collapse;margin:0 0 12px;display:block;overflow:auto;max-width:100%}
+.md th,.md td{border:1px solid #333a44;padding:5px 10px;text-align:left;vertical-align:top}
+.md th{background:#161a20;font-weight:600}
+.md tr:nth-child(2n) td{background:#13171c}
+.md sub{font-size:12px;color:#9aa4b0}
+.md details{border:1px solid #333a44;border-radius:6px;padding:8px 12px;margin:0 0 12px}
+.md details>summary{cursor:pointer;font-weight:600}
+.md details[open]>summary{margin-bottom:6px}
+.md hr{border:0;border-top:1px solid #333a44;margin:14px 0}
+.thread{margin:12px 0 0 48px;border:1px solid #333a44;border-radius:8px;overflow:hidden}
+.thread .file{padding:6px 12px;background:#161a20;border-bottom:1px solid #333a44;font:12px ui-monospace,monospace;color:#9aa4b0}
+.thread .line{padding:3px 12px;background:#12261a;font:12px ui-monospace,monospace;border-bottom:1px solid #333a44;white-space:pre;overflow:auto}
+.thread .c{border-top:1px solid #333a44}
+.thread .c:first-of-type{border-top:0}
+.thread .who{padding:8px 14px 0;color:#9aa4b0;font-size:13px}.thread .who b{color:#e3e7ec}
+.note{border-left:3px solid #5b9bf0;padding:6px 12px;color:#b8c0ca;margin:0 0 12px;background:#141a22}
+</style>
+<div class="wrap">
+<p class="cap">A · The review body today, with a published report (since #22)</p><div class="event"><div class="av" aria-hidden="true">🪚</div><div class="box"><header><b>skillsaw-review</b><span class="bot">bot</span><span>reviewed 2026-12-02</span></header><div class="md"><h3>🪚 Polish round 2 of 5 · level medium</h3>
+<p>Commit: <a href="#"><code>3f9c2ab</code></a>. Quality score: 71 before, 74 after (up).</p>
+<p>🛠️ 1 Nit is fixable at a higher level: <code>/skillsaw:polish-once level=high</code></p>
+<p>🧹 Simplify: no finding · 📏 Code quality: 2 findings (1 🤝, 1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding</p>
+<p>3 findings are inline comments on their lines.</p>
+<p>The quality report has the table of the findings, the gates and the notes: <a href="#">https://claude.ai/artifact/round-2-of-219</a></p>
+<p>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill.</p></div></div></div><p class="cap">B · The review body today, with no published report (and before #22)</p><div class="event"><div class="av" aria-hidden="true">🪚</div><div class="box"><header><b>skillsaw-review</b><span class="bot">bot</span><span>reviewed 2026-12-02</span></header><div class="md"><h3>🪚 Polish round 2 of 5 · level medium</h3>
+<p>Commit: <a href="#"><code>3f9c2ab</code></a>. Quality score: 71 before, 74 after (up).</p>
+<p><b>🛠️ Fixable at a higher level</b></p>
+<ul><li>🟡 Nit <a href="#"><code>src/export/progress.ts:12</code></a> The doc comment of <code>percent</code> is above the wrong function.</li></ul>
+<p>To fix them: <code>/skillsaw:polish-once level=high</code></p>
+<ul>
+<li>🧹 Simplify: no finding. Checked: It read the round 1 fixes and the dialog files that round 1 did not read in full.</li>
+<li>📏 Code quality: 2 findings (1 🤝, 1 ⏸️). Checked: The code-quality Review role. The measure found one broken limit.</li>
+<li>🔍 Code review: 1 finding (1 ✅). Checked: It read the dialog, the poll and the round 1 fixes, against CLAUDE.md and both REVIEW.md guides.</li>
+<li>🛡️ Security review: no finding. Checked: The new code adds no HTML from strings, no request and no secret.</li>
+</ul>
+<p>3 findings are inline comments on their lines.</p>
+<p>Review guides: <code>REVIEW.md</code>, <code>src/export/REVIEW.md</code>.</p>
+<p>One finding of round 1 is accepted in accepted.json, and this round does not show it again.</p>
+<p>A subagent ran this round, so each pass used the method of passes.md.</p>
+<p>Gates: <code>pnpm lint</code> 1 passed, 0 failed. <code>pnpm typecheck</code> 1 passed, 0 failed. <code>pnpm test</code> 212 passed, 0 failed.</p>
+<p>Verify: The reviewer subagent confirmed each fix, reason and remediation.</p>
+<p>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill.</p></div></div></div><p class="cap">C · One inline finding today: the call and the response</p><div class="thread"><div class="file">src/export/dialog.ts</div><div class="line">88  function stateLabel(job: ExportJob): string {</div><div class="c"><div class="who"><b>skillsaw-review</b> commented</div><div class="md"><p>📏 <b>Code quality</b> · 🟠 Important · level medium · CQ-CC</p><p><code>stateLabel</code> breaks CQ-CC (14).</p></div></div><div class="c"><div class="who"><b>skillsaw-review</b> replied</div><div class="md"><p><b>🤝 Accepted</b></p><p>Each branch is one state of the export job.</p></div></div></div>
+</div>
+</html>

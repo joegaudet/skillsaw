@@ -27,7 +27,42 @@ describe('inline', () => {
   })
 })
 
+describe('inline: the HTML of a review body that GitHub renders', () => {
+  it('makes a link, and keeps <sub> and <br> only', () => {
+    assert.equal(
+      inline('<sub>[Jobs](https://x.example/a?b=1&c=2) › Round 2</sub>'),
+      '<sub><a href="https://x.example/a?b=1&amp;c=2">Jobs</a> › Round 2</sub>',
+    )
+    assert.equal(inline('a<br>Remediation: b'), 'a<br>Remediation: b')
+    assert.equal(
+      inline('<script>x</script> [a](javascript:x)'),
+      '&lt;script&gt;x&lt;/script&gt; [a](javascript:x)',
+    )
+    assert.equal(inline('`[a](https://x.example)`'), '<code>[a](https://x.example)</code>')
+  })
+})
+
 describe('markdown', () => {
+  it('renders a details block and a rule, as GitHub does', () => {
+    const html = markdown(
+      [
+        '<details><summary>Notes (1) · Gates (2)</summary>',
+        '',
+        '#### Notes',
+        '',
+        '- A note.',
+        '',
+        '</details>',
+        '',
+        '---',
+        '',
+        '<sub>An AI agent wrote this review.</sub>',
+      ].join('\n'),
+    )
+    assert.match(html, /<details><summary>Notes \(1\) · Gates \(2\)<\/summary>\n<h4>Notes<\/h4>/)
+    assert.match(html, /<li>A note\.<\/li>\n<\/ul>\n<\/details>\n<hr>\n<p><sub>An AI agent/)
+  })
+
   it('renders a heading, a paragraph, a task list and a table', () => {
     const html = markdown(
       [
@@ -241,6 +276,14 @@ describe('reviewView', () => {
     assert.match(html, /<h4>🪚 Polish round 1 of 2 · level medium<\/h4>/)
     assert.match(html, /<a href="\.\.\/examples\/q\/index\.html">examples\/q\/index\.html<\/a>/)
     assert.doesNotMatch(html, /href="https:/)
+  })
+
+  it('points a Markdown link to the report into the site too', () => {
+    const body =
+      '| Report |\n|---|\n| [Round 2](https://joegaudet.com/skillsaw/examples/q/index.html) |'
+    const view = reviewView({ ...plan, review: { ...plan.review, body } })
+    assert.match(view, /<td><a href="\.\.\/examples\/q\/index\.html">Round 2<\/a><\/td>/)
+    assert.doesNotMatch(view, /href="https:/)
   })
 
   it('gives one thread for each comment, with its file, its line and its text', () => {

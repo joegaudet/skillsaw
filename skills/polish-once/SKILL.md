@@ -100,18 +100,8 @@ Follow the Review role of the `code-quality` skill, with no questions.
 
 If the command is not available, tell the user and skip this pass.
 
-#### Accepted findings
-
-To keep the code of an `Important` or `Nit` finding, accept it. Do not leave it open, and do
-not change its level.
-
-- Give a reason that a reviewer can check: the complexity is part of the problem, a rule of
-  the repo permits the code, or the fix makes the code harder to read. "No time" is no reason.
-- Add `{ "id", "file", "name", "reason", "by" }` to the `accepted` list of `accepted.json`
-  (`code-quality/reference/findings.md`). `by` is the name of the user who decided, or
-  "AI agent (polish-once)".
-- The round record shows "Accepted: <reason>". To refuse it, the user removes the entry.
-- Do not fix an accepted finding in a later round.
+To keep the code of an `Important` or `Nit` finding, accept it as "Accepted findings" in
+`reference/passes.md` says.
 
 ### 5. Code-review pass
 
@@ -154,7 +144,10 @@ If step 4 ran, build the report after the verify phase:
    `Warning:` line in the record.
 4. Read the page. Publish it as a new claude.ai artifact (for example with the `Artifact` tool
    of Claude Code), and put the link in `report`. With no tool for that, leave `report` out and
-   say so in `notes`. Do not run the publish procedure of the knowledge base.
+   say so in `notes`.
+5. With a link in `report`, run
+   `npx @skillsaw/cli polish ladder add --record <record> [--pr <n>]`. It adds the round to the
+   ladder of the branch in `tree.json`, and names each file that it wrote.
 
 Make one report for each round. At other times, use `quality measure --json` or
 `quality report --no-save`.
@@ -164,7 +157,8 @@ Make one report for each round. At other times, use `quality measure --json` or
 If the round changed files:
 
 1. Stage the changed paths by name and make one commit, in the style of
-   `git log --oneline -10`. Stage `.skillsaw/quality-history.json` only if git tracks it.
+   `git log --oneline -10`. Stage `.skillsaw/quality-history.json` only if git tracks it. Also
+   stage each file that `polish ladder add` named.
 2. If the remote is a GitHub host, run `git push`; if it fails, stop and tell the user. Else
    tell the user that the commit is local.
 3. Put the short SHA into `commit`.
@@ -174,13 +168,20 @@ Then put `git rev-parse HEAD` into `head`. In a loop, put the stop line of `poli
 that found nothing. Case (a): `polish review --post`. Case (b): `polish review --out`, then
 `round-<n>.md`; give the user the paths.
 
+### 10. Knowledge base
+
+In a loop, skip this step: `polish-loop` does it one time, at its end. Run
+`npx @skillsaw/cli tree build`, then the publish procedure of `skillsaw-interviews.md`
+(section 9). With `comments=yes`, commit and push the files that changed.
+
 ## Result
 
 - The round record.
-- `changed`: yes or no, against step 2. Do not count the files of `quality report` or of
-  `.skillsaw/polish/`.
+- `changed`: yes or no, against step 2. Do not count the files of `quality report`, of
+  `polish ladder add` or of `.skillsaw/polish/`.
 - The score before and after, and the report link.
 - The findings not fixed, with reasons, and the accepted findings.
 - Case (a): the review URL. Case (b): the paths of the review, and if the commit is pushed.
+- The link of the knowledge base, or a note that it is not published.
 - With `comments=no`: a note that nothing is committed.
 - Each assumption that you made with no question.

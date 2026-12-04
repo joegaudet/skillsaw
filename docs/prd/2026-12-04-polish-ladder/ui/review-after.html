@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Polish review with the IA of the report (mock-up)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0f1216;color:#e3e7ec;font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;padding:24px 16px 48px}
+.wrap{max-width:880px;margin:0 auto}
+.cap{margin:28px 0 10px;font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#9aa4b0}
+.cap:first-child{margin-top:0}
+.event{display:flex;gap:12px;align-items:flex-start}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:#3b4250;display:grid;place-items:center;font-size:18px}
+.box{flex:1;min-width:0;border:1px solid #333a44;border-radius:8px;overflow:hidden}
+.box>header{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#161a20;border-bottom:1px solid #333a44;color:#9aa4b0;font-size:13px}
+.box>header b{color:#e3e7ec}
+.bot{border:1px solid #4a525e;border-radius:999px;padding:0 7px;font-size:11px}
+.md{padding:14px 16px}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md h3{font-size:18px;margin:0 0 6px}
+.md h4{font-size:14px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #2a3039}
+.md p{margin:0 0 12px}
+.md ul{margin:0 0 12px;padding-left:22px}
+.md li+li{margin-top:4px}
+.md a{color:#5b9bf0;text-decoration:none}
+.md code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#2b313a;padding:1px 5px;border-radius:5px}
+.md table{border-collapse:collapse;margin:0 0 12px;display:block;overflow:auto;max-width:100%}
+.md th,.md td{border:1px solid #333a44;padding:5px 10px;text-align:left;vertical-align:top}
+.md th{background:#161a20;font-weight:600}
+.md tr:nth-child(2n) td{background:#13171c}
+.md sub{font-size:12px;color:#9aa4b0}
+.md details{border:1px solid #333a44;border-radius:6px;padding:8px 12px;margin:0 0 12px}
+.md details>summary{cursor:pointer;font-weight:600}
+.md details[open]>summary{margin-bottom:6px}
+.md hr{border:0;border-top:1px solid #333a44;margin:14px 0}
+.thread{margin:12px 0 0 48px;border:1px solid #333a44;border-radius:8px;overflow:hidden}
+.thread .file{padding:6px 12px;background:#161a20;border-bottom:1px solid #333a44;font:12px ui-monospace,monospace;color:#9aa4b0}
+.thread .line{padding:3px 12px;background:#12261a;font:12px ui-monospace,monospace;border-bottom:1px solid #333a44;white-space:pre;overflow:auto}
+.thread .c{border-top:1px solid #333a44}
+.thread .c:first-of-type{border-top:0}
+.thread .who{padding:8px 14px 0;color:#9aa4b0;font-size:13px}.thread .who b{color:#e3e7ec}
+.note{border-left:3px solid #5b9bf0;padding:6px 12px;color:#b8c0ca;margin:0 0 12px;background:#141a22}
+</style>
+<div class="wrap">
+<p class="cap">The review body: the order and the words of the report, with all the information of today</p><div class="event"><div class="av" aria-hidden="true">🪚</div><div class="box"><header><b>skillsaw-review</b><span class="bot">bot</span><span>reviewed 2026-12-02</span></header><div class="md"><h3>🪚 Polish round 2 of 5 · level medium</h3>
+<p><sub><a href="#">Notebooks</a> › <a href="#">Notebook Export Jobs</a> › <a href="#">PRD</a> › <a href="#">WI-3</a> › #219 › Round 2</sub></p>
+<table><thead><tr><th>Status</th><th>Health</th><th>Commit</th><th>Base</th><th>Date</th><th>Report</th></tr></thead>
+<tbody><tr><td>▲ UP · 74</td><td>71 → 74</td><td><a href="#"><code>3f9c2ab</code></a></td><td><code>main</code> at <code>118c42c5b</code></td><td>2026-12-02</td><td><a href="#">Round 2</a></td></tr></tbody></table>
+<h4>Health</h4>
+<p><b>71 → 74</b> (▲ UP, +3). The loop continues: round 3 of 5.<br>🛠️ 1 Nit is fixable at a higher level: <code>/skillsaw:polish-once level=high</code></p>
+<h4>Passes</h4>
+<table><thead><tr><th>Pass</th><th>Result</th><th>Checked</th></tr></thead><tbody>
+<tr><td>🧹 Simplify</td><td>No finding</td><td>It read the round 1 fixes and the dialog files that round 1 did not read in full.</td></tr>
+<tr><td>📏 Code quality</td><td>2 findings: 1 🤝 1 ⏸️</td><td>The code-quality Review role. The measure found one broken limit.</td></tr>
+<tr><td>🔍 Code review</td><td>1 finding: 1 ✅</td><td>It read the dialog, the poll and the round 1 fixes, against CLAUDE.md and both REVIEW.md guides.</td></tr>
+<tr><td>🛡️ Security review</td><td>No finding</td><td>The new code adds no HTML from strings, no request and no secret.</td></tr>
+</tbody></table>
+<h4>Findings of the round</h4>
+<table><thead><tr><th>#</th><th>Severity</th><th>Pass</th><th>Location</th><th>Finding</th><th>State</th></tr></thead><tbody>
+<tr><td>1</td><td>🟠 Important</td><td>🔍 Code review</td><td><a href="#"><code>src/export/dialog.ts:42</code></a> 💬</td><td>The poll does not stop when the dialog closes.</td><td>✅ Fixed in <a href="#"><code>3f9c2ab</code></a></td></tr>
+<tr><td>2</td><td>🟠 Important</td><td>📏 Code quality</td><td><a href="#"><code>src/export/dialog.ts:88</code></a> 💬</td><td><code>CQ-CC</code> <code>stateLabel</code> breaks CQ-CC (14).</td><td>🤝 Accepted</td></tr>
+<tr><td>3</td><td>🟡 Nit</td><td>📏 Code quality</td><td><a href="#"><code>src/export/progress.ts:12</code></a> 💬</td><td>The doc comment of <code>percent</code> is above the wrong function.</td><td>⏸️ Not fixed · 🛠️ level high</td></tr>
+</tbody></table>
+<p>💬 3 findings are inline comments on their lines. The reply to each one has the remediation and the reason.</p>
+<details><summary>Notes (2) · Review guides (2) · Gates: 3 passed, 0 failed · Verify: confirmed</summary>
+<h4>Notes</h4>
+<ul><li>One finding of round 1 is accepted in accepted.json, and this round does not show it again.</li><li>A subagent ran this round, so each pass used the method of passes.md.</li></ul>
+<h4>Review guides</h4>
+<p><code>REVIEW.md</code> · <code>src/export/REVIEW.md</code></p>
+<h4>Gates</h4>
+<table><thead><tr><th>Command</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>pnpm lint</code></td><td>1 passed, 0 failed</td></tr><tr><td><code>pnpm typecheck</code></td><td>1 passed, 0 failed</td></tr><tr><td><code>pnpm test</code></td><td>212 passed, 0 failed</td></tr></tbody></table>
+<h4>Verify</h4>
+<p>The reviewer subagent confirmed each fix, reason and remediation.</p>
+</details>
+<h4>History of the branch</h4>
+<p><a href="#">Round 1 · 71</a> → <b>Round 2 · 74 ▲</b> · <a href="#">Knowledge base: WI-3</a></p>
+<hr>
+<p><sub>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill. The <a href="#">quality report</a> also has the metrics by file, the coupling of the modules and the glossary.</sub></p></div></div></div><p class="cap">Two inline findings: severity first, as on a finding card of the report, and the column names of its table</p><div class="thread"><div class="file">src/export/dialog.ts</div><div class="line">88  function stateLabel(job: ExportJob): string {</div><div class="c"><div class="who"><b>skillsaw-review</b> commented</div><div class="md"><p>🟠 <b>Important</b> · <code>CQ-CC</code> · 📏 Code quality · finding 2 of 3 · round 2 · level medium</p><p><code>stateLabel</code> breaks CQ-CC (14).</p></div></div><div class="c"><div class="who"><b>skillsaw-review</b> replied</div><div class="md"><p><b>State</b> 🤝 Accepted: Each branch is one state of the export job.</p></div></div></div><div class="thread"><div class="file">src/export/progress.ts</div><div class="line">12  /** The percent of the pages that the worker rendered. */</div><div class="c"><div class="who"><b>skillsaw-review</b> commented</div><div class="md"><p>🟡 <b>Nit</b> · 📏 Code quality · finding 3 of 3 · round 2 · level medium</p><p>The doc comment of <code>percent</code> is above the wrong function.</p></div></div><div class="c"><div class="who"><b>skillsaw-review</b> replied</div><div class="md"><p><b>State</b> ⏸️ Not fixed: Below the level of this round. 🛠️ Level high fixes it.</p></div></div></div>
+</div>
+</html>

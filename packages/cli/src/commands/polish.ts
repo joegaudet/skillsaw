@@ -4,16 +4,20 @@ import { flag, parseArgs, required, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
+import { today } from '../core/repo'
 import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
 import { diffLines } from '../polish/diff'
+import { ladderAdd, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
-import { readRecord, recordBlocks, type RoundFinding } from '../polish/record'
+import { readRecord, recordBlocks, type RoundFinding, type RoundRecord } from '../polish/record'
 import { moveFinding, type Move } from '../polish/remap'
-import { buildPlan } from '../polish/review'
+import { buildPlan, type ReviewFacts } from '../polish/review'
 import { readStack } from '../polish/stack'
 import { formatProblem, lintBlocks } from '../prose/prose'
+import { readHistory } from '../quality/report'
+import { reviewPlace } from '../tree/tree'
 
 const USAGE = `skillsaw polish <action>
 
@@ -59,7 +63,20 @@ const USAGE = `skillsaw polish <action>
   stack [--repo OWNER/NAME]
                        List the pull requests of the stack of the current branch, bottom up, with
                        the base of each one: from \`gh stack view --json\`, else from the base
-                       branch of each open pull request.`
+                       branch of each open pull request.
+
+  ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
+                       Record the round as one rung of the ladder of the current branch, in
+                       "artifacts" of tree.json, then build the tree. "report" of the record must be
+                       the claude.ai URL of the published report. At the first rung, the parent is
+                       --parent, else the first link of the PR body to a page of the repo, else the
+                       work item whose data-issue is the ticket of the PR. No parent: the
+                       Maintenance group. A later rung keeps the parent, unless it gives --parent.
+                       Prints each file that it wrote: the commit of the round stages them.
+
+  ladder sync [--repo OWNER/NAME]
+                       Read the state of the pull request of each open ladder with gh, and write
+                       it: open, merged or closed, with the date. Exit code 1 with no gh.`
 
 interface DiffSource {
   cwd: string
@@ -162,6 +179,36 @@ function writePlan(io: IO, json: string, out: string | undefined): number {
   return 0
 }
 
+/**
+ * The facts of the round that the record does not have: the base (of --base, else of the last
+ * quality report of the branch) and where the branch leaves it, the date (of the rung of the
+ * round, else of the head commit, else today), and the place of the round in the knowledge base.
+ */
+function reviewFacts(
+  exec: Exec,
+  cwd: string,
+  record: RoundRecord,
+  base: string | undefined,
+  now: () => number,
+): ReviewFacts {
+  const branch = git(exec, cwd, ['branch', '--show-current']).trim()
+  const place = branch ? reviewPlace(cwd, branch, record.round) : undefined
+  const ref =
+    base ??
+    (branch
+      ? readHistory(cwd)
+          .runs.filter(r => r.branch === branch)
+          .at(-1)?.base
+      : undefined)
+  const sha = ref ? git(exec, cwd, ['merge-base', ref, record.head]).trim().slice(0, 9) : ''
+  const day = git(exec, cwd, ['show', '-s', '--format=%cs', record.head]).trim()
+  return {
+    date: place?.date ?? (/^\d{4}-\d{2}-\d{2}$/.test(day) ? day : today(new Date(now()))),
+    ...(ref ? { base: { ref, ...(sha ? { sha } : {}) } } : {}),
+    ...(place ? { place } : {}),
+  }
+}
+
 function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
   const pr = flag(args, 'pr')
   checkPr(pr)
@@ -187,10 +234,12 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
       ? 1
       : 0
   const lines = diffLines(text)
-  if (args.flags.post) return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr) })
+  const facts = reviewFacts(exec, io.cwd, record, flag(args, 'base'), deps.now)
+  if (args.flags.post)
+    return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr), facts })
   return writePlan(
     io,
-    JSON.stringify(buildPlan(record, { repo, lines }), null, 2),
+    JSON.stringify(buildPlan(record, { repo, lines, facts }), null, 2),
     flag(args, 'out'),
   )
 }
@@ -318,19 +367,27 @@ function appSet(args: Args, io: IO): number {
   return 0
 }
 
+/** `polish ladder add` or `polish ladder sync`. */
+function ladder(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
+  const action = args.positionals[1]
+  if (action === 'add') return ladderAdd(exec, args, io, deps.now)
+  if (action === 'sync') return ladderSync(exec, args, io)
+  throw new UsageError('use `polish ladder add` or `polish ladder sync`')
+}
+
 /** The `polish` command with a given runner of git and gh, and of the app. Tests give fakes. */
 export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Command {
   return {
     name: 'polish',
     usage: USAGE,
     summary:
-      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack, show who posts',
+      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write'] })
-      const action = { review, guides, remap, stack, app }[args.positionals[0] ?? '']
+      const action = { review, guides, remap, stack, app, ladder }[args.positionals[0] ?? '']
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
-        'use `polish review`, `polish guides`, `polish remap`, `polish stack` or `polish app`; run `skillsaw polish --help` for the arguments',
+        'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',
       )
     },
   }

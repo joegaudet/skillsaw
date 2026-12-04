@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Code quality: wi-3-export-dialog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iIzQ3NTU2OSIvPjwvc3ZnPg=="><style>
+:root{--accent:#475569;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:color-mix(in oklab, #475569 62%, #fff)}}
+:root[data-theme="dark"]{--accent:color-mix(in oklab, #475569 62%, #fff)}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1240px;margin:0 auto;padding-block:var(--space-8);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - 96px);overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* top bar: the livery logo, the crumbs, the search and the light / dark toggle (base.js) */
+.sk-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--space-4);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.sk-tools{display:flex;align-items:center;gap:var(--space-3);margin-left:auto}
+.sk-tools input{width:min(220px,40vw);height:32px;padding:0 var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper,var(--surface));color:var(--ink);font:inherit;font-size:14px}
+@media (max-width:640px){.sk-tools input{display:none}}
+.brand-logo{display:inline-flex;align-items:center;flex:0 0 auto;text-decoration:none}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:36px;width:auto;display:block}
+.sk-id{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:36px}
+.sk-wordmark{font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-wordmark:hover{color:var(--accent-strong)}
+.sk-top .sk-crumbs{max-width:none;margin:0;padding:0;min-width:0;font-size:13px}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+/* the tree of pages in nav.toc (base.js) */
+.sk-tree,.sk-tree ul{list-style:none;margin:0;padding:0}
+.sk-group{margin:0 0 var(--space-4)}
+.sk-group-title{font:600 12px/1.6 var(--font-mono);color:var(--muted);padding:2px var(--space-3)}
+.toc .sk-tree a{display:block;padding:4px var(--space-3);font-size:14px;overflow-wrap:anywhere}
+.toc .sk-tree a.sk-project-link{font-weight:600}
+.sk-project>ul{margin:2px 0 var(--space-2) var(--space-3);padding-left:var(--space-2);border-left:1px solid var(--line)}
+.toc .sk-doc>a{font-size:13px;color:var(--muted)}
+.sk-doc b{font:500 11px/1.4 var(--font-mono);color:var(--accent-ink);margin-right:6px}
+.toc .sk-tree a[aria-current]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.sk-sections{margin:2px 0 var(--space-2) var(--space-3);border-left:1px solid var(--line)}
+.toc .sk-sections a{font-size:13px;padding:3px var(--space-3)}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.sk-top,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* The quality report. Colour comes from the tokens of base.css only: the accent and its tints
+   for the brand, and --ok, --warn and --bad for the direction (better, no change, worse). */
+.q-up{background:var(--ok-bg);color:var(--ok)}
+.q-down{background:var(--bad-bg);color:var(--bad)}
+.q-same{background:var(--warn-bg);color:var(--warn)}
+.q-new{background:var(--accent-soft);color:var(--accent-ink)}
+.q-pill{display:inline-block;font:600 12px/1.5 var(--font-sans);letter-spacing:.04em;padding:1px 10px;border-radius:var(--radius-pill);white-space:nowrap}
+.q-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.q-dot.q-up{background:var(--ok)}.q-dot.q-down{background:var(--bad)}.q-dot.q-same{background:var(--warn)}
+.q-na{color:var(--muted)}
+
+.q-score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-4) var(--space-8);align-items:center;margin:var(--space-4) 0 var(--space-6)}
+@media (max-width:640px){.q-score{grid-template-columns:minmax(0,1fr)}}
+.q-num{font:700 72px/1 var(--font-sans);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.q-num small{font:500 16px/1 var(--font-sans);color:var(--muted);letter-spacing:0;margin-left:var(--space-2)}
+.q-score .q-pill{font-size:14px;padding:3px 14px;margin-top:var(--space-2)}
+.q-score p{margin:0 0 var(--space-2)}
+.q-meter{display:block;width:100%;height:36px}
+.q-meter .track{fill:var(--line)}
+.q-meter .fill{fill:var(--accent)}
+.q-meter .was{stroke:var(--muted);stroke-width:2;stroke-dasharray:3 3}
+.q-meter .goal{stroke:var(--ink);stroke-width:1.5}
+svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
+
+#q-matrix th.col{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#q-matrix th.row{white-space:normal;min-width:190px;color:var(--text);background:var(--surface);border-bottom:1px solid var(--line);font-weight:500}
+#q-matrix th.row a{text-decoration:none}
+#q-matrix tr:last-child th.row{border-bottom:0}
+#q-matrix td{white-space:nowrap;font-variant-numeric:tabular-nums}
+#q-matrix td.all,#q-matrix th.all{background:var(--accent-soft)}
+.q-test{font:500 11px/1.4 var(--font-sans);color:var(--muted);display:block;text-transform:uppercase;letter-spacing:.06em}
+
+.q-filters{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:var(--space-4) 0}
+.q-filters button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer}
+.q-filters button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink);font-weight:600}
+.q-filters .filter{margin-left:auto}
+.q-card{border-left-width:4px;margin-bottom:var(--space-3)}
+.q-card[data-level="Important"]{border-left-color:var(--bad)}
+.q-card[data-level="Nit"]{border-left-color:var(--warn)}
+.q-card[data-level="Good"]{border-left-color:var(--ok)}
+.q-card[data-level="Accepted"]{border-left-color:var(--line-strong)}
+.q-card header{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3)}
+.q-card header code{background:none;padding:0;min-width:0;overflow-wrap:anywhere}
+.q-nowrap{white-space:nowrap}
+.q-card .q-measured{margin-left:auto;font:500 13px/1.5 var(--font-mono);color:var(--muted)}
+.q-card p{margin-bottom:var(--space-2)}
+.q-card .q-label{font:600 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:var(--space-2)}
+.q-excerpt{margin:0 0 var(--space-3);padding:var(--space-2) 0}
+.q-excerpt span{display:block;padding:0 var(--space-4);white-space:pre}
+.q-excerpt span::before{content:attr(data-n);display:inline-block;width:4ch;margin-right:var(--space-3);text-align:right;color:var(--muted)}
+.q-excerpt span.hl{background:var(--warn-bg)}
+.q-empty{color:var(--muted);padding:var(--space-6) 0}
+
+#q-trend svg,#q-graph svg{display:block;width:100%;height:auto;max-width:860px}
+.q-axis{stroke:var(--line-strong);stroke-width:1}
+.q-grid{stroke:var(--line);stroke-width:1}
+.q-goal{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.q-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.q-point{stroke:var(--surface);stroke-width:2}
+.q-point.q-up{fill:var(--ok)}.q-point.q-down{fill:var(--bad)}.q-point.q-same{fill:var(--warn)}.q-point.q-new{fill:var(--accent)}
+
+.q-edge{fill:none;stroke:var(--line-strong);stroke-width:1.5}
+.q-head{fill:var(--line-strong)}
+.q-edge.added{stroke:var(--accent);stroke-width:2.5}.q-head.added{fill:var(--accent)}
+.q-edge.removed{stroke:var(--muted);stroke-dasharray:5 4}.q-head.removed{fill:var(--muted)}
+.q-node{cursor:pointer}
+.q-node circle{fill:var(--surface);stroke:var(--line-strong);stroke-width:2}
+.q-node.changed circle{fill:var(--accent-soft);stroke:var(--accent)}
+.q-node text{fill:var(--text);font-size:12px}
+.q-node.changed text{fill:var(--ink);font-weight:600}
+.q-node:focus{outline:none}
+.q-node:focus-visible circle,.q-node.on circle{stroke-width:4}
+#q-graph svg.picked .q-edge:not(.on),#q-graph svg.picked .q-head:not(.on),#q-graph svg.picked .q-node:not(.on):not(.near){opacity:.3}
+.q-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6);font-size:13px;color:var(--muted)}
+#q-graph .q-legend svg{width:34px;height:10px;max-width:none;display:inline-block;vertical-align:middle;margin-right:6px}
+.q-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--space-3)}
+.q-facts div{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
+.q-facts dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.q-facts dd{margin:2px 0 0;color:var(--ink);font-variant-numeric:tabular-nums}
+@media print{.q-filters{display:none}}
+</style><style>
+/* Proposed: the rungs of the pull request. */
+.q-ladder{margin:var(--space-4) 0 0;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.q-ladder .overline{margin:0 0 var(--space-2)}
+.q-ladder ol{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
+.q-ladder li{display:flex;align-items:center;margin:0}
+.q-ladder li+li::before{content:"";width:18px;border-top:2px solid var(--line-strong)}
+.q-ladder li>*{font-size:13px;padding:2px 10px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);font-variant-numeric:tabular-nums;color:var(--text);text-decoration:none}
+.q-ladder li[aria-current]>*{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.q-ladder li.later>*{border-style:dashed;color:var(--muted)}
+.q-ladder p{margin:var(--space-2) 0 0;font-size:13px;color:var(--muted)}
+</style><!-- /skillsaw:style -->
+<!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Notebooks</a></li><li><a href="#">Notebook Export Jobs</a></li><li><a href="#">PRD</a></li><li><a href="#">WI-3</a></li><li><a href="#">#219</a></li><li><span aria-current="page">Round 2</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here": "polish/219/2", "kb": "#", "groups": [{"title": "Notebooks", "projects": [{"title": "Notebook Export Jobs", "href": "#", "docs": [{"key": "prd/2026-11-03-notebook-export-jobs", "label": "PRD", "title": "Notebook Export Jobs", "href": "#"}, {"key": "adr/0001-export-jobs-on-the-queue", "label": "ADR", "title": "Export Jobs Run on the Job Queue", "href": "#"}, {"key": "polish/212", "label": "PR", "title": "#212 Add the ExportJob model and the worker", "href": "#"}, {"key": "polish/215", "label": "PR", "title": "#215 Endpoints to start and read a job", "href": "#"}, {"key": "polish/219/2", "label": "PR", "title": "#219 Export dialog with progress", "href": "#"}]}]}, {"title": "Maintenance", "projects": [{"title": "Pull requests with no plan", "href": "#", "docs": [{"key": "polish/226", "label": "PR", "title": "#226 Update the PDF library", "href": "#"}, {"key": "polish/224", "label": "PR", "title": "#224 Fix the label of the export button", "href": "#"}]}]}]}</script><!-- /skillsaw:crumbs -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+  <header>
+    <div class="overline">Code quality report · Polish round 2 of 5</div>
+    <h1>Code quality: wi-3-export-dialog</h1>
+    <p class="lead">Health 71 → 74 (UP). 0 Important, 1 Nit, 0 Good findings. Measured against main at 118c42c5b.</p>
+    <dl class="meta">
+      <div><dt>Status</dt><dd data-meta="status" data-status="up"><span class="tag">UP · 74</span></dd></div>
+      <div><dt>Plan</dt><dd data-meta="plan"><a href="#">Notebook Export Jobs</a> · <a href="#">WI-3</a></dd></div><div><dt>Pull request</dt><dd data-meta="pr"><a href="#">#219</a> · Open</dd></div><div><dt>Owner</dt><dd data-meta="owner">Dana Okafor</dd></div>
+      <div><dt>Branch</dt><dd data-meta="branch"><code>wi-3-export-dialog</code></dd></div>
+      <div><dt>Base</dt><dd data-meta="base"><code>main (118c42c5b)</code></dd></div>
+      <div><dt>Date</dt><dd data-meta="date">2026-12-02</dd></div>
+    </dl>
+    <nav class="q-ladder" aria-label="Rounds of #219">
+      <p class="overline">Rounds of #219</p>
+      <ol><li><a href="#">Round 1 · 71</a></li><li aria-current="page"><span>Round 2 · 74 ▲</span></li><li class="later"><span>Round 3 of 5</span></li></ol>
+      <p>Each round is a report of its own. The <a href="#">knowledge base</a> shows the rounds after this one.</p>
+    </nav>
+  </header>
+
+  <section id="summary">
+    <h2>Health</h2>
+    <div id="q-score" class="wide"></div>
+    <div id="q-deductions"></div>
+    
+  </section>
+
+  <section id="matrix">
+    <h2>Metrics by file</h2>
+    <p>Each cell shows the value at the base, then the value now. A dot shows the direction of a metric: green is better, red is worse, yellow is no change. Size has no dot.</p>
+    <div class="table-wrap"><table id="q-matrix"></table></div>
+  </section>
+
+  <section id="findings">
+    <h2>Findings</h2>
+    <div class="q-filters wide" id="q-filters"></div>
+    <div id="q-findings" class="wide"></div>
+    
+  </section>
+
+  <section id="round">
+<h2>Polish round 2 of 5 · level medium</h2>
+<h3>Passes</h3>
+<ul><li>Simplify: no finding. Checked: It read the round 1 fixes and the dialog files that round 1 did not read in full.</li><li>Code quality: 2 findings (1 🤝, 1 ⏸️). Checked: The code-quality Review role. The measure found one broken limit.</li><li>Code review: 1 finding (1 ✅). Checked: It read the dialog, the poll and the round 1 fixes, against CLAUDE.md and both REVIEW.md guides.</li><li>Security review: no finding. Checked: The new code adds no HTML from strings, no request and no secret.</li></ul>
+<h3>Findings of the round</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Pass</th><th>Severity</th><th>Location</th><th>Finding</th><th>Remediation</th><th>State</th></tr></thead><tbody>
+<tr><td>1</td><td>Code review</td><td>Important</td><td><code>src/export/dialog.ts:42</code></td><td>The poll does not stop when the dialog closes.</td><td><code>willDestroy()</code> now cancels the poll. A new test shows the defect.</td><td>Fixed in 3f9c2ab</td></tr>
+<tr><td>2</td><td>Code quality</td><td>Important</td><td><code>src/export/dialog.ts:88</code></td><td>CQ-CC: <code>stateLabel</code> breaks CQ-CC (14).</td><td></td><td>Accepted: Each branch is one state of the export job.</td></tr>
+<tr><td>3</td><td>Code quality</td><td>Nit</td><td><code>src/export/progress.ts:12</code></td><td>The doc comment of <code>percent</code> is above the wrong function.</td><td></td><td>Not fixed: Below the level of this round.</td></tr>
+</tbody></table></div>
+<h3>Notes</h3>
+<ul><li>One finding of round 1 is accepted in accepted.json, and this round does not show it again.</li><li>A subagent ran this round, so each pass used the method of passes.md.</li></ul>
+<h3>Review guides</h3>
+<ul><li><code>REVIEW.md</code></li><li><code>src/export/REVIEW.md</code></li></ul>
+<h3>Gates</h3>
+<ul><li><code>pnpm lint</code>: 1 passed, 0 failed</li><li><code>pnpm typecheck</code>: 1 passed, 0 failed</li><li><code>pnpm test</code>: 212 passed, 0 failed</li></ul>
+<h3>Verify</h3>
+<p>The reviewer subagent confirmed each fix, reason and remediation.</p>
+</section>
+
+  <section id="trend">
+    <h2>History of the branch</h2>
+    <p>The health of each run of this report on this branch.</p>
+    <figure id="q-trend"></figure>
+  </section>
+
+  <section id="coupling">
+    <h2>Coupling of the changed modules</h2>
+    <p>An arrow goes from a module to a module that it imports. Select a module to see its numbers.</p>
+    <figure id="q-graph"></figure>
+    <div id="q-node" class="wide" aria-live="polite"></div>
+  </section>
+
+  <section id="glossary">
+    <h2>Glossary</h2>
+    <p><strong>Direction.</strong> <span class="q-pill q-up">▲ UP</span> the health went up by 1 or more. <span class="q-pill q-down">▼ DOWN</span> it went down by 1 or more. <span class="q-pill q-same">■ No change</span> it is the same. <span class="q-pill q-new">● NEW</span> new code: there is no health at the base to compare with.</p><p><strong>The health before and after.</strong> The health before is the mean of each function, at the base, of the product files that the change touches. The health after is the mean of each function, now, of the same files and of the new files. So one base and one set of changed files always give the same health before.</p><p><strong>A score of 0.</strong> A function at two times its limit and a function at ten times its limit have the same score: 0. So a split of a very large function into functions that are still above a limit moves the health only a little. The length of a file is not in the health: CQ-LOC reports it.</p><p><strong>The ratchet.</strong> A threshold applies to new or changed code only. A finding is a limit that the change broke or made worse.</p><p><strong>Levels.</strong> Important: the change breaks a limit or a rule. Nit: a small step down, or a finding of a linter rule from skillsaw that the config of the repo does not have. Good: a step up.</p><p><strong>Accepted.</strong> The team keeps the code as it is, and gives the reason. An accepted finding is not open, but its code stays in the health.</p><div class="table-wrap"><table><thead><tr><th>ID</th><th>Metric</th><th>Threshold</th><th>Measured by</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="id" id="g-CQ-HEALTH">CQ-HEALTH</span></td><td>Health</td><td>does not go down; 80 or more is healthy</td><td>skillsaw, from the lizard values</td><td>A score from 0 to 100. Each function metric scores 100 at half of its limit, 50 at its limit and 0 at two times its limit or more. A function has the score of its worst metric. A file is the mean of its functions, weighted by code lines. The length of a file is not in the score: CQ-LOC reports it. The score before is the mean of each function, at the base, of the product files that the change touches. The score after is the mean of each function, now, of the same files and of the new files. Test files are not in the score.</td></tr>
+<tr><td><span class="id" id="g-CQ-CC">CQ-CC</span></td><td>Cyclomatic complexity of a function</td><td>≤ 10</td><td>lizard (CCN)</td><td>The number of paths through a function. Each branch, loop and boolean operator adds one.</td></tr>
+<tr><td><span class="id" id="g-CQ-FLOC">CQ-FLOC</span></td><td>Code lines of a function</td><td>≤ 50</td><td>lizard (NLOC)</td><td>The lines of a function, with no blank lines and no comment lines.</td></tr>
+<tr><td><span class="id" id="g-CQ-PARAM">CQ-PARAM</span></td><td>Parameters of a function</td><td>≤ 5</td><td>lizard (PARAM)</td><td>The number of parameters of a function.</td></tr>
+<tr><td><span class="id" id="g-CQ-NEST">CQ-NEST</span></td><td>Nested control structures of a function</td><td>≤ 5</td><td>lizard -ENS (NS)</td><td>The deepest stack of control structures in a function, as lizard counts it. In a language with braces, each <code>else if</code> adds one level.</td></tr>
+<tr><td><span class="id" id="g-CQ-BRANCH">CQ-BRANCH</span></td><td>Branches, returns and statements of a function</td><td>0 new findings, with the defaults of the linter</td><td>the linter of the language</td><td>The findings of the linter rules that count branches, returns, statements or perceived complexity, on changed lines.</td></tr>
+<tr><td><span class="id" id="g-CQ-SIMP">CQ-SIMP</span></td><td>Simplification smells</td><td>0 new findings</td><td>the linter of the language</td><td>The findings of the linter rules for code that has a simpler form, on changed lines. Examples: an <code>else</code> after a <code>return</code>, an <code>if</code> that is alone in an <code>else</code>. skillsaw applies its own list of rules on top of the config of the repo. A finding of a rule that the config of the repo does not enable is a Nit.</td></tr>
+<tr><td><span class="id" id="g-CQ-LOC">CQ-LOC</span></td><td>Code lines of a file</td><td>a file does not grow past 400</td><td>lizard (file NLOC)</td><td>The lines of a file, with no blank lines and no comment lines.</td></tr>
+<tr><td><span class="id" id="g-CQ-COUP">CQ-COUP</span></td><td>Coupling: Ce, Ca and instability</td><td>instability goes up by no more than 0.05 on a module with 10 or more importers</td><td>the dependency tool of the language</td><td>Ce is the number of project modules that a module imports. Ca is the number of project modules that import it. Instability is Ce/(Ca+Ce): 0 is stable, 1 is unstable. A module with many importers must stay stable.</td></tr>
+<tr><td><span class="id" id="g-CQ-LCOM4">CQ-LCOM4</span></td><td>Cohesion of a class</td><td>a class does one job</td><td>review</td><td>A class is cohesive when its methods use the same fields. Groups of methods that share no field are a sign of two classes in one.</td></tr>
+<tr><td><span class="id" id="g-SM-RULE">SM-RULE</span></td><td>State machine rule</td><td>0 new breaks</td><td>review, with rules/state-machines.md</td><td>A status field or a set of dependent flags is an explicit machine. Code does not set the field with no event.</td></tr>
+<tr><td><span class="id" id="g-CQ-ENUM">CQ-ENUM</span></td><td>String comparison where an enum is necessary</td><td>0 new</td><td>review, with rules/enum-comparisons.md</td><td>Code compares a domain value with a string literal and not with an enum member.</td></tr>
+<tr><td><span class="id" id="g-CQ-N1">CQ-N1</span></td><td>Query count of one request</td><td>no growth with the row count</td><td>review, and a query count assertion in the tests</td><td>A loop that runs one query for each row (N+1).</td></tr>
+<tr><td><span class="id" id="g-CQ-COV">CQ-COV</span></td><td>Tests for the changed behavior</td><td>each change of behavior has a test</td><td>review of the diff</td><td>A change of behavior with no test that fails without it.</td></tr>
+</tbody></table></div><h3>Thresholds of this report</h3><div class="table-wrap"><table><thead><tr><th>Language</th><th>CQ-CC</th><th>CQ-FLOC</th><th>CQ-PARAM</th><th>CQ-NEST</th><th>CQ-LOC</th></tr></thead><tbody>
+<tr><td>Python</td><td>10</td><td>50</td><td>5</td><td>5</td><td>400</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="interview">
+    <h2>Interview record</h2>
+    <p>No interview record. The report used the default for each choice: the base that the CLI found and the thresholds of <code>.skillsaw/config.json</code>.</p>
+  </section>
+
+  <section id="changelog">
+    <h2>Changelog</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+      <tbody>
+<tr><td>2026-12-01</td><td>Dana Okafor</td><td>Measured <code>1d0c4e2</code>: health 71.</td></tr>
+<tr><td>2026-12-02</td><td>Dana Okafor</td><td>Measured <code>3f9c2ab</code>: health 74.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">Made by <code>skillsaw quality report</code>. The numbers come from lizard, the linter of each language and a dependency tool. This report is advice. It is not a gate.</p>
+</main>
+</div>
+
+<script type="application/json" id="quality-data">{"schema": 1, "m": {"schema": 1, "branch": "wi-3-export-dialog", "base": "main", "baseSha": "118c42c5b", "head": "118c42c5b", "score": {"before": 71, "after": 74, "delta": 3, "direction": "UP"}, "files": [{"path": "sample.py", "language": "python", "test": false, "added": false, "direction": "DOWN", "health": {"before": 100, "after": 46}, "base": {"loc": 7, "functions": 2, "cc": 2, "floc": 4, "param": 2, "nest": 1, "ce": 0, "ca": 0, "instability": 0}, "head": {"loc": 21, "functions": 2, "cc": 12, "floc": 18, "param": 6, "nest": 5, "ce": 1, "ca": 0, "instability": 1}, "lint": {"CQ-BRANCH": 0, "CQ-SIMP": 1}}], "overall": {"base": {"loc": 7, "functions": 2, "cc": 2, "floc": 4, "param": 2, "nest": 1, "ce": 0, "ca": 0, "instability": 0}, "head": {"loc": 21, "functions": 2, "cc": 12, "floc": 18, "param": 6, "nest": 5, "ce": 1, "ca": 0, "instability": 1}}, "violations": [{"id": "CQ-CC", "file": "sample.py", "line": 8, "name": "tangled", "measured": "CC 12 > 10", "detail": "`tangled` has CC 12, up from 2. The limit is 10."}, {"id": "CQ-PARAM", "file": "sample.py", "line": 8, "name": "tangled", "measured": "parameters 6 > 5", "detail": "`tangled` has parameters 6, up from 2. The limit is 5."}, {"id": "CQ-SIMP", "file": "sample.py", "line": 24, "measured": "RET505", "detail": "Unnecessary `else` after `return` statement"}], "deductions": [{"file": "sample.py", "name": "tangled", "line": 8, "id": "CQ-CC", "value": 12, "limit": 10, "health": 40}], "notMeasured": [], "warnings": [], "skipped": ["README.md"], "noTool": [], "coupling": {"nodes": [{"id": "helper.py", "changed": false, "ce": {"before": 0, "after": 0}, "ca": {"before": 0, "after": 1}, "instability": {"before": 0, "after": 0}}, {"id": "sample.py", "changed": true, "ce": {"before": 0, "after": 1}, "ca": {"before": 0, "after": 0}, "instability": {"before": 0, "after": 1}}], "edges": [{"from": "sample.py", "to": "helper.py", "state": "added"}]}, "thresholds": {"python": {"cc": 10, "floc": 50, "param": 5, "nest": 5, "loc": 400, "coupDelta": 0.05, "coupImporters": 10}}}, "findings": [{"id": "CQ-CC", "level": "Important", "file": "sample.py", "line": 8, "name": "tangled", "evidence": "`tangled` has CC 12, up from 2. The limit is 10.", "measured": "CC 12 > 10", "fix": "Extract a function, or replace the branches with a guard clause or a table.", "source": "tool", "excerpt": {"start": 6, "lines": ["", "", "def tangled(a, b, c, d, e, f):", "    out = \"\"", "    for i in range(a):", "        if b > i:"]}}, {"id": "CQ-PARAM", "level": "Important", "file": "sample.py", "line": 8, "name": "tangled", "evidence": "`tangled` has parameters 6, up from 2. The limit is 5.", "measured": "parameters 6 > 5", "fix": "Introduce a parameter object, or split the function.", "source": "tool", "excerpt": {"start": 6, "lines": ["", "", "def tangled(a, b, c, d, e, f):", "    out = \"\"", "    for i in range(a):", "        if b > i:"]}}, {"id": "CQ-SIMP", "level": "Important", "file": "sample.py", "line": 24, "evidence": "Unnecessary `else` after `return` statement", "measured": "RET505", "fix": "Use the simpler form that the linter message gives.", "source": "tool", "excerpt": {"start": 22, "lines": ["    if out == \"\":", "        return \"none\"", "    else:", "        return out", ""]}}], "history": [{"id": "round-1", "time": "2026-12-01T15:00:00.000Z", "commitTime": "2026-12-01T14:58:00+00:00", "date": "2026-12-01", "branch": "wi-3-export-dialog", "head": "1d0c4e2", "base": "main", "score": 71, "direction": "UP", "important": 3, "nit": 0, "good": 0, "accepted": 0, "author": "Dana Okafor"}, {"id": "round-2", "time": "2026-12-02T10:00:00.000Z", "commitTime": "2026-12-04T17:35:08+00:00", "date": "2026-12-02", "branch": "wi-3-export-dialog", "head": "3f9c2ab", "base": "main", "score": 74, "direction": "UP", "important": 3, "nit": 0, "good": 0, "accepted": 0, "author": "Dana Okafor"}], "healthy": 80}</script>
+<!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"","name":""}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the top bar (logo, crumbs, search, light / dark toggle), the tree or contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- the frame: one top bar and the tree of pages ----------
+  // `tree build` writes the crumbs and the tree (script.sk-nav) into each page. With them, the
+  // top bar has the logo, the crumbs, a search of the tree and the theme button, and nav.toc has
+  // the tree with the sections of this page under it. With no tree, nav.toc lists the sections.
+  const navData = (() => {
+    const el = document.querySelector('script.sk-nav');
+    try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+  })();
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  function topBar() {
+    if (document.querySelector('.sk-top')) return null;
+    const bar = make('header', 'sk-top');
+    // data.brand is built by the CLI from the livery; the logo SVG is sanitised there.
+    const brand = document.createElement('template');
+    brand.innerHTML = data.brand || '';
+    const mark = brand.content.querySelector('.brand-mark');
+    const home = (cls) => {
+      const el = make(navData ? 'a' : 'span', cls);
+      if (navData) el.href = navData.kb;
+      return el;
+    };
+    if (mark) {
+      const logo = home('brand-logo');
+      logo.append(mark);
+      if (navData) logo.setAttribute('aria-label', (data.name || 'Knowledge base') + ': knowledge base');
+      bar.append(logo);
+    }
+    // The wordmark, with the crumbs on a line under it. With no crumbs, it is centred on the mark.
+    const id = make('div', 'sk-id');
+    if (data.name) id.append(Object.assign(home('sk-wordmark'), { textContent: data.name }));
+    const crumbs = document.querySelector('nav.sk-crumbs');
+    if (crumbs && crumbs.querySelector('li')) id.append(crumbs);
+    else if (crumbs) crumbs.remove();
+    if (id.children.length) bar.append(id);
+    const tools = make('div', 'sk-tools');
+    let search = null;
+    if (navData) {
+      search = make('input');
+      search.type = 'search';
+      search.placeholder = 'Search pages';
+      search.setAttribute('aria-label', 'Search pages');
+      tools.append(search);
+    }
+    tools.append(themeButton());
+    bar.append(tools);
+    document.body.prepend(bar);
+    return search;
+  }
+
+  function sectionLinks() {
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    return heads.map((h) => { const a = make('a', '', h.textContent); a.href = '#' + h.parentElement.id; return { a, h }; });
+  }
+
+  function railSpy(pairs) {
+    if (!pairs.length || !('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = pairs.findIndex((p) => seen.has(p.h.parentElement));
+      pairs.forEach((p, i) => p.a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    pairs.forEach((p) => io.observe(p.h.parentElement));
+  }
+
+  function tree(nav, search) {
+    const onKb = navData.here === 'tree';
+    const pairs = onKb ? [] : sectionLinks();
+    const list = make('ul', 'sk-tree');
+    for (const g of navData.groups) {
+      const gi = make('li', 'sk-group');
+      const head = make('div', 'sk-group-title', g.title);
+      const projects = make('ul');
+      for (const p of g.projects) {
+        const pi = make('li', 'sk-project');
+        const pa = make('a', 'sk-project-link', p.title);
+        pa.href = p.href;
+        pi.dataset.text = p.title.toLowerCase();
+        const docs = make('ul');
+        for (const d of p.docs) {
+          const di = make('li', 'sk-doc');
+          di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
+          const da = make('a');
+          da.href = d.href;
+          da.append(make('b', '', d.label), document.createTextNode(d.title));
+          di.append(da);
+          if (d.key === navData.here) {
+            da.setAttribute('aria-current', 'page');
+            if (pairs.length) {
+              const secs = make('div', 'sk-sections');
+              pairs.forEach((x) => secs.append(x.a));
+              di.append(secs);
+            }
+          }
+          docs.append(di);
+        }
+        pi.append(pa, docs);
+        projects.append(pi);
+      }
+      gi.append(head, projects);
+      list.append(gi);
+    }
+    const more = make('li', 'sk-group');
+    const feed = make('a', 'sk-project-link', "What's new");
+    feed.href = (onKb ? '' : navData.kb) + '#whats-new';
+    more.append(feed);
+    list.append(more);
+    nav.append(list);
+    railSpy(pairs);
+    if (!search) return;
+    search.addEventListener('input', () => {
+      const t = search.value.trim().toLowerCase();
+      for (const p of nav.querySelectorAll('li.sk-project')) {
+        let any = false;
+        for (const d of p.querySelectorAll('li.sk-doc')) {
+          d.hidden = Boolean(t) && !d.dataset.text.includes(t) && !p.dataset.text.includes(t);
+          if (!d.hidden) any = true;
+        }
+        p.hidden = Boolean(t) && !any && !p.dataset.text.includes(t);
+      }
+      for (const g of nav.querySelectorAll('li.sk-group')) {
+        const ps = g.querySelectorAll('li.sk-project');
+        if (ps.length) g.hidden = ![...ps].some((p) => !p.hidden);
+      }
+    });
+  }
+
+  function contents(search) {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    if (navData) return tree(nav, search);
+    const pairs = sectionLinks();
+    if (!pairs.length) return;
+    nav.append(make('div', 'overline', 'Contents'));
+    pairs.forEach((p) => nav.append(p.a));
+    railSpy(pairs);
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { contents(topBar()); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// The quality report. `skillsaw quality report` inlines this file after the base runtime.
+// It draws the score, the matrix, the finding cards, the trend chart and the coupling graph from
+// the JSON in #quality-data. All text goes in with textContent, and the charts are inline SVG.
+(() => {
+  const source = document.getElementById('quality-data');
+  if (!source) return;
+  const data = JSON.parse(source.textContent);
+  const m = data.m;
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs, ...kids) {
+    const node = tag === 'svg' || attrs?.svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'svg' || v === undefined || v === null) continue;
+      if (k === 'text') node.textContent = v;
+      else node.setAttribute(k, v);
+    }
+    node.append(...kids.filter((kid) => kid !== null && kid !== undefined));
+    return node;
+  }
+  const s = (tag, attrs, ...kids) => el(tag, { ...attrs, svg: true }, ...kids);
+  const $ = (id) => document.getElementById(id);
+  const CLS = { UP: 'q-up', DOWN: 'q-down', SAME: 'q-same', NEW: 'q-new' };
+  const WORD = { UP: '▲ UP', DOWN: '▼ DOWN', SAME: '■ No change', NEW: '● NEW' };
+  const pill = (dir) => el('span', { class: `q-pill ${CLS[dir]}`, text: WORD[dir] });
+  // The shortest end of each path that no other path has, with 4 parts at most.
+  const short = (paths) => paths.map((p) => {
+    const parts = p.split('/');
+    for (let n = 1; n < 4; n++) {
+      const tail = parts.slice(-n).join('/');
+      if (paths.filter((q) => q === tail || q.endsWith('/' + tail)).length === 1) return tail;
+    }
+    return parts.slice(-4).join('/');
+  });
+  const where = (f) => (f.line ? `${f.file}:${f.line}` : f.file);
+  // The file name and the line stay together: a narrow page breaks the path, not `name.ts:145`.
+  const whereEl = (f) => {
+    const at = f.file.lastIndexOf('/') + 1;
+    return el('code', {}, f.file.slice(0, at), el('span', { class: 'q-nowrap', text: where(f).slice(at) }));
+  };
+  const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
+  // Text with a code element for each part in backticks.
+  const rich = (text) => String(text).split('`').map((part, i) => (i % 2 ? el('code', { text: part }) : part));
+  const when = (r) => new Date(r.time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  // The commit date of the measured head. A run of an earlier version has only the time of the build.
+  const commitOf = (r) => new Date(r.commitTime || r.time);
+  const sha = (r) => String(r.head).slice(0, 7);
+
+  // ---------- score ----------
+  function score() {
+    const sc = m.score;
+    const box = $('q-score');
+    if (sc.after === null) {
+      box.append(el('p', { class: 'q-empty', text: 'No function was measured, so there is no score. See "Not measured".' }));
+      return;
+    }
+    const x = (v) => 8 + (v / 100) * 584;
+    const meter = s('svg', { class: 'q-meter', viewBox: '0 0 600 36', role: 'img', 'aria-label': `Health ${sc.after} of 100` },
+      s('rect', { class: 'track', x: 8, y: 6, width: 584, height: 10, rx: 5 }),
+      s('rect', { class: 'fill', x: 8, y: 6, width: Math.max(4, x(sc.after) - 8), height: 10, rx: 5 }),
+      sc.before !== null && sc.before !== sc.after ? s('line', { class: 'was', x1: x(sc.before), x2: x(sc.before), y1: 1, y2: 21 }) : null,
+      s('line', { class: 'goal', x1: x(data.healthy), x2: x(data.healthy), y1: 2, y2: 20 }),
+      s('text', { x: x(data.healthy), y: 33, 'text-anchor': 'middle', text: `healthy: ${data.healthy}` }),
+      s('text', { x: 8, y: 33, text: '0' }),
+      s('text', { x: 592, y: 33, 'text-anchor': 'end', text: '100' }));
+    // The history has this run as its last point. The point before it is the last run.
+    const scored = data.history.filter((r) => r.score !== null);
+    const last = scored.length > 1 ? scored[scored.length - 2] : null;
+    const accepted = data.findings.filter((f) => f.status === 'accepted').length;
+    const delta = sc.delta === null ? 'New code only: there is no score at the base.' : sc.delta === 0 ? `No change from the base (${sc.before}).` : `${sc.delta > 0 ? '+' : '−'}${Math.abs(sc.delta)} from the base (${sc.before}). The dashed line is the base.`;
+    box.className = 'q-score wide';
+    box.append(
+      el('div', {}, el('div', { class: 'q-num' }, String(sc.after), el('small', { text: '/ 100' })), pill(sc.direction)),
+      el('div', {}, el('p', { text: delta }),
+        last ? el('p', { text: `${signed(sc.after - last.score)} from the last run of this branch (${last.score}).` }) : null, meter,
+        el('p', { text: `${m.violations.length} ${m.violations.length === 1 ? 'limit' : 'limits'} broken by the changed code. ${m.files.length} ${m.files.length === 1 ? 'file' : 'files'} measured.${accepted ? ` ${accepted} accepted ${accepted === 1 ? 'finding' : 'findings'}.` : ''}` })));
+    if (m.deductions.length) {
+      $('q-deductions').append(
+        el('h3', { text: 'Where the points go' }),
+        el('ol', {}, ...m.deductions.map((d) => el('li', {},
+          el('code', { text: d.name }), ' in ', el('code', { text: `${d.file}:${d.line}` }), `: ${d.id} is ${d.value}, the limit is ${d.limit}. Score ${d.health}.`))));
+    }
+  }
+
+  // ---------- matrix ----------
+  const LOWER = 1, HIGHER = -1;
+  const ROWS = [
+    { id: 'CQ-CC', label: 'Highest complexity', key: 'cc', better: LOWER },
+    { id: 'CQ-FLOC', label: 'Longest function', key: 'floc', better: LOWER },
+    { id: 'CQ-PARAM', label: 'Most parameters', key: 'param', better: LOWER },
+    { id: 'CQ-NEST', label: 'Deepest nesting', key: 'nest', better: LOWER },
+    { id: 'CQ-LOC', label: 'Code lines', key: 'loc' },
+    { id: '', label: 'Functions', key: 'functions' },
+    { id: 'CQ-BRANCH', label: 'New linter findings', lint: 'CQ-BRANCH' },
+    { id: 'CQ-SIMP', label: 'New linter findings', lint: 'CQ-SIMP' },
+    { id: 'CQ-COUP', label: 'Ce: imports out', key: 'ce' },
+    { id: 'CQ-COUP', label: 'Ca: imports in', key: 'ca' },
+    { id: 'CQ-COUP', label: 'Instability', key: 'instability', better: LOWER },
+  ];
+  function pairCell(before, after, better, cls) {
+    const td = el('td', { class: cls });
+    if (after === null || after === undefined) {
+      td.append(el('span', { class: 'q-na', title: 'Not measured', text: 'n/a' }));
+      return td;
+    }
+    if (better && before !== null && before !== undefined) {
+      const sign = Math.sign(after - before) * better;
+      td.append(el('span', { class: `q-dot ${sign > 0 ? 'q-down' : sign < 0 ? 'q-up' : 'q-same'}`, title: sign > 0 ? 'Worse' : sign < 0 ? 'Better' : 'No change' }));
+    }
+    td.append(before === null || before === undefined || before === after ? String(after) : `${before} → ${after}`);
+    return td;
+  }
+  function matrix() {
+    const table = $('q-matrix');
+    if (!m.files.length) {
+      table.replaceWith(el('p', { class: 'q-empty', text: 'No changed file of a language that skillsaw measures.' }));
+      return;
+    }
+    const names = short(m.files.map((f) => f.path));
+    table.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Metric' }), el('th', { class: 'all', text: 'Overall' }),
+      ...m.files.map((f, i) => el('th', { class: 'col', title: f.path }, names[i], f.test ? el('span', { class: 'q-test', text: 'test' }) : null, f.added ? el('span', { class: 'q-test', text: 'new' }) : null)))));
+    const body = el('tbody');
+    const head = (id, label) => el('th', { class: 'row', scope: 'row' }, id ? el('a', { class: 'id', href: `#g-${id}`, text: id }) : null, label);
+    body.append(
+      el('tr', {}, head('', 'Direction'), el('td', { class: 'all' }, pill(m.score.direction)), ...m.files.map((f) => el('td', {}, pill(f.direction)))),
+      el('tr', {}, head('CQ-HEALTH', 'Health'), pairCell(m.score.before, m.score.after, HIGHER, 'all'), ...m.files.map((f) => pairCell(f.health.before, f.health.after, HIGHER))));
+    for (const row of ROWS) {
+      if (row.lint) {
+        const counts = m.files.map((f) => (f.lint && row.lint in f.lint ? f.lint[row.lint] : null));
+        const known = counts.filter((c) => c !== null);
+        body.append(el('tr', {}, head(row.id, row.label),
+          pairCell(null, known.length ? known.reduce((a, b) => a + b, 0) : null, 0, 'all'), ...counts.map((c) => pairCell(null, c, 0))));
+      } else {
+        body.append(el('tr', {}, head(row.id, row.label),
+          pairCell(m.overall.base?.[row.key], m.overall.head[row.key], row.better, 'all'),
+          ...m.files.map((f) => pairCell(f.base?.[row.key], f.head[row.key], row.better))));
+      }
+    }
+    table.append(body);
+  }
+
+  // ---------- findings ----------
+  function findings() {
+    const list = $('q-findings');
+    const bar = $('q-filters');
+    const all = data.findings;
+    if (!all.length) {
+      list.append(el('p', { class: 'q-empty', text: 'No finding. The changed code breaks no limit, and the review found nothing.' }));
+      return;
+    }
+    const off = new Set();
+    // An accepted finding is not open: it has its own filter, and it is not in the count of its level.
+    const group = (f) => (f.status === 'accepted' ? 'Accepted' : f.level);
+    const levels = ['Important', 'Nit', 'Good', 'Accepted'].filter((l) => l !== 'Accepted' || all.some((f) => f.status));
+    const TAG = { Important: 'q-down', Nit: 'q-same', Good: 'q-up' };
+    const files = [...new Set(all.map((f) => f.file))].sort();
+    const select = el('select', { class: 'filter', 'aria-label': 'Filter by file' }, el('option', { value: '', text: `All files (${files.length})` }), ...files.map((f) => el('option', { value: f, text: f })));
+    const cards = all.map((f) => {
+      const lines = f.excerpt?.lines || [];
+      const card = el('article', { class: 'card q-card', 'data-level': group(f), 'data-file': f.file },
+        el('header', {},
+          f.status ? el('span', { class: 'q-pill q-new', text: `Accepted (${f.level})` }) : el('span', { class: `q-pill ${TAG[f.level]}`, text: f.level }),
+          el('span', { class: 'id', text: f.id }),
+          whereEl(f),
+          f.measured ? el('span', { class: 'q-measured', text: f.measured }) : null),
+        lines.length ? el('pre', { class: 'q-excerpt' }, el('code', {}, ...lines.map((text, i) => el('span', { 'data-n': f.excerpt.start + i, class: f.excerpt.start + i === f.line ? 'hl' : undefined, text: text || ' ' })))) : null,
+        el('p', {}, el('span', { class: 'q-label', text: f.level === 'Good' ? 'What is good' : 'Reason' }), ...rich(f.evidence)),
+        f.fix && !f.status ? el('p', {}, el('span', { class: 'q-label', text: 'Fix' }), ...rich(f.fix)) : null,
+        f.status ? el('p', {}, el('span', { class: 'q-label', text: `Accepted by ${f.by}` }), ...rich(f.reason)) : null,
+        el('p', { class: 'q-na' }, f.source === 'tool' ? 'Found by a tool.' : 'Found in the review.'));
+      return { f, card };
+    });
+    const empty = el('p', { class: 'q-empty', text: 'No finding matches the filters.', hidden: '' });
+    const apply = () => {
+      let shown = 0;
+      for (const { f, card } of cards) {
+        card.hidden = off.has(group(f)) || (select.value !== '' && select.value !== f.file);
+        if (!card.hidden) shown++;
+      }
+      empty.hidden = shown > 0;
+    };
+    for (const level of levels) {
+      const count = all.filter((f) => group(f) === level).length;
+      const button = el('button', { type: 'button', 'aria-pressed': 'true', text: `${level} (${count})` });
+      button.addEventListener('click', () => {
+        off.has(level) ? off.delete(level) : off.add(level);
+        button.setAttribute('aria-pressed', String(!off.has(level)));
+        apply();
+      });
+      bar.append(button);
+    }
+    select.addEventListener('change', apply);
+    bar.append(select);
+    list.append(...cards.map((c) => c.card), empty);
+  }
+
+  // ---------- trend ----------
+  function trend() {
+    const fig = $('q-trend');
+    // In the order of the commits. Two runs of one commit stay in the order of the builds.
+    const runs = data.history.filter((r) => r.score !== null).map((r, i) => ({ r, i })).sort((a, b) => commitOf(a.r) - commitOf(b.r) || a.i - b.i).map(({ r }) => r);
+    if (!runs.length) {
+      fig.append(el('p', { class: 'q-empty', text: 'No run of this branch has a score.' }));
+      return;
+    }
+    const W = 720, H = 254, L = 36, R = 16, T = 12, B = 48;
+    const x = (i) => (runs.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (runs.length - 1));
+    const y = (v) => T + ((100 - v) * (H - T - B)) / 100;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Health of ${runs.length} ${runs.length === 1 ? 'run' : 'runs'}: ${runs.map((r) => r.score).join(', ')}` });
+    for (const v of [0, 25, 50, 75, 100]) {
+      svg.append(s('line', { class: v ? 'q-grid' : 'q-axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }), s('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', text: String(v) }));
+    }
+    svg.append(s('line', { class: 'q-goal', x1: L, x2: W - R, y1: y(data.healthy), y2: y(data.healthy) }), s('text', { x: W - R, y: y(data.healthy) - 5, 'text-anchor': 'end', text: 'healthy' }));
+    if (runs.length > 1) svg.append(s('polyline', { class: 'q-line', points: runs.map((r, i) => `${x(i)},${y(r.score)}`).join(' ') }));
+    const step = Math.ceil(runs.length / 8);
+    const day = (r) => commitOf(r).toDateString();
+    const oneDay = runs.every((r) => day(r) === day(runs[0]));
+    // The label of a point: the commit, and below it the commit date (the time, when all commits are of one day).
+    const stamp = (r) => (oneDay ? commitOf(r).toLocaleTimeString(undefined, { timeStyle: 'short' }) : commitOf(r).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+    const commitWhen = (r) => commitOf(r).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    // The colour of a point is its own change from the point before it, so a line that goes up is green.
+    const own = (i) => (i === 0 ? 'q-new' : runs[i].score > runs[i - 1].score ? 'q-up' : runs[i].score < runs[i - 1].score ? 'q-down' : 'q-same');
+    runs.forEach((r, i) => {
+      svg.append(s('circle', { class: `q-point ${own(i)}`, cx: x(i), cy: y(r.score), r: 5 }, s('title', { text: `${sha(r)}, commit of ${commitWhen(r)}: ${r.score}${i ? `, ${signed(r.score - runs[i - 1].score)} from the point before` : ''} (${r.direction} from the base), ${r.important} Important, ${r.nit} Nit. Report built ${when(r)}.` })));
+      if (i % step === 0 || i === runs.length - 1) {
+        const anchor = runs.length === 1 ? 'middle' : i === 0 ? 'start' : i === runs.length - 1 ? 'end' : 'middle';
+        svg.append(s('text', { x: x(i), y: H - 24, 'text-anchor': anchor, text: sha(r) }), s('text', { x: x(i), y: H - 10, 'text-anchor': anchor, text: stamp(r) }));
+      }
+    });
+    fig.append(svg, el('figcaption', { text: runs.length === 1 ? 'One run. The trend starts with the next run of this report.' : 'Each point is one run, in the order of the commits. The label is the commit and its date. The colour of a point is its change from the point before it: green is up, red is down, yellow is no change. Hold the pointer on a point for its numbers.' }));
+    fig.append(el('div', { class: 'table-wrap' }, el('table', {},
+      el('thead', {}, el('tr', {}, ...['Commit', 'Commit date', 'Report built', 'Health', 'From the base', 'Important', 'Nit'].map((t) => el('th', { text: t })))),
+      el('tbody', {}, ...runs.slice(-10).reverse().map((r) => el('tr', {},
+        el('td', {}, el('code', { text: sha(r) })), el('td', { text: commitWhen(r) }), el('td', {}, r.id ? el('a', { href: `../${r.id}/index.html`, text: when(r) }) : when(r)), el('td', { class: 'num', text: String(r.score) }),
+        el('td', {}, pill(r.direction)), el('td', { class: 'num', text: String(r.important) }), el('td', { class: 'num', text: String(r.nit) })))))));
+  }
+
+  // ---------- coupling graph ----------
+  function graph() {
+    const fig = $('q-graph');
+    const c = m.coupling;
+    if (!c || !c.nodes.length) {
+      fig.append(el('p', { class: 'q-empty', text: c ? 'The changed modules have no import in the project and no importer.' : 'The coupling was not measured for this change. See "Not measured".' }));
+      return;
+    }
+    const MAX = 14;
+    // The modules with the most imports come first, so the limit of each column cuts the lone ones.
+    const degree = (n) => c.edges.filter((e) => e.from === n.id || e.to === n.id).length;
+    const changed = c.nodes.filter((n) => n.changed).sort((a, b) => degree(b) - degree(a));
+    const others = c.nodes.filter((n) => !n.changed);
+    const imports = (n) => c.edges.some((e) => e.from === n.id && changed.some((x) => x.id === e.to));
+    const cols = [others.filter(imports), changed, others.filter((n) => !imports(n))];
+    const more = cols.map((col) => Math.max(0, col.length - MAX));
+    cols.forEach((col, i) => { cols[i] = col.slice(0, MAX); });
+    const rows = Math.max(...cols.map((col) => col.length), 1);
+    const W = 860, GAP = 46, T = 34, H = T + rows * GAP + 26, X = [250, 430, 610], RAD = 9;
+    const pos = new Map();
+    cols.forEach((col, ci) => col.forEach((n, i) => pos.set(n.id, { x: X[ci], y: T + GAP / 2 + i * GAP + ((rows - col.length) * GAP) / 2, col: ci })));
+    const names = short(c.nodes.map((n) => n.id));
+    const name = new Map(c.nodes.map((n, i) => [n.id, names[i]]));
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Coupling graph of the changed modules' });
+    ['Imports a changed module', 'Changed', 'Imported by a changed module'].forEach((t, i) => svg.append(s('text', { x: X[i], y: 14, 'text-anchor': 'middle', text: t })));
+    const lines = [];
+    for (const e of c.edges) {
+      const a = pos.get(e.from), b = pos.get(e.to);
+      if (!a || !b) continue;
+      const same = a.col === b.col;
+      const dir = same ? -1 : Math.sign(b.x - a.x);
+      const x1 = a.x + (same ? RAD : dir * RAD), x2 = b.x - dir * (RAD + 7);
+      const bend = same ? 70 + Math.abs(b.y - a.y) / 4 : Math.abs(x2 - x1) / 2;
+      const path = s('path', { class: `q-edge ${e.state}`, d: `M${x1},${a.y} C${x1 + (same ? bend : dir * bend)},${a.y} ${x2 - dir * bend},${b.y} ${x2},${b.y}` }, s('title', { text: `${e.from} imports ${e.to} (${e.state})` }));
+      const tip = s('polygon', { class: `q-head ${e.state}`, points: `${x2 + dir * 7},${b.y} ${x2},${b.y - 4} ${x2},${b.y + 4}` });
+      svg.append(path, tip);
+      lines.push({ e, parts: [path, tip] });
+    }
+    const groups = new Map();
+    const fact = (label, p, lower) => {
+      const dd = el('dd');
+      if (p.after === null) dd.append(el('span', { class: 'q-na', text: p.before === null ? 'n/a' : `${p.before} → removed` }));
+      else {
+        if (lower && p.before !== null) dd.append(el('span', { class: `q-dot ${p.after > p.before ? 'q-down' : p.after < p.before ? 'q-up' : 'q-same'}` }));
+        dd.append(p.before === null || p.before === p.after ? String(p.after) : `${p.before} → ${p.after}`);
+      }
+      return el('div', {}, el('dt', { text: label }), dd);
+    };
+    const pick = (n) => {
+      svg.classList.add('picked');
+      const near = new Set([n.id]);
+      for (const { e, parts } of lines) {
+        const on = e.from === n.id || e.to === n.id;
+        parts.forEach((p) => p.classList.toggle('on', on));
+        if (on) near.add(e.from).add(e.to);
+      }
+      groups.forEach((g, id) => { g.classList.toggle('on', id === n.id); g.classList.toggle('near', near.has(id)); g.setAttribute('aria-pressed', String(id === n.id)); });
+      $('q-node').replaceChildren(
+        el('h3', {}, el('code', { text: n.id }), n.changed ? ' (changed)' : ''),
+        el('dl', { class: 'q-facts' }, fact('Ce: imports out', n.ce), fact('Ca: imports in', n.ca), fact('Instability', n.instability, true)));
+    };
+    for (const n of cols.flat()) {
+      const p = pos.get(n.id);
+      const label = p.col === 0 ? { x: p.x - 16, anchor: 'end' } : p.col === 2 ? { x: p.x + 16, anchor: 'start' } : { x: p.x, anchor: 'middle', dy: -15 };
+      const g = s('g', { class: `q-node${n.changed ? ' changed' : ''}`, tabindex: 0, role: 'button', 'aria-pressed': 'false', 'aria-label': `${n.id}: ${n.ce.after ?? 0} imports out, ${n.ca.after ?? 0} imports in` },
+        s('circle', { cx: p.x, cy: p.y, r: RAD }),
+        s('text', { x: label.x, y: p.y + (label.dy ?? 4), 'text-anchor': label.anchor, text: name.get(n.id) }),
+        s('title', { text: n.id }));
+      g.addEventListener('click', () => pick(n));
+      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(n); } });
+      groups.set(n.id, g);
+      svg.append(g);
+    }
+    more.forEach((count, i) => { if (count) svg.append(s('text', { x: X[i], y: H - 8, 'text-anchor': 'middle', text: `and ${count} more` })); });
+    const key = (cls, text) => el('span', {}, s('svg', { viewBox: '0 0 34 10' }, s('path', { class: `q-edge ${cls}`, d: 'M1,5 L33,5' })), text);
+    fig.append(svg, el('figcaption', { class: 'q-legend' }, key('added', 'New import'), key('kept', 'Import with no change'), key('removed', 'Removed import')));
+    if (changed[0]) pick(changed[0]);
+  }
+
+  for (const part of [score, matrix, findings, trend, graph]) part();
+})();
+</script><!-- /skillsaw:script -->
+</html>

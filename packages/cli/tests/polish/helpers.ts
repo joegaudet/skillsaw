@@ -121,3 +121,24 @@ export function fakeFetch(over: (url: string) => Response | undefined = () => un
   }) as typeof globalThis.fetch
   return { fetch, calls }
 }
+
+/** `record()` with each optional part: notes, guides, the checks, verify and the stop line. */
+export const fullRecord = () => ({
+  ...record(),
+  report: 'docs/quality/2026-12-02-jobs-retry/index.html',
+  notes: [
+    'One finding of round 1 is accepted in accepted.json, and this round does not show it again.',
+  ],
+  stop: 'The loop stopped after round 2: the next round has nothing to fix.',
+  guides: ['REVIEW.md', 'src/jobs/REVIEW.md'],
+  passes: [
+    { pass: 'Simplify', checked: 'The new helpers and the round 1 fixes.' },
+    {
+      pass: 'Code quality',
+      checked: 'The code-quality Review role. The measure found one broken limit.',
+    },
+    { pass: 'Code review', checked: 'The retry and the queue, against both REVIEW.md guides.' },
+    { pass: 'Security review', checked: 'The new code adds no request and no secret.' },
+  ],
+  verify: { by: 'a read-only subagent', result: 'corrected', notes: ['One count was false.'] },
+})

@@ -86,10 +86,10 @@ describe('postReview', () => {
       `${API}/comments/12/replies`,
     ])
     expect((replies[0]!.input as { body: string }).body).toMatch(
-      /^\*\*✅ Fixed\*\* in .*\n\n`finish\(\)` now sets/,
+      /^\*\*State\*\* ✅ Fixed in .*\n\n\*\*Remediation\*\* `finish\(\)` now sets/,
     )
     expect((replies[1]!.input as { body: string }).body).toBe(
-      '**🤝 Accepted**\n\neach branch is one job state.',
+      '**State** 🤝 Accepted: each branch is one job state.',
     )
   })
 
@@ -133,8 +133,9 @@ describe('postReview', () => {
     const input = last.input as { comments: { path: string }[]; body: string }
     expect(input.comments.map(c => c.path)).toEqual(['src/jobs/retry.ts'])
     expect(input.body).toContain(
-      '1 finding is an inline comment on its line. 2 are only in this table.',
+      '💬 1 finding is an inline comment on its line. Its reply has the remediation and the reason.',
     )
+    expect(input.body).toMatch(/\[`src\/jobs\/queue\.ts:12`\]\([^)]+\) \| `CQ-CC`/)
     expect(out.join('\n')).toMatch(
       /GitHub refused 1 inline comment: src\/jobs\/queue.ts:12. It is in the body only./,
     )
