@@ -61,6 +61,8 @@ export interface RoundRecord {
   /** An https URL of the published quality report, or its path in the repo. */
   report?: string
   notes?: string[]
+  /** The stop line of `polish-loop`. It stays in the comment when the report has the notes. */
+  stop?: string
   passes?: PassCheck[]
   /** The review guides (`REVIEW.md`) that the code review read: paths in the repo. */
   guides?: string[]
@@ -106,6 +108,7 @@ const RECORD_CHECKS: Check[] = [
   [r => r.report !== undefined && !text(r.report), '"report" must be a URL or a path'],
   [r => !Array.isArray(r.findings), '"findings" must be a list'],
   [r => !lines(r.notes), '"notes" must be a list of lines'],
+  [r => r.stop !== undefined && !text(r.stop), '"stop" must be a line of text'],
   [
     r => r.guides !== undefined && !(Array.isArray(r.guides) && r.guides.every(inRepo)),
     '"guides" must be a list of paths inside the repo',
@@ -194,6 +197,7 @@ export function readRecord(path: string): RoundRecord {
     gates,
     ...(raw.report === undefined ? {} : { report: raw.report as string }),
     ...(raw.notes === undefined ? {} : { notes: raw.notes as string[] }),
+    ...(raw.stop === undefined ? {} : { stop: raw.stop as string }),
     ...(raw.passes === undefined ? {} : { passes: raw.passes as PassCheck[] }),
     ...(raw.guides === undefined
       ? {}
@@ -211,6 +215,7 @@ export function recordBlocks(r: RoundRecord): Block[] {
       keys.flatMap(k => textBlocks(`finding ${i + 1} (${f.file}) ${k}`, f[k])),
     ),
     ...(r.notes ?? []).flatMap((n, i) => textBlocks(`notes ${i + 1}`, n)),
+    ...(r.stop ? textBlocks('stop', r.stop) : []),
     ...(r.passes ?? []).flatMap(p => textBlocks(`passes ${p.pass}`, p.checked)),
     ...(r.verify?.notes ?? []).flatMap((n, i) => textBlocks(`verify notes ${i + 1}`, n)),
   ]

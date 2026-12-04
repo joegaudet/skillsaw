@@ -130,33 +130,34 @@ The command is `/security-review`. Fix each actionable finding that the level in
 For steps 3 to 6: a fix that changes behaviour gets a test first, and the test must fail
 before the fix. A refactor needs no new test; the current tests must pass.
 
-### 7. Gates, then the report
+### 7. Gates
 
 Run the gates: `polish.gates`, else the commands of the agent instructions, manifest scripts
 or CI config. Fix the cause of each failure and run the gate again. Record the pass and fail
 counts.
 
-If step 4 ran, build the report after the gates, so that it shows the committed code:
+### 8. Round record, then the report
+
+Write the JSON record as `reference/round-comment.md` says, in your own words, in STE: `polish
+review` refuses a record whose text fails `prose check`. Add `passes`
+and the `anchor` of each finding. Put `git rev-parse HEAD` into `head`. Then do the verify
+phase of `reference/stack-and-verify.md`.
+
+If step 4 ran, build the report after the verify phase:
 
 1. Write the findings file again with the open findings only.
 2. Run
-   `npx @skillsaw/cli quality report --base <base> --findings <file> [--accepted .skillsaw/polish/<branch-slug>/accepted.json] --out <dir>`.
+   `npx @skillsaw/cli quality report --base <base> --findings <file> --record <record> [--accepted .skillsaw/polish/<branch-slug>/accepted.json] --out <dir>`.
    `<dir>` is a new temporary folder outside the repo (`mktemp -d`). The CLI also writes one
-   point in `.skillsaw/quality-history.json`.
-3. Record the score after the round: the number after the arrow in the health line, or the
-   only number. Put each `Warning:` line in the round record.
+   point in `.skillsaw/quality-history.json`, and a section for the round on the page.
+3. Put the score after the round (the number after the arrow in the health line) and each
+   `Warning:` line in the record.
 4. Read the page. Publish it as a new claude.ai artifact (for example with the `Artifact` tool
    of Claude Code), and put the link in `report`. With no tool for that, leave `report` out and
    say so in `notes`. Do not run the publish procedure of the knowledge base.
 
 Make one report for each round. At other times, use `quality measure --json` or
 `quality report --no-save`.
-
-### 8. Round record
-
-Write the JSON record as `reference/round-comment.md` says, in your own words, in STE: `polish
-review` refuses a record whose text fails `prose check`. Do not paste tool output. Add `passes`
-and the `anchor` of each finding. Then do the verify phase of `reference/stack-and-verify.md`.
 
 ### 9. Commit and review (only with `comments=yes`)
 
@@ -168,8 +169,8 @@ If the round changed files:
    tell the user that the commit is local.
 3. Put the short SHA into `commit`.
 
-Then put `git rev-parse HEAD` into `head`. In a loop, add the stop line of `polish-loop` to
-`notes`. Give the review as "Post it" in `reference/round-comment.md` says, also for a round
+Then put `git rev-parse HEAD` into `head`. In a loop, put the stop line of `polish-loop` in
+`stop`. Give the review as "Post it" in `reference/round-comment.md` says, also for a round
 that found nothing. Case (a): `polish review --post`. Case (b): `polish review --out`, then
 `round-<n>.md`; give the user the paths.
 

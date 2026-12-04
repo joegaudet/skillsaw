@@ -138,7 +138,7 @@ describe('buildPlan: the body', () => {
 
   it('links a published report, and gives the path of a local one', () => {
     expect(plan(rec({ report: 'https://claude.ai/artifact/abc' })).review.body).toContain(
-      'The quality report: https://claude.ai/artifact/abc',
+      'The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/abc',
     )
     expect(plan(rec({ report: 'docs/quality/2026-12-02-x/index.html' })).review.body).toContain(
       'The quality report: `docs/quality/2026-12-02-x/index.html`',
@@ -286,5 +286,43 @@ describe('buildPlan: a review that posts as the user', () => {
     ])
       expect(text).toMatch(/^🪚 skillsaw review\n\n/)
     expect(plan().review.body).not.toContain('skillsaw review\n')
+  })
+})
+
+describe('buildPlan: a round with a published report', () => {
+  const full = rec({
+    report: 'https://claude.ai/artifact/abc',
+    notes: ['The branch is now on the new head of its parent.'],
+    guides: ['REVIEW.md'],
+    passes: [{ pass: 'Simplify', checked: 'The new helpers.' }],
+    verify: { by: 'a read-only subagent', result: 'corrected', notes: ['One count was false.'] },
+    stop: 'The loop stopped after round 3: the round changed nothing.',
+  })
+  const b = plan(full).review.body
+
+  it('keeps the counts, the report link and the AI line', () => {
+    expect(b).toContain(
+      '🧹 Simplify: no finding · 📏 Code quality: 2 findings (1 🤝, 1 ⏸️) · 🔍 Code review: 1 finding (1 ✅) · 🛡️ Security review: no finding',
+    )
+    expect(b).toContain('2 findings are inline comments on their lines. 1 is only in the report.')
+    expect(b).toContain(
+      'The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/abc',
+    )
+    expect(b).toMatch(/An AI agent wrote this review with the skillsaw `polish-once` skill\.$/)
+  })
+
+  it('puts the table, the checks, the notes, the guides, the gates and the verify result in the report only', () => {
+    for (const text of ['| # |', 'Checked:', 'The branch is now', 'REVIEW.md', 'Gates:', 'Verify:'])
+      expect(b, text).not.toContain(text)
+  })
+
+  it('gives the findings that a higher level fixes as one line, with the command', () => {
+    expect(b).toContain('🛠️ 1 Nit is fixable at a higher level: `/skillsaw:polish-once level=high`')
+    expect(b).not.toContain('**🛠️ Fixable at a higher level**')
+  })
+
+  it('keeps the stop line of a loop in the comment', () => {
+    expect(b).toContain('The loop stopped after round 3: the round changed nothing.')
+    expect(plan(rec({ stop: 'The loop stopped.' })).review.body).toContain('The loop stopped.')
   })
 })

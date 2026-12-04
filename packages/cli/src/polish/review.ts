@@ -106,13 +106,20 @@ function scoreLine(score: RoundRecord['score']): string | undefined {
   return `Quality score: ${score.before} before, ${score.after} after (${way}).`
 }
 
-/** The table of the given findings: the findings that have no inline comment. */
-function table(r: RoundRecord, l: ReturnType<typeof links>, findings: RoundFinding[]): string[] {
+/** The findings by severity, with the fixed ones first in each severity. */
+export function sortFindings(findings: RoundFinding[]): { f: RoundFinding; i: number }[] {
   const rank = (f: RoundFinding) =>
     SEVERITIES.indexOf(f.severity) * 2 + (f.state === 'fixed' ? 0 : 1)
-  const sorted = findings
-    .map((f, i) => ({ f, i }))
-    .sort((a, b) => rank(a.f) - rank(b.f) || a.i - b.i)
+  return findings.map((f, i) => ({ f, i })).sort((a, b) => rank(a.f) - rank(b.f) || a.i - b.i)
+}
+
+/** The state of a finding as text: "Fixed in <sha>", "Accepted: <reason>" or "Not fixed: <reason>". */
+export const stateText = (f: RoundFinding, commit: string | null) =>
+  state(f, commit, s => s).replace(/^\S+ /, '')
+
+/** The table of the given findings: the findings that have no inline comment. */
+function table(r: RoundRecord, l: ReturnType<typeof links>, findings: RoundFinding[]): string[] {
+  const sorted = sortFindings(findings)
   const rows = sorted
     .slice(0, MAX_ROWS)
     .map(
@@ -149,7 +156,7 @@ function commitLine(r: RoundRecord, l: ReturnType<typeof links>): string {
 }
 
 /** The count of each pass and of each state. With `passes`: one list item for each pass, with what it checked. */
-function passLines(r: RoundRecord): string {
+function passLines(r: RoundRecord, checks = true): string {
   const lines = PASSES.map(p => {
     const found = r.findings.filter(f => f.pass === p)
     const states = STATES.map(s => [s, found.filter(f => f.state === s).length] as const)
@@ -163,7 +170,7 @@ function passLines(r: RoundRecord): string {
       checked: r.passes?.find(c => c.pass === p)?.checked,
     }
   })
-  if (!r.passes) return lines.map(l => l.line).join(' · ')
+  if (!r.passes || !checks) return lines.map(l => l.line).join(' · ')
   return lines.map(l => `- ${l.line}.${l.checked ? ` Checked: ${cell(l.checked)}` : ''}`).join('\n')
 }
 
@@ -181,7 +188,7 @@ function fixableSection(r: RoundRecord, l: ReturnType<typeof links>): string[] {
   ]
 }
 
-function verifyLine(v: NonNullable<RoundRecord['verify']>): string {
+export function verifyLine(v: NonNullable<RoundRecord['verify']>): string {
   const what =
     v.result === 'confirmed'
       ? 'confirmed each fix, reason and remediation.'
@@ -205,15 +212,69 @@ function findingParts(r: RoundRecord, l: ReturnType<typeof links>, inline: Set<n
   ]
 }
 
+/** The text of each pass: its count, and what it checked. The report shows them. */
+export function passTexts(r: RoundRecord): string[] {
+  return passLines({ ...r, passes: r.passes ?? [] })
+    .split('\n')
+    .map(l => l.replace(/^- \S+ /, ''))
+}
+
+/** The not-fixed findings that a higher level fixes, as one line with the command, or nothing. */
+function fixableLine(r: RoundRecord): string[] {
+  const found = r.findings.filter(f => higherLevel(f, r.level))
+  if (!found.length) return []
+  const level = LEVELS[Math.max(...found.map(f => LEVELS.indexOf(FIXED_AT[f.severity])))]
+  const each = SEVERITIES.map(s => [s, found.filter(f => f.severity === s).length] as const)
+    .filter(([, n]) => n)
+    .map(([s, n]) => `${n} ${s}`)
+  return [
+    `${EMOJI.fixable} ${each.join(' and ')} ${found.length === 1 ? 'is' : 'are'} fixable at a higher level: \`/skillsaw:polish-once level=${level}\``,
+  ]
+}
+
+/**
+ * The short body of a round with a published report: the report has the table, the checks,
+ * the notes, the guides, the gates and the verify result.
+ */
+function briefBody(
+  r: RoundRecord,
+  l: ReturnType<typeof links>,
+  inline: Set<number>,
+  heading: string,
+): string {
+  const only = r.findings.length - inline.size
+  const n = inline.size
+  const count = r.findings.length
+    ? `${plural(n, 'finding')} ${n === 1 ? 'is an inline comment on its line' : 'are inline comments on their lines'}.${only ? ` ${only} ${only === 1 ? 'is' : 'are'} only in the report.` : ''}`
+    : ''
+  return [
+    heading,
+    commitLine(r, l),
+    ...fixableLine(r),
+    passLines(r, false),
+    count,
+    `The quality report has the table of the findings, the gates and the notes: ${r.report}`,
+    r.stop ?? '',
+    AI_LINE,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+}
+
+/** "Polish round 2 of 5 · level medium". */
+export const roundTitle = (r: RoundRecord) =>
+  `Polish round ${r.round}${r.rounds ? ` of ${r.rounds}` : ''} · level ${r.level}`
+
 function body(r: RoundRecord, l: ReturnType<typeof links>, inline: Set<number>): string {
-  const heading = `### ${EMOJI.saw} Polish round ${r.round}${r.rounds ? ` of ${r.rounds}` : ''} · level ${r.level}`
+  const heading = `### ${EMOJI.saw} ${roundTitle(r)}`
+  if (r.report && /^https:\/\//.test(r.report)) return briefBody(r, l, inline, heading)
   const parts = [heading, commitLine(r, l), ...fixableSection(r, l)]
   if (r.findings.length) parts.push(...findingParts(r, l, inline))
   else if (r.passes) parts.push(passLines(r))
   if (r.report)
     parts.push(`The quality report: ${/^https:\/\//.test(r.report) ? r.report : `\`${r.report}\``}`)
   if (r.guides?.length) parts.push(`Review guides: ${r.guides.map(g => `\`${g}\``).join(', ')}.`)
-  parts.push(...(r.notes ?? []))
+  parts.push(...(r.notes ?? []), ...(r.stop ? [r.stop] : []))
   if (r.gates.length)
     parts.push(`Gates: ${r.gates.map(g => `\`${g.command}\` ${g.result}.`).join(' ')}`)
   if (r.verify) parts.push(verifyLine(r.verify))

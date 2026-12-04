@@ -7,12 +7,13 @@ import { checkReport, readAccepted, readFindings, writeReport } from '../quality
 import { findTool, installHint, realRun, type Run } from '../quality/run'
 import { languageOf, loadSpec } from '../quality/spec'
 import { table } from '../quality/table'
+import { readRecord } from '../polish/record'
 
 const USAGE = `skillsaw quality <action>
 
   doctor                                    List the measuring tools of each language in the repo: present or missing.
   measure [--base REF] [--json]             Measure the files that changed against the base and print a table.
-  report [--base REF] [--findings FILE] [--accepted FILE] [--out DIR] [--no-save]
+  report [--base REF] [--findings FILE] [--accepted FILE] [--record FILE] [--out DIR] [--no-save]
                                             Measure, write the report page in a new folder, the index and one history point. Print the summary.
   check <file>                              Validate a report page. Exit code 1 and one line for each problem.
 
@@ -21,6 +22,7 @@ const USAGE = `skillsaw quality <action>
   --json           Print the measurement as JSON.
   --findings FILE  The findings file of the review, as JSON.
   --accepted FILE  A JSON file with an "accepted" list: the findings that the team keeps, each with a reason.
+  --record FILE    The round record of a polish round. The page gets a section with its findings, notes and gates.
   --out DIR        Write the page to DIR/index.html, outside the repo, for a page that goes to a link
                    (a claude.ai artifact). The quality index does not change; the history point is added.
   --no-save        Print the summary only. Write no page, no index and no history point.`
@@ -75,6 +77,7 @@ function report(args: Args, io: IO, run: Run): number {
   const findings = flag(args, 'findings')
   const accepted = flag(args, 'accepted')
   const out = flag(args, 'out')
+  const record = flag(args, 'record')
   const { summary } = writeReport(
     io.cwd,
     measure(io.cwd, { base: flag(args, 'base'), run }),
@@ -84,6 +87,7 @@ function report(args: Args, io: IO, run: Run): number {
       save: !args.flags['no-save'],
       accepted: accepted === undefined ? [] : readAccepted(inRepo(accepted)),
       out: out === undefined ? undefined : inRepo(out),
+      ...(record === undefined ? {} : { round: readRecord(inRepo(record)) }),
     },
   )
   summary.forEach(io.out)
