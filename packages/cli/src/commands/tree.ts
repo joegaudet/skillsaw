@@ -1,6 +1,11 @@
 import { parseArgs, required, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { BUNDLE_DIR, BUNDLE_MARK } from '../bundle/bundle'
+import { bundleStale, recordBundle } from '../bundle/record'
+import { TREE_KEY } from '../tree/core'
 import { buildTree, checkTree, publishRecord, showTree, stalePages } from '../tree/tree'
 
 const USAGE = `skillsaw tree <action>
@@ -16,10 +21,14 @@ const USAGE = `skillsaw tree <action>
                       Exit code 1: tree.json has a problem.
   stale               Print <key>  <path> of each page, kind index and of the knowledge base
                       (tree) whose file is not the published file. Parents come before children,
-                      the knowledge base last: publish in this order. With none: none.
+                      the knowledge base last: publish in this order. With none: none. With a
+                      record of the bundle, tree is stale when a file of the bundle changed, and
+                      a page with no own link is not listed: the bundle has it.
   publish-record <key|dir|file> --url URL
                       Write the claude.ai link and the sha256 of the file now into published of
-                      tree.json, then build the tree again.
+                      tree.json, then build the tree again. For tree, when
+                      .skillsaw/publish/tree/ has a bundle (\`publish tree\`): the link, the
+                      digest of each page, the asset names, the CLI version and the mode.
 
   <key>    <kind>/<folder name> such as prd/2026-12-02-hold-queue, <kind>/index, or tree.
   The tree folder is docs.tree of the config (\`docs set --tree DIR\`); default: the common
@@ -56,7 +65,7 @@ function runCheck(c: Call): number {
 }
 
 function runStale(c: Call): number {
-  const stale = stalePages(c.io.cwd)
+  const stale = stalePages(c.io.cwd, bundleStale)
   c.io.out(stale.length ? stale.map(([key, path]) => `${key}  ${path}`).join('\n') : 'none')
   return 0
 }
@@ -64,6 +73,19 @@ function runStale(c: Call): number {
 function runPublishRecord(c: Call): number {
   if (!c.rest[0]) throw new UsageError('tree publish-record needs a key, a folder or a file')
   const url = required(c.args, 'url')
+  // The knowledge base: the bundle of \`publish tree\`, when its folder has one.
+  const viewer = join(c.io.cwd, BUNDLE_DIR, 'index.html')
+  if (
+    c.rest[0] === TREE_KEY &&
+    existsSync(viewer) &&
+    readFileSync(viewer, 'utf8').includes(BUNDLE_MARK)
+  ) {
+    const { pages, assets } = recordBundle(c.io.cwd, url)
+    c.io.out(
+      `${TREE_KEY}: published at ${url}, ${pages} ${pages === 1 ? 'page' : 'pages'}, ${assets} ${assets === 1 ? 'asset' : 'assets'}`,
+    )
+    return 0
+  }
   c.io.out(`${publishRecord(c.io.cwd, c.rest[0], url)}: published at ${url}`)
   return 0
 }

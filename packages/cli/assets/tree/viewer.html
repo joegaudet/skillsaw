@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    __MARK__
+    <title>__TITLE__</title>
+    <link rel="alternate" type="text/markdown" href="index.md" title="The map of the knowledge base as Markdown" />
+    <!-- For an LLM: this page is the viewer of a knowledge base. Read index.md (llms.txt has the same text): the map, with one line for each page and the path of its Markdown. Each page is at <kind folder>/<page folder>/index.html, and its Markdown is index.md in the same folder, for example __EXAMPLE__. A PRD also has items/<id>.md, the context of one work item. tree.json has the tree as JSON. -->
+    <!-- skillsaw:style -->
+    <!-- /skillsaw:style -->
+  </head>
+  <body class="kbv">
+    <!-- `skillsaw publish tree` writes this page from the pages and tree.json. Do not edit it. -->
+    <header class="sk-top">
+      <a class="brand-logo" href="#" aria-label="__TITLE__: overview" hidden></a>
+      <div class="sk-id">
+        <a class="sk-wordmark" href="#">__TITLE__</a>
+        <nav class="sk-crumbs" aria-label="Breadcrumb"><ol></ol></nav>
+      </div>
+      <div class="sk-tools">
+        <button type="button" class="md-toggle kbv-md" aria-expanded="false">Markdown</button>
+        <button type="button" class="theme-toggle"></button>
+        <button type="button" class="theme-toggle kbv-pages" aria-expanded="false" aria-controls="kbv-tree">Pages</button>
+      </div>
+    </header>
+    <div class="kbv-view">
+      <nav class="toc kbv-tree" id="kbv-tree" aria-label="Pages">
+        <input class="kbv-search" type="search" placeholder="Search all pages" aria-label="Search all pages" autocomplete="off" />
+        <p class="kbv-said" role="status"></p>
+        <ul class="kbv-results" hidden></ul>
+        <ul class="sk-tree"></ul>
+      </nav>
+      <main class="kbv-stage" aria-label="Page">
+        <h1 class="kbv-h1">__TITLE__</h1>
+        <div class="kbv-bar" hidden></div>
+        <p class="kbv-missing" role="status" hidden></p>
+        <noscript><p class="kbv-note">The viewer needs JavaScript. The map of the pages is in <a href="index.md">index.md</a>.</p></noscript>
+      </main>
+    </div>
+    <script type="application/json" id="sk-viewer">__DATA__</script>
+    <!-- skillsaw:script --><!-- /skillsaw:script -->
+  </body>
+</html>

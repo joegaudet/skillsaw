@@ -20,6 +20,10 @@
     "one-pager/2026-12-03-artifact-files": {
       "group": "agents",
       "order": 1
+    },
+    "prd/2026-12-04-kb-bundle": {
+      "group": "agents",
+      "order": 2
     }
   },
   "published": {},
