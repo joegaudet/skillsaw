@@ -199,6 +199,10 @@ describe('skillsaw tree', () => {
     const kinds = panel.findAll('div', 'kb-row').map(r => r.attrs['data-kind'])
     expect(kinds).toEqual(['one-pager', 'prd', 'adr', 'walkthrough'])
     expect(panel.findAll('div', 'kb-row')[3]!.text()).toContain('None yet')
+    // A row gives what its document holds, and never repeats the lead of the project.
+    const lead = panel.findAll('p', 'kb-lead')[0]?.text() ?? ''
+    for (const li of panel.findAll('li')) if (lead) expect(li.text()).not.toContain(lead)
+    expect(panel.findAll('div', 'kb-row')[2]!.text()).toContain('2 options')
     expect(doc.byId('whats-new')!.findAll('tr').length).toBeGreaterThan(1)
     expect(doc.findAll('input').length).toBe(1)
     expect(doc.findAll('select').length).toBe(0)

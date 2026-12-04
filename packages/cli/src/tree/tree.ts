@@ -13,6 +13,7 @@ import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
 import { buildText } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
+import { factsOf } from './facts'
 import {
   CLAUDE_URL,
   emptyTree,
@@ -127,6 +128,7 @@ function readRepo(root: string): Repo {
       cites,
       replacedBy: cell('status')?.findAll('a')[0]?.attrs.href,
       project: projectOf(cells),
+      facts: factsOf(r.kind, r.doc),
     })
   }
   return { root, config, dir: config.tree, pages, files }
@@ -334,7 +336,12 @@ function paneHtml(repo: Repo, tree: TreeFile, g: GroupNodes, n: TreeNode, from: 
           old && q.replacedBy
             ? ` Replaced by ${by ? link(hrefOf(repo, tree, by, from), title(by)) : link(q.replacedBy, q.replacedBy)}.`
             : ''
-        const sub = [q.summary, lastChange(q) && `Changed ${lastChange(q)}.`]
+        // The lead of a page often repeats the lead of its project: show it only when it differs.
+        const lead = q.summary && q.summary !== p.summary ? q.summary : ''
+        const facts = [q.facts, lastChange(q) && `changed ${lastChange(q)}`]
+          .filter(Boolean)
+          .join(' · ')
+        const sub = [lead, facts && `${facts[0]!.toUpperCase()}${facts.slice(1)}.`]
           .filter(Boolean)
           .join(' ')
         return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}</li>`

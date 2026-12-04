@@ -26,6 +26,8 @@ export interface Page {
   cites: string[]
   /** The href of the link in the status cell, when the page has one. */
   replacedBy?: string
+  /** What the document holds, such as "12 FRs · 1 work item" (`factsOf`), or ''. */
+  facts?: string
   /** The tracker project of the header (`data-tracker="project"`), when the page has one. */
   project?: { title: string; url: string }
 }
