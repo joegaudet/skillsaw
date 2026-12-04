@@ -771,6 +771,41 @@ export function treeGroups(repo: Repo, tree: TreeFile, exclude: Set<string>): Gr
   ).groups
 }
 
+/** A pull request with a polish ladder, in the tree of the viewer: it opens its last report. */
+export interface PrLink {
+  key: string
+  title: string
+  state: string
+  href: string
+}
+
+/**
+ * The pull requests of the ladders, for the tree of the viewer: by project, and the ones in
+ * Maintenance. A ladder of a page that `exclude` names goes to Maintenance, as in the overview.
+ * A ladder with no report URL has no entry.
+ */
+export function viewerLadders(
+  repo: Repo,
+  tree: TreeFile,
+  exclude: Set<string>,
+): { project: (n: TreeNode) => PrLink[]; maintenance: PrLink[] } {
+  const ladders = ladderTree(
+    repo.pages.filter(p => !exclude.has(p.key)),
+    tree,
+  )
+  const links = (nodes: LadderNode[]) =>
+    nodes.flatMap(({ key, ladder }) => {
+      const href = ladder.rungs.at(-1)?.url
+      return href && HTTP.test(href)
+        ? [{ key, title: ladderLabel(ladder), state: ladder.state, href }]
+        : []
+    })
+  return {
+    project: n => links(projectLadders(n, ladders)),
+    maintenance: links(ladders.maintenance),
+  }
+}
+
 // ---- the actions ----
 
 export interface Built {

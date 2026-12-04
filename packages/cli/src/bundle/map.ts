@@ -1,10 +1,16 @@
 // The Markdown map of the bundle, for an agent: `index.md` and `llms.txt` (the llms.txt form).
 // Each page has one line: its title, its kind, its status, the date of its last change, the path of
 // its Markdown and its link.
-import type { ViewerData } from './data'
+import type { ViewerData, ViewerPr } from './data'
 
 /** Markdown link text: a bracket in a title must not end the link. */
 const label = (text: string) => text.replace(/([[\]\\])/g, '\\$1')
+
+/** One line for each pull request of a polish ladder. Its report is not in the bundle. */
+const prLines = (prs: ViewerPr[] | undefined, indent: string) =>
+  (prs ?? []).map(
+    pr => `${indent}- Pull request ${pr.title}: ${pr.state} · last polish report ${pr.href}`,
+  )
 
 /**
  * The map. `link` gives the full link of a page link (`adr-0003-slug`): the team link, the public
@@ -23,7 +29,7 @@ export function mapText(data: ViewerData, link: (pageLink: string) => string): s
   ]
   for (const g of groups) {
     lines.push('', `## ${g.title || 'Not placed'}`, '')
-    for (const p of g.projects)
+    for (const p of g.projects) {
       for (const d of p.docs) {
         const facts = [d.label, d.status, d.date && `changed ${d.date}`, link(d.link)]
           .filter(Boolean)
@@ -32,7 +38,11 @@ export function mapText(data: ViewerData, link: (pageLink: string) => string): s
         const item = d.md ? `[${name}](${d.md})` : `${name} (no Markdown: a browser draws its text)`
         lines.push(`${'  '.repeat(d.depth)}- ${item}: ${facts}`)
       }
+      lines.push(...prLines(p.prs, '  '))
+    }
   }
+  if (data.maintenance?.prs.length)
+    lines.push('', `## ${data.maintenance.title}`, '', ...prLines(data.maintenance.prs, ''))
   if (data.indexes.length) {
     lines.push('', '## Indexes', '')
     for (const i of data.indexes)

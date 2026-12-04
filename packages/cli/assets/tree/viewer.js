@@ -39,7 +39,9 @@
   const docs = []
   for (const g of data.groups)
     for (const p of g.projects)
-      p.docs.forEach((d, i) => docs.push(Object.assign({}, d, { group: g, project: p, first: i === 0 })))
+      p.docs.forEach((d, i) =>
+        docs.push(Object.assign({}, d, { group: g, project: p, first: i === 0 })),
+      )
   const indexes = data.indexes.map(i => Object.assign({ index: true, sections: [] }, i))
   const pages = docs.concat(indexes)
   // The anchors of the overview: the old links of the knowledge base page.
@@ -48,6 +50,7 @@
     anchors.add('group-' + (g.id || 'not-placed'))
     for (const p of g.projects) anchors.add(p.pane)
   }
+  if (data.maintenance) anchors.add(data.maintenance.pane)
 
   // The route of a hash: the page with the longest link at the start of the hash, and the part.
   function parse(hash) {
@@ -55,7 +58,11 @@
     if (!h) return { page: OVERVIEW, part: '' }
     let best = null
     for (const p of pages)
-      if ((h === p.link || h.startsWith(p.link + '--')) && (!best || p.link.length > best.link.length)) best = p
+      if (
+        (h === p.link || h.startsWith(p.link + '--')) &&
+        (!best || p.link.length > best.link.length)
+      )
+        best = p
     if (best) return { page: best, part: h.slice(best.link.length + 2) }
     if (anchors.has(h)) return { page: OVERVIEW, part: h }
     return { page: OVERVIEW, part: '', missing: h }
@@ -105,6 +112,19 @@
     links.set(page.key, a)
     return a
   }
+  // A pull request of a polish ladder: it opens the report of its last round in a new tab.
+  const prItems = prs =>
+    (prs || []).map(pr => {
+      const li = make('li', 'sk-doc')
+      const a = make('a', 'kbv-pr')
+      a.href = pr.href
+      a.target = '_blank'
+      a.rel = 'noopener'
+      a.title = 'The quality report of the last polish round (' + pr.state + ')'
+      a.append(make('b', '', 'PR'), document.createTextNode(pr.title))
+      li.append(a)
+      return li
+    })
   function drawTree() {
     const fixed = make('li', 'sk-group')
     const top = make('ul', 'kbv-fixed')
@@ -144,7 +164,10 @@
             const btn = make('button')
             btn.type = 'button'
             btn.setAttribute('aria-expanded', 'false')
-            btn.append(document.createTextNode(d.label + 's'), make('span', '', String(count[d.label])))
+            btn.append(
+              document.createTextNode(d.label + 's'),
+              make('span', '', String(count[d.label])),
+            )
             const ul = make('ul')
             ul.hidden = true
             btn.addEventListener('click', () => {
@@ -159,9 +182,26 @@
           }
           byKind[d.label].ul.append(di)
         }
+        under.append(...prItems(p.prs))
         if (under.children.length) pi.append(under)
         projects.append(pi)
       }
+      gi.append(projects)
+      list.append(gi)
+    }
+    // The pull requests with no plan: the Maintenance group, with its pane of the overview.
+    const m = data.maintenance
+    if (m && m.prs.length) {
+      const gi = make('li', 'sk-group')
+      gi.append(make('div', 'sk-group-title', m.title))
+      const pi = make('li', 'sk-project')
+      const a = make('a', 'sk-project-link', m.project)
+      a.href = '#' + m.pane
+      const under = make('ul')
+      under.append(...prItems(m.prs))
+      pi.append(a, under)
+      const projects = make('ul')
+      projects.append(pi)
       gi.append(projects)
       list.append(gi)
     }
@@ -184,7 +224,8 @@
   function highlight(page, sections) {
     const a = links.get(page.key)
     const seen = a && a.offsetParent ? a.getBoundingClientRect().top : null
-    for (const [, x] of links) x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')
+    for (const [, x] of links)
+      x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')
     if (sections) {
       for (const old of nav.querySelectorAll('.sk-sections')) old.remove()
       if (a && sections.length && !page.overview) {
@@ -242,11 +283,14 @@
   // The team link is the claude.ai link of the bundle, and the public link is the viewer under
   // tracker.pagesUrl. Each has the page link in its hash.
   function shareOf(page) {
-    const at = (url) => (page.link ? url + '#' + page.link : url)
+    const at = url => (page.link ? url + '#' + page.link : url)
     const out = []
     if (data.team) out.push({ kind: 'team', url: at(data.team) })
     if (data.public) out.push({ kind: 'public', url: at(data.public) })
-    return Object.assign({ key: page.key, title: page.title, links: out }, data.publicBase ? { publicBase: data.publicBase } : {})
+    return Object.assign(
+      { key: page.key, title: page.title, links: out },
+      data.publicBase ? { publicBase: data.publicBase } : {},
+    )
   }
 
   // ---------- the frames ----------
@@ -261,16 +305,19 @@
   let barTimer = 0
   const tell = (f, msg) => {
     try {
-      if (f && f.contentWindow) f.contentWindow.postMessage(Object.assign({ skillsawKb: 1 }, msg), target)
+      if (f && f.contentWindow)
+        f.contentWindow.postMessage(Object.assign({ skillsawKb: 1 }, msg), target)
     } catch (e) {}
   }
-  const theme = () => (root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : '')
+  const theme = () =>
+    root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : ''
 
   function route() {
     const r = parse(location.hash)
     close(false)
     missing.hidden = !r.missing
-    if (r.missing) missing.textContent = 'No page has the link #' + r.missing + '. This is the overview.'
+    if (r.missing)
+      missing.textContent = 'No page has the link #' + r.missing + '. This is the overview.'
     if (shownPage && !pending && shownPage === r.page) {
       // The same page: go to the part, with no load.
       tell(current, { go: r.part })
@@ -287,7 +334,8 @@
     f.title = page.title
     f.setAttribute('allow', 'clipboard-write')
     const t = theme()
-    f.src = page.path + '?kb=1' + (t ? '&theme=' + t : '') + (part ? '#' + encodeURIComponent(part) : '')
+    f.src =
+      page.path + '?kb=1' + (t ? '&theme=' + t : '') + (part ? '#' + encodeURIComponent(part) : '')
     stage.append(f)
     pending = f
     pendingPage = page
@@ -313,7 +361,10 @@
     current = f
     pending = null
     shownPage = pendingPage
-    highlight(shownPage, ready && Array.isArray(ready.sections) ? ready.sections : shownPage.sections || [])
+    highlight(
+      shownPage,
+      ready && Array.isArray(ready.sections) ? ready.sections : shownPage.sections || [],
+    )
     crumb(shownPage)
     mdBtn.setAttribute('aria-expanded', 'false')
     const share = shareOf(shownPage)
@@ -345,7 +396,8 @@
       }
       location.hash = next
     } else if (d.type === 'at' && typeof d.id === 'string') {
-      for (const a of nav.querySelectorAll('.kbv-sections a')) a.classList.toggle('on', a.dataset.section === d.id)
+      for (const a of nav.querySelectorAll('.kbv-sections a'))
+        a.classList.toggle('on', a.dataset.section === d.id)
     } else if (d.type === 'md') {
       mdBtn.setAttribute('aria-expanded', String(d.open === true))
     } else if (d.type === 'open' && typeof d.href === 'string' && /^https?:\/\//.test(d.href)) {
@@ -363,7 +415,7 @@
 
   // claude.ai saves a file for the page with the downloads capability; a plain browser downloads it.
   async function save(filename, text) {
-    const said = (msg) => tell(current, { said: msg })
+    const said = msg => tell(current, { said: msg })
     try {
       if (window.claude && typeof window.claude.use === 'function') {
         const dl = await window.claude.use('downloads')
@@ -387,7 +439,10 @@
 
   // ---------- the theme: the viewer owns it, and each page gets it before it draws ----------
   const KEY = 'skillsaw-theme'
-  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+  const isDark = () =>
+    root.dataset.theme
+      ? root.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme: dark)').matches
   const label = () => {
     themeBtn.textContent = isDark() ? '☀ Light' : '☾ Dark'
     themeBtn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode')

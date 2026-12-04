@@ -24,6 +24,15 @@ export interface ViewerDoc {
   sections: { id: string; text: string }[]
 }
 
+/** A pull request with a polish ladder. The link opens the quality report of its last round. */
+export interface ViewerPr {
+  key: string
+  /** `#<number> <title>`, or the title when the ladder has no pull request number. */
+  title: string
+  state: string
+  href: string
+}
+
 export interface ViewerIndex {
   key: string
   kind: string
@@ -52,8 +61,17 @@ export interface ViewerData {
   groups: {
     id: string
     title: string
-    projects: { key: string; title: string; pane: string; docs: ViewerDoc[] }[]
+    projects: {
+      key: string
+      title: string
+      pane: string
+      docs: ViewerDoc[]
+      /** The pull requests of the ladders of the pages of the project. */
+      prs?: ViewerPr[]
+    }[]
   }[]
+  /** The pull requests with no plan: the Maintenance group, with its pane of the overview. */
+  maintenance?: { title: string; project: string; pane: string; prs: ViewerPr[] }
   indexes: ViewerIndex[]
 }
 

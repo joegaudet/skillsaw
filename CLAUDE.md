@@ -187,7 +187,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   the ticket, else the Maintenance group). `polish ladder sync` writes the PR state with gh.
   `tree build` calls no network. The pure logic is `src/tree/ladders.ts`.
 - Only the knowledge base lists the ladders (the Polish row and the side tree), so a new rung
-  makes only the knowledge base stale. The report of a round with a ladder shows its place:
+  makes only the knowledge base stale. In the bundle, the tree of the viewer and the map list
+  them too: each pull request opens the report of its last round (`viewerLadders`). The report of a round with a ladder shows its place:
   the crumbs, the Plan and Pull request cells and the strip of rounds (`reportFrame`).
 - The review body of `polish review` has the order and the words of the report. The command
   gives it the base, the date and the place of the round (`reviewFacts`).
