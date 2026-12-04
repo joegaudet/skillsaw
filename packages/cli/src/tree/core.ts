@@ -45,6 +45,12 @@ export interface Published {
   hash: string
 }
 
+/** A page above the knowledge base, such as the knowledge base of a family of repos. */
+export interface Up {
+  title: string
+  url: string
+}
+
 /** The content of tree.json. */
 export interface TreeFile {
   title: string
@@ -53,6 +59,8 @@ export interface TreeFile {
   place: Record<string, Place>
   /** The claude.ai link of each published page, by key, and of the knowledge base page (`tree`). */
   published: Record<string, Published>
+  /** The first crumb of each page, of each kind index and of the knowledge base page. */
+  up?: Up
 }
 
 export interface TreeNode {
@@ -97,6 +105,7 @@ const NOUNS: Record<string, [string, string]> = {
 export const OLD_STATES = ['superseded', 'rejected', 'deprecated']
 
 export const CLAUDE_URL = /^https:\/\/claude\.ai\/[^\s"'<>]*$/
+const HTTP_URL = /^https?:\/\/[^\s"'<>]+$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const DAY = 86_400_000
 
@@ -244,6 +253,7 @@ export function treeErrors(list: Page[], file: TreeFile, strict = false): string
   for (const [key, p] of Object.entries(file.published))
     if (!CLAUDE_URL.test(p?.url ?? ''))
       out.push(`published: the url of ${key} must be an https://claude.ai/ URL`)
+  if (file.up && !HTTP_URL.test(file.up.url)) out.push('up: the url must be an http or https URL')
   if (strict)
     for (const n of groups.find(g => g.id === '')?.nodes ?? [])
       out.push(`${n.key} is not placed: give it a group`)

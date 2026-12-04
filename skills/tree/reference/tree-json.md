@@ -1,7 +1,7 @@
 # tree.json
 
 The CLI makes `tree.json` at the first `tree build` in a repo with pages. The agent edits
-`title`, `owner`, `groups` and `place`. The CLI writes `published`.
+`title`, `owner`, `groups`, `place` and `up`. The CLI writes `published`.
 
 ```json
 {
@@ -12,7 +12,8 @@ The CLI makes `tree.json` at the first `tree build` in a repo with pages. The ag
     "walkthrough/2026-12-02-export-a-month": { "parent": "prd/2026-12-01-billing-export" },
     "one-pager/2026-12-01-billing-export": { "group": "export", "order": 1 }
   },
-  "published": { "prd/2026-12-01-billing-export": { "url": "https://claude.ai/...", "hash": "..." } }
+  "published": { "prd/2026-12-01-billing-export": { "url": "https://claude.ai/...", "hash": "..." } },
+  "up": { "title": "All our repos", "url": "https://docs.example.com/knowledge-base/" }
 }
 ```
 
@@ -22,6 +23,7 @@ The CLI makes `tree.json` at the first `tree build` in a repo with pages. The ag
 | `groups` | The top level, in this order. `id` is a short slug. |
 | `place` | For each page key (`<kind>/<folder>`, for example `one-pager/2026-12-01-billing-export`): `group` (for a root page), `parent` (a page key), `order` (lower first). |
 | `published` | For each page key and `tree`: the claude.ai link and the hash of the published file. Write it only with `tree publish-record`. |
+| `up` | Optional. A page above this knowledge base, for example the knowledge base of a family of repos. Each page, each kind index and the knowledge base page get it as their first crumb. `url` must be an `http` or `https` URL. |
 
 ## How the CLI finds the parent
 

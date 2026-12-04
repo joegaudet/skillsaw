@@ -51,12 +51,15 @@ description: The polish-loop skill repeats polish-once. It stops when a round ch
   The recommended round limit was 5. The maintainer chose 2, to keep the cost of the example
   low: each round reads 52 files.
 </p>
+<!--@chat polish-loop-->
+<p class="iv-after">The full record of the same interview, by part:</p>
 <!--@interview polish-loop 2-->
 
 <h2 id="artifact">The artifact from that run</h2>
 <p>
   The loop has no page of its own. Its result is the score of each round and one record for
-  each round. The quality score went from 64 to 69 to 74, against a base score of 63.
+  each round. The quality score went from 64 to 69 to 74, against a base score of 63. Each
+  round tab shows the pull request review that the current CLI writes from the record.
 </p>
 <!--@polish-->
 <p>
@@ -71,7 +74,7 @@ description: The polish-loop skill repeats polish-once. It stops when a round ch
 <ul class="learned">
   <li class="fixed">
     <b>Fixed: the first scores were 63, 68 and 74, and the direction changed with no reason.</b>
-    The score before came from the functions that the change touched. Thus it changed with each
+    The score before came from the functions that the change touched. So it changed with each
     head: 70, 70, then 48. The report said DOWN two times and then UP. Now the score before uses
     the files that the change touches, at the base. It is the mean of each function in those
     files. It is 63 at each point, and the CLI computed the scores again: 64, 69 and 74.
@@ -80,8 +83,8 @@ description: The polish-loop skill repeats polish-once. It stops when a round ch
     <b>The loop did not get to "stable".</b>
     It stopped at the round limit of 2. The report after round 2 has 5 Important findings and
     16 accepted findings, each with a reason. The largest one: no test runs the page script of a
-    design in a browser. Thus a refactor of that script has no check. This needs a decision of
-    the maintainer, not a third round.
+    design in a browser. So a refactor of that script has no check. The maintainer must decide
+    this. A third round cannot.
   </li>
   <li>
     <b>The score went up while the count of broken limits went up.</b>
@@ -91,10 +94,10 @@ description: The polish-loop skill repeats polish-once. It stops when a round ch
   </li>
   <li class="fixed">
     <b>Fixed: a measurement that ran while the tests ran was wrong.</b>
-    In the first run, the first baseline gave 21 broken limits and not 33. The cause: the linter
-    output was not readable, and the file list had temporary test folders. The agent measured
-    again when no gate ran. The skill now says to measure only when no gate runs. The JSON now
-    has a list of warnings.
+    In the first run, the first baseline gave 21 broken limits in place of 33. The cause: the
+    linter output was not readable, and the file list had temporary test folders. The agent
+    measured again when no gate ran. The skill now says to measure only when no gate runs. The
+    JSON now has a list of warnings.
   </li>
 </ul>
 

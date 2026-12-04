@@ -119,6 +119,66 @@
   The request was one line. The agent found 9 answers in the plan files and the code of
   switchyard. Question 2 has a free-text answer: the maintainer did not select an option.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of feature-one-pager, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:feature-one-pager · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Plan the <code>switchyard coverage</code> feature</p></li>
+<li class="msg agent"><p>I read the repo first. I found 9 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>What is the result for the user, in one sentence?</b> After a test run, a developer runs <code>switchyard coverage</code> and sees the states that no test reached and the transitions that no test took, for each machine.</li>
+<li><b>Who uses the feature?</b> Developers who test Switchyard machines with <code>@switchyard-ts/test</code>. One group.</li>
+<li><b>Does the feature change stored data or the schema?</b> No. The library has no database. The feature adds one new file format.</li>
+</ul>
+<p class="chat-more">and 6 more</p></li>
+<li class="msg agent"><p>A skip rule removed 7 questions. For example: <b>Does the feature change something that a user sees or calls?</b> Asked in a specific form: the &quot;Surface&quot; question.</p></li>
+<li class="msg agent ask"><p class="chip">Surface</p><p>The switchyard roadmap names a <code>switchyard coverage</code> command but no screen. What must the user see when the command runs?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Text and a page</b> <small>Recommended</small><span>The command prints the counts in the terminal and writes one HTML page that shows the chart with the reached and not-reached parts marked; the one-pager then has UI mock-ups.</span></li>
+<li class="chat-opt"><b>Terminal text only</b><span>The command prints the same lines as <code>coverage().report()</code>; the one-pager then has no UI examples.</span></li>
+<li class="chat-opt"><b>A design page tab</b><span>The page of <code>switchyard design build</code> gets a Coverage tab; this reuses that page but applies only to machines that have a design folder.</span></li>
+</ol></li>
+<li class="msg user"><p>Text and a page</p></li>
+<li class="msg agent ask"><p class="chip">Not in scope</p><p>What is not in scope for the first release of the <code>switchyard coverage</code> command in switchyard?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec"><b>Browser runs and a gate</b> <small>Recommended</small><span>QUnit runs in a browser (test-app) and a minimum coverage that fails CI are out; the first release reads Vitest runs and only reports.</span></li>
+<li class="chat-opt"><b>Browser runs only</b><span>QUnit runs in a browser are out, but a <code>--min</code> option that fails the command below a limit is in scope.</span></li>
+<li class="chat-opt"><b>Nothing is out</b><span>Browser runs and the <code>--min</code> gate are in scope; this makes the feature large and adds a browser-to-disk path.</span></li>
+</ol></li>
+<li class="msg user is-typed"><p>Should support all test runners</p></li>
+<li class="msg agent note"><p><strong>This answer changed the later questions.</strong> No runner is out of scope: QUnit in a browser is in scope with Vitest. The later ADR questions changed: 'Works in each runner' became the recommended top driver and 'Explicit write call' the recommended decision.</p></li>
+<li class="msg agent ask"><p class="chip">Slices</p><p>In how many slices does the <code>switchyard coverage</code> feature of switchyard ship?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>One for each part</b> <small>Recommended</small><span>Slice 1: the test run writes the report file. Slice 2: the command prints the text report. Slice 3: the coverage page, if you chose it. Each slice can ship alone.</span></li>
+<li class="chat-opt"><b>One slice</b><span>All parts ship in one release of <code>@switchyard-ts/test</code> and <code>@switchyard-ts/cli</code>; it is one large pull request.</span></li>
+<li class="chat-opt"><b>Let the agent propose</b><span>The agent reads the code again after your other answers and proposes the slices in the review of the one-pager.</span></li>
+</ol></li>
+<li class="msg user"><p>One for each part</p></li>
+<li class="msg agent ask"><p class="chip">UI detail</p><p>How detailed must the UI mock-ups of the switchyard coverage page be in the one-pager?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Clickable main flow</b> <small>Recommended</small><span>One path: select a machine, see the chart, click a transition that no test took and read its line; this is sufficient to approve the plan.</span></li>
+<li class="chat-opt"><b>Main flow and edge states</b><span>Also the states 'no report file found', 'the report is older than the machine' and 'all reached'; this costs more but shows the error cases.</span></li>
+<li class="chat-opt"><b>Static layout only</b><span>One picture of the page with no controls; it is the fastest, but nobody can try the flow.</span></li>
+</ol></li>
+<li class="msg user"><p>Clickable main flow</p></li>
+<li class="msg agent ask"><p class="chip">Top risk</p><p>Which risk of the <code>switchyard coverage</code> feature in switchyard gives you the most concern?</p>
+<ol class="chat-opts">
+<li class="chat-opt" data-chosen><b>Parallel test workers</b><span>Vitest runs the packages as projects in many workers, so two processes can write report data for the same machine class and the merge can lose data.</span></li>
+<li class="chat-opt"><b>A report that is stale</b><span>A report from an older version of a machine has transitions that the class does not have now, and the command then shows wrong counts.</span></li>
+<li class="chat-opt"><b>Legacy decorator machines</b><span>A machine of an Ember app needs <code>--legacy</code> to load in the CLI, so the command can fail on the apps that most need it.</span></li>
+<li class="chat-opt"><b>The format is public</b><span>After the first release, other tools can read the report file, and each later change of its shape is a breaking change.</span></li>
+</ol></li>
+<li class="msg user"><p>Parallel test workers</p></li>
+<li class="msg agent ask"><p class="chip">Accent</p><p>The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Indigo #4f46e5</b> <small>Recommended</small><span>It is <code>--brand-indigo</code>, the primary colour of the Switchyard site (docs/site/site.css:5), so the pages agree with the site.</span></li>
+<li class="chat-opt"><b>Amber #f59e0b</b><span>It is <code>--brand-amber</code>, the second brand colour of the site; it gives less contrast for links and tags.</span></li>
+<li class="chat-opt"><b>Slate #475569</b><span>It is the default of skillsaw; the pages then do not look like Switchyard.</span></li>
+</ol></li>
+<li class="msg user"><p>Indigo #4f46e5</p></li>
+<li class="msg agent"><p>I recorded 6 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>Plan the <code>switchyard coverage</code> feature</p></div>
 

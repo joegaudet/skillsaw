@@ -72,24 +72,21 @@ describe('buildPlan: the review', () => {
         comment: 0,
         path: 'src/jobs/retry.ts',
         line: 42,
-        resolve: true,
         body: `**✅ Fixed** in [\`3f9c2ab\`](${COMMIT}/3f9c2ab)\n\n\`finish()\` now sets the count to zero. A new test shows the defect.`,
       },
       {
         comment: 1,
         path: 'src/jobs/queue.ts',
         line: 12,
-        resolve: true,
         body: '**🤝 Accepted**\n\neach branch is one job state.',
       },
     ])
   })
 
-  it('keeps a not-fixed thread open', () => {
+  it('gives a not-fixed finding its reason', () => {
     const r = rec()
     r.findings[0] = { ...r.findings[0]!, state: 'not-fixed', reason: 'below the level' }
     delete r.findings[0].sha
-    expect(plan(r).replies[0]).toMatchObject({ resolve: false })
     expect(plan(r).replies[0]!.body).toBe('**⏸️ Not fixed**\n\nbelow the level')
   })
 })
@@ -117,13 +114,21 @@ describe('buildPlan: the body', () => {
     )
   })
 
-  it('has a table sorted by severity, with emoji, permalinks and fix links, and no "None."', () => {
+  it('has a table of the findings that are not inline only, so that the body stays short', () => {
     const rows = body.split('\n').filter(l => /^\| \d/.test(l))
     expect(rows).toEqual([
-      `| 1 | 🔍 Code review | 🟠 Important | [\`src/jobs/retry.ts:42\`](${BLOB}/src/jobs/retry.ts#L42) | The retry count does not go back to zero after a success. | \`finish()\` now sets the count to zero. A new test shows the defect. | ✅ Fixed in [\`3f9c2ab\`](${COMMIT}/3f9c2ab) |`,
-      `| 2 | 📏 Code quality | 🟠 Important | [\`src/jobs/queue.ts:12\`](${BLOB}/src/jobs/queue.ts#L12) | CQ-CC: \`nextJob\` breaks CQ-CC (14). |  | 🤝 Accepted: each branch is one job state. |`,
-      `| 3 | 📏 Code quality | 🟡 Nit | [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) | The docstring style is not the style of the package. |  | ⏸️ Not fixed: below the level |`,
+      `| 1 | 📏 Code quality | 🟡 Nit | [\`src/jobs/old.ts:3\`](${BLOB}/src/jobs/old.ts#L3) | The docstring style is not the style of the package. |  | ⏸️ Not fixed: below the level |`,
     ])
+    expect(body).not.toContain('The retry count does not go back to zero')
+  })
+
+  it('has no table when each finding is inline', () => {
+    const r = rec()
+    r.findings = r.findings.slice(0, 2)
+    const b = plan(r).review.body
+    expect(b).not.toContain('| # |')
+    expect(b).toContain('2 findings are inline comments on their lines.')
+    expect(b).not.toContain('only in this table')
   })
 
   it('has the gates and the line about the AI agent', () => {
@@ -156,18 +161,19 @@ describe('buildPlan: the body', () => {
   })
 
   it('writes plain locations and SHAs when the repo is not known', () => {
-    const b = buildPlan(rec(), { lines }).review.body
-    expect(b).toContain('| `src/jobs/retry.ts:42` |')
-    expect(b).toContain('✅ Fixed in `3f9c2ab` |')
-    expect(b).not.toContain('https://')
+    const p = buildPlan(rec(), { lines })
+    expect(p.review.body).toContain('| `src/jobs/old.ts:3` |')
+    expect(p.replies[0]!.body).toContain('**✅ Fixed** in `3f9c2ab`')
+    expect(JSON.stringify(p)).not.toContain('https://')
   })
 
   it('says when the round has no commit, and when a fix is not committed', () => {
     const r = rec({ commit: null })
     delete r.findings[0]!.sha
+    r.findings[0]!.line = undefined
     const b = plan(r).review.body
     expect(b).toContain('No commit: the round changed nothing.')
-    expect(b).toContain('| ✅ Fixed, not committed |')
+    expect(b).toContain('| ✅ Fixed in the working tree |')
   })
 
   it('has 20 rows or fewer, and counts the rest for each severity', () => {

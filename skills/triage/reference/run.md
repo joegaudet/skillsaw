@@ -57,7 +57,7 @@ Each write to the tracker is one entry: `{ "action", "date", "detail", "url" }`.
 |-------|-------|
 | `action` | `comment`, `status`, `description`, `move`, `create` or `label` |
 | `date` | The date of the write |
-| `detail` | The target of the write, so that a continued run can find it: the item id for a comment, the new status, the ticket id of a move, the title of a created item, the label name |
+| `detail` | The target of the write, so that a continued run can find it. It is the item id for a comment, the new status, or the ticket id of a move. It is the title of a created item, or the label name |
 | `url` | The link that the tracker gives for the write, when it gives one |
 
 Before a write, look for an entry with the same `action` and `detail`. When there is one, the

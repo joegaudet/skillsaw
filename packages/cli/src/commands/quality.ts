@@ -12,7 +12,7 @@ const USAGE = `skillsaw quality <action>
 
   doctor                                    List the measuring tools of each language in the repo: present or missing.
   measure [--base REF] [--json]             Measure the files that changed against the base and print a table.
-  report [--base REF] [--findings FILE] [--accepted FILE] [--no-save]
+  report [--base REF] [--findings FILE] [--accepted FILE] [--out DIR] [--no-save]
                                             Measure, write the report page in a new folder, the index and one history point. Print the summary.
   check <file>                              Validate a report page. Exit code 1 and one line for each problem.
 
@@ -21,6 +21,8 @@ const USAGE = `skillsaw quality <action>
   --json           Print the measurement as JSON.
   --findings FILE  The findings file of the review, as JSON.
   --accepted FILE  A JSON file with an "accepted" list: the findings that the team keeps, each with a reason.
+  --out DIR        Write the page to DIR/index.html, outside the repo, for a page that goes to a link
+                   (a claude.ai artifact). The quality index does not change; the history point is added.
   --no-save        Print the summary only. Write no page, no index and no history point.`
 
 const HINT =
@@ -72,6 +74,7 @@ function report(args: Args, io: IO, run: Run): number {
   const inRepo = (path: string) => (isAbsolute(path) ? path : join(io.cwd, path))
   const findings = flag(args, 'findings')
   const accepted = flag(args, 'accepted')
+  const out = flag(args, 'out')
   const { summary } = writeReport(
     io.cwd,
     measure(io.cwd, { base: flag(args, 'base'), run }),
@@ -80,6 +83,7 @@ function report(args: Args, io: IO, run: Run): number {
       run,
       save: !args.flags['no-save'],
       accepted: accepted === undefined ? [] : readAccepted(inRepo(accepted)),
+      out: out === undefined ? undefined : inRepo(out),
     },
   )
   summary.forEach(io.out)

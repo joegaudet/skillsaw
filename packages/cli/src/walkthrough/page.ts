@@ -21,6 +21,7 @@ import {
   type StepsFile,
   type Target,
 } from './steps'
+import { proseErrors } from '../prose/prose'
 
 export const STATUSES = ['draft', 'in-review', 'approved', 'superseded']
 const BLOCK = /<!-- walkthrough:steps -->[\s\S]*?<!-- \/walkthrough:steps -->/
@@ -424,7 +425,7 @@ function stepsAreFresh(file: StepsFile, dir: string, text: string, baseUrl: stri
 export function checkPage(dir: string, root?: string): string[] {
   const text = readPage(dir)
   const doc = parse(text)
-  const problems = [...headerProblems(doc), ...bodyProblems(doc, text)]
+  const problems = [...headerProblems(doc), ...bodyProblems(doc, text), ...proseErrors(doc)]
 
   // The steps. A bad steps file is one problem; the other step checks need a good file.
   let file: StepsFile

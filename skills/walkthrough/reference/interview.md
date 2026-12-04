@@ -1,11 +1,13 @@
 # Interview: walkthrough
 
-The method is in `skillsaw-interviews.md`. One flow: 4 to 10 questions, or 0 to 3 with a
-capture profile. A flow with a video: 11 to 20, or 3 to 6 with a profile and a voice.
+The method is in `skillsaw-interviews.md`. Ask each question one time for all the features.
+Screenshot mode: 4 to 10 questions, or 0 to 3 with a capture profile. Video mode: 11 to 20, or
+3 to 6 with a profile and a voice.
 
 ## Sources to read first
 
-- The request: the flow and the readers.
+- The request: the work, the features and the readers.
+- The work: the commits and the changed files of the branch, and its pull request.
 - `npx @skillsaw/cli walkthrough profile show`: exit code 0 is a profile, 1 is none.
 - The PRD (`docs/prd/`): the flow, the roles and the acceptance criteria of its `FR-n`
   requirements. With no PRD, the one-pager (`docs/one-pagers/`): the flow and the UI examples.
@@ -22,9 +24,8 @@ The recommended option is first.
 
 | Question | Options | Skip when | Changes |
 | --- | --- | --- | --- |
-| Which flow does this document show? | The flow of the newest PRD or one-pager; of the current branch; one that the user names | The request names it | The steps, title and slug |
+| Which work do the walkthroughs show? | The current branch, from the default branch; the newest PRD or one-pager; work that the user names | The request names it | The features of the feature script |
 | Who reads it? | QA and end users (one capture gives the two); QA only; end users only | The request says "test script", "QA", "help", "guide" or "users" | `audience`: `both`, `qa`, `users` |
-| Where does the flow start and end? | From the first page after sign-in to the result of the acceptance criteria; from sign-in; the user names them | The PRD or the request gives them | The first and last step |
 | Which role or account does the reader use? | The role with the fewest permissions that can do the flow; an administrator; one that the user names | The app has one role, or the PRD names it | Sign-in steps, **Before you start**, the profile |
 | Which data must be there before the first step? | The seed data of the repo; data that the steps make; data made by hand | No data, or the end-to-end tests show it | `seed`, **Before you start**, the first steps |
 | Desktop only, or phone width too? | Desktop only; desktop and phone | No phone layout, or the request names the devices | `phone` |
@@ -34,11 +35,11 @@ The recommended option is first.
 
 ### The video
 
-Ask the other video questions only when the answer to the first is a video.
+The first question sets the mode. Ask the other video questions only in video mode.
 
 | Question | Options | Skip when | Changes |
 | --- | --- | --- | --- |
-| Do you also want a narrated video of the flow? | No video (recommended for QA only); a voiced video from the same capture (recommended for end users) | The request says "video" or "no video" | `video` in `steps.json` |
+| Do you want screenshots only, or also a narrated video of each feature? | Screenshots only (recommended for QA only); screenshots and a voiced video of each feature (recommended for end users) | The request says "video" or "no video" | The mode, the feature script, `video` in each `steps.json` |
 | Who watches the video? | The readers of the help guide; new users of the app; a team that reviews the feature | The readers are end users only | The words and the `detail` |
 | How much does the voice say at each step? | `standard`: the action and the result; `brief`: the action only; `detailed`: also the reason, tips and warnings | The user named a length or a level | `video.detail`, each `narration` |
 | In which language does the voice speak? | The UI language (name it); a different language | The UI has one language and the profile locale agrees | `video.language`, the sample voices |
@@ -59,7 +60,7 @@ Ask these only when the repo has no profile. Save the answers with `profile set`
 | Which command starts the app? | The dev script of the repo (name it); a different command; the user starts the app | The repo has one clear start script | `--start-command`, `capture --start`. No shell (SKILL.md, section 2). |
 | What is the address of the app? | The address that the dev script prints (name it); a staging address; a different address | The config or the README gives it | `--base-url` |
 | How does the capture sign in? | Through the form, with the password in an environment variable; a storage state file (for SSO or 2FA); no sign-in | The flow needs no account | `--sign-in`, `--storage-state`, the first steps |
-| Which environment variables hold the name and the password of the test account? | `WALKTHROUGH_USER` and `WALKTHROUGH_PASSWORD`; the variables of the end-to-end tests; names that the user gives | Sign-in is `none` or `storage-state` | The `env` names. Ask for names, not values. |
+| Which environment variables hold the name and the password of the test account? | `WALKTHROUGH_USER` and `WALKTHROUGH_PASSWORD`; the variables of the end-to-end tests; names that the user gives | Sign-in is `none` or `storage-state` | The `env` names. Do not ask for the values. |
 | How does the seed data get into the app? | The seed command of the repo (name it); it is there; the steps make it | The flow needs no data | `--seed` |
 | Which viewport and language? | 1280×800 at scale 2 in `en-US`; a different size or locale | The user did not ask | `--viewport`, `--scale`, `--locale` |
 

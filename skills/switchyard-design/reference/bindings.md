@@ -92,4 +92,4 @@ themes. Put a `<style>` element in `ui.html` for your own classes, and give them
 `setup(ctx)` runs once: wire gestures that need code (a drag, a text selection). `draw(ctx)` runs after
 each event: put popovers in position, mark the selected text. `ctx` has `machine`, `input`, `root` (the UI),
 `store` (free state, cleared on Start again), `send(event, ...args)` and `render()`. Keep page
-state in `ctx.store`, not in module variables, so Start again clears it.
+state in `ctx.store`, so Start again clears it. Start again does not clear a module variable.

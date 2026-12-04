@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
 import type { IO } from '../../src/core/command'
+import { parse } from '../../src/core/html'
 import { pageRow } from '../../src/core/index-page'
+import { proseErrors } from '../../src/prose/prose'
 import type { Item, Run } from '../../src/triage/core'
 
 function makeRepo(tracker = true): string {
@@ -295,6 +297,39 @@ describe('skillsaw triage', () => {
     expect((await run(root, 'triage', 'add', DIR, '--file', 'bad.json')).code).toBe(2)
     writeFileSync(join(root, 'bad.json'), JSON.stringify([{ title: 'No id' }]))
     expect((await run(root, 'triage', 'add', DIR, '--file', 'bad.json')).code).toBe(2)
+  })
+
+  it('writes the text of its own page in STE', async () => {
+    const root = await started()
+    const d = read(root)
+    d.items[0]!.state = 'decided'
+    d.items[0]!.verdict = {
+      kind: 'describe',
+      reason: 'The epic has no owner.',
+      description: 'Add the search box.',
+    }
+    write(root, d)
+    expect((await run(root, 'triage', 'build', DIR)).code).toBe(0)
+    expect(proseErrors(parse(page(root)))).toEqual([])
+  })
+
+  it('check finds text that is not STE in a verdict, and skips the title from the tracker', async () => {
+    const root = await started()
+    const d = read(root)
+    d.items[0]!.title = 'Search, not filters'
+    d.items[1]!.state = 'decided'
+    d.items[1]!.verdict = {
+      kind: 'describe',
+      reason: 'The epic is not just old, it has no owner.',
+      description: 'Add the search box. It is worth noting that the team wants it.',
+    }
+    write(root, d)
+    expect((await run(root, 'triage', 'build', DIR)).code).toBe(0)
+    const check = await run(root, 'triage', 'check', DIR)
+    expect(check.code).toBe(1)
+    expect(check.out).toContain(`triage.json ${d.items[1]!.id} reason: STE-CONTRAST`)
+    expect(check.out).toContain(`triage.json ${d.items[1]!.id} description: STE-FILLER`)
+    expect(check.out).not.toContain('Search, not filters')
   })
 
   it('never writes a link that is not http(s), and check says so', async () => {

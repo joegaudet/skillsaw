@@ -3,13 +3,15 @@
 The round record is the result of one round: a JSON file that you write.
 `npx @skillsaw/cli polish review` makes one GitHub review from it:
 
-- The body: the round table, the gates and the line about the AI agent.
+- The body: the passes, a table of the findings that have no inline comment (only those), the
+  report link, the gates and the line about the AI agent.
 - One inline comment (the call) for each finding on a line of the diff: the pass, the
   severity, the metric ID and the finding.
 - One reply (the response) to each inline comment: the remediation and the state.
 
-The CLI resolves the thread of each fixed or accepted finding. A thread that is not fixed
-stays open. The reviews of all rounds are the review record of the pull request.
+The CLI resolves no thread. Each finding stays open and expanded on the pull request, so that
+a reader sees each call and its response with no click. The reviews of all rounds are the
+review record of the pull request.
 
 ## Rules for the text
 
@@ -21,7 +23,7 @@ stays open. The reviews of all rounds are the review record of the pull request.
 - One finding is one entry, with one exception: put the broken limits of one function in one
   entry. Name each metric ID and its value, for example "`parse` breaks CQ-CC (19), CQ-FLOC
   (71) and CQ-NEST (6)".
-- A remediation says what you changed, not what you will do. With no change: "None." The
+- A remediation says what you changed. With no change: "None." The
   review does not show "None.": it shows the state and the reason.
 - Write each `reason` as a full sentence with a capital letter, for example "Below the level of
   this round." The reply shows it as a paragraph of its own.
@@ -40,9 +42,10 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `head`     | The full SHA of the pull request head after the push (`git rev-parse HEAD`).                                                                                         |
 | `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 7. A round compares two heads; do not use `score.before` of the JSON. |
 | `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
-| `report`   | Optional. The claude.ai link of the quality report of the round (`published` in `tree.json`), else its path.                                                         |
+| `report`   | Optional. The claude.ai link of the quality report of the round. The review gives the link only.                                                                     |
 | `notes`    | Optional. Lines in your own words, for example the stop line of `polish-loop`.                                                                                       |
 | `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
+| `guides`   | The paths that `polish guides` printed: the review guides that the code-review pass read. `polish review` refuses a record that does not list each guide of the diff. The body names them. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
 | `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
 
@@ -113,12 +116,7 @@ To fix them: `/skillsaw:polish-once level=high`
 - 🔍 Code review: 1 finding (1 ✅).
 - 🛡️ Security review: no finding. Checked: the new shell calls.
 
-| # | Pass | Severity | Location | Finding | Remediation | State |
-|---|------|----------|----------|---------|-------------|-------|
-| 1 | 🔍 Code review | 🟠 Important | `src/jobs/retry.ts:42` | The retry count does not go back to zero after a success. | `finish()` now sets the count to zero. A new test shows the defect. | ✅ Fixed in `3f9c2ab` |
-| 2 | 📏 Code quality | 🟡 Nit | `src/jobs/queue.ts:88` | `nextJob` has the same logic as `peek`. |  | ⏸️ Not fixed: Below the level of this round. |
-
-2 findings are inline comments on their lines. 0 are only in this table.
+2 findings are inline comments on their lines.
 
 The quality report: https://claude.ai/artifact/…
 
@@ -148,7 +146,7 @@ the reason. A finding below the level adds `· 🛠️ level <x> fixes it`. The 
 - The table has 20 rows or fewer, sorted by severity, with the fixed rows first in each
   severity. One line below the table counts the other findings for each severity.
 - With no findings, the body says "The four passes found nothing".
-- The state is "✅ Fixed in `<sha>`", "✅ Fixed, not committed", "🤝 Accepted: <reason>" or
+- The state is "✅ Fixed in `<sha>`", "✅ Fixed in the working tree", "🤝 Accepted: <reason>" or
   "⏸️ Not fixed: <reason>".
 
 ## The last review of a loop

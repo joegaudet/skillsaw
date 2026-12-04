@@ -75,7 +75,7 @@ Do not use the private subtree `data/users/<id>/`: the owner cannot read it, so 
 progress and the close cannot copy the answers.
 
 A rule is not encryption. The owner and the editors can read the raw rows before the close; the
-page shows them only who answered and how far. So share at the Contributor level, not Editor. A
+page shows them only who answered and how far. So share at the Contributor level. A
 Viewer or a Commenter cannot write: the page says so, and the reviewer downloads the file.
 
 The reviewer of a row is its document id, which the rules verify. The page and `review merge`

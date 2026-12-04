@@ -22,6 +22,7 @@ import {
   type Item,
   type Run,
 } from './core'
+import { fieldErrors } from '../prose/prose'
 
 export const STATUS_TEXT: Record<string, string> = { open: 'Open', done: 'Done' }
 
@@ -315,9 +316,23 @@ export function publishRecord(root: string, dir: string, url: string, date = tod
 }
 
 /** The problems of one run folder: triage.json, and the page against a new build. */
+/**
+ * The STE problems of the text that the agent writes: the verdicts, the descriptions for the
+ * tracker and the changelog. The titles and the signals come from the tracker: not in scope.
+ */
+function proseOfRun(run: Run): string[] {
+  return fieldErrors([
+    ...run.items.flatMap((item): [string, string | undefined][] => [
+      [`triage.json ${item.id} reason`, item.verdict?.reason],
+      [`triage.json ${item.id} description`, item.verdict?.description],
+    ]),
+    ...run.changelog.map((c, i): [string, string] => [`triage.json changelog ${i + 1}`, c.change]),
+  ])
+}
+
 export function checkRun(root: string, dir: string): string[] {
   const run = readRun(dir)
-  const errors = runErrors(run)
+  const errors = [...runErrors(run), ...proseOfRun(run)]
   const page = join(dir, 'index.html')
   if (!existsSync(page) || stripCrumbs(readFileSync(page, 'utf8')) !== renderPage(root, run)) {
     errors.push(`${relative(root, page)} is not current; run \`triage build\``)

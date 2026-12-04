@@ -165,6 +165,15 @@ describe('tree core: checks', () => {
     ])
   })
 
+  it('accepts an http(s) up link and reports any other URL', () => {
+    const pages = [page('prd/a')]
+    const up = (url: string) => file({ up: { title: 'Bench', url } })
+    expect(treeErrors(pages, up('https://bench.example.com/kb/'))).toEqual([])
+    expect(treeErrors(pages, up('http://localhost:4173/kb/'))).toEqual([])
+    for (const url of ['javascript:alert(1)', '../kb/', ''])
+      expect(treeErrors(pages, up(url))).toEqual(['up: the url must be an http or https URL'])
+  })
+
   it('with strict, also reports each page that is not placed', () => {
     const pages = [page('prd/a'), page('adr/b', { cites: ['prd/a'] })]
     expect(treeErrors(pages, file())).toEqual([])

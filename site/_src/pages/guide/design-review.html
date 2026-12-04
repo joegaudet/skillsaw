@@ -51,6 +51,8 @@ description: The design-review skill collects the verdicts and notes of several 
   PRD, the one-pager and earlier answers of the owner. The owner answered 2 questions in this
   run. The run did not record the options of those questions, so the view shows only the answer.
 </p>
+<!--@chat design-review-->
+<p class="iv-after">The full record of the same interview, by part:</p>
 <!--@interview design-review 2-->
 
 <h2 id="artifact">The artifact from that run</h2>
@@ -121,7 +123,7 @@ description: The design-review skill collects the verdicts and notes of several 
     <code>responses/&lt;user id&gt;</code>, and the db rules let a reviewer write only their own.
   </li>
   <li class="fixed">
-    <b>Fixed: identity comes from the platform, not from the answer.</b>
+    <b>Fixed: identity comes from the platform.</b>
     A name in the body of an answer can be any name. On claude.ai, the page and
     <code>review merge</code> take the reviewer from the id of the document, which the sign-in
     gives. A typed name has the form <code>name:&lt;name&gt;</code>, so it can never be the same as a user id.
@@ -132,10 +134,10 @@ description: The design-review skill collects the verdicts and notes of several 
     shows in a sandboxed frame.
   </li>
   <li class="fixed">
-    <b>The page states the real privacy guarantee, not more.</b>
+    <b>The page states only the real privacy guarantee.</b>
     On claude.ai, other reviewers cannot see your answers until the review closes. The owner and
     the editors of the page can read them. The skill tells the owner to share the page at the
-    Contributor level, not Editor.
+    Contributor level.
   </li>
   <li class="fixed">
     <b>The anchor rule: a reason states the trade-offs, never the pick of the PRD.</b>
@@ -150,7 +152,7 @@ description: The design-review skill collects the verdicts and notes of several 
     the review into the published site folder.
   </li>
 </ul>
-<p class="small">The live page on claude.ai is older than some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild changes the page that the reviewers see. Thus the page stays as it is until the close.</p>
+<p class="small">The live page on claude.ai is older than some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild changes the page that the reviewers see. So the page stays as it is until the close.</p>
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>

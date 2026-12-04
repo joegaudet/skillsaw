@@ -9,7 +9,7 @@
 | `context` | No | Four short sentences or fewer for a reviewer who does not know the project. `check` warns at more. |
 | `owner` | Yes | The person who asked for the review and decides the splits. |
 | `deadline` | No | `YYYY-MM-DD`. Nothing closes the review at the deadline. |
-| `status` | Yes | `draft`, `open`, `closed` or `applied`. Change it with `review status`, not by hand. |
+| `status` | Yes | `draft`, `open`, `closed` or `applied`. Change it only with `review status`. |
 | `repoUrl` | No | The https URL of the repo root, for example `https://github.com/<owner>/<repo>/blob/<branch>/`. The page links the relative links into it. Without it, the page shows them as text: a relative link does not open on a published page. |
 | `published` | No | `{ "url", "date" }`. `review publish-record <dir> --url URL` writes it. |
 | `links` | No | `{ "prd", "onePager" }`: folders relative to the repo root. `review new` writes it. `check` makes sure that each page links the review back. |
@@ -129,7 +129,7 @@ Each signed-in reviewer has one document `responses/<user id>`:
 
 With ArtifactData, list the collection (`action: "list"`), and give `query.cursor` each
 `next_cursor` until none comes back. Write a JSON list of `{ "id", "data" }` (also accepted under
-`docs`, `documents` or `items`), and give it on the command line, not in `responses/`. The
+`docs`, `documents` or `items`). Give it on the command line, and keep it out of `responses/`. The
 reviewer is the document `id` (or `doc_id`), never the `reviewer` field. `merge` refuses a
 document with no id.
 

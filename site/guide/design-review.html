@@ -124,6 +124,26 @@
   PRD, the one-pager and earlier answers of the owner. The owner answered 2 questions in this
   run. The run did not record the options of those questions, so the view shows only the answer.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of design-review, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:design-review · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Run a real design review on switchyard: the coverage page mock-ups or the coverage data decision. The reviewers are engineers, designers and product owners who use Claude Code.</p></li>
+<li class="msg agent"><p>I read the repo first. I found 6 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>What must this review decide, in one sentence?</b> The format of the text report, the layout of the coverage page, the mark of a part that no test reached, and DEC-4 (the report files of parallel test workers).</li>
+<li><b>Which choices go into the review?</b> DEC-4, the text report and the coverage page (layout and mark). DEC-1, DEC-2 and DEC-3 are out: the maintainer answered them in the one-pager and ADR interviews, and ADR-0001 records DEC-3.</li>
+<li><b>Which screens need a second design?</b> The coverage page had one mock-up. The agent added variant B (the missing parts first) and a grey mark style for variant A. The text report is terminal text, so its two formats are code stages.</li>
+</ul>
+<p class="chat-more">and 3 more</p></li>
+<li class="msg agent"><p>A skip rule removed 1 question. For example: <b>What happens when a step changes after the reviewers answered?</b> Skip when the review is new, with no round.</p></li>
+<li class="msg agent ask"><p class="chip">Steps</p><p>Do you approve this list of steps? (4 compare steps, one scale, one free-text question: about 10 minutes)</p></li>
+<li class="msg user"><p>Approve as is</p></li>
+<li class="msg agent ask"><p class="chip">Reasons</p><p>Do the reasons of the steps show the pick of the PRD?</p></li>
+<li class="msg user"><p>Neutral, no pick shown</p></li>
+<li class="msg agent"><p>I recorded 4 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>Run a real design review on switchyard: the coverage page mock-ups or the coverage data decision. The reviewers are engineers, designers and product owners who use Claude Code.</p></div>
 <p class="iv-note"><strong>Note.</strong> This record comes from the <code>interview</code> list of <code>review.json</code>, the notes of the run and the answers of the owner. The <code>interview</code> list in the live <code>review.json</code> is older than the approval of the steps: its last row says &quot;Not asked yet&quot;. The live review was not changed for this page.</p>
@@ -259,7 +279,7 @@
     <code>responses/&lt;user id&gt;</code>, and the db rules let a reviewer write only their own.
   </li>
   <li class="fixed">
-    <b>Fixed: identity comes from the platform, not from the answer.</b>
+    <b>Fixed: identity comes from the platform.</b>
     A name in the body of an answer can be any name. On claude.ai, the page and
     <code>review merge</code> take the reviewer from the id of the document, which the sign-in
     gives. A typed name has the form <code>name:&lt;name&gt;</code>, so it can never be the same as a user id.
@@ -270,10 +290,10 @@
     shows in a sandboxed frame.
   </li>
   <li class="fixed">
-    <b>The page states the real privacy guarantee, not more.</b>
+    <b>The page states only the real privacy guarantee.</b>
     On claude.ai, other reviewers cannot see your answers until the review closes. The owner and
     the editors of the page can read them. The skill tells the owner to share the page at the
-    Contributor level, not Editor.
+    Contributor level.
   </li>
   <li class="fixed">
     <b>The anchor rule: a reason states the trade-offs, never the pick of the PRD.</b>
@@ -288,7 +308,7 @@
     the review into the published site folder.
   </li>
 </ul>
-<p class="small">The live page on claude.ai is older than some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild changes the page that the reviewers see. Thus the page stays as it is until the close.</p>
+<p class="small">The live page on claude.ai is older than some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild changes the page that the reviewers see. So the page stays as it is until the close.</p>
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>

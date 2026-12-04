@@ -124,6 +124,29 @@
   The recommended round limit was 5. The maintainer chose 2, to keep the cost of the example
   low: each round reads 52 files.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of polish-loop, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:polish-loop · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Called by the pr skill: rounds=2 level=medium comments=yes base=origin/main.</p></li>
+<li class="msg agent"><p>I read the repo first. I found 4 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>Which review level do you want for each round?</b> medium.</li>
+<li><b>What is the round limit?</b> 2.</li>
+<li><b>Do you want a commit and a comment after each round?</b> yes. Case (b): each round makes one commit, writes round-&lt;n&gt;.md and prints it; no push.</li>
+</ul>
+<p class="chat-more">and 1 more</p></li>
+<li class="msg agent"><p>A skip rule removed 1 question. For example: <b>All four questions of the bank</b> When a caller (pr) gives the arguments, ask nothing.</p></li>
+<li class="msg agent ask"><p>What is the round limit for the polish loop on the switchyard design-skill change?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec"><b>5</b> <small>Recommended</small><span>It is sufficient for most changes, and the loop stops earlier when a round changes nothing or the score stops going up.</span></li>
+<li class="chat-opt" data-chosen><b>2</b><span>A low budget: each round reads 52 files, so two rounds keep the cost of the example low.</span></li>
+<li class="chat-opt"><b>8</b><span>For a large diff such as this one, when you want the best chance of a stable result.</span></li>
+</ol></li>
+<li class="msg user"><p>2</p></li>
+<li class="msg agent"><p>I recorded 2 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>Called by the pr skill: rounds=2 level=medium comments=yes base=origin/main.</p></div>
 
@@ -175,15 +198,16 @@
 <h2 id="artifact">The artifact from that run</h2>
 <p>
   The loop has no page of its own. Its result is the score of each round and one record for
-  each round. The quality score went from 64 to 69 to 74, against a base score of 63.
+  each round. The quality score went from 64 to 69 to 74, against a base score of 63. Each
+  round tab shows the pull request review that the current CLI writes from the record.
 </p>
 <div class="polish">
 <div class="tabs" data-tabs>
 <div role="tablist" aria-label="The polish run">
 <button type="button" role="tab" id="polish-tab-0" aria-controls="polish-panel-0" aria-selected="true">Score and fixes</button>
 <button type="button" role="tab" id="polish-tab-1" aria-controls="polish-panel-1" aria-selected="false">Pull request text</button>
-<button type="button" role="tab" id="polish-tab-2" aria-controls="polish-panel-2" aria-selected="false">Round 1 comment</button>
-<button type="button" role="tab" id="polish-tab-3" aria-controls="polish-panel-3" aria-selected="false">Round 2 comment</button>
+<button type="button" role="tab" id="polish-tab-2" aria-controls="polish-panel-2" aria-selected="false">Round 1 review</button>
+<button type="button" role="tab" id="polish-tab-3" aria-controls="polish-panel-3" aria-selected="false">Round 2 review</button>
 </div>
 <div role="tabpanel" id="polish-panel-0" aria-labelledby="polish-tab-0" tabindex="0">
 <ol class="scores" aria-label="The quality score: 64, then 69, then 74">
@@ -193,9 +217,9 @@
 </ol>
 <p>The loop stopped with the outcome <code>LIMIT</code>. The next step that the agent recommended: Add a browser test for the page script of a design, then run the loop again for packages/cli/src/design/player.ts.</p>
 <p class="callout">
-<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74,
-and the direction of the report changed from DOWN to UP between two runs with the same base.
-This was a defect in the base score: the set of functions for the score before changed with
+<strong>These scores were computed again.</strong> The first run showed 63, then 68, then 74.
+The direction of the report changed from DOWN to UP between two runs with the same base.
+This was a defect in the base score. The set of functions for the score before changed with
 each head, so the base was 70, 70 and 48. After the fix, the base score is 63 at each point,
 and the scores are 64, 69 and 74. The findings and the fixes are from the first rounds.
 </p>
@@ -272,86 +296,601 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 </div>
 <div role="tabpanel" id="polish-panel-2" aria-labelledby="polish-tab-2" tabindex="0">
-<div class="md">
-<h4>Polish round 1 of 2 (level: medium)</h4>
+<div class="review">
+<div class="review-body md">
+<h4>🪚 Polish round 1 of 2 · level medium</h4>
 <p>Commit: <code>debe71e</code>. Quality score: 64 before, 69 after (up).</p>
-<p>The round read each changed TypeScript source file in full. It skimmed the tests, <code>ui.html</code>, <code>player.html</code>, the Markdown files and the lock file. A row with more than one metric is one function that breaks more than one limit.</p>
+<p><strong>🛠️ Fixable at a higher level</strong></p>
+<ul>
+<li>🟡 Nit <code>packages/cli/src/design/page.ts:15</code> The change has three functions that escape HTML text, in <code>analyze.ts</code>, <code>page.ts</code> and <code>player.ts</code>. Only one of them escapes the single quote.</li>
+<li>🟡 Nit <code>packages/cli/src/design/commands.ts:63</code> The text of a design with problems is made in two places, here and in <code>page.ts:110</code>.</li>
+<li>🟡 Nit <code>packages/cli/src/design/player.ts:617</code> The close button of a note clears <code>noted</code> and then shows a note for a path that no state has, which sets <code>noted</code> again.</li>
+<li>🟡 Nit <code>docs-app/designs/text-editor/design.ts</code> The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</li>
+<li>🟡 Nit <code>packages/interop/src/orm.ts:238</code> <code>toRowCodec</code> has 69 code lines. Most of them are the template of the source text that it generates.</li>
+<li>🟡 Nit <code>packages/cli/src/design/page.ts:70</code> The status key goes into the page with no escape. It is safe only because the check refuses an unknown status.</li>
+<li>🟡 Nit <code>packages/cli/src/design/analyze.ts:644</code> A tour step that needs the page for its arguments gets a failure, and then the check calls the arguments function with no page. One cause can give two failures.</li>
+<li>🟡 Nit <code>packages/cli/src/design/analyze.ts:314</code> A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</li>
+</ul>
+<p>To fix them: <code>/skillsaw:polish-once level=high</code></p>
+<p>🧹 Simplify: 4 findings (1 ✅, 3 ⏸️) · 📏 Code quality: 18 findings (7 ✅, 11 ⏸️) · 🔍 Code review: 3 findings (2 ✅, 1 ⏸️) · 🛡️ Security review: 2 findings (1 ✅, 1 ⏸️)</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>#</th><th>Pass</th><th>Severity</th><th>Location</th><th>Finding</th><th>Remediation</th><th>State</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Simplify</td><td>Important</td><td><code>packages/cli/src/design/player.ts:17</code></td><td>The page script had its own copy of the graph types and of the page data type. The copy had <code>type: string</code>, so the compiler did not check <code>=== 'parallel'</code>.</td><td>The three interfaces are gone. The page data type is now <code>Analysis</code> without the three fields that <code>page.ts</code> removes.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>2</td><td>Simplify</td><td>Nit</td><td><code>packages/cli/src/design/page.ts:15</code></td><td>The change has three functions that escape HTML text, in <code>analyze.ts</code>, <code>page.ts</code> and <code>player.ts</code>. Only one of them escapes the single quote.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>3</td><td>Simplify</td><td>Nit</td><td><code>packages/cli/src/design/commands.ts:63</code></td><td>The text of a design with problems is made in two places, here and in <code>page.ts:110</code>.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>4</td><td>Simplify</td><td>Nit</td><td><code>packages/cli/src/design/player.ts:617</code></td><td>The close button of a note clears <code>noted</code> and then shows a note for a path that no state has, which sets <code>noted</code> again.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>5</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:717</code></td><td><code>analyzeDesign</code> did nine jobs in one body: complexity 115, 232 code lines, 7 nested levels, and too many statements for the linter.</td><td>Each job is now one function (<code>readNotes</code>, <code>readReasons</code>, <code>checkEvents</code>, <code>checkActions</code>, <code>checkUi</code>, <code>checkHeader</code>, <code>checkedScxml</code>, <code>readTargets</code>, <code>runTours</code>). <code>analyzeDesign</code> calls them in the same order, so the list of problems has the same order. It is now at complexity 13 and 57 lines, which is still above the limits.</td><td>Fixed in <code>debe71e</code>, in part</td></tr>
-<tr><td>6</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:637</code></td><td>The step function of a tour had complexity 19.</td><td><code>expectFailures</code> now checks the <code>expect</code> of one step. The step function is at complexity 11.</td><td>Fixed in <code>debe71e</code>, in part</td></tr>
-<tr><td>7</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/index.ts:192</code></td><td><code>run</code> went from complexity 15 and 46 lines on the base to 21 and 67, because the <code>design</code> branch was in the same body.</td><td><code>runDesign</code> (<code>packages/cli/src/index.ts:171</code>) has the branch. <code>run</code> is at 17 and 54.</td><td>Fixed in <code>debe71e</code>, in part</td></tr>
-<tr><td>8</td><td>Code quality</td><td>Important</td><td><code>docs-app/designs/order/design.ts:8</code></td><td>The timeline had its own list of the four fulfilment values as strings. A changed value in <code>machine.ts</code> gave no error and a timeline with no marks.</td><td>The list is made from the members of <code>Fulfilment</code>.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>9</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design.ts:88</code></td><td>The three statuses of a design were in two places: the type, and a list in the check.</td><td><code>DESIGN_STATUSES</code> is the one list. The type and the check (<code>packages/cli/src/design/analyze.ts:338</code>) use it.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>10</td><td>Code quality</td><td>Important</td><td><code>docs-app/designs/order/design.ts:16</code></td><td>The <code>Balance</code> text was a ternary chain with five levels over the payment state. The linter gave four findings for it.</td><td><code>balance()</code> has one <code>if</code> and one <code>return</code> for each state.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>11</td><td>Code quality</td><td>Important</td><td><code>packages/interop/src/orm.ts:64</code></td><td><code>visit</code> in <code>tableOf</code> was one step above the complexity limit (11).</td><td>The state path is now a join of the parts that are not empty. The function is in the limit.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>12</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:145</code></td><td><code>visit</code> in <code>readDocs</code> reads five kinds of code in one function: complexity 47, 63 code lines, 12 nested levels.</td><td>None in this round.</td><td>Not fixed: the round limit of one sitting; it is the first item of round 2</td></tr>
-<tr><td>13</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:257</code></td><td><code>body</code> in <code>scxml</code> has complexity 14.</td><td>None.</td><td>Not fixed: left for round 2</td></tr>
-<tr><td>14</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:222</code></td><td>Two ternaries with two levels (lines 222 and 286).</td><td>None.</td><td>Not fixed: left for round 2</td></tr>
-<tr><td>15</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts</code></td><td>The file has more than 400 code lines (575 before the round, 678 after it: the new functions have signatures and comments).</td><td>None.</td><td>Not fixed: a split of the file is a move of code that round 2 must decide</td></tr>
-<tr><td>16</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/commands.ts:20</code></td><td><code>newDesign</code> has complexity 12. Each branch is one check of an input.</td><td>None.</td><td>Not fixed: left for round 2</td></tr>
-<tr><td>17</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/player.ts:148</code></td><td>Four functions of the page script are above the complexity limit: <code>send</code> (14, and 7 nested levels), <code>drawUi</code> (11), <code>showNote</code> (19) and <code>drawXml</code> (11). The file has 635 code lines.</td><td>None.</td><td>Not fixed: no test runs the page script, so a refactor has no check (see row 18)</td></tr>
-<tr><td>18</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/player.ts:148</code></td><td>No test loads the page. The page script can break with a green test run.</td><td>None.</td><td>Not fixed: the repo has no browser test for a built page; this needs a decision of the maintainer</td></tr>
-<tr><td>19</td><td>Code quality</td><td>Important</td><td><code>docs-app/designs/order/design.ts:95</code></td><td>Three ternaries with two levels in the order design (lines 95, 97, 105) and two in the text editor design (<code>docs-app/designs/text-editor/design.ts:118</code>).</td><td>None.</td><td>Not fixed: each one is short and reads well; the rule comes from the linter rules of skillsaw, and the linter config of the repo does not have it</td></tr>
-<tr><td>20</td><td>Code quality</td><td>Nit</td><td><code>docs-app/designs/text-editor/design.ts</code></td><td>The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>21</td><td>Code quality</td><td>Nit</td><td><code>packages/interop/src/orm.ts:238</code></td><td><code>toRowCodec</code> has 69 code lines. Most of them are the template of the source text that it generates.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>22</td><td>Code quality</td><td>Nit</td><td><code>packages/cli/src/design/page.ts:70</code></td><td>The status key goes into the page with no escape. It is safe only because the check refuses an unknown status.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>23</td><td>Code review</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:705</code></td><td>When <code>design.ts</code> threw as it loaded, <code>switchyard design check</code> gave a stack trace from a cache file. The other commands print one message.</td><td><code>loadDesign</code> now gives a <code>DesignError</code> with the path and the message. A new test (<code>packages/cli/tests/design.test.ts:132</code>) failed before the change.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>24</td><td>Code review</td><td>Important</td><td><code>packages/interop/src/orm.ts:171</code></td><td><code>toDrizzle</code> with the option <code>table: '2024_orders'</code> wrote source with a constant name that starts with a digit. That source does not compile.</td><td>The constant name now goes through <code>identifier()</code>, which throws a clear error. A new test (<code>packages/interop/tests/orm.test.ts:313</code>) failed before the change.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>25</td><td>Code review</td><td>Nit</td><td><code>packages/cli/src/design/analyze.ts:644</code></td><td>A tour step that needs the page for its arguments gets a failure, and then the check calls the arguments function with no page. One cause can give two failures.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>26</td><td>Security review</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:314</code></td><td><code>isSafeLink</code> accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, thus this is not Critical.</td><td>The function refuses each link with a tab or a line break. A new test (<code>packages/cli/tests/design.test.ts:255</code>) failed before the change.</td><td>Fixed in <code>debe71e</code></td></tr>
-<tr><td>27</td><td>Security review</td><td>Nit</td><td><code>packages/cli/src/design/analyze.ts:314</code></td><td>A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</td><td>None.</td><td>Not fixed: below the level</td></tr>
+<tr><td>1</td><td>📏 Code quality</td><td>🟠 Important</td><td><code>packages/cli/src/design/analyze.ts</code></td><td>The file has more than 400 code lines (575 before the round, 678 after it: the new functions have signatures and comments).</td><td></td><td>⏸️ Not fixed: A split of the file is a move of code that round 2 must decide.</td></tr>
+<tr><td>2</td><td>📏 Code quality</td><td>🟡 Nit</td><td><code>docs-app/designs/text-editor/design.ts</code></td><td>The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</td><td></td><td>⏸️ Not fixed: Below the level.</td></tr>
 </tbody>
 </table></div>
-<p>Gates: <code>pnpm format:check</code> passed. <code>pnpm lint</code> passed. <code>pnpm build</code> passed. <code>pnpm typecheck</code> passed. Unit tests of the two changed packages (<code>vitest run</code> for <code>@switchyard-ts/cli</code> and <code>@switchyard-ts/interop</code>): 101 passed, 0 failed. The full <code>pnpm test</code> ran before the round: 332 passed and 4 failed, each by a timeout while the machine had a very high load.</p>
-<p>An AI agent wrote this comment with the skillsaw <code>polish-once</code> skill.</p>
-<p>Scores recomputed on 2026-12-02 with the fixed base score; the findings and fixes are from the original rounds.</p>
+<p>25 findings are inline comments on their lines. 2 are only in this table.</p>
+<p>The quality report: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html</a></p>
+<p>The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.</p>
+<p>Gates: <code>pnpm format:check</code> passed. <code>pnpm lint</code> passed. <code>pnpm build</code> passed. <code>pnpm typecheck</code> passed. <code>vitest run (the two changed packages)</code> 101 passed, 0 failed.</p>
+<p>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill.</p>
+</div>
+<h4>The inline comments (25), each with its reply</h4>
+<ol class="threads">
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 17</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟠 Important · level medium</p>
+<p>The page script had its own copy of the graph types and of the page data type. The copy had <code>type: string</code>, so the compiler did not check <code>=== 'parallel'</code>.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p>The three interfaces are gone. The page data type is now <code>Analysis</code> without the three fields that <code>page.ts</code> removes.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/page.ts</code> line 15</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟡 Nit · level medium</p>
+<p>The change has three functions that escape HTML text, in <code>analyze.ts</code>, <code>page.ts</code> and <code>player.ts</code>. Only one of them escapes the single quote.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/commands.ts</code> line 63</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟡 Nit · level medium</p>
+<p>The text of a design with problems is made in two places, here and in <code>page.ts:110</code>.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 617</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟡 Nit · level medium</p>
+<p>The close button of a note clears <code>noted</code> and then shows a note for a path that no state has, which sets <code>noted</code> again.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+</ol>
+<details class="threads-more"><summary>The other 21 comments</summary>
+<ol class="threads" start="5">
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 717</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>analyzeDesign</code> did nine jobs in one body: complexity 115, 232 code lines, 7 nested levels, and too many statements for the linter.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p>Each job is now one function (<code>readNotes</code>, <code>readReasons</code>, <code>checkEvents</code>, <code>checkActions</code>, <code>checkUi</code>, <code>checkHeader</code>, <code>checkedScxml</code>, <code>readTargets</code>, <code>runTours</code>). <code>analyzeDesign</code> calls them in the same order, so the list of problems has the same order. It is now at complexity 13 and 57 lines, which is still above the limits. The fix is in part.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 637</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>The step function of a tour had complexity 19.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p><code>expectFailures</code> now checks the <code>expect</code> of one step. The step function is at complexity 11. The fix is in part.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/index.ts</code> line 192</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>run</code> went from complexity 15 and 46 lines on the base to 21 and 67, because the <code>design</code> branch was in the same body.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p><code>runDesign</code> (<code>packages/cli/src/index.ts:171</code>) has the branch. <code>run</code> is at 17 and 54. The fix is in part.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>docs-app/designs/order/design.ts</code> line 8</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>The timeline had its own list of the four fulfilment values as strings. A changed value in <code>machine.ts</code> gave no error and a timeline with no marks.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p>The list is made from the members of <code>Fulfilment</code>.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design.ts</code> line 88</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>The three statuses of a design were in two places: the type, and a list in the check.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p><code>DESIGN_STATUSES</code> is the one list. The type and the check (<code>packages/cli/src/design/analyze.ts:338</code>) use it.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>docs-app/designs/order/design.ts</code> line 16</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>The <code>Balance</code> text was a ternary chain with five levels over the payment state. The linter gave four findings for it.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p><code>balance()</code> has one <code>if</code> and one <code>return</code> for each state.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/interop/src/orm.ts</code> line 64</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>visit</code> in <code>tableOf</code> was one step above the complexity limit (11).</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p>The state path is now a join of the parts that are not empty. The function is in the limit.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 145</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>visit</code> in <code>readDocs</code> reads five kinds of code in one function: complexity 47, 63 code lines, 12 nested levels.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>The round limit of one sitting; it is the first item of round 2.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 257</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>body</code> in <code>scxml</code> has complexity 14.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>Left for round 2.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 222</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>Two ternaries with two levels (lines 222 and 286).</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>Left for round 2.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/commands.ts</code> line 20</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>newDesign</code> has complexity 12. Each branch is one check of an input.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>Left for round 2.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 148</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>Four functions of the page script are above the complexity limit: <code>send</code> (14, and 7 nested levels), <code>drawUi</code> (11), <code>showNote</code> (19) and <code>drawXml</code> (11). The file has 635 code lines.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>No test runs the page script, so a refactor has no check (see row 18).</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 148</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>No test loads the page. The page script can break with a green test run.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>The repo has no browser test for a built page; this needs a decision of the maintainer.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>docs-app/designs/order/design.ts</code> line 95</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>Three ternaries with two levels in the order design (lines 95, 97, 105) and two in the text editor design (<code>docs-app/designs/text-editor/design.ts:118</code>).</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>Each one is short and reads well. The rule comes from the linter rules of skillsaw, and the linter config of the repo does not have it.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/interop/src/orm.ts</code> line 238</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟡 Nit · level medium</p>
+<p><code>toRowCodec</code> has 69 code lines. Most of them are the template of the source text that it generates.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/page.ts</code> line 70</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟡 Nit · level medium</p>
+<p>The status key goes into the page with no escape. It is safe only because the check refuses an unknown status.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 705</p>
+<div class="thread-msg md">
+<p>🔍 <strong>Code review</strong> · 🟠 Important · level medium</p>
+<p>When <code>design.ts</code> threw as it loaded, <code>switchyard design check</code> gave a stack trace from a cache file. The other commands print one message.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p><code>loadDesign</code> now gives a <code>DesignError</code> with the path and the message. A new test (<code>packages/cli/tests/design.test.ts:132</code>) failed before the change.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/interop/src/orm.ts</code> line 171</p>
+<div class="thread-msg md">
+<p>🔍 <strong>Code review</strong> · 🟠 Important · level medium</p>
+<p><code>toDrizzle</code> with the option <code>table: '2024_orders'</code> wrote source with a constant name that starts with a digit. That source does not compile.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p>The constant name now goes through <code>identifier()</code>, which throws a clear error. A new test (<code>packages/interop/tests/orm.test.ts:313</code>) failed before the change.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 644</p>
+<div class="thread-msg md">
+<p>🔍 <strong>Code review</strong> · 🟡 Nit · level medium</p>
+<p>A tour step that needs the page for its arguments gets a failure, and then the check calls the arguments function with no page. One cause can give two failures.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 314</p>
+<div class="thread-msg md">
+<p>🛡️ <strong>Security review</strong> · 🟠 Important · level medium</p>
+<p><code>isSafeLink</code> accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
+<p>The function refuses each link with a tab or a line break. A new test (<code>packages/cli/tests/design.test.ts:255</code>) failed before the change.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 314</p>
+<div class="thread-msg md">
+<p>🛡️ <strong>Security review</strong> · 🟡 Nit · level medium</p>
+<p>A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+</ol>
+</details>
 </div>
 </div>
 <div role="tabpanel" id="polish-panel-3" aria-labelledby="polish-tab-3" tabindex="0">
-<div class="md">
-<h4>Polish round 2 of 2 (level: medium)</h4>
+<div class="review">
+<div class="review-body md">
+<h4>🪚 Polish round 2 of 2 · level medium</h4>
 <p>Commit: <code>38a5b0f</code>. Quality score: 69 before, 74 after (up).</p>
-<p>The round read the code that round 1 changed, and each finding that round 1 did not fix. A row with more than one metric is one function that breaks more than one limit.</p>
+<p><strong>🛠️ Fixable at a higher level</strong></p>
+<ul>
+<li>🟡 Nit <code>packages/cli/src/design/page.ts:15</code> Three functions escape HTML text, and only one escapes the single quote.</li>
+<li>🟡 Nit <code>packages/cli/src/design/commands.ts:64</code> The text of a design with problems is made in two places.</li>
+<li>🟡 Nit <code>packages/cli/src/design/player.ts:617</code> The close button of a note uses a path that no state has to clear the panel.</li>
+<li>🟡 Nit <code>docs-app/designs/text-editor/design.ts</code> The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</li>
+<li>🟡 Nit <code>packages/interop/src/orm.ts:238</code> <code>toRowCodec</code> has 69 code lines. Most of them are the template of the generated source.</li>
+<li>🟡 Nit <code>packages/cli/src/design/page.ts:70</code> The status key goes into the page with no escape.</li>
+<li>🟡 Nit <code>packages/cli/src/design/tours.ts:79</code> A tour step that needs the page for its arguments can give two failures for one cause.</li>
+<li>🟡 Nit <code>packages/interop/src/orm.ts:171</code> The error for a bad table name shows the constant name (<code>2024Orders</code>). It must show the table name that the caller gave.</li>
+<li>🟡 Nit <code>packages/cli/src/design/analyze.ts:106</code> A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</li>
+</ul>
+<p>To fix them: <code>/skillsaw:polish-once level=high</code></p>
+<p>🧹 Simplify: 4 findings (1 ✅, 3 ⏸️) · 📏 Code quality: 15 findings (7 ✅, 8 ⏸️) · 🔍 Code review: 4 findings (2 ✅, 2 ⏸️) · 🛡️ Security review: 1 finding (1 ⏸️)</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>#</th><th>Pass</th><th>Severity</th><th>Location</th><th>Finding</th><th>Remediation</th><th>State</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Simplify</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:111</code></td><td>The functions that round 1 made got the same five values in each call: the design, the graph, the states, the documents and the list of problems. Four of them had five parameters against a limit of four.</td><td>A <code>Model</code> object holds those values. Each check gets the model, and no function has more than three parameters.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>2</td><td>Simplify</td><td>Nit</td><td><code>packages/cli/src/design/page.ts:15</code></td><td>Three functions escape HTML text, and only one escapes the single quote.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>3</td><td>Simplify</td><td>Nit</td><td><code>packages/cli/src/design/commands.ts:64</code></td><td>The text of a design with problems is made in two places.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>4</td><td>Simplify</td><td>Nit</td><td><code>packages/cli/src/design/player.ts:617</code></td><td>The close button of a note uses a path that no state has to clear the panel.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>5</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/docs.ts:100</code></td><td><code>visit</code> in <code>readDocs</code> had complexity 47, 63 code lines and 12 nested levels.</td><td>It is now five functions: <code>stateValue</code>, <code>namedEvents</code>, <code>decorators</code>, <code>readClass</code> and <code>visit</code>. The largest has complexity 13 and 6 nested levels, which is still above the limits.</td><td>Fixed in <code>38a5b0f</code>, in part</td></tr>
-<tr><td>6</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts</code></td><td>The file had 678 code lines and four jobs.</td><td>The JSDoc reader is in <code>docs.ts</code>, the SCXML writer in <code>scxml.ts</code> and the tour runner in <code>tours.ts</code>. <code>analyze.ts</code> has the checks and is below 400 code lines.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>7</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:224</code></td><td>The check of the UI bindings had complexity 19.</td><td><code>checkSenders</code> and <code>checkParts</code> have the two halves, and <code>isJsonArray</code> has the parse of <code>data-args</code>. Each one is in the limits.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>8</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/scxml.ts:29</code></td><td><code>body</code> in <code>scxml</code> had complexity 14, and the tag of a state was a ternary with two levels.</td><td><code>transition</code> writes one transition, and the tag is one condition. The two functions are in the limits.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>9</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/docs.ts:114</code></td><td>The search for the document of a state path was a ternary with two levels.</td><td><code>only()</code> gives the one item of a list, or nothing.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>10</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/index.ts:215</code></td><td><code>run</code> was at complexity 17 and 54 lines, above the base (15 and 46).</td><td>The option table is the constant <code>OPTIONS</code>, and <code>formatOf</code> selects the format. <code>run</code> now breaks no limit that the measurement reports.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>11</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/commands.ts:29</code></td><td><code>newDesign</code> had complexity 12.</td><td><code>checkWords</code> has the check of the title and the owner. The function is in the limit.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>12</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:376</code></td><td><code>analyzeDesign</code> has complexity 13 and 66 code lines. Round 2 added the <code>Model</code> object, which made it 9 lines longer.</td><td>None.</td><td>Not fixed: the body is the list of calls and the result object; a split of the result object gives no clearer code</td></tr>
-<tr><td>13</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:128</code></td><td>Six check functions are 1 to 6 steps above the complexity limit: <code>readNotes</code> (16), <code>readReasons</code> (11), <code>checkEvents</code> (13), <code>checkActions</code> (12, and 7 nested levels), <code>checkUi</code> (13) and <code>checkHeader</code> (13). In <code>tours.ts</code>, the step function of a tour is at 11.</td><td>None.</td><td>Not fixed: each one is a list of checks with one branch for each rule, and the round limit is 2</td></tr>
-<tr><td>14</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/player.ts:148</code></td><td>Four functions of the page script are above the complexity limit, and the file has 635 code lines.</td><td>None.</td><td>Not fixed: no test runs the page script, so a refactor has no check</td></tr>
-<tr><td>15</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/player.ts:148</code></td><td>No test loads the page of a design.</td><td>None.</td><td>Not fixed: the repo has no browser test for a built page; this needs a decision of the maintainer</td></tr>
-<tr><td>16</td><td>Code quality</td><td>Important</td><td><code>docs-app/designs/order/design.ts:95</code></td><td>Five ternaries with two levels in the two example designs.</td><td>None.</td><td>Not fixed: each one is short and reads well, and the linter config of the repo does not have this rule</td></tr>
-<tr><td>17</td><td>Code quality</td><td>Nit</td><td><code>docs-app/designs/text-editor/design.ts</code></td><td>The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>18</td><td>Code quality</td><td>Nit</td><td><code>packages/interop/src/orm.ts:238</code></td><td><code>toRowCodec</code> has 69 code lines. Most of them are the template of the generated source.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>19</td><td>Code quality</td><td>Nit</td><td><code>packages/cli/src/design/page.ts:70</code></td><td>The status key goes into the page with no escape.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>20</td><td>Code review</td><td>Important</td><td><code>docs-app/package.json:14</code></td><td>The <code>designs</code> script called the <code>switchyard</code> command by name. In a clone where the install ran before the first build, the command has no link, and <code>pnpm --filter docs-app start</code> stopped with &quot;command not found&quot;.</td><td>The script calls <code>node ../packages/cli/dist/cli.js</code>. The script failed in this clone before the change, and it builds the two pages now.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>21</td><td>Code review</td><td>Important</td><td><code>.prettierignore:21</code></td><td>The round comment of round 1 made <code>pnpm format:check</code> fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.</td><td><code>.skillsaw/polish/</code> is in <code>.prettierignore</code>.</td><td>Fixed in <code>38a5b0f</code></td></tr>
-<tr><td>22</td><td>Code review</td><td>Nit</td><td><code>packages/cli/src/design/tours.ts:79</code></td><td>A tour step that needs the page for its arguments can give two failures for one cause.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>23</td><td>Code review</td><td>Nit</td><td><code>packages/interop/src/orm.ts:171</code></td><td>The error for a bad table name shows the constant name (<code>2024Orders</code>), not the table name that the caller gave.</td><td>None.</td><td>Not fixed: below the level</td></tr>
-<tr><td>24</td><td>Security review</td><td>Nit</td><td><code>packages/cli/src/design/analyze.ts:106</code></td><td>A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</td><td>None.</td><td>Not fixed: below the level</td></tr>
+<tr><td>1</td><td>📏 Code quality</td><td>🟠 Important</td><td><code>packages/cli/src/design/analyze.ts</code></td><td>The file had 678 code lines and four jobs.</td><td>The JSDoc reader is in <code>docs.ts</code>, the SCXML writer in <code>scxml.ts</code> and the tour runner in <code>tours.ts</code>. <code>analyze.ts</code> has the checks and is below 400 code lines.</td><td>✅ Fixed in <code>38a5b0f</code></td></tr>
+<tr><td>2</td><td>📏 Code quality</td><td>🟡 Nit</td><td><code>docs-app/designs/text-editor/design.ts</code></td><td>The file has 416 code lines against a limit of 400. Most lines are the steps of the walkthroughs.</td><td></td><td>⏸️ Not fixed: Below the level.</td></tr>
 </tbody>
 </table></div>
-<p>The security review found no new Critical or Important finding. Round 2 added no input path, no dependency and no outside request.</p>
-<p>Gates: <code>pnpm format:check</code> passed. <code>pnpm lint</code> passed. <code>pnpm build</code> passed. <code>pnpm typecheck</code> passed. <code>pnpm test</code>: 339 passed, 0 failed in Vitest, and 24 passed, 0 failed in the script tests. <code>pnpm test:ember</code>: 16 passed, 0 failed.</p>
-<p>The loop stopped after round 2: the round number is equal to the round limit (2).</p>
-<p>An AI agent wrote this comment with the skillsaw <code>polish-once</code> skill.</p>
-<p>Scores recomputed on 2026-12-02 with the fixed base score; the findings and fixes are from the original rounds.</p>
+<p>22 findings are inline comments on their lines. 2 are only in this table.</p>
+<p>The quality report: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html</a></p>
+<p>The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.</p>
+<p>Gates: <code>pnpm format:check</code> passed. <code>pnpm lint</code> passed. <code>pnpm build</code> passed. <code>pnpm typecheck</code> passed.</p>
+<p>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill.</p>
+</div>
+<h4>The inline comments (22), each with its reply</h4>
+<ol class="threads">
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 111</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟠 Important · level medium</p>
+<p>The functions that round 1 made got the same five values in each call. The values are the design, the graph, the states, the documents and the list of problems. Four of them had five parameters against a limit of four.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p>A <code>Model</code> object holds those values. Each check gets the model, and no function has more than three parameters.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/page.ts</code> line 15</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟡 Nit · level medium</p>
+<p>Three functions escape HTML text, and only one escapes the single quote.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/commands.ts</code> line 64</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟡 Nit · level medium</p>
+<p>The text of a design with problems is made in two places.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 617</p>
+<div class="thread-msg md">
+<p>🧹 <strong>Simplify</strong> · 🟡 Nit · level medium</p>
+<p>The close button of a note uses a path that no state has to clear the panel.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+</ol>
+<details class="threads-more"><summary>The other 18 comments</summary>
+<ol class="threads" start="5">
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/docs.ts</code> line 100</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>visit</code> in <code>readDocs</code> had complexity 47, 63 code lines and 12 nested levels.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p>It is now five functions: <code>stateValue</code>, <code>namedEvents</code>, <code>decorators</code>, <code>readClass</code> and <code>visit</code>. The largest has complexity 13 and 6 nested levels, which is still above the limits. The fix is in part.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 224</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>The check of the UI bindings had complexity 19.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p><code>checkSenders</code> and <code>checkParts</code> have the two halves, and <code>isJsonArray</code> has the parse of <code>data-args</code>. Each one is in the limits.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/scxml.ts</code> line 29</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>body</code> in <code>scxml</code> had complexity 14, and the tag of a state was a ternary with two levels.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p><code>transition</code> writes one transition, and the tag is one condition. The two functions are in the limits.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/docs.ts</code> line 114</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>The search for the document of a state path was a ternary with two levels.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p><code>only()</code> gives the one item of a list, or nothing.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/index.ts</code> line 215</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>run</code> was at complexity 17 and 54 lines, above the base (15 and 46).</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p>The option table is the constant <code>OPTIONS</code>, and <code>formatOf</code> selects the format. <code>run</code> now breaks no limit that the measurement reports.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/commands.ts</code> line 29</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>newDesign</code> had complexity 12.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p><code>checkWords</code> has the check of the title and the owner. The function is in the limit.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 376</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p><code>analyzeDesign</code> has complexity 13 and 66 code lines. Round 2 added the <code>Model</code> object, which made it 9 lines longer.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>The body is the list of calls and the result object; a split of the result object gives no clearer code.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 128</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>Six check functions are 1 to 6 steps above the complexity limit: <code>readNotes</code> (16), <code>readReasons</code> (11), <code>checkEvents</code> (13), <code>checkActions</code> (12, and 7 nested levels), <code>checkUi</code> (13) and <code>checkHeader</code> (13). In <code>tours.ts</code>, the step function of a tour is at 11.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>Each one is a list of checks with one branch for each rule, and the round limit is 2.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 148</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>Four functions of the page script are above the complexity limit, and the file has 635 code lines.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>No test runs the page script, so a refactor has no check.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 148</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>No test loads the page of a design.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>The repo has no browser test for a built page; this needs a decision of the maintainer.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>docs-app/designs/order/design.ts</code> line 95</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟠 Important · level medium</p>
+<p>Five ternaries with two levels in the two example designs.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong></p>
+<p>Each one is short and reads well, and the linter config of the repo does not have this rule.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/interop/src/orm.ts</code> line 238</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟡 Nit · level medium</p>
+<p><code>toRowCodec</code> has 69 code lines. Most of them are the template of the generated source.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/page.ts</code> line 70</p>
+<div class="thread-msg md">
+<p>📏 <strong>Code quality</strong> · 🟡 Nit · level medium</p>
+<p>The status key goes into the page with no escape.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>docs-app/package.json</code> line 14</p>
+<div class="thread-msg md">
+<p>🔍 <strong>Code review</strong> · 🟠 Important · level medium</p>
+<p>The <code>designs</code> script called the <code>switchyard</code> command by name. In a clone where the install ran before the first build, the command has no link, and <code>pnpm --filter docs-app start</code> stopped with &quot;command not found&quot;.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p>The script calls <code>node ../packages/cli/dist/cli.js</code>. The script failed in this clone before the change, and it builds the two pages now.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>.prettierignore</code> line 21</p>
+<div class="thread-msg md">
+<p>🔍 <strong>Code review</strong> · 🟠 Important · level medium</p>
+<p>The round comment of round 1 made <code>pnpm format:check</code> fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>✅ Fixed</strong> in <code>38a5b0f</code></p>
+<p><code>.skillsaw/polish/</code> is in <code>.prettierignore</code>.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/tours.ts</code> line 79</p>
+<div class="thread-msg md">
+<p>🔍 <strong>Code review</strong> · 🟡 Nit · level medium</p>
+<p>A tour step that needs the page for its arguments can give two failures for one cause.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/interop/src/orm.ts</code> line 171</p>
+<div class="thread-msg md">
+<p>🔍 <strong>Code review</strong> · 🟡 Nit · level medium</p>
+<p>The error for a bad table name shows the constant name (<code>2024Orders</code>). It must show the table name that the caller gave.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>packages/cli/src/design/analyze.ts</code> line 106</p>
+<div class="thread-msg md">
+<p>🛡️ <strong>Security review</strong> · 🟡 Nit · level medium</p>
+<p>A link that starts with <code>//</code> passes as a relative path, but it goes to a different host.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>⏸️ Not fixed</strong> · 🛠️ level high fixes it</p>
+<p>Below the level.</p>
+</div>
+</li>
+</ol>
+</details>
 </div>
 </div>
 </div>
@@ -371,7 +910,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <ul class="learned">
   <li class="fixed">
     <b>Fixed: the first scores were 63, 68 and 74, and the direction changed with no reason.</b>
-    The score before came from the functions that the change touched. Thus it changed with each
+    The score before came from the functions that the change touched. So it changed with each
     head: 70, 70, then 48. The report said DOWN two times and then UP. Now the score before uses
     the files that the change touches, at the base. It is the mean of each function in those
     files. It is 63 at each point, and the CLI computed the scores again: 64, 69 and 74.
@@ -380,8 +919,8 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
     <b>The loop did not get to "stable".</b>
     It stopped at the round limit of 2. The report after round 2 has 5 Important findings and
     16 accepted findings, each with a reason. The largest one: no test runs the page script of a
-    design in a browser. Thus a refactor of that script has no check. This needs a decision of
-    the maintainer, not a third round.
+    design in a browser. So a refactor of that script has no check. The maintainer must decide
+    this. A third round cannot.
   </li>
   <li>
     <b>The score went up while the count of broken limits went up.</b>
@@ -391,10 +930,10 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
   <li class="fixed">
     <b>Fixed: a measurement that ran while the tests ran was wrong.</b>
-    In the first run, the first baseline gave 21 broken limits and not 33. The cause: the linter
-    output was not readable, and the file list had temporary test folders. The agent measured
-    again when no gate ran. The skill now says to measure only when no gate runs. The JSON now
-    has a list of warnings.
+    In the first run, the first baseline gave 21 broken limits in place of 33. The cause: the
+    linter output was not readable, and the file list had temporary test folders. The agent
+    measured again when no gate ran. The skill now says to measure only when no gate runs. The
+    JSON now has a list of warnings.
   </li>
 </ul>
 

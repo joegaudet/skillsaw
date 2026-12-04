@@ -1,4 +1,4 @@
-## Enum comparisons: compare members, not strings
+## Enum comparisons: compare enum members
 
 A comparison with a string literal (`status == "failed"`, `kind === 'audio'`) is an enum that
 the code does not declare. A typo in the string is not an error, a rename does not find every
@@ -34,7 +34,7 @@ Apply `state-machines.md` too.
 4. Compare with a member or a predicate of the enum. Do not compare with a literal.
 5. Branch with an exhaustive construct, so that a new member is a compile error or a test
    failure in each branch that does not handle it.
-6. Put labels, icons and other data of a value on the enum, not in `if` ladders.
+6. Put labels, icons and other data of a value on the enum.
 7. Use the member in tests too. An assertion on a literal does not fail when the value changes.
 
 **TypeScript**

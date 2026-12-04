@@ -43,7 +43,8 @@ Write the test first, see it fail, then write the code.
   bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
   Question, Options, Skip when, Changes.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
-  this repo obeys that rule too.
+  this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
+  each rule and each source page of the site (`site/_src/pages`).
 - Nothing in this repo names a private company or product, or contains content from one.
   Examples use an invented product or an open-source repo.
 
@@ -70,7 +71,10 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - `skillsaw <kind> build <file>` fills the two runtime blocks, `<!-- skillsaw:style -->` and
   `<!-- skillsaw:script -->`, with the livery, the base assets and the assets of the kind
   (`buildText` in `src/core/runtime.ts`).
-- `skillsaw <kind> check <file>` validates the markup contract of the kind. Each kind prints
+- `skillsaw <kind> check <file>` validates the markup contract of the kind. The check of each kind
+  also runs the prose check (`src/prose/`) on the text of the page or the record. A design
+  review, a triage run and a quality report check their text fields. `polish review` also refuses
+  a round record whose `guides` leaves out a `REVIEW.md` of the diff (`src/polish/guides.ts`). It skips code, quotes, Mermaid, the interview record and `[data-ste="off"]`. Each kind prints
   the same form (`printCheck` in `src/core/check.ts`): `<path>: ok`, or `<path>: N problems`
   and one indented line for each problem, with exit code 1.
 - Each `new` and `build` also runs `updateIndex(root, kind)`, so the index is always current.
@@ -87,7 +91,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`. `docs show` prints
   the seven folders and `docs set` writes them into `.skillsaw/config.json`. When `docs/` of the
   host repo has a different use, the skills use `skillsaw/<kind>` at the repo root. A kind with
-  no key in a `docs` section goes into the common parent folder of the other kinds, not into
+  no key in a `docs` section goes into the common parent folder of the other kinds. It does not go into
   `docs/`; `docs show` tells the source of each folder on stderr.
 - `adr new --prd <dir> --decision DEC-n` also writes the ADR link (`p.adr`) on that decision
   card of the PRD.
@@ -116,6 +120,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   no `<body>` tag. `tree build` writes it; the checks of the
   kinds ignore it. A crumb links to the claude.ai link of `published`, else under
   `tracker.pagesUrl`, else a relative path. Never a GitHub blob URL: it shows the HTML source.
+  When `tree.json` has `up` (`{ title, url }`), the first crumb of each page, of each kind index
+  and of the knowledge base page links to that URL: the page above the knowledge base.
 - The chain: `review new --from-prd <dir> --decisions DEC-n` writes `p.review` on the card, and
   `--from-one-pager <dir>` writes `dd[data-meta="review"]` on the one-pager. `prd check` refuses
   the status In review or later while a linked review is not `applied`, and an "In review" line
@@ -133,7 +139,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - `walkthrough capture --video` records the same run (`src/walkthrough/video/`). A walkthrough
   has a video only when `steps.json` has a `video` section. The screenshots of a capture with
   `--video` are byte-identical to the screenshots of a capture without it: the pointer, the
-  zoom and the bar come from ffmpeg, not from the page. The audio of each text comes first; the
+  zoom and the bar come from ffmpeg. The page does not draw them. The audio of each text comes first; the
   capture holds each step until its narration ends. `video/timeline.json` is committed; the MP4,
   `video/poster.png`, the VTT copy and `video/cache/` are not.
 - The speech engines, ffmpeg and each HTTP call are behind `Deps` (`src/walkthrough/video/run.ts`),
@@ -153,8 +159,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the
   base, of the product files that the change touches. The score after is the mean of each
-  function, now, of the same files and of the new files. One base and one set of changed files
-  thus always give the same score before. The length of a file is not in the score.
+  function, now, of the same files and of the new files. So one base and one set of changed files
+  always give the same score before. The length of a file is not in the score.
 - The findings file can have an `accepted` list: the findings that the team keeps, each with a
   reason. `--accepted <file>` gives the list from a different file.
 - The interview record of the report uses the same source words as the other pages. Each

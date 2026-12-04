@@ -36,7 +36,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 <ol>
   <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured".</li>
   <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files. It joins their output.</li>
-  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. It looks for an implicit state machine and a string comparison where an enum is necessary. It also looks for a query in a loop and a change of behaviour with no test.</li>
+  <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. For example, it looks for an implicit state machine and a string comparison where an enum is necessary. It also looks for a query in a loop and a change of behaviour with no test.</li>
   <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
   <li><strong>Build the report.</strong> <code>quality report</code> writes the page, adds one point to the history, and writes the index.</li>
 </ol>
@@ -77,10 +77,12 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
-  The request named the role and the base. Thus the agent asked only about the missing tools
+  The request named the role and the base. So the agent asked only about the missing tools
   and about where to keep the report. The third question is the livery question: the agent
   asked it one time, in the planning chain.
 </p>
+<!--@chat code-quality-->
+<p class="iv-after">The full record of the same interview, by part:</p>
 <!--@interview code-quality 2-->
 
 <h2 id="artifact">The artifact from that run</h2>
@@ -112,7 +114,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 </div>
 
 <h2 id="commands">The commands</h2>
-<p>dependency-cruiser was missing, and the maintainer chose "lizard only". Thus the coupling metric shows as "not measured" in this run.</p>
+<p>dependency-cruiser was missing, and the maintainer chose "lizard only". So the coupling metric shows as "not measured" in this run.</p>
 <!--@commands code-quality-->
 
 <h2 id="learned">What we learned from this run</h2>
@@ -120,7 +122,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 <ul class="learned">
   <li class="fixed">
     <b>Fixed: the score before was not stable for one base commit.</b>
-    It was 70 in two runs and 48 in the third. Thus the direction went from DOWN to UP with no
+    It was 70 in two runs and 48 in the third. So the direction went from DOWN to UP with no
     change of the base. The score before now uses the files that the change touches, at the
     base. It is the mean of each function in those files. The score after is the mean of each
     function, now, of the same files and of the new files. One base and one set of files always

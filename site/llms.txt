@@ -1,6 +1,6 @@
 # skillsaw
 
-> skillsaw is a set of skills for AI coding agents. It has skills for the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+> skillsaw is a set of skills for AI coding agents. It has skills for configuration, the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video for each feature. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 
 skillsaw is a set of skills for AI coding agents, and a CLI, `@skillsaw/cli`, that builds
 their HTML pages. Each skill reads the repo first, then asks only the questions that the repo

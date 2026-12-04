@@ -25,6 +25,19 @@ describe('review check', () => {
     expect(r.warnings).toEqual([])
   })
 
+  it('finds text that is not STE in the fields that the agent writes, and skips the interview', () => {
+    const review = sample({
+      purpose: 'Choose the layout, not the colours.',
+      interview: [{ question: 'Who reviews?', answer: 'Leads, not staff.', source: 'User' }],
+    })
+    review.steps[0]!.reason = 'Staff leverage the list each day.'
+    const errors = run(review).errors
+    expect(errors).toEqual([
+      'review.json purpose: STE-CONTRAST "Choose the layout, not the colours.": say what it is or what to do; write a "Do not" sentence only to stop an error',
+      'review.json step shelf reason: STE-WORD "Staff leverage the list each day.": use "use"',
+    ])
+  })
+
   it('finds a page that is not current', () => {
     const root = makeRepo()
     const dir = writeSample(root)

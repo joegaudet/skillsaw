@@ -39,7 +39,7 @@ changes in any order, a field that any value can follow. Do not make a machine f
 2. Write one definition that has each permitted transition: from, event, guard, to, effect.
 3. Use the library of the table below for that definition.
 4. Change the state only with an event. Do not assign the state.
-5. Put each effect that must occur with a transition in the machine, not in the callers.
+5. Put each effect that must occur with a transition in the machine.
 6. Read the state from the machine. Do not keep a second field that says the same thing.
 7. Make an event that the current state does not permit an error, or check it before code that
    has an effect.
@@ -101,7 +101,7 @@ class JobMachine(StateMachine):
 JobMachine(job, state_field="status").fail()
 ```
 
-In `python-statemachine`, extend `StateMachine`, not `StateChart`. `StateMachine` raises
+In `python-statemachine`, extend `StateMachine`. `StateMachine` raises
 `TransitionNotAllowed` for an event that the current state does not permit. `StateChart`
 ignores the event and gives no error.
 
@@ -148,7 +148,7 @@ the same object. Before you name a library, read the config.
   row.
 - A bulk update does not use the machine. Before such a write, filter the rows to the states
   that permit the event, and say in a comment which transition the write is.
-- The machine checks one object, not the database row. When two requests can change one row,
+- The machine checks only its copy of the row. When two requests can change one row,
   lock the row in a transaction before you send the event.
 
 **Tests**

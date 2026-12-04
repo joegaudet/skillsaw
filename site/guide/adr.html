@@ -94,7 +94,7 @@
   The code shows what a team chose. It does not show what the team did not choose, or why. An
   agent that reads the code a year later can undo a decision, because nothing told it the
   reason. This skill writes the reason next to the code. An ADR has two options or more, with
-  the cost of each. Thus a reader sees that the team made a choice.
+  the cost of each. So a reader sees that the team made a choice.
 </p>
 
 <h2 id="when">When to use it</h2>
@@ -112,8 +112,8 @@
   <li><strong>Status.</strong> Proposed, then Accepted or Rejected. A later decision gets a new ADR that supersedes this one.</li>
 </ol>
 <p>
-  An ADR starts no review of its own. When a closed <a href="design-review.html">design review</a>
-  compared the options, the agent cites it as evidence. It puts the link in the Related cell,
+  An ADR starts no review of its own. A closed <a href="design-review.html">design review</a> can
+  compare the options. Then the agent cites it as evidence. It puts the link in the Related cell,
   and the result in the drivers or the matrix. ADR-0001 below has no review: the maintainer
   chose its option in the interview.
 </p>
@@ -124,6 +124,44 @@
   option that the maintainer saw is not the first option of the list. An earlier free-text
   answer, in the <a href="feature-one-pager.html#interview">one-pager interview</a>, changed it.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of adr, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:adr · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>record the architecture decision on how coverage data gets from a test run to the CLI</p></li>
+<li class="msg agent"><p>I read the repo first. I found 6 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>Is this ADR for a PRD?</b> Yes: the PRD of the <code>switchyard coverage</code> feature, from the planning chain. <code>adr new</code> gets <code>--prd</code>.</li>
+<li><b>What makes the decision necessary now?</b> The plan deferred the command because it 'needs reports serialized from test runs'. <code>coverage()</code> keeps its data in two <code>Set</code> objects in the test process and writes no file.</li>
+<li><b>Which properties must the decision have?</b> D-1 works in each runner (3 of 3 cases). D-2 no change to tests (0 new lines). D-3 no new code in core (0 lines). D-4 correct counts with parallel workers.</li>
+</ul>
+<p class="chat-more">and 3 more</p></li>
+<li class="msg agent"><p>A skip rule removed 3 questions. For example: <b>Is this an architecture decision or a product decision?</b> Skip when a PRD links the decision as a technical one: DEC-3 of the PRD.</p></li>
+<li class="msg agent ask"><p class="chip">Top driver</p><p>For the switchyard decision on how coverage data goes from a test run to <code>switchyard coverage</code>: which property is most important when two properties disagree?</p>
+<ol class="chat-opts">
+<li class="chat-opt"><b>No change to tests</b><span>Tests that exist need no new call; the plan deferred the command because the report step was missing, so the step must cost the user nothing.</span></li>
+<li class="chat-opt is-rec" data-chosen><b>Works in each runner</b> <small>Recommended</small><span>The same method works for Vitest, QUnit in a browser and other runners; it costs an explicit call in the tests.</span></li>
+<li class="chat-opt"><b>No new code in core</b><span><code>@switchyard-ts/core</code> gets no process-wide tracking hook; all new code stays in the test package and the CLI.</span></li>
+<li class="chat-opt"><b>No order</b><span>All properties have the same weight, and the decision text says what each option gives away.</span></li>
+</ol></li>
+<li class="msg user"><p>Works in each runner</p></li>
+<li class="msg agent ask"><p class="chip">Decision</p><p>Which option does switchyard choose to get coverage data from a test run to <code>switchyard coverage</code>?</p>
+<ol class="chat-opts">
+<li class="chat-opt"><b>Vitest setup and reporter</b><span>A setup file tracks each machine automatically and a reporter merges the workers into one file; best on 'no change to tests', but it supports Vitest only and adds a hook to core.</span></li>
+<li class="chat-opt is-rec" data-chosen><b>Explicit write call</b> <small>Recommended</small><span>The test code calls a write function after the run; it works in each Node runner and adds nothing to core, but each test file needs the call.</span></li>
+<li class="chat-opt"><b>The CLI runs the tests</b><span><code>switchyard coverage -- &lt;test command&gt;</code> sets a variable and merges the files of each process; no reporter is necessary, but core or the test package must write a file when a process stops.</span></li>
+</ol></li>
+<li class="msg user"><p>Explicit write call</p></li>
+<li class="msg agent ask"><p class="chip">Revisit</p><p>After switchyard publishes the coverage report format, what makes you look at this decision again?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>A runner request</b> <small>Recommended</small><span>A signal that you can count: the first GitHub issue that asks for coverage from a runner that the chosen option does not support.</span></li>
+<li class="chat-opt"><b>A date</b><span>You review the decision at the next minor release of <code>@switchyard-ts/cli</code>, with or without a signal.</span></li>
+<li class="chat-opt"><b>Not possible to go back</b><span>The report file format is a public contract after the release; the ADR says that only a major version can change it.</span></li>
+</ol></li>
+<li class="msg user"><p>A runner request</p></li>
+<li class="msg agent"><p>I recorded 5 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>record the architecture decision on how coverage data gets from a test run to the CLI</p></div>
 
@@ -217,7 +255,7 @@
 </div>
 
 <h2 id="commands">The commands</h2>
-<p>After the ADR, the links between the three pages changed. Thus the agent built the PRD and the one-pager again.</p>
+<p>After the ADR, the links between the three pages changed. So the agent built the PRD and the one-pager again.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli adr new coverage-data-transport --title &quot;Coverage Data Goes to the CLI Through an Explicit Write Call&quot; --owner &quot;Joe Gaudet&quot; --prd skillsaw/prd/2026-12-02-coverage-command --decision DEC-3
 <span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli adr build skillsaw/adr/0001-coverage-data-transport/index.html
 <span class="p" aria-hidden="true">$ </span>npx @skillsaw/cli adr check skillsaw/adr/0001-coverage-data-transport/index.html
@@ -246,7 +284,7 @@
   </li>
   <li class="fixed">
     <b>Fixed: the title rule and its example did not agree.</b>
-    The skill said "a short name, not a sentence", and its example was a sentence. The skill
+    The skill asked for a short name, and its example was a sentence. The skill
     now says that the title states the decision in a few words.
   </li>
 </ul>

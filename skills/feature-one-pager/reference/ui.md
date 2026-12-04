@@ -19,7 +19,7 @@ delivery slice. It is not product code, and it calls no server.
 
    The command writes `ui/<name>.html` with a banner and one sample of each primitive.
 5. **Replace the sample with the real screen.** Copy the structure of the real screen from the
-   code: the same regions, labels and order. Use real words for the data, not "Lorem ipsum".
+   code: the same regions, labels and order. Use real words for the data.
    Show only the part of the screen that the slice changes, and a small frame around it.
 6. **Connect the states with the primitives.** Do not write JavaScript if a primitive can do it.
 7. **Build, then click each control.** Run `one-pager build` on the one-pager. Open the page and

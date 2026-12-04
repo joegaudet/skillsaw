@@ -301,6 +301,54 @@ describe('skillsaw tree', () => {
     expect(passes).toBe(2)
   })
 
+  it('puts the up link of tree.json first in each crumb and on the knowledge base page', async () => {
+    const root = await chain()
+    const before = crumbText(read(root, `${PRD}/index.html`))
+    expect(crumbs(read(root, 'docs/index.html'))).toBe('')
+
+    const t = treeJson(root)
+    t.up = { title: 'Bench <docs>', url: 'https://bench.example.com/kb/' }
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(t, null, 2))
+    const written = read(root, 'docs/tree.json')
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    expect(read(root, 'docs/tree.json')).toBe(written)
+
+    expect(crumbText(read(root, `${PRD}/index.html`))).toEqual(['Bench <docs>', ...before])
+    expect(parse(crumbs(read(root, `${ADR}/index.html`))).findAll('a')[0]!.attrs.href).toBe(
+      'https://bench.example.com/kb/',
+    )
+    expect(crumbText(read(root, 'docs/adr/index.html'))).toEqual([
+      'Bench <docs>',
+      'Knowledge base',
+      'Architecture decision records',
+    ])
+    expect(crumbText(read(root, 'docs/index.html'))).toEqual(['Bench <docs>', 'Knowledge base'])
+    expect(pageRow(join(root, 'docs/index.html'), 'kb').title).toBe('Knowledge base')
+    expect(await run(root, 'tree', 'check')).toMatchObject({ code: 0, out: 'docs/tree.json: ok' })
+
+    // A second build changes nothing; without the up link, the crumbs are as before.
+    const files = snapshot(root)
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    expect(snapshot(root)).toEqual(files)
+    delete t.up
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(t, null, 2))
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    expect(crumbText(read(root, `${PRD}/index.html`))).toEqual(before)
+    expect(crumbs(read(root, 'docs/index.html'))).toBe('')
+
+    // tree check refuses an up link that is not http(s); a bad shape is a usage error.
+    t.up = { title: 'Bench', url: 'javascript:alert(1)' }
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(t))
+    expect(await run(root, 'tree', 'check')).toMatchObject({
+      code: 1,
+      out: 'docs/tree.json: 1 problem\n  - up: the url must be an http or https URL',
+    })
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify({ ...t, up: 'https://x.test/' }))
+    const bad = await run(root, 'tree', 'build')
+    expect(bad.code).toBe(2)
+    expect(bad.err).toContain('docs/tree.json: up must be { title, url }')
+  })
+
   it('links under tracker.pagesUrl when there is no published link, never a blob URL', async () => {
     const root = await chain({ tracker: { pagesUrl: 'https://pages.example.com/repo' } })
     const links = parse(crumbs(read(root, `${ADR}/index.html`)))

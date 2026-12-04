@@ -44,7 +44,7 @@ export function glossary(spec: Spec, m: Measurement): string {
     `The health after is the mean of each function, now, of the same files and of the new files. ` +
     `So one base and one set of changed files always give the same health before.</p>` +
     `<p><strong>A score of 0.</strong> A function at two times its limit and a function at ten times its limit have the same score: 0. ` +
-    `A split of a very large function into functions that are still above a limit thus moves the health only a little. The length of a file is not in the health: CQ-LOC reports it.</p>` +
+    `So a split of a very large function into functions that are still above a limit moves the health only a little. The length of a file is not in the health: CQ-LOC reports it.</p>` +
     `<p><strong>The ratchet.</strong> A threshold applies to new or changed code only. A finding is a limit that the change broke or made worse.</p>` +
     `<p><strong>Levels.</strong> Important: the change breaks a limit or a rule. Nit: a small step down, or a finding of a linter rule from skillsaw that the config of the repo does not have. Good: a step up.</p>` +
     `<p><strong>Accepted.</strong> The team keeps the code as it is, and gives the reason. An accepted finding is not open, but its code stays in the health.</p>` +

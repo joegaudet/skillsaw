@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents. It has skills for the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video for each feature. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <div class="wood" aria-hidden="true"></div>
@@ -157,6 +157,14 @@ claude plugin install skillsaw@skillsaw</code></pre>
     </div>
     <ol class="flow">
       <li class="lane">
+        <h3>Start</h3>
+        <p>Configure the repo one time. Then find each page from one place.</p>
+        <ol>
+          <li><a class="node" href="guide/configure.html"><b>configure</b>One interview: the livery, the folders, the issue tracker and the design system of the mock-ups.</a></li>
+          <li><a class="node" href="guide/tree.html"><b>tree</b>One knowledge base of all the pages, with a breadcrumb on each page.</a></li>
+        </ol>
+      </li>
+      <li class="lane">
         <h3>Plan</h3>
         <p>Agree on the feature before the build starts.</p>
         <ol>
@@ -170,7 +178,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </li>
       <li class="lane">
         <h3>Build</h3>
-        <p>Write the code with rules, not only with habits.</p>
+        <p>Write the code with rules that the agent follows each time.</p>
         <ol>
           <li><a class="node" href="guide/rules.html"><b>rules</b>State machines, enum comparisons and clear text.</a></li>
           <li><a class="node" href="guide/code-quality.html#hints"><b>hints</b>Structure hints after each edit. They never stop the agent.</a></li>
@@ -188,9 +196,10 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </li>
       <li class="lane">
         <h3>Prove</h3>
-        <p>Show that the feature works, with real screenshots.</p>
+        <p>Show that each feature works, with real screenshots.</p>
         <ol>
-          <li><a class="node" href="guide/walkthrough.html"><b>walkthrough</b>A test script for QA and a help guide for users, from one capture of the app.</a></li>
+          <li><a class="node" href="guide/walkthrough.html#when"><b>feature script</b>The features of the branch and the steps of each. You approve it before the capture.</a></li>
+          <li><a class="node" href="guide/walkthrough.html"><b>walkthrough</b>A test script for QA and a help guide for users, for each feature.</a></li>
           <li><a class="node" href="guide/walkthrough.html#video"><b>narrated video</b>The same capture as a video, with a voice, captions and chapters.</a></li>
         </ol>
       </li>
@@ -218,12 +227,13 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <li><strong>Record.</strong> The page keeps each question, each answer and each assumption.</li>
       </ol>
       <p class="small">
-        The view shows a real interview from 2026-12-02. The agent planned a feature of the
+        The chat plays a real interview from 2026-12-02. The agent planned a feature of the
         open-source library switchyard, and the maintainer answered. Look at question 2: the
         answer is free text, and it changed the questions of a later skill.
       </p>
+      <p><a class="button ghost" href="guide/feature-one-pager.html#interview">See the full record</a></p>
     </div>
-    <!--@interview feature-one-pager 2-->
+    <!--@chat feature-one-pager-->
   </div>
 </section>
 
@@ -241,7 +251,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         </p>
       </div>
       <ul>
-        <li>The reasons state the trade-offs. They do not show the pick of the PRD. A reviewer who sees a pick tends to agree with it.</li>
+        <li>The reasons state the trade-offs. They do not show the pick of the PRD. A reviewer who sees the pick tends to agree with it.</li>
         <li>On claude.ai, the name comes from the sign-in. Other reviewers cannot see your answers until the review closes. The owner and the editors of the page can read them.</li>
         <li>Without claude.ai, the page works from a file, and each reviewer sends a response file.</li>
         <li>The PRD stays a Draft until the owner applies the results.</li>
@@ -304,20 +314,80 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h3>Export Jobs Run on the Job Queue</h3>
         <span class="p-tag">Approved</span>
         <div class="p-tabs" aria-hidden="true"><span class="on">Options</span><span>Matrix</span><span>Decision</span></div>
-        <p class="p-callout"><strong>Decision.</strong> The export runs as a job on the queue, not in the web request.</p>
+        <p class="p-callout"><strong>Decision.</strong> The export runs as a job on the queue. The web request only starts the job.</p>
         <p><span class="p-id">D-1</span>An export of 50,000 rows must not stop a web worker.</p>
         <p><span class="p-id">OPT-2</span>The option that the team chose. <span class="p-link">Read the matrix</span></p>
+      </div>
+    </div>
+    <div class="split design-system">
+      <div>
+        <h3>The mock-ups look like your app</h3>
+        <p>
+          The livery is the look of the skillsaw pages. A mock-up of a plan uses the design system
+          of your app: its tokens, components, rules and frame. <code>design mockup</code> starts
+          each screen in the frame of your app. <code>design check</code> finds a screen that is
+          out of date. The mock-ups of the one-pager, the design review and the PRD all use the
+          design system.
+        </p>
+        <p><a class="button ghost" href="guide/configure.html#design">Read about the design system</a></p>
+      </div>
+      <div class="install" data-copy-block>
+        <p class="install-label">The command that records it</p>
+        <pre><code>npx @skillsaw/cli design set --system "Harbor UI" \
+  --tokens app/styles/tokens.css --chrome design/chrome.html</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the design command">Copy</button>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section soft" id="video" aria-labelledby="video-title">
+<section class="section soft" id="review" aria-labelledby="review-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">Review in the open</p>
+        <h2 id="review-title">Each polish round is a review on the pull request</h2>
+        <p>
+          <code>pr</code> opens the pull request, then polishes it in rounds. Each round makes one
+          commit and posts one GitHub review. Each finding is a comment on its line. The reply
+          gives the remediation and the state.
+        </p>
+      </div>
+      <ul>
+        <li>Each thread stays open, so a reviewer sees each finding and its reply with no click.</li>
+        <li>The code-review pass reads each <code>REVIEW.md</code> of the diff. It checks the diff against their rules. The review names the guides.</li>
+        <li>The quality report of the round is a page on claude.ai. The review has the link. The repo gets no report page.</li>
+        <li>The <code>skillsaw-review</code> GitHub App posts the review with its own name and a bot badge.</li>
+        <li><code>polish review</code> refuses a round whose text is not STE, so each comment is clear to each reader.</li>
+      </ul>
+      <p class="review-actions">
+        <a class="button" href="guide/pr.html#artifact">Read the two reviews</a>
+        <a class="button ghost" href="guide/pr.html#review">Read about pr</a>
+      </p>
+    </div>
+    <div class="review-sample">
+    <!--@thread 1 0-->
+    <div class="table-wrap" tabindex="0" role="group" aria-label="The marks of a finding in the review">
+      <table>
+        <thead><tr><th>Pass</th><th>Severity</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td>🧹 Simplify</td><td>🔴 Critical</td><td>✅ Fixed</td></tr>
+          <tr><td>📏 Code quality</td><td>🟠 Important</td><td>🤝 Accepted</td></tr>
+          <tr><td>🔍 Code review</td><td>🟡 Nit</td><td>⏸️ Not fixed</td></tr>
+          <tr><td>🛡️ Security review</td><td></td><td>🛠️ A higher level fixes it</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="video" aria-labelledby="video-title">
   <div class="container split">
     <div>
       <div class="section-head">
         <p class="eyebrow">Prove, with a voice</p>
-        <h2 id="video-title">The walkthrough, as a narrated video</h2>
+        <h2 id="video-title">A narrated video for each feature</h2>
         <p>
           <code>walkthrough capture --video</code> records the same run as the screenshots. A
           voice says each step while a pointer goes to the control. The video has captions and
@@ -325,6 +395,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
           computer. A cloud voice needs recorded consent.
         </p>
       </div>
+      <p>
+        Before the capture, the skill reads the branch. Then it proposes a feature script. The
+        script has the features that a user can see, the steps of each and the spoken texts. You
+        approve it, or change it. Then each feature gets its own screenshots and its own video.
+      </p>
       <p class="small">
         The real video of the switchyard example is 80 seconds. An agent cannot hear it, so a
         person listens before it ships.
@@ -339,7 +414,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
-<section class="section" id="examples" aria-labelledby="examples-title">
+<section class="section soft" id="examples" aria-labelledby="examples-title">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Real pages</p>
@@ -355,7 +430,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <a class="shot" href="examples/skillsaw/index.html">
           <img src="images/tree-light.png" alt="The knowledge base of the switchyard examples: the one-pager, the PRD, the design review and the ADR as a tree" width="1280" height="800" loading="lazy">
           <b>Knowledge base</b>
-          <span>All the pages below as one tree. Each page has a breadcrumb back to its parents.</span>
+          <span>All the pages below as one tree. Each page has a breadcrumb back to its parents. An <code>up</code> link joins the trees of a family of repos.</span>
         </a>
       </li>
       <li>
@@ -411,7 +486,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
-<section class="section soft" id="rules" aria-labelledby="rules-title">
+<section class="section" id="rules" aria-labelledby="rules-title">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">The rules that ship</p>
@@ -426,7 +501,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h3>Simplified Technical English</h3>
         <p>
           The agent writes text in ASD-STE100: short active sentences and one meaning for each
-          word. The text is clear to all readers and to translation tools. This page obeys it too.
+          word. <code>prose check</code> finds text that is not STE. A hook stops a ticket or a
+          pull request with that text. This page obeys ASD-STE100 too.
         </p>
       </li>
       <li class="card">
@@ -454,7 +530,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
-<section class="section" id="cli" aria-labelledby="cli-title">
+<section class="section soft" id="cli" aria-labelledby="cli-title">
   <div class="container split">
     <div>
       <div class="section-head">
@@ -484,21 +560,26 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><th>Command</th><th>Use</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>install</code></td><td>Copy the skills and the rules into a repo.</td></tr>
+          <tr><td><code>install</code>, <code>local</code></td><td>Copy the skills and the rules into a repo, for the team or for you only.</td></tr>
           <tr><td><code>livery show</code>, <code>livery set</code></td><td>Show or set the name, the colour and the logo of the pages.</td></tr>
           <tr><td><code>docs show</code>, <code>docs set</code></td><td>Show or set the folders of the pages.</td></tr>
+          <tr><td><code>design set</code>, <code>mockup</code>, <code>check</code></td><td>Record the design system of your app, and start each mock-up in it.</td></tr>
+          <tr><td><code>tracker set</code>, <code>url</code></td><td>Set the issue tracker, and print the URL that opens a page from a ticket.</td></tr>
           <tr><td><code>one-pager</code>, <code>prd</code>, <code>adr</code>, <code>walkthrough</code></td><td>Make, build and check a page of that type. <code>walkthrough capture --video</code> also makes the narrated video.</td></tr>
           <tr><td><code>review</code></td><td>Make, open, close and merge a design review, and print its summary.</td></tr>
+          <tr><td><code>triage</code></td><td>Keep the state of a triage run, and build its page.</td></tr>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
+          <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
-          <tr><td><code>index</code></td><td>Write the index page of one page type.</td></tr>
+          <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
+          <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="section soft" id="start" aria-labelledby="start-title">
+<section class="section" id="start" aria-labelledby="start-title">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Start</p>

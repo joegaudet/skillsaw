@@ -22,7 +22,7 @@ Ask in this order. The option that you recommend is first.
 | In which folders do you want the skillsaw pages? | The options of `skillsaw-interviews.md`, section 7, step 4. | Section 7 says "ask nothing". | `docs set`. |
 | Which issue tracker does this repo use, and where do its tickets go? | The options of `skillsaw-interviews.md`, section 8, step 4. Add **No tracker**: skip the tracker. | Section 8 says skip. | `tracker set --kind --space`. |
 | At which https URL are the pages of this repo served? | The options of `skillsaw-interviews.md`, section 8, step 4. | Section 8 says skip, or the user chose no tracker. | `tracker set --pages-url`. |
-| Which design system and app chrome do the mock-ups use? | **The values that you found** (recommended): the token files, the component catalog, the rule files and the chrome file that you wrote from the layout component. **A claude.ai design system**: the user gives the link. **Other values**: the user gives them. | `design show` has exit code 0, or the repo has no user interface. | The arguments of `design set`. |
+| Which design system and app chrome do the mock-ups use? | **The values that you found** (recommended): the token files, the component catalog, the rule files and the chrome file. You wrote the chrome file from the layout component. **A claude.ai design system**: the user gives the link. **Other values**: the user gives them. | `design show` has exit code 0, or the repo has no user interface. | The arguments of `design set`. |
 
 ## Record
 
