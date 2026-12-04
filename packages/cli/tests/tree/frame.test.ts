@@ -115,8 +115,23 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
       expect(
         await page.evaluate(`document.querySelectorAll('.kb-pane:not([hidden])').length`),
       ).toBe(1)
+      // No crumbs on the knowledge base: the wordmark stands alone.
+      expect(await page.evaluate(`!!document.querySelector('.sk-top .sk-crumbs')`)).toBe(false)
+      expect(
+        await page.evaluate(`document.querySelector('.sk-top .sk-wordmark').textContent`),
+      ).toBe('Acme')
       await page.click('nav.toc a[href="#whats-new"]')
-      expect(await page.evaluate(`document.querySelector('#whats-new').hidden`)).toBe(false)
+      // The pane changes on the hashchange event, after the click returns: wait for it.
+      expect(
+        await page.evaluate(`new Promise(done => {
+          const t0 = Date.now()
+          const look = () =>
+            !document.querySelector('#whats-new').hidden || Date.now() - t0 > 5000
+              ? done(document.querySelector('#whats-new').hidden)
+              : setTimeout(look, 20)
+          look()
+        })`),
+      ).toBe(false)
       expect(
         await page.evaluate(`document.querySelectorAll('.kb-pane:not([hidden])').length`),
       ).toBe(1)
