@@ -13,6 +13,7 @@ import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
 import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
+import type { ShareData } from '../share/links'
 import { factsOf } from './facts'
 import {
   CLAUDE_URL,
@@ -208,6 +209,33 @@ export function hrefOf(repo: Repo, tree: TreeFile, key: string, from: string): s
 
 const groupAnchor = (id: string) => `group-${id || 'not-placed'}`
 
+/** `tracker.pagesUrl` with no slash at its end, when it is an http(s) URL. */
+function publicBase(repo: Repo): string | undefined {
+  const pagesUrl = (repo.config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
+  return typeof pagesUrl === 'string' && HTTP.test(pagesUrl) ? pagesUrl.replace(/\/+$/, '') : undefined
+}
+
+/**
+ * The share links of a page, a kind index or the knowledge base: its URL under `tracker.pagesUrl`
+ * (public). The Share button of the page reads them. The own claude.ai link of a page is not in
+ * them: a publish must not change the page that it published. On claude.ai, the Share panel points
+ * to Copy link of the claude.ai menu, and the knowledge base viewer gives its team link.
+ */
+export function shareData(repo: Repo, tree: TreeFile, key: string): ShareData {
+  const kind = key.endsWith('/index') ? (key.slice(0, -'/index'.length) as Kind) : undefined
+  const title =
+    key === TREE_KEY
+      ? tree.title
+      : kind && KINDS[kind]
+        ? KINDS[kind].title
+        : (repo.pages.find(p => p.key === key)?.title ?? key)
+  const base = publicBase(repo)
+  const links: ShareData['links'] = []
+  const target = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)
+  if (base && target) links.push({ kind: 'public', url: pageUrl(repo.root, target, base) })
+  return { key, title, ...(base ? { publicBase: base } : {}), links }
+}
+
 // ---- the breadcrumbs ----
 
 const CRUMB_CSS =
@@ -256,10 +284,10 @@ function navData(repo: Repo, tree: TreeFile, groups: GroupNodes[], from: string,
   }
 }
 
-function crumbBlock(items: string[], nav?: Nav): string {
-  const data = nav
-    ? `<script type="application/json" class="sk-nav">${inlineJson(nav)}</script>`
-    : ''
+function crumbBlock(items: string[], nav?: Nav, share?: ShareData): string {
+  const data =
+    (nav ? `<script type="application/json" class="sk-nav">${inlineJson(nav)}</script>` : '') +
+    (share ? `<script type="application/json" class="sk-share">${inlineJson(share)}</script>` : '')
   return (
     '<!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol>' +
     items.map(i => `<li>${i}</li>`).join('') +
@@ -302,6 +330,7 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
           crumbBlock(
             [...top, ...kb(from), group, ...ancestors, here(label(n, up))],
             navData(repo, tree, groups, from, n.key),
+            shareData(repo, tree, n.key),
           ),
         ),
       )
@@ -320,6 +349,7 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
         crumbBlock(
           [...top, ...kb(from), here(KINDS[kind].title)],
           navData(repo, tree, groups, from, `${kind}/index`),
+          shareData(repo, tree, `${kind}/index`),
         ),
       ),
     )
@@ -432,6 +462,7 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[]): string {
     crumbBlock(
       [...top, ...(repo.config.livery.name ? [] : [here(tree.title)])],
       navData(repo, tree, groups, from, TREE_KEY),
+      shareData(repo, tree, TREE_KEY),
     ),
   )
 }

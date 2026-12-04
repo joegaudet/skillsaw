@@ -45,6 +45,16 @@ describe('buildText', () => {
     expect(out).not.toContain('window.SkillsawMarkdown = ')
   })
 
+  it('adds the share control after the scripts of the kind', () => {
+    const out = buildText(page(), { root, js: ['window.K=1'] })
+    expect(out.indexOf('window.SkillsawShare')).toBeGreaterThan(out.indexOf('window.K=1'))
+  })
+
+  it('leaves the share control out of a page that is not a document', () => {
+    const out = buildText(page(), { root, markdown: false })
+    expect(out).not.toContain('window.SkillsawShare')
+  })
+
   it('throws when a marker is missing', () => {
     expect(() => buildText('<h1>T</h1>', { root })).toThrow(/skillsaw:style/)
   })

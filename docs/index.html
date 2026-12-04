@@ -183,7 +183,36 @@ figure{margin:var(--space-6) 0}
 figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
 img{max-width:100%;height:auto}
 .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-@media print{.toc,.sk-top,.md-panel,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+/* The share control (share.js): the Share button of the header, its panel and the link buttons. */
+.sk-has-share{position:relative;padding-right:112px}
+.sk-share{position:absolute;top:0;right:0;z-index:15}
+.sk-share.in-bar{position:relative}
+.sk-share-btn{font:500 13px/1 var(--font-sans);color:#fff;background:var(--accent-strong);border:1px solid var(--accent-strong);border-radius:var(--radius-pill);padding:7px 14px;cursor:pointer;white-space:nowrap}
+.sk-share-btn::before{content:"\2197\00a0"}
+.sk-share-btn:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.sk-share-btn:focus-visible,.sk-share-panel button:focus-visible,.sk-part-link:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.sk-share-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(420px,calc(100vw - 32px));padding:var(--space-4);background:var(--surface);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-pop);font:400 14px/1.4 var(--font-sans);text-align:left;letter-spacing:normal;text-transform:none}
+.sk-share-title{margin:0 0 var(--space-2);font-weight:600;color:var(--ink)}
+.sk-share-label{display:block;margin-top:var(--space-3);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sk-share-who{margin:2px 0 var(--space-1);font-size:12px;color:var(--muted)}
+.sk-share-row{display:flex;gap:var(--space-2)}
+.sk-share-panel input{flex:1;min-width:0;width:100%;font:12.5px/1.4 var(--font-mono);padding:6px 8px;color:var(--text);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-sm)}
+.sk-share-panel button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:6px 10px;cursor:pointer}
+.sk-share-panel button:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+.sk-share-md{display:block;width:100%;margin-top:var(--space-3)}
+.sk-share-mdtext{margin-top:var(--space-2)}
+.sk-share-none,.sk-share-claude{margin:var(--space-2) 0 0;color:var(--muted)}
+.sk-share-said{margin:var(--space-2) 0 0;min-height:1.2em;font-size:13px;color:var(--accent-ink)}
+.sk-part-link{display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;margin-left:.35em;vertical-align:middle;font:500 .7em/1 var(--font-sans);color:var(--accent-strong);text-decoration:none;border-radius:var(--radius-sm);opacity:0;transition:opacity .15s}
+.sk-part-link::before{content:"#"}
+:is(h2,h3,summary):hover>.sk-part-link,.sk-part-link:focus-visible{opacity:1}
+.sk-part-link:hover{background:var(--accent-soft)}
+@media (hover:none){.sk-part-link{opacity:.6}}
+.sk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;max-width:min(560px,calc(100vw - 32px));padding:10px 14px;background:var(--ink);color:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-pop);font:400 14px/1.4 var(--font-sans);opacity:0;pointer-events:none;transition:opacity .15s}
+.sk-toast.on{opacity:1;pointer-events:auto}
+.sk-toast-field{display:block;width:100%;margin-top:var(--space-2);font:12.5px/1.4 var(--font-mono);padding:6px 8px;border:0;border-radius:var(--radius-sm)}
+@media (max-width:640px){.sk-has-share{padding-right:0}.sk-has-share .sk-share{position:relative;display:flex;justify-content:flex-end;margin-bottom:var(--space-2)}}
+@media print{.toc,.sk-top,.md-panel,.tabs,.sk-share,.sk-part-link,.sk-toast{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
 
 /* Knowledge base styles. `skillsaw tree build` inlines this file after base.css. The frame (top
    bar and tree) comes from base.css. Colour comes from --accent and its tints only. */
@@ -208,7 +237,7 @@ img{max-width:100%;height:auto}
 .kb-pane[hidden]{display:none}
 </style><!-- /skillsaw:style -->
   </head>
-  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Design","projects":[{"title":"Polish review voice","href":"#p-design-review-2026-12-03-polish-review-voice","docs":[{"key":"design-review/2026-12-03-polish-review-voice","label":"Design review","title":"Polish review voice","href":"https://joegaudet.com/skillsaw/docs/design-reviews/2026-12-03-polish-review-voice/index.html"}]}]},{"title":"Pages for agents","projects":[{"title":"Publish each page with its Markdown, as one artifact with several files","href":"#p-one-pager-2026-12-03-artifact-files","docs":[{"key":"one-pager/2026-12-03-artifact-files","label":"One-pager","title":"Publish each page with its Markdown, as one artifact with several files","href":"https://joegaudet.com/skillsaw/docs/one-pagers/2026-12-03-artifact-files/index.html"},{"key":"prd/2026-12-03-artifact-files","label":"PRD","title":"Pages as Artifact Files","href":"https://joegaudet.com/skillsaw/docs/prd/2026-12-03-artifact-files/index.html"}]},{"title":"The Knowledge Base as One Artifact","href":"#p-prd-2026-12-04-kb-bundle","docs":[{"key":"prd/2026-12-04-kb-bundle","label":"PRD","title":"The Knowledge Base as One Artifact","href":"https://joegaudet.com/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html"}]}]},{"title":"Not placed","projects":[{"title":"Live Mock-ups with the Components of the App","href":"#p-prd-2026-12-03-live-story-mockups","docs":[{"key":"prd/2026-12-03-live-story-mockups","label":"PRD","title":"Live Mock-ups with the Components of the App","href":"https://joegaudet.com/skillsaw/docs/prd/2026-12-03-live-story-mockups/index.html"}]}]}]}</script><!-- /skillsaw:crumbs -->
+  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Design","projects":[{"title":"Polish review voice","href":"#p-design-review-2026-12-03-polish-review-voice","docs":[{"key":"design-review/2026-12-03-polish-review-voice","label":"Design review","title":"Polish review voice","href":"https://joegaudet.com/skillsaw/docs/design-reviews/2026-12-03-polish-review-voice/index.html"}]}]},{"title":"Pages for agents","projects":[{"title":"Publish each page with its Markdown, as one artifact with several files","href":"#p-one-pager-2026-12-03-artifact-files","docs":[{"key":"one-pager/2026-12-03-artifact-files","label":"One-pager","title":"Publish each page with its Markdown, as one artifact with several files","href":"https://joegaudet.com/skillsaw/docs/one-pagers/2026-12-03-artifact-files/index.html"},{"key":"prd/2026-12-03-artifact-files","label":"PRD","title":"Pages as Artifact Files","href":"https://joegaudet.com/skillsaw/docs/prd/2026-12-03-artifact-files/index.html"}]},{"title":"The Knowledge Base as One Artifact","href":"#p-prd-2026-12-04-kb-bundle","docs":[{"key":"prd/2026-12-04-kb-bundle","label":"PRD","title":"The Knowledge Base as One Artifact","href":"https://joegaudet.com/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html"}]}]},{"title":"Not placed","projects":[{"title":"Live Mock-ups with the Components of the App","href":"#p-prd-2026-12-03-live-story-mockups","docs":[{"key":"prd/2026-12-03-live-story-mockups","label":"PRD","title":"Live Mock-ups with the Components of the App","href":"https://joegaudet.com/skillsaw/docs/prd/2026-12-03-live-story-mockups/index.html"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"tree","title":"Skillsaw knowledge base","publicBase":"https://joegaudet.com/skillsaw","links":[{"kind":"public","url":"https://joegaudet.com/skillsaw/docs/index.html"}]}</script><!-- /skillsaw:crumbs -->
     <!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
     <div class="shell">
       <nav class="toc" aria-label="Pages"></nav>
@@ -288,6 +317,7 @@ img{max-width:100%;height:auto}
               </thead>
               <tbody>
                 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html">The Knowledge Base as One Artifact</a></td><td>Joe Gaudet (agent)</td><td>First draft, from the prototype of the viewer and the clipboard probe in the claude.ai viewer.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html">The Knowledge Base as One Artifact</a></td><td>Joe Gaudet (agent)</td><td>WI-6 built. A page alone has no claude.ai link in it, because a publish must not change the page that it published (FR-6, DEC-9). The part link of a page alone is #part (FR-5), and the redirect of FR-9 keeps the part. tracker url --part checks that the page has the part.</td></tr>
 <tr><td>2026-12-03</td><td><a href="https://joegaudet.com/skillsaw/docs/design-reviews/2026-12-03-polish-review-voice/index.html">Polish review voice</a></td><td>Joe Gaudet</td><td>Drafted the review.</td></tr>
 <tr><td>2026-12-03</td><td><a href="https://joegaudet.com/skillsaw/docs/design-reviews/2026-12-03-polish-review-voice/index.html">Polish review voice</a></td><td>Joe Gaudet</td><td>Open.</td></tr>
 <tr><td>2026-12-03</td><td><a href="https://joegaudet.com/skillsaw/docs/design-reviews/2026-12-03-polish-review-voice/index.html">Polish review voice</a></td><td>Joe Gaudet</td><td>Published on claude.ai: https://claude.ai/artifact/V69Xwj7n7otB5GsdpSL2vh.</td></tr>
@@ -1207,6 +1237,245 @@ return { textOf, escapeText, dedent, toMarkdown };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start)
   else start()
 })()
+</script>
+<script>
+// skillsaw share control. `skillsaw <kind> build` inlines this file into each document page, after
+// the scripts of the kind. It adds a Share button to the header of the page (or to the top bar of a
+// page with no header), and a link button to each section and each card with an id.
+// The links come from script.sk-share, which `tree build` writes: { key, title, publicBase, links }.
+// The knowledge base viewer gives a page in its frame other links with SkillsawShare.render(data).
+(() => {
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  // The browser copy of withPart in src/share/links.ts: keep the two the same.
+  const withPart = (url, part) => {
+    if (!part) return url;
+    const at = url.indexOf('#');
+    if (at === -1) return url + '#' + part;
+    return at === url.length - 1 ? url + part : url + '--' + part;
+  };
+  const hostOf = (url) => {
+    try { return new URL(url).hostname; } catch (e) { return ''; }
+  };
+  const NAMES = { team: 'Team link', public: 'Public link' };
+  const WHO = {
+    team: 'For the people who can open the artifact on claude.ai.',
+    public: 'For anyone with the link.',
+  };
+  const PRESS = 'Press Ctrl+C or ⌘C to copy the selected link.';
+
+  const read = () => {
+    const el = document.querySelector('script.sk-share');
+    try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+  };
+  let data = read() || { title: document.title, links: [] };
+
+  // The link of the place where the reader is comes first: the public link on the public site.
+  const links = () => {
+    const all = (data.links || []).filter((l) => l && /^https?:\/\//.test(l.url));
+    const onPublic = data.publicBase && location.href.startsWith(data.publicBase + '/');
+    return onPublic ? all.filter((l) => l.kind === 'public').concat(all.filter((l) => l.kind !== 'public')) : all;
+  };
+
+  async function copy(text, field) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // No clipboard access (an old browser, or a frame with no permission): select the text.
+      if (field) {
+        field.hidden = false;
+        field.value = text;
+        field.focus();
+        field.select();
+      }
+      return false;
+    }
+  }
+
+  // ---------- the toast of a link button ----------
+  let toastEl = null;
+  let quiet = 0;
+  function toast(text, link) {
+    if (!toastEl) {
+      toastEl = make('div', 'sk-toast');
+      toastEl.setAttribute('role', 'status');
+      toastEl.dataset.md = 'skip';
+      document.body.append(toastEl);
+    }
+    toastEl.textContent = text;
+    clearTimeout(quiet);
+    if (link) {
+      const field = make('input', 'sk-toast-field');
+      field.readOnly = true;
+      field.setAttribute('aria-label', 'Link');
+      toastEl.append(field);
+      field.value = link;
+      field.focus();
+      field.select();
+    } else quiet = setTimeout(() => (toastEl.textContent = ''), 3000);
+    toastEl.classList.toggle('on', true);
+    if (!link) setTimeout(() => toastEl.classList.toggle('on', Boolean(toastEl.textContent)), 3100);
+  }
+
+  // ---------- the Share button and its panel ----------
+  const wrap = make('div', 'sk-share');
+  wrap.dataset.md = 'skip';
+  const btn = make('button', 'sk-share-btn', 'Share');
+  btn.type = 'button';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'sk-share-panel');
+  const panel = make('div', 'sk-share-panel');
+  panel.id = 'sk-share-panel';
+  panel.hidden = true;
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Share this page');
+  wrap.append(btn, panel);
+
+  let said;
+  let mdField;
+  function fill() {
+    panel.textContent = '';
+    const list = links();
+    panel.append(make('p', 'sk-share-title', 'Share “' + (data.title || document.title) + '”'));
+    list.forEach((l, i) => {
+      const id = 'sk-share-' + i;
+      const label = make('label', 'sk-share-label', NAMES[l.kind] + ' · ' + hostOf(l.url));
+      label.htmlFor = id;
+      const row = make('div', 'sk-share-row');
+      const field = make('input');
+      field.id = id;
+      field.readOnly = true;
+      field.value = l.url;
+      const go = make('button', '', 'Copy');
+      go.type = 'button';
+      go.dataset.copy = String(i);
+      go.setAttribute('aria-label', 'Copy the ' + NAMES[l.kind].toLowerCase());
+      row.append(field, go);
+      panel.append(label, make('p', 'sk-share-who', WHO[l.kind]), row);
+    });
+    // A page alone on claude.ai cannot know its own claude.ai link: the menu of claude.ai has it.
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (inClaude && !list.some((l) => l.kind === 'team'))
+      panel.append(make('p', 'sk-share-claude',
+        'Team link: use Copy link in the claude.ai menu. It keeps the part of the page that you see.'));
+    if (!list.length && !inClaude)
+      panel.append(make('p', 'sk-share-none',
+        'This page has no link yet. Publish it to claude.ai, or set tracker.pagesUrl in the config of skillsaw.'));
+    const md = make('button', 'sk-share-md', 'Copy as Markdown link');
+    md.type = 'button';
+    md.hidden = !list.length;
+    mdField = make('input', 'sk-share-mdtext');
+    mdField.readOnly = true;
+    mdField.hidden = true;
+    mdField.setAttribute('aria-label', 'Markdown link');
+    said = make('p', 'sk-share-said');
+    said.setAttribute('role', 'status');
+    panel.append(md, mdField, said);
+  }
+
+  const say = (text) => {
+    said.textContent = text;
+  };
+  const markdownLink = (url) => '[' + String(data.title || document.title).replace(/([[\]])/g, '\\$1') + '](' + url + ')';
+
+  function show(open) {
+    if (open) fill();
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      const first = panel.querySelector('[data-copy], .sk-share-none');
+      if (first && first.localName === 'button') first.focus();
+    }
+  }
+  btn.addEventListener('click', () => show(panel.hidden));
+  panel.addEventListener('click', async (e) => {
+    const go = e.target.closest('[data-copy]');
+    const list = links();
+    if (go) {
+      const l = list[Number(go.dataset.copy)];
+      if (!l) return;
+      const field = panel.querySelector('#sk-share-' + go.dataset.copy);
+      say((await copy(l.url, field)) ? NAMES[l.kind] + ' copied.' : PRESS);
+    } else if (e.target.closest('.sk-share-md') && list[0]) {
+      say((await copy(markdownLink(list[0].url), mdField)) ? 'Markdown link copied.' : PRESS);
+    }
+  });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panel.hidden) return;
+    show(false);
+    btn.focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (!panel.hidden && !wrap.contains(e.target)) show(false);
+  });
+
+  function place() {
+    const header = document.querySelector('main.sheet > header');
+    if (header && !header.hidden && getComputedStyle(header).display !== 'none') {
+      header.classList.add('sk-has-share');
+      header.prepend(wrap);
+      return;
+    }
+    const tools = document.querySelector('.sk-top .sk-tools');
+    wrap.classList.add('in-bar');
+    if (tools) tools.prepend(wrap);
+    else (document.querySelector('main.sheet') || document.body).prepend(wrap);
+  }
+
+  // ---------- the link button of each section and card ----------
+  const nameOf = (h) => [...h.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(' ');
+  function partLinks() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet) return;
+    const heads = sheet.querySelectorAll('section[id] > h2, article[id] > h3, details[id] > summary');
+    for (const h of heads) {
+      if (h.querySelector(':scope > .sk-part-link')) continue;
+      const id = h.parentElement.id;
+      const a = make('a', 'sk-part-link');
+      a.href = '#' + id;
+      a.dataset.md = 'skip';
+      a.setAttribute('aria-label', 'Copy the link to ' + (nameOf(h) || id));
+      h.append(a);
+    }
+    sheet.addEventListener('click', async (e) => {
+      const a = e.target.closest && e.target.closest('a.sk-part-link');
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = a.getAttribute('href').slice(1);
+      const first = links()[0];
+      const name = nameOf(a.parentElement) || id;
+      const copied = first ? copy(withPart(first.url, id)) : Promise.resolve(null);
+      if (location.hash !== '#' + id) location.hash = id;
+      const ok = await copied;
+      if (ok === null) toast('This page has no link yet. Open Share to see why.');
+      else if (ok) toast('The link to ' + name + ' is copied.');
+      else toast(PRESS + ' ', withPart(first.url, id));
+    });
+  }
+
+  // The viewer (or a test) gives the page its links again.
+  window.SkillsawShare = {
+    withPart,
+    render(next) {
+      if (next) data = next;
+      if (!panel.hidden) fill();
+    },
+  };
+
+  const start = () => {
+    place();
+    partLinks();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
 </script><!-- /skillsaw:script -->
   </body>
 </html>

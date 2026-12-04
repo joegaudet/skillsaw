@@ -61,6 +61,7 @@ describe('publishFolder', () => {
       'assets/skillsaw-2.js',
       'assets/skillsaw-3.js',
       'assets/skillsaw-4.js',
+      'assets/skillsaw-5.js',
       'assets/skillsaw.css',
       'items/FW-1.md',
       'items/FW-2.md',
@@ -87,6 +88,7 @@ describe('publishFolder', () => {
       'assets/skillsaw-2.js',
       'assets/skillsaw-3.js',
       'assets/skillsaw-4.js',
+      'assets/skillsaw-5.js',
     ])
     // Each file has the text of one script of the page, and the CSS is the style of the runtime.
     const scripts = [...source.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1])
@@ -278,7 +280,7 @@ describe('skillsaw publish', () => {
     expect(text.code).toBe(0)
     const lines = text.out.split('\n')
     expect(lines[0]).toMatch(
-      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 16 files, \d+(\.\d)? MB$/,
+      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 17 files, \d+(\.\d)? MB$/,
     )
     expect(lines[1]).toBe('  index.html')
     // A small folder gives its size in KB.

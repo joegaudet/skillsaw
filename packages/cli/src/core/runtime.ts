@@ -65,7 +65,14 @@ export function buildText(
     `<style>\n${[liveryCss(livery), base, ...css].join('\n')}</style><!-- /skillsaw:style -->`
   const data = `window.SKILLSAW=${inlineJson({ brand: logoMarkup(livery, root), name: livery.name })}`
   const runtime = (name: string) => readFileSync(assetDir('runtime', name), 'utf8')
-  const scripts = [data, runtime('base.js'), ...(markdown ? [runtime('markdown.js')] : []), ...js]
+  // A document page also gets the share control, last, so it finds what the kind scripts drew.
+  const scripts = [
+    data,
+    runtime('base.js'),
+    ...(markdown ? [runtime('markdown.js')] : []),
+    ...js,
+    ...(markdown ? [runtime('share.js')] : []),
+  ]
   const script =
     `<!-- skillsaw:script -->${vendor.join('\n')}` +
     scripts.map(s => `<script>\n${inlineJs(s)}</script>`).join('\n') +

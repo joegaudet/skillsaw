@@ -7,6 +7,8 @@ const BROWSER = [
   'tests/design-review/page.test.ts',
   'tests/markdown/page.test.ts',
   'tests/one-pager/ui-runtime.test.ts',
+  'tests/share/kinds.test.ts',
+  'tests/share/share.test.ts',
   'tests/tree/frame.test.ts',
   'tests/walkthrough/page-runtime.test.ts',
   'tests/walkthrough/playwright.test.ts',

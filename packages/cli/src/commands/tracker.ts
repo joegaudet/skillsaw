@@ -1,20 +1,27 @@
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { flag, parseArgs } from '../core/args'
 import { UsageError, type Command } from '../core/command'
 import { loadConfig, saveConfig } from '../core/config'
+import { parse } from '../core/html'
 import { pageUrl, TRACKERS } from '../core/tracker'
+import { withPart } from '../share/links'
+import { keyOf, readRepo, readTree } from '../tree/tree'
 
 const USAGE = `skillsaw tracker <action>
 
   show   Print the tracker config as JSON. Exit code 1: the repo has no tracker config.
   set [--kind ${TRACKERS.join('|')}] [--space NAME] [--pages-url URL]
          Write the tracker config into .skillsaw/config.json. One flag or more is necessary.
-  url <file>
+  url <file> [--part ID] [--team]
          Print the URL that opens a page from a ticket.
 
   --kind       The issue tracker of the repo.
   --space      The team, the repo (owner/name) or the project key where tickets go.
   --pages-url  The https URL where the pages of the repo are served. A ticket links a page under it.
                With no pages URL, url gives the blob URL of a GitHub remote origin.
+  --part       The id of a section or a card of the page, such as FR-2 or rollout. The page must have it.
+  --team       Print the claude.ai link of the page (tree publish-record writes it), not the public link.
   <file>       A page or its folder, relative to the repo root.`
 
 /** The tracker section of the config, with string values only. */
@@ -26,13 +33,34 @@ function section(raw: Record<string, unknown>): Record<string, string> | undefin
   )
 }
 
+/** Throws when the page has no element with the id `part`: a ticket must not get a broken link. */
+function checkPart(root: string, path: string, part: string): void {
+  const full = resolve(root, path)
+  const file = existsSync(full) && statSync(full).isDirectory() ? join(full, 'index.html') : full
+  if (!existsSync(file)) throw new UsageError(`${path} is not there, so --part cannot be checked`)
+  if (!parse(readFileSync(file, 'utf8')).byId(part))
+    throw new UsageError(`${path} has no part with the id ${part}`)
+}
+
+/** The claude.ai link of a page, from `published` of tree.json. */
+function teamUrl(root: string, path: string): string {
+  const repo = readRepo(root)
+  const key = keyOf(repo, path)
+  const url = readTree(root, repo.dir).published[key]?.url
+  if (!url)
+    throw new UsageError(
+      `${path} has no claude.ai link: publish it, then run \`tree publish-record ${path} --url <link>\``,
+    )
+  return url
+}
+
 export const command: Command = {
   name: 'tracker',
   usage: USAGE,
   summary:
-    'Show or set the issue tracker, or print the URL of a page for a ticket: tracker show | tracker set --kind K --space S --pages-url URL | tracker url <file>',
+    'Show or set the issue tracker, or print the URL of a page for a ticket: tracker show | tracker set --kind K --space S --pages-url URL | tracker url <file> [--part ID] [--team]',
   run(argv, io) {
-    const args = parseArgs(argv)
+    const args = parseArgs(argv, { booleans: ['team'] })
     const [action, path] = args.positionals
     const config = loadConfig(io.cwd)
     const tracker = section(config.raw)
@@ -60,7 +88,10 @@ export const command: Command = {
     }
     if (action === 'url') {
       if (!path) throw new UsageError('use `tracker url <file>`')
-      io.out(pageUrl(io.cwd, path, tracker?.pagesUrl))
+      const part = flag(args, 'part')
+      if (part !== undefined) checkPart(io.cwd, path, part)
+      const url = args.flags.team ? teamUrl(io.cwd, path) : pageUrl(io.cwd, path, tracker?.pagesUrl)
+      io.out(withPart(url, part ?? ''))
       return 0
     }
     throw new UsageError('use `tracker show`, `tracker set` or `tracker url`')
