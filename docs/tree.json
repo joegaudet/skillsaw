@@ -23,17 +23,9 @@
     }
   },
   "published": {
-    "one-pager/2026-12-04-stack-view": {
-      "url": "https://claude.ai/artifact/5pkGbzzGBseC2ksr6XH6pU",
-      "hash": "ac01f9f9d5ad5513f21e5893ec3f948ed7d418776452cf6e2b2dd91d4e1bc867"
-    },
-    "prd/2026-12-04-stack-view": {
-      "url": "https://claude.ai/artifact/GLoxrR1wGxAJteDLAJqXC1",
-      "hash": "f9e0ecb1c08f0174dcb647862fa9e22938a3bd4367c4c39c45260506676cb37e"
-    },
     "prd/2026-12-04-kiln-links-and-polish": {
       "url": "https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh",
-      "hash": "6a9881a6f525375011924a844937984098dba131364973ac78273c7c99bfda21"
+      "hash": "a9cd2fd0042a99f2ed29cdf3c816ba09c3f545de2182a9e3e3086b0127c39aa0"
     }
   },
   "up": {
