@@ -136,6 +136,28 @@
   <code>polish-once</code> two times, so the skill itself asked nothing. The level question was
   asked one time, before the chain started.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of polish-once, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:polish-once · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Called by polish-loop for each round: level=medium comments=yes base=origin/main, with the round number and the round limit.</p></li>
+<li class="msg agent"><p>I read the repo first. I found 3 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>Which review level do you want for this round?</b> medium.</li>
+<li><b>Do you want a commit and a comment for this round?</b> yes, in case (b).</li>
+<li><b>Which base do you want for the diff?</b> origin/main (28deb79). git symbolic-ref gives origin/main after <code>git remote set-head origin main</code>.</li>
+</ul></li>
+<li class="msg agent"><p>A skip rule removed 2 questions. For example: <b>The diff has commits and also changes that are not committed. Which do you want in the round?</b> Skip when the working tree is clean. At the start of each round the tree had only .skillsaw/polish/, which does not count.</p></li>
+<li class="msg agent ask"><p>Which review level do you want for the polish of the switchyard design-skill change (52 files, 7467 added lines)?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>medium</b> <small>Recommended</small><span>The passes read each changed file in full and fix Critical and Important findings.</span></li>
+<li class="chat-opt"><b>low</b><span>The passes read only the changed lines and fix Critical findings; it is the fastest for a diff of this size.</span></li>
+<li class="chat-opt"><b>high</b><span>The passes also read the callers and the tests, and fix Nit findings too; it costs the most.</span></li>
+</ol></li>
+<li class="msg user"><p>medium</p></li>
+<li class="msg agent"><p>I recorded 4 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>Called by polish-loop for each round: level=medium comments=yes base=origin/main, with the round number and the round limit.</p></div>
 

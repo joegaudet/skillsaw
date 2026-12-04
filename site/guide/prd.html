@@ -122,6 +122,37 @@
   one-pager was In review and not approved. The task told the agent to continue, so the PRD
   stays a Draft.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of prd, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:prd · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>write the PRD</p></li>
+<li class="msg agent"><p>I read the repo first. I found 16 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>There is no approved one-pager for this feature. Do you want one first?</b> A one-pager for the feature exists, with the status In review. It is not approved.</li>
+<li><b>Is this a change to a thing that exists, or a new thing?</b> Standard. <code>coverage()</code> and the CLI exist; the feature adds a command and a file writer to them.</li>
+<li><b>Who owns the PRD and approves it?</b> Joe Gaudet, the owner of the one-pager.</li>
+</ul>
+<p class="chat-more">and 13 more</p></li>
+<li class="msg agent"><p>A skip rule removed 3 questions. For example: <b>Which endpoints change, and who can call them?</b> Skip when the feature has no API: it is a CLI command and a library function.</p></li>
+<li class="msg agent ask"><p class="chip">Metric</p><p>Which result shows, with a number, that the <code>switchyard coverage</code> command of switchyard works?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Same counts</b> <small>Recommended</small><span>For each machine in the test suite of switchyard, the command prints the same state and transition counts as <code>coverage().report()</code> in the test process: 100% agreement, and a test can prove it.</span></li>
+<li class="chat-opt"><b>Used in the gate</b><span>The gate of switchyard runs the command on its own packages and the guide machines, and the count of machines with a report is the number.</span></li>
+<li class="chat-opt"><b>No number is known</b><span>The PRD records the metric as an open question and the goals stay in words.</span></li>
+</ol></li>
+<li class="msg user"><p>Same counts</p></li>
+<li class="msg agent ask"><p class="chip">Limit</p><p>Which limit must the <code>switchyard coverage</code> feature of switchyard keep?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Test time</b> <small>Recommended</small><span>The writer adds 5% or less to the time of <code>pnpm test</code>, measured on the test suite of switchyard; a slow recorder makes people turn it off.</span></li>
+<li class="chat-opt"><b>Command time</b><span><code>switchyard coverage</code> finishes in 2 seconds or less for 50 machine classes, measured in a CLI test with fixtures.</span></li>
+<li class="chat-opt"><b>No new dependency</b><span><code>@switchyard-ts/test</code> and <code>@switchyard-ts/core</code> get no new runtime dependency; the limit is a count of 0 in each package.json.</span></li>
+<li class="chat-opt"><b>No limit is known</b><span>The PRD has one NFR with an open question, and the limit is decided before approval.</span></li>
+</ol></li>
+<li class="msg user"><p>Test time</p></li>
+<li class="msg agent"><p>I recorded 8 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>write the PRD</p></div>
 

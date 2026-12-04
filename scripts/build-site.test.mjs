@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { check } from './workbench-footer/footer.mjs'
 import {
   build,
+  chatView,
   configKeys,
   dataUri,
   footer,
@@ -120,6 +121,92 @@ describe('interviewView, with no recorded options', () => {
     assert.doesNotMatch(view, /The maintainer typed this answer/)
     assert.doesNotMatch(view, /The first option is the recommended one/)
     assert.match(view, /The run did not record their options/)
+  })
+})
+
+describe('chatView', () => {
+  const run = {
+    skill: 'x',
+    request: 'Plan `it`',
+    found: [
+      { question: 'Who?', answer: 'Developers.', source: 'README.md:37' },
+      { question: 'Data?', answer: 'No <db>.', source: 'src' },
+      { question: 'Infra?', answer: 'No.', source: 'ci' },
+      { question: 'Owner?', answer: 'Sam.', source: 'git log' },
+    ],
+    skipped: [{ question: 'Flag?', why: 'No flag system.' }],
+    asked: [
+      {
+        header: 'Scope',
+        question: 'What is out?',
+        options: [
+          { label: 'A', description: 'First.', recommended: true },
+          { label: 'B', description: 'Second.', recommended: false },
+        ],
+        answer: 'All runners',
+        freeText: true,
+        effect: 'The next question changed.',
+      },
+      {
+        question: 'Which one?',
+        options: [
+          { label: 'A', description: 'First.', recommended: true },
+          { label: 'B', description: 'Second.', recommended: false },
+        ],
+        answer: 'A',
+      },
+      { question: 'Approve?', answer: 'Approve as is' },
+    ],
+    assumptions: ['No date.', 'No flag.'],
+  }
+  const view = chatView(run)
+  const messages = [...view.matchAll(/<li class="msg ([a-z -]+)"/g)].map(m => m[1])
+
+  it('is one chat that site.js plays, and that shows in full with no script', () => {
+    assert.match(view, /^<figure class="chat" data-chat/)
+    assert.match(view, /\/skillsaw:x/)
+    assert.match(
+      view,
+      /<button[^>]*data-chat-play hidden>/,
+      'the button shows only with the script',
+    )
+    assert.doesNotMatch(view, /<li[^>]*\shidden/, 'no message is hidden in the HTML')
+  })
+
+  it('starts with the request of the user and the answers that the agent found', () => {
+    assert.deepEqual(messages.slice(0, 3), ['user', 'agent', 'agent'])
+    assert.match(view, /Plan <code>it<\/code>/)
+    assert.match(view, /4 answers in the repo/)
+    assert.match(view, /No &lt;db&gt;\./)
+    assert.match(view, /and 1 more/)
+    assert.match(view, /1 question/)
+    assert.match(view, /No flag system\./)
+  })
+
+  it('asks each question with its options, then gives the answer of the user', () => {
+    const first = view.slice(view.indexOf('What is out?'))
+    assert.match(first, /<li class="chat-opt is-rec"[^>]*>[\s\S]*?A[\s\S]*?Recommended/)
+    assert.match(first, /<li class="msg user is-typed"[\s\S]*?All runners/)
+    assert.match(first, /The next question changed\./)
+    const second = view.slice(view.indexOf('Which one?'))
+    assert.match(second, /<li class="chat-opt is-rec" data-chosen>/)
+    assert.match(second, /<li class="msg user"[^>]*><p>A<\/p>/)
+  })
+
+  it('gives an answer with no recorded options as a plain answer', () => {
+    const third = view.slice(view.indexOf('Approve?'))
+    assert.doesNotMatch(third.slice(0, third.indexOf('</li>')), /class="chat-opts"/)
+    assert.match(third, /<li class="msg user"[^>]*><p>Approve as is<\/p>/)
+  })
+
+  it('ends with the assumptions and the page', () => {
+    assert.match(messages.at(-1), /agent/)
+    assert.match(view.slice(view.lastIndexOf('<li class="msg')), /2 assumptions/)
+  })
+
+  it('says that the agent asked nothing when a caller gave each answer', () => {
+    const quiet = chatView({ ...run, asked: [] })
+    assert.match(quiet, /I asked nothing/)
   })
 })
 

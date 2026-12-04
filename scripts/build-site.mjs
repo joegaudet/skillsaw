@@ -222,6 +222,59 @@ ${tabs(
 </div>`
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** One question of the agent in the chat, with its options, and the answer of the user. */
+function chatAsk(q) {
+  const clean = text => text.replace(/ \(Recommended\)$/, '')
+  const head = q.header ? `<p class="chip">${inline(q.header)}</p>` : ''
+  let opts = ''
+  let typed = !q.options
+  if (q.options) {
+    const recommended =
+      q.recommendedAsShown ?? clean(q.options.find(o => o.recommended)?.label ?? '')
+    typed = !!q.freeText || !q.options.some(o => clean(o.label) === q.answer)
+    const items = q.options.map(o => {
+      const name = clean(o.label)
+      const rec = name === recommended
+      const chosen = !typed && name === q.answer
+      return `<li class="chat-opt${rec ? ' is-rec' : ''}"${chosen ? ' data-chosen' : ''}><b>${inline(name)}</b>${rec ? ' <small>Recommended</small>' : ''}<span>${inline(o.description)}</span></li>`
+    })
+    opts = `\n<ol class="chat-opts">\n${items.join('\n')}\n</ol>`
+  }
+  const answerClass = q.options && typed ? 'msg user is-typed' : 'msg user'
+  const effect = q.effect
+    ? `\n<li class="msg agent note"><p><strong>This answer changed the later questions.</strong> ${inline(q.effect)}</p></li>`
+    : ''
+  return `<li class="msg agent ask">${head}<p>${inline(q.question)}</p>${opts}</li>
+<li class="${answerClass}"><p>${inline(q.answer)}</p></li>${effect}`
+}
+
+/** A real interview as a chat. site.js plays it; with no script, the chat shows in full. */
+export function chatView(run) {
+  const shown = run.found.slice(0, 3)
+  const more = run.found.length - shown.length
+  const found = `<li class="msg agent"><p>I read the repo first. I found ${plural(run.found.length, 'answer')} in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+${shown.map(f => `<li><b>${inline(f.question)}</b> ${inline(f.answer)}</li>`).join('\n')}
+</ul>${more > 0 ? `\n<p class="chat-more">and ${more} more</p>` : ''}</li>`
+  const skip = run.skipped[0]
+  const skipped = run.skipped.length
+    ? `<li class="msg agent"><p>A skip rule removed ${plural(run.skipped.length, 'question')}. For example: <b>${inline(skip.question)}</b> ${inline(skip.why)}</p></li>`
+    : ''
+  const asked = run.asked.length
+    ? run.asked.map(chatAsk).join('\n')
+    : '<li class="msg agent"><p>I asked nothing: the caller gave each answer.</p></li>'
+  const end = `<li class="msg agent"><p>I recorded ${plural(run.assumptions.length, 'assumption')} and wrote the page. The page keeps each question, answer and source.</p></li>`
+  return `<figure class="chat" data-chat aria-label="The interview of a real run of ${esc(run.skill)}, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:${esc(run.skill)} · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>${inline(run.request)}</p></li>
+${[found, skipped, asked, end].filter(Boolean).join('\n')}
+</ol>
+</figure>`
+}
+
 function commandsView(run) {
   const lines = run.commands.map(c => {
     if (/^[#(]/.test(c)) return `<span class="c">${esc(c)}</span>`
@@ -428,6 +481,7 @@ export function build(root) {
 
   const directives = {
     interview: (skill, tab = '0') => interviewView(interview(skill), Number(tab)),
+    chat: skill => chatView(interview(skill)),
     count: (skill, part) => String(interview(skill)[part].length),
     commands: skill => commandsView(interview(skill)),
     config: (...prefixes) => configKeys(readme, prefixes),

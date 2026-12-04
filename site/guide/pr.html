@@ -140,8 +140,10 @@
   </table>
 </div>
 <p>
-  The body lists the findings that a higher level fixes, with the command to fix them. A
-  thread of a fixed or accepted finding is resolved; the others stay open for the reviewer.
+  The body lists the findings that a higher level fixes, with the command to fix them. It
+  names each <code>REVIEW.md</code> guide of the diff, and it links the quality report of the
+  round, published on claude.ai. Each thread stays open, so the reviewer sees each finding and
+  its reply with no click.
 </p>
 <h3>Who posts it</h3>
 <p>
@@ -163,6 +165,49 @@
   This run is the case with no GitHub: the remote of the scratch clone was a local bare repo.
   <strong>No pull request opened.</strong> The four answers are from the maintainer.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of pr, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:pr · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Open a pull request for this branch. (Arguments from the answers: polish=loop order=pr-first level=medium comments=yes rounds=2)</p></li>
+<li class="msg agent"><p>I read the repo first. I found 6 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>Which review level do you want?</b> medium.</li>
+<li><b>Do you want a comment for each round?</b> yes. In case (b), each comment goes to .skillsaw/polish/feat-design-skill/round-&lt;n&gt;.md and to the reply.</li>
+<li><b>What is the round limit of the loop?</b> 2.</li>
+</ul>
+<p class="chat-more">and 3 more</p></li>
+<li class="msg agent"><p>A skip rule removed 3 questions. For example: <b>Do you want a draft pull request?</b> Skip when the case is (b): no pull request can open.</p></li>
+<li class="msg agent ask"><p>How much polish do you want before or after the pull request of the switchyard design-skill change?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>loop</b> <small>Recommended</small><span>The four passes repeat until the diff is stable; it gives the best result and one record for each round.</span></li>
+<li class="chat-opt"><b>once</b><span>One round of the four passes; it is faster on a diff of 52 files.</span></li>
+<li class="chat-opt"><b>none</b><span>The pull request text is written with no polish and no round comments.</span></li>
+</ol></li>
+<li class="msg user"><p>loop</p></li>
+<li class="msg agent ask"><p>For the switchyard design-skill change: do you want to open the pull request first, or polish first?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>pr-first</b> <small>Recommended</small><span>The pull request opens, then each polish round is one commit and one comment that the reviewers can see.</span></li>
+<li class="chat-opt"><b>polish-first</b><span>The polish runs with no commit, then the pull request opens with the final code and one comment that has all rounds.</span></li>
+</ol></li>
+<li class="msg user"><p>pr-first</p></li>
+<li class="msg agent ask"><p>Which review level do you want for the polish of the switchyard design-skill change (52 files, 7467 added lines)?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>medium</b> <small>Recommended</small><span>The passes read each changed file in full and fix Critical and Important findings.</span></li>
+<li class="chat-opt"><b>low</b><span>The passes read only the changed lines and fix Critical findings; it is the fastest for a diff of this size.</span></li>
+<li class="chat-opt"><b>high</b><span>The passes also read the callers and the tests, and fix Nit findings too; it costs the most.</span></li>
+</ol></li>
+<li class="msg user"><p>medium</p></li>
+<li class="msg agent ask"><p>What is the round limit for the polish loop on the switchyard design-skill change?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec"><b>5</b> <small>Recommended</small><span>It is sufficient for most changes, and the loop stops earlier when a round changes nothing or the score stops going up.</span></li>
+<li class="chat-opt" data-chosen><b>2</b><span>A low budget: each round reads 52 files, so two rounds keep the cost of the example low.</span></li>
+<li class="chat-opt"><b>8</b><span>For a large diff such as this one, when you want the best chance of a stable result.</span></li>
+</ol></li>
+<li class="msg user"><p>2</p></li>
+<li class="msg agent"><p>I recorded 6 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>Open a pull request for this branch. (Arguments from the answers: polish=loop order=pr-first level=medium comments=yes rounds=2)</p></div>
 <p class="iv-note"><strong>Case.</strong> (b): gh is present (2.97.0), but the remote origin is a local bare repo (&lt;S&gt;/examples/origin.git), not a GitHub host. No pull request opens. The text goes to .skillsaw/polish/feat-design-skill/pull-request.md.</p>

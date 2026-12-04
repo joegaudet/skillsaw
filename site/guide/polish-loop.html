@@ -124,6 +124,29 @@
   The recommended round limit was 5. The maintainer chose 2, to keep the cost of the example
   low: each round reads 52 files.
 </p>
+<figure class="chat" data-chat aria-label="The interview of a real run of polish-loop, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:polish-loop · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Called by the pr skill: rounds=2 level=medium comments=yes base=origin/main.</p></li>
+<li class="msg agent"><p>I read the repo first. I found 4 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>Which review level do you want for each round?</b> medium.</li>
+<li><b>What is the round limit?</b> 2.</li>
+<li><b>Do you want a commit and a comment after each round?</b> yes. Case (b): each round makes one commit, writes round-&lt;n&gt;.md and prints it; no push.</li>
+</ul>
+<p class="chat-more">and 1 more</p></li>
+<li class="msg agent"><p>A skip rule removed 1 question. For example: <b>All four questions of the bank</b> When a caller (pr) gives the arguments, ask nothing.</p></li>
+<li class="msg agent ask"><p>What is the round limit for the polish loop on the switchyard design-skill change?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec"><b>5</b> <small>Recommended</small><span>It is sufficient for most changes, and the loop stops earlier when a round changes nothing or the score stops going up.</span></li>
+<li class="chat-opt" data-chosen><b>2</b><span>A low budget: each round reads 52 files, so two rounds keep the cost of the example low.</span></li>
+<li class="chat-opt"><b>8</b><span>For a large diff such as this one, when you want the best chance of a stable result.</span></li>
+</ol></li>
+<li class="msg user"><p>2</p></li>
+<li class="msg agent"><p>I recorded 2 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
 <div class="iv">
 <div class="iv-request"><p class="iv-who">The request</p><p>Called by the pr skill: rounds=2 level=medium comments=yes base=origin/main.</p></div>
 

@@ -1,4 +1,4 @@
-// skillsaw site: the theme toggle, the tabs, the copy buttons and the livery control.
+// skillsaw site: the theme toggle, the tabs, the copy buttons, the livery control and the chat.
 // The file loads in <head>, so the pinned theme applies before the first paint.
 ;(function () {
   var root = document.documentElement
@@ -139,6 +139,101 @@
     show(picker.value)
   }
 
+  // The chat plays a real interview one message at a time, when it comes into view. An agent
+  // message types first. Before an answer, the chosen option of the question gets its mark.
+  // With reduced motion, or with no IntersectionObserver, the full chat stays as it is.
+  function chat(box) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!('IntersectionObserver' in window)) return
+    var log = box.querySelector('.chat-log')
+    var button = box.querySelector('[data-chat-play]')
+    var messages = Array.prototype.slice.call(log.children)
+    var timer = null
+
+    function later(fn, ms) {
+      timer = setTimeout(fn, ms)
+    }
+    // Scroll the log only. The page stays where the reader put it.
+    function follow(message) {
+      var bottom = message.offsetTop + message.offsetHeight + 16 - log.clientHeight
+      if (bottom > log.scrollTop) log.scrollTo({ top: bottom, behavior: 'smooth' })
+    }
+    function reading(message) {
+      return Math.min(3400, 700 + message.textContent.length * 11)
+    }
+    function chosen(message, on) {
+      var option = message && message.querySelector('[data-chosen]')
+      if (option) option.classList.toggle('is-chosen', on)
+    }
+    function showAll() {
+      clearTimeout(timer)
+      box.classList.remove('is-playing')
+      messages.forEach(function (m) {
+        m.classList.remove('is-waiting', 'is-typing')
+        chosen(m, false)
+      })
+      button.textContent = 'Play again'
+    }
+    function reset() {
+      clearTimeout(timer)
+      box.classList.add('is-playing')
+      button.textContent = 'Show all'
+      messages.forEach(function (m) {
+        m.classList.add('is-waiting')
+        m.classList.remove('is-typing')
+        chosen(m, false)
+      })
+      log.scrollTop = 0
+    }
+    function step(i) {
+      if (i >= messages.length) return showAll()
+      var m = messages[i]
+      if (m.classList.contains('agent')) {
+        m.classList.remove('is-waiting')
+        m.classList.add('is-typing')
+        follow(m)
+        return later(function () {
+          m.classList.remove('is-typing')
+          follow(m)
+          later(function () {
+            step(i + 1)
+          }, reading(m))
+        }, 750)
+      }
+      chosen(messages[i - 1], true)
+      later(
+        function () {
+          m.classList.remove('is-waiting')
+          follow(m)
+          later(function () {
+            step(i + 1)
+          }, 900)
+        },
+        i === 0 ? 200 : 700,
+      )
+    }
+    function play() {
+      reset()
+      step(0)
+    }
+
+    button.hidden = false
+    button.addEventListener('click', function () {
+      if (box.classList.contains('is-playing')) showAll()
+      else play()
+    })
+    reset()
+    var seen = new IntersectionObserver(
+      function (entries) {
+        if (!entries[0].isIntersecting) return
+        seen.disconnect()
+        play()
+      },
+      { threshold: 0.35 },
+    )
+    seen.observe(box)
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var each = function (selector, fn) {
       Array.prototype.forEach.call(document.querySelectorAll(selector), fn)
@@ -147,5 +242,6 @@
     each('[data-tabs]', tabs)
     each('[data-copy]', copyButton)
     each('[data-livery]', livery)
+    each('[data-chat]', chat)
   })
 })()

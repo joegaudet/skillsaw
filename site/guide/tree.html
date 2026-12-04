@@ -101,6 +101,7 @@
   <li><strong>The gaps.</strong> Run the skill to name the groups at the top, and to place each page that has no link. The answers go in <code>tree.json</code>.</li>
   <li><strong>Back navigation.</strong> Each page gets a breadcrumb, for example <code>Knowledge base › Coverage command › PRD</code>.</li>
   <li><strong>Publish.</strong> Each page and the knowledge base go to claude.ai, parents first, so each breadcrumb opens the published parent. An agent with no publish tool uses your <code>pagesUrl</code>, or relative links.</li>
+  <li><strong>A family of repos.</strong> An <code>up</code> link in <code>tree.json</code>, <code>{ "title", "url" }</code>, names a page above the knowledge base. Each breadcrumb then starts at that page. <code>tree check</code> reports a URL that is not http or https.</li>
 </ol>
 <p>The knowledge base page has search, a status filter, a kind filter, and a What's new feed of the changes of the last 30 days.</p>
 
