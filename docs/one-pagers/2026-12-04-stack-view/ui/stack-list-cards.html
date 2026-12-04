@@ -233,6 +233,7 @@ dialog h2{font-size:18px;margin:0 0 var(--space-3);padding:0;border:0}
 .embedded .ui-banner:not(:has(.ui-states)){display:none}
 </style><!-- /skillsaw:style -->
 <style>
+.embedded .sk-top{display:none}
 /* Styles of the stack view mock-ups. The page of the product uses the same base variables. */
 .sv-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin-bottom:var(--space-3)}
 .sv-top h1{font-size:20px;margin:0 auto 0 0}
@@ -273,8 +274,8 @@ dialog h2{font-size:18px;margin:0 0 var(--space-3);padding:0;border:0}
 .scard footer{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:var(--space-2)}
 </style>
 </head>
-<body data-start="acct:joe list:created data:normal">
-<div class="ui-banner">
+<body data-start="frame:page acct:joe list:created data:normal">
+<div class="ui-banner" data-when="frame:page">
   <strong>Mock-up</strong>
   <p>Design B: one card for each stack, with the pull requests as plates on the trunk. Switch the account and the list. The same data as designs A and C.</p>
   <span class="ui-states">State:

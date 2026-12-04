@@ -233,6 +233,7 @@ dialog h2{font-size:18px;margin:0 0 var(--space-3);padding:0;border:0}
 .embedded .ui-banner:not(:has(.ui-states)){display:none}
 </style><!-- /skillsaw:style -->
 <style>
+.embedded .sk-top{display:none}
 /* Styles of the stack view mock-ups. The page of the product uses the same base variables. */
 .sv-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin-bottom:var(--space-3)}
 .sv-top h1{font-size:20px;margin:0 auto 0 0}
@@ -278,8 +279,8 @@ dialog h2{font-size:18px;margin:0 0 var(--space-3);padding:0;border:0}
 @media (max-width:720px){.tg-head{display:none}.tg-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.tg-pr{flex:1 1 100%;padding-left:0}.tg-row>button{margin-left:auto}.tg-acts{padding-left:var(--space-3)}.sig.is-cur{display:none}.tg-trunk{padding-left:var(--space-3)}.tg-stack .acts{margin-left:0}}
 </style>
 </head>
-<body data-start="acct:joe list:review data:normal r144:required ev:approve">
-<div class="ui-banner">
+<body data-start="frame:page acct:joe list:review data:normal r144:required ev:approve">
+<div class="ui-banner" data-when="frame:page">
   <strong>Mock-up</strong>
   <p>Step 3, in design A. The Review requests list shows Stack #5 of joegaudet/harnessed: your pull request #144 and the three others around it. Review #144 from the list.</p>
   <span class="ui-states">State:

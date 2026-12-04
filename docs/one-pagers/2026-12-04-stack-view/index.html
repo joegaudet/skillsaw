@@ -264,7 +264,7 @@ img{max-width:100%;height:auto}
   <h2>The change and its purpose</h2>
   <p>GitHub stacked pull requests became generally available on 2026-10-06. A stack is a chain of pull requests in one repo, each on the branch of the one below it. The page of one pull request shows its stack. The pull request lists (<code>github.com/pulls</code> and the list of a repo) show each pull request as one row. They do not group the rows by stack, and they do not show the order.</p>
   <p>The result: to find the next action, you open each pull request of each stack. You must remember which pull request waits for which. A review request on pull request 3 of 4 does not tell you what is below it. This is the same for each of the accounts that you use.</p>
-  <p>This feature adds one command to the skillsaw CLI. The command serves a page on <code>127.0.0.1</code> and opens it in your browser. The page lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Start with the <a href="#examples">UI examples</a>. The first tab has three designs of the list, with the same data.</p>
+  <p>This feature adds one command to the skillsaw CLI. The command serves a page on <code>127.0.0.1</code> and opens it in your browser. The page lists your pull requests and the pull requests that ask for your review. It groups them by repo and by stack, in all repos. Start with the <a href="#examples">UI examples</a>. The first tab has three designs of the list, with the same data, on a desktop and on a phone.</p>
   <div class="grid concepts">
     <div class="card"><span class="id">1</span><h3>One command, one page on your computer</h3><p><code>skillsaw stacks</code> starts a server on <code>127.0.0.1</code> and opens the page. The tokens stay in the GitHub CLI. skillsaw stores no token and no data.</p></div>
     <div class="card"><span class="id">2</span><h3>GitHub stacks first, then branch chains</h3><p>A pull request with a GitHub <code>stack</code> goes into that stack at its position. Pull requests that sit on the branch of another open pull request make a branch chain. A fork shows as a tree.</p></div>
@@ -277,7 +277,7 @@ img{max-width:100%;height:auto}
 
 <section id="examples">
   <h2>UI examples, in delivery order</h2>
-  <p>Each page is interactive and uses the same invented data. The tabs follow the order of the release steps. Step 1 has no screen: its JSON output is under the hood of the first tab. Tabs 2 and 3 use design A.</p>
+  <p>Each page is interactive and uses the same invented data. The tabs follow the order of the release steps. Step 1 has no screen: its JSON output is under the hood of the first tab. Tabs 2 and 3 use design A. Each tab shows the page on a desktop, then on a phone.</p>
   <div class="tabs" data-group="ui">
     <button data-tab="stack-list"><span class="id">1</span>The stack list<span class="pr">Steps 1 and 2</span></button>
     <button data-tab="review-in-stack"><span class="id">2</span>Review in a stack<span class="pr">Step 3</span></button>
@@ -305,6 +305,13 @@ img{max-width:100%;height:auto}
         <a href="ui/stack-list-graph.html" target="_blank" rel="noopener">Open full page</a>
       </div>
       <iframe src="ui/stack-list-graph.html" title="Graph lanes" loading="lazy"></iframe>
+    </div>
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">On a phone: the three designs side by side, at a width of 390 px. Scroll each phone, and switch the account and the list in each one.</p>
+        <a href="ui/stack-list-phones.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/stack-list-phones.html" title="The three designs on a phone" loading="lazy"></iframe>
     </div>
     <div class="hood">
       <span class="overline">Under the hood of slice 1</span>
@@ -342,6 +349,13 @@ img{max-width:100%;height:auto}
       </div>
       <iframe src="ui/review-in-stack.html" title="Review a pull request in its stack" loading="lazy"></iframe>
     </div>
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The same page on a phone, at a width of 390 px.</p>
+        <a href="ui/review-in-stack-phone.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/review-in-stack-phone.html" title="Review a pull request in its stack, on a phone" loading="lazy"></iframe>
+    </div>
     <div class="hood">
       <span class="overline">Under the hood of slice 2</span>
       <h3>A review request brings its whole stack</h3>
@@ -366,6 +380,13 @@ img{max-width:100%;height:auto}
         <a href="ui/merge-and-restack.html" target="_blank" rel="noopener">Open full page</a>
       </div>
       <iframe src="ui/merge-and-restack.html" title="Restack and merge a stack" loading="lazy"></iframe>
+    </div>
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The same page on a phone, at a width of 390 px.</p>
+        <a href="ui/merge-and-restack-phone.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/merge-and-restack-phone.html" title="Restack and merge a stack, on a phone" loading="lazy"></iframe>
     </div>
     <div class="hood">
       <span class="overline">Under the hood of slice 3</span>
@@ -522,6 +543,7 @@ img{max-width:100%;height:auto}
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Draft, with three designs of the stack list.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Sent for review. The owner chooses one of the three designs of the list.</td></tr>
       <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Add a phone layout to each of the three designs.</td></tr>
+      <tr><td>2026-12-04</td><td>Joe Gaudet (agent)</td><td>Show each UI example on a desktop and on a phone.</td></tr>
     </tbody>
   </table></div>
 </section>
