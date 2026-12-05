@@ -201,7 +201,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <p>Configure the repo one time. Then find each page from one place.</p>
         <ol>
           <li><a class="node" href="guide/configure.html"><b>configure</b>One interview: the livery, the folders, the issue tracker and the design system of the mock-ups.</a></li>
-          <li><a class="node" href="guide/tree.html"><b>tree</b>One knowledge base of all the pages, with the tree and a breadcrumb on each page.</a></li>
+          <li><a class="node" href="guide/tree.html"><b>tree</b>One knowledge base of all the pages, with a tree and a breadcrumb. Share it as one link.</a></li>
         </ol>
       </li>
       <li class="lane">
@@ -231,7 +231,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <ol>
           <li><a class="node" href="guide/code-quality.html"><b>code-quality</b>Metrics with IDs and limits, on changed code only, and a report.</a></li>
           <li><a class="node" href="guide/polish-loop.html"><b>polish-once / polish-loop</b>Four review passes that fix what they find, one time or until the diff is stable.</a></li>
-          <li><a class="node" href="guide/pr.html"><b>pr</b>The pull request, with one inline review for each polish round.</a></li>
+          <li><a class="node" href="guide/pr.html"><b>pr</b>The pull request, with one inline review for each polish round, and a ladder of the rounds in the knowledge base.</a></li>
         </ol>
       </li>
       <li class="lane">
@@ -455,6 +455,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <li>Each thread stays open, so a reviewer sees each finding and its reply with no click.</li>
         <li>The code-review pass reads each <code>REVIEW.md</code> of the diff. It checks the diff against their rules. The review names the guides.</li>
         <li>The quality report of the round is a page on claude.ai. The review has the link. The repo gets no report page.</li>
+        <li>The review body has the order and the words of the report, so a reader finds each finding in both.</li>
+        <li>Each round adds a rung to the ladder of its plan in the knowledge base. <a href="#ladder">See the ladder.</a></li>
         <li>The <code>skillsaw-review</code> GitHub App posts the review with its own name and a bot badge.</li>
         <li><code>polish review</code> refuses a round whose text is not STE, so each comment is clear to each reader.</li>
       </ul>
@@ -468,12 +470,12 @@ claude plugin install skillsaw@skillsaw</code></pre>
 <li class="thread">
 <p class="thread-file"><code>packages/cli/src/design/player.ts</code> line 17</p>
 <div class="thread-msg md">
-<p>🧹 <strong>Simplify</strong> · 🟠 Important · level medium</p>
+<p>🟠 <strong>Important</strong> · 🧹 Simplify · finding 1 of 27 · round 1 · level medium</p>
 <p>The page script had its own copy of the graph types and of the page data type. The copy had <code>type: string</code>, so the compiler did not check <code>=== 'parallel'</code>.</p>
 </div>
 <div class="thread-msg reply md">
-<p><strong>✅ Fixed</strong> in <code>debe71e</code></p>
-<p>The three interfaces are gone. The page data type is now <code>Analysis</code> without the three fields that <code>page.ts</code> removes.</p>
+<p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
+<p><strong>Remediation</strong> The three interfaces are gone. The page data type is now <code>Analysis</code> without the three fields that <code>page.ts</code> removes.</p>
 </div>
 </li>
 </ol>
@@ -489,6 +491,79 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </table>
     </div>
     </div>
+  </div>
+</section>
+
+<section class="section" id="ladder" aria-labelledby="ladder-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">Polish in the knowledge base</p>
+        <h2 id="ladder-title">Each polish round goes on the ladder of its plan</h2>
+        <p>
+          A polish round ends with a quality report. <code>polish ladder add</code> records the
+          round as one rung of the ladder of its branch. The knowledge base shows the ladder
+          under the plan of the pull request.
+        </p>
+      </div>
+      <ul>
+        <li>Each rung shows the round, its health and its open findings. A click opens the quality report of the round.</li>
+        <li>The ladder goes under its work item of the PRD. The agent finds the plan in the PR body, in the ticket, or from <code>--parent</code>.</li>
+        <li>A pull request with no plan goes in the Maintenance group.</li>
+        <li>What's new has one row for each round. <code>polish ladder sync</code> writes the state of each pull request.</li>
+        <li>A new round changes only the knowledge base. The plan pages stay the same.</li>
+      </ul>
+      <p class="small">
+        The example is the real branch of the review above: two rounds, health 64 to 74. The
+        ladder is under the first report of the branch, because the run had no PRD.
+      </p>
+      <p class="review-actions">
+        <a class="button" href="examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">Open the ladder</a>
+        <a class="button ghost" href="guide/polish-once.html">Read about polish-once</a>
+      </p>
+    </div>
+    <a class="shot" href="examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">
+      <img src="images/tree-ladder-light.png" alt="The project of the branch feat/design-skill in the knowledge base: the Polish row has the pull request, the rungs R1 69 and R2 74, and the text 2 rounds, health 64 to 74, 5 open Important, 9 open Nit" width="1280" height="800" loading="lazy">
+      <b>A real ladder</b>
+      <span>Two rounds of the branch feat/design-skill. Each rung opens the report of its round.</span>
+    </a>
+  </div>
+</section>
+
+<section class="section soft" id="share" aria-labelledby="share-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">Share the knowledge base</p>
+        <h2 id="share-title">Share one link for all the pages</h2>
+        <p>
+          <code>publish tree</code> writes the knowledge base as one claude.ai artifact, the
+          bundle. You share it one time. Each new page goes into the same artifact, so it needs
+          no new share.
+        </p>
+      </div>
+      <ul>
+        <li>The viewer shows the tree, the breadcrumb and a search of the text of all pages.</li>
+        <li>A click shows the next page in place. The current page stays until the next page is ready, so the screen does not flash.</li>
+        <li>A link names a page and a part. <code>#adr-0003-scaled-scroll--decision</code> opens ADR 3 at its decision. Back and Forward work.</li>
+        <li>Each page has a Share button in its header, and a <code>#</code> button on each section and card. They copy the claude.ai link, the public link or a Markdown link.</li>
+        <li>An agent reads <code>index.md</code> first: the map of all the pages. Then it reads the Markdown of one page. It does not read the HTML.</li>
+        <li>After a build, <code>publish tree --json</code> marks the files that changed. The agent sends only those files.</li>
+      </ul>
+      <p class="small">
+        The example is the knowledge base of the example pages, as a bundle. On claude.ai, the
+        scripts and the styles come from jsDelivr. This copy has them as files, for GitHub Pages.
+      </p>
+      <p class="review-actions">
+        <a class="button" href="examples/bundle/index.html">Open the bundle</a>
+        <a class="button ghost" href="guide/tree.html#bundle">Read about the bundle</a>
+      </p>
+    </div>
+    <a class="shot" href="examples/bundle/index.html#prd-2026-12-02-coverage-command">
+      <img src="images/bundle-light.png" alt="The viewer of the bundle: the search and the tree at the side, the breadcrumb and the Share button in the top bar, and the PRD of the coverage command in the main column" width="1280" height="800" loading="lazy">
+      <b>The bundle viewer</b>
+      <span>All the example pages in one viewer. Open a page from the tree, then use the search.</span>
+    </a>
   </div>
 </section>
 
@@ -540,7 +615,21 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <a class="shot" href="examples/skillsaw/index.html">
           <img src="images/tree-light.png" alt="The knowledge base of the switchyard examples: the tree of projects at the side, and the one-pager, the PRD, the ADR and the design review of the coverage command in the main column" width="1280" height="800" loading="lazy">
           <b>Knowledge base</b>
-          <span>All the pages below as one tree of projects. Each page has the same frame: the tree, a search and a breadcrumb back to its parents. An <code>up</code> link joins the trees of a family of repos.</span>
+          <span>All the pages below as one tree of projects. Each page has the same frame: the tree, a search, a Share button and a breadcrumb back to its parents. An <code>up</code> link joins the trees of a family of repos.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/bundle/index.html">
+          <img src="images/bundle-light.png" alt="The viewer of the bundle of the examples, with the PRD of the coverage command open" width="1280" height="800" loading="lazy">
+          <b>Knowledge base bundle</b>
+          <span>The same pages as one artifact. The viewer has the tree, a search of all the text and a link for each page.</span>
+        </a>
+      </li>
+      <li>
+        <a class="shot" href="examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">
+          <img src="images/tree-ladder-light.png" alt="The Polish row of the branch feat/design-skill, with the rungs of two rounds" width="1280" height="800" loading="lazy">
+          <b>Polish ladder</b>
+          <span>The two polish rounds of a real branch, in the knowledge base. Each rung opens the report of its round.</span>
         </a>
       </li>
       <li>
@@ -674,17 +763,19 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><td><code>livery show</code>, <code>livery set</code></td><td>Show or set the name, the colour and the logo of the pages.</td></tr>
           <tr><td><code>docs show</code>, <code>docs set</code></td><td>Show or set the folders of the pages.</td></tr>
           <tr><td><code>design set</code>, <code>mockup</code>, <code>check</code></td><td>Record the design system of your app, and start each mock-up in it.</td></tr>
-          <tr><td><code>tracker set</code>, <code>url</code></td><td>Set the issue tracker, and print the URL that opens a page from a ticket.</td></tr>
+          <tr><td><code>tracker set</code>, <code>url</code></td><td>Set the issue tracker. Print the link of a page for a ticket: the public link, or the claude.ai link with <code>--team</code>.</td></tr>
           <tr><td><code>one-pager</code>, <code>prd</code>, <code>adr</code>, <code>walkthrough</code></td><td>Make, build and check a page of that type. <code>walkthrough capture --video</code> also makes the narrated video.</td></tr>
           <tr><td><code>review</code></td><td>Make, open, close and merge a design review, and print its summary.</td></tr>
           <tr><td><code>triage</code></td><td>Keep the state of a triage run, and build its page.</td></tr>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
+          <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
           <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
           <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
           <tr><td><code>markdown</code></td><td>Print a page as Markdown for an LLM, or the context of one work item of a PRD.</td></tr>
           <tr><td><code>publish</code></td><td>Write the files of one page for claude.ai: the page, its Markdown and the Markdown of each work item.</td></tr>
+          <tr><td><code>publish tree</code></td><td>Write the knowledge base as one claude.ai artifact: a viewer, each page, its Markdown and the map. <code>--out</code> writes it for GitHub Pages.</td></tr>
         </tbody>
       </table>
     </div>

@@ -7,8 +7,9 @@
 // link of a page (`../../prd/<id>/index.html`, `../_assets/mermaid.min.js`) works with no
 // change. A page of a run keeps the runtime of the CLI that built it, so the script builds each
 // page again with the CLI of this repo: the text of the run stays, the styles and the scripts are
-// current. Then `index all` and `tree build` write the indexes, the knowledge base and a
-// breadcrumb in each page. `--rebuild` does the same for the copy that is in the target folder,
+// current. The round records in pr/ give the polish ladder of the example branch. Then `index all`
+// and `tree build` write the indexes, the knowledge base and a breadcrumb in each page, and
+// `publish tree --out bundle` writes the knowledge base as one bundle in bundle/. `--rebuild` does the same for the copy that is in the target folder,
 // with no source. Do not edit the copies by hand: run it again. Run `pnpm build` first.
 //
 // The source folder has one folder for each kind:
@@ -163,6 +164,46 @@ function copyKind(from, to, pages = from) {
   unlinkPages(to)
 }
 
+// The pull request of the example polish rounds. The run had no pull request on GitHub, so the
+// ladder has no number. Its parent is the report before the rounds, in the group of the branch.
+const EXAMPLE_LADDER = {
+  branch: 'feat/design-skill',
+  parent: 'quality/2026-12-02-feat-design-skill',
+  date: '2026-12-02',
+  author: 'Joe Gaudet (agent)',
+}
+
+/**
+ * Writes the polish ladder of the example branch into tree.json of `dest`, from the round records
+ * in `pr/`, as `polish ladder add` writes it. The command needs a claude.ai report, and the reports
+ * of the site are on GitHub Pages, so the script uses the logic of the CLI. Needs `pnpm build`.
+ */
+export async function writeLadder(dest) {
+  const pr = join(dest, 'pr')
+  const files = (existsSync(pr) ? readdirSync(pr) : [])
+    .filter(n => /^round-\d+\.record\.json$/.test(n))
+    .sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6)))
+  if (!files.length) return
+  const { ladderKey, orderLadder, rungOf } = await import(
+    pathToFileURL(join(CLI, 'dist/index.js')).href
+  )
+  const title = /^# (.+)$/m.exec(readFileSync(join(dest, 'pr/pull-request.md'), 'utf8'))[1]
+  const at = { date: EXAMPLE_LADDER.date, author: EXAMPLE_LADDER.author }
+  const rungs = files.map(f => rungOf(JSON.parse(readFileSync(join(dest, 'pr', f), 'utf8')), at))
+  const ladder = orderLadder({
+    title,
+    branch: EXAMPLE_LADDER.branch,
+    state: 'open',
+    parent: EXAMPLE_LADDER.parent,
+    parentFrom: 'flag',
+    rungs,
+  })
+  const path = join(dest, 'skillsaw/tree.json')
+  const tree = JSON.parse(readFileSync(path, 'utf8'))
+  tree.artifacts = { [ladderKey(EXAMPLE_LADDER.branch)]: ladder }
+  writeFileSync(path, `${JSON.stringify(tree, null, 2)}\n`)
+}
+
 /** Writes the config and the tree.json of the knowledge base of the examples into `dest`. */
 export function writeTreeInputs(dest) {
   mkdirSync(join(dest, '.skillsaw'), { recursive: true })
@@ -262,8 +303,12 @@ export async function rebuildExamples(dest) {
     }
   }
 
+  await writeLadder(dest)
   cli(dest, 'index', 'all')
   cli(dest, 'tree', 'build')
+  // The knowledge base as one bundle, as `publish tree` writes it for claude.ai. The site has its
+  // scripts and styles as files: the CDN has only the released versions of the CLI.
+  cli(dest, 'publish', 'tree', '--assets', 'files', '--out', 'bundle')
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

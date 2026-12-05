@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -6,6 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
 import type { IO } from '../../src/core/command'
 import { resolvePlaywright } from '../../src/walkthrough/playwright'
+import { LADDERS, ladderRepo, seedLadders } from '../polish/ladder-fixture'
+import { record } from '../polish/helpers'
+import type { RoundRecord } from '../../src/polish/record'
+import { measure } from '../../src/quality/measure'
+import { writeReport } from '../../src/quality/report'
+import { fakeRun, pyRepo } from '../quality/helpers'
 
 // The frame of the base runtime (base.js) in a real browser: the top bar and the tree of pages.
 const found = resolvePlaywright(process.cwd())
@@ -22,6 +29,16 @@ interface Browser {
 }
 
 const io = (root: string): IO => ({ cwd: root, out: () => {}, err: () => {} })
+
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
+
+/** The violations of the WCAG 2.1 A and AA rules of axe on the open page, as "rule: count". */
+const axeViolations = async (page: { evaluate(script: string): Promise<unknown> }) => {
+  await page.evaluate(AXE)
+  return page.evaluate(
+    `axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }).then(r => r.violations.map(v => v.id + ': ' + v.nodes.length + ' ' + v.nodes.map(n => n.target.join(' ')).join(', ')))`,
+  )
+}
 
 describe(`the page frame of the base runtime in a browser${reason}`, () => {
   let browser: Browser | undefined
@@ -135,6 +152,51 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
       expect(
         await page.evaluate(`document.querySelectorAll('.kb-pane:not([hidden])').length`),
       ).toBe(1)
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows the ladders of the polish rounds with text for each direction, and axe finds no violation (NFR-4)',
+    { timeout: 60_000 },
+    async () => {
+      const ladders = await ladderRepo({ livery: { name: 'Fernbook' } })
+      await seedLadders(ladders)
+      await page.goto(pathToFileURL(join(ladders, 'docs/index.html')).href)
+      const rung = `document.querySelector('.kb-rungs a[href*="/r219-2-"]')`
+      expect(await page.evaluate(`${rung}.textContent`)).toBe('R2 74 ▲')
+      expect(await page.evaluate(`${rung}.title`)).toBe('Round 2: health 74, up')
+      expect(await axeViolations(page)).toEqual([])
+      await page.goto(pathToFileURL(join(ladders, 'docs/index.html')).href + '#p-maintenance')
+      expect(await axeViolations(page)).toEqual([])
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows the crumbs and the strip of rounds on the report of a polish round, and axe finds no violation (NFR-4)',
+    { timeout: 60_000 },
+    async () => {
+      const repo = await ladderRepo({ livery: { name: 'Fernbook' } }, pyRepo())
+      const rung = LADDERS['polish/wi-3-export-dialog'].rungs[0]!
+      await seedLadders(repo, {
+        'polish/feature-tangle': {
+          ...LADDERS['polish/wi-3-export-dialog'],
+          branch: 'feature/tangle',
+          rungs: [rung],
+        },
+      })
+      const out = mkdtempSync(join(tmpdir(), 'skillsaw-round-'))
+      const m = measure(repo, { base: 'main', run: fakeRun(repo) })
+      const { path } = writeReport(repo, m, undefined, { round: record() as RoundRecord, out })
+      await page.goto(pathToFileURL(path).href)
+      expect(
+        await page.evaluate(
+          `[...document.querySelectorAll('.sk-top .sk-crumbs li')].map(l => l.textContent)`,
+        ),
+      ).toEqual(['Notebooks', 'Notebook Export Jobs', 'PRD', 'WI-3', '#219', 'Round 2'])
+      expect(
+        await page.evaluate(`document.querySelector('nav.q-ladder [aria-current] span').title`),
+      ).toBe('Round 2: health 74, up')
+      expect(await axeViolations(page)).toEqual([])
     },
   )
 })

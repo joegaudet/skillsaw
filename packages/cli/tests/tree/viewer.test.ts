@@ -1,0 +1,521 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join, normalize } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { resolvePlaywright } from '../../src/walkthrough/playwright'
+import { kbRepo, run } from '../bundle/helpers'
+import { launch } from '../share/helpers'
+
+// The viewer of the bundle (WI-3): the routes, the two-frame swap, the search, the theme, the
+// Markdown view, Share, the message checks, the drawer and the keyboard, in a real browser.
+const found = resolvePlaywright(process.cwd())
+const reason = found ? '' : ' (SKIPPED: cannot resolve `playwright`)'
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
+
+const TEAM = 'https://claude.ai/code/artifacts/kb-test'
+const PUBLIC = 'https://example.com/site'
+
+interface Frame {
+  evaluate<T>(script: string | ((arg: never) => T), arg?: unknown): Promise<T>
+  waitForFunction(script: string, arg?: unknown, opts?: { timeout?: number }): Promise<unknown>
+  click(selector: string): Promise<void>
+  url(): string
+}
+interface Keyboard {
+  press(key: string): Promise<void>
+  type(text: string): Promise<void>
+}
+interface Page extends Frame {
+  goto(url: string): Promise<unknown>
+  addInitScript(script: string): Promise<void>
+  frames(): Frame[]
+  close(): Promise<void>
+  keyboard: Keyboard
+  fill(selector: string, value: string): Promise<void>
+  focus(selector: string): Promise<void>
+  waitForEvent(
+    name: string,
+    opts?: { timeout?: number },
+  ): Promise<{ url(): string; close(): Promise<void> }>
+  setViewportSize(size: { width: number; height: number }): Promise<void>
+  context(): {
+    route(
+      url: string,
+      handler: (route: { fulfill(o: object): Promise<void> }) => unknown,
+    ): Promise<void>
+  }
+}
+interface Browser {
+  newPage(options?: object): Promise<Page>
+  close(): Promise<void>
+}
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.md': 'text/markdown',
+  '.json': 'application/json',
+  '.txt': 'text/plain',
+}
+
+/** A server of the bundle. A path in `slow` answers after 600 ms. */
+async function serveBundle(
+  root: string,
+  slow: Set<string>,
+): Promise<{ server: Server; base: string }> {
+  const server = createServer((req, res) => {
+    const rel = decodeURIComponent((req.url ?? '/').split(/[?#]/)[0]!)
+    const path = normalize(join(root, rel))
+    if (!path.startsWith(root) || !existsSync(path) || statSync(path).isDirectory()) {
+      res.statusCode = 404
+      return res.end()
+    }
+    res.setHeader(
+      'content-type',
+      TYPES[path.slice(path.lastIndexOf('.'))] ?? 'application/octet-stream',
+    )
+    const send = () => res.end(readFileSync(path))
+    if (slow.has(rel)) setTimeout(send, 600)
+    else send()
+  })
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done))
+  return { server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` }
+}
+
+/** Waits until the viewer shows the page at `path`, ready. */
+async function showsPage(page: Page, path: string): Promise<Frame> {
+  await page.waitForFunction(
+    `(() => { const f = document.querySelector('.kbv-stage iframe.on'); return f && !document.querySelector('.kbv-stage iframe:not(.on)') && f.dataset.ready === '1' && new URL(f.src).pathname.endsWith(${JSON.stringify(path)}) })()`,
+  )
+  return page.frames().find(f => new URL(f.url()).pathname.endsWith(path))!
+}
+
+describe(`the viewer of the bundle${reason}`, () => {
+  let browser: Browser | undefined
+  let server: Server
+  let base: string
+  const slow = new Set<string>()
+
+  beforeAll(async () => {
+    if (!found) return
+    const repo = await kbRepo()
+    mkdirSync(join(repo, '.skillsaw'), { recursive: true })
+    const config = join(repo, '.skillsaw/config.json')
+    const now = existsSync(config) ? JSON.parse(readFileSync(config, 'utf8')) : {}
+    writeFileSync(config, JSON.stringify({ ...now, tracker: { pagesUrl: PUBLIC } }))
+    const tree = JSON.parse(readFileSync(join(repo, 'docs/tree.json'), 'utf8'))
+    tree.published = { tree: { url: TEAM, hash: 'x' } }
+    // Two polish ladders: one on the PRD, and one with no plan (Maintenance).
+    const rung = (round: number, url: string) => ({
+      round,
+      date: '2026-12-02',
+      author: 'Dana (agent)',
+      url,
+      head: 'abc1234',
+      health: [70, 72],
+      open: {},
+    })
+    tree.artifacts = {
+      'polish/fix-typo': {
+        title: 'Fix a typo',
+        branch: 'fix-typo',
+        state: 'merged',
+        rungs: [rung(1, 'https://claude.ai/r/3')],
+      },
+      'polish/wi-1-api': {
+        title: 'The API',
+        branch: 'wi-1-api',
+        pr: 12,
+        state: 'open',
+        parent: 'prd/2026-12-01-example',
+        parentFrom: 'flag',
+        rungs: [rung(1, 'https://claude.ai/r/1'), rung(2, 'https://claude.ai/r/2')],
+      },
+    }
+    writeFileSync(join(repo, 'docs/tree.json'), JSON.stringify(tree))
+    const dir = mkdtempSync(join(tmpdir(), 'skillsaw-viewer-'))
+    const res = await run(repo, 'publish', 'tree', '--assets', 'files', '--out', dir)
+    expect(res.code, res.err).toBe(0)
+    ;({ server, base } = await serveBundle(dir, slow))
+    browser = await launch<Browser>(found)
+  }, 180_000)
+  afterAll(async () => {
+    await browser?.close()
+    server?.close()
+  })
+
+  async function open(hash = '', options: object = {}): Promise<Page> {
+    const page = await browser!.newPage({ viewport: { width: 1280, height: 800 }, ...options })
+    await page.goto(`${base}/index.html${hash}`)
+    return page
+  }
+
+  it.skipIf(!found)(
+    'opens the overview with no hash, a page at a part, a kind index and an old anchor',
+    async () => {
+      const page = await open()
+      const overview = await showsPage(page, '/overview.html')
+      expect(
+        await overview.evaluate<boolean>(`document.documentElement.hasAttribute('data-sk-embed')`),
+      ).toBe(true)
+      expect(await page.evaluate<string>('document.title')).toBe('Knowledge base')
+
+      await page.evaluate(`location.hash = '#adr-0001-example--decision'`)
+      const adr = await showsPage(page, '/adr/0001-example/index.html')
+      await adr.waitForFunction(
+        `document.getElementById('decision').getBoundingClientRect().top < 80`,
+      )
+      expect(
+        await page.evaluate<string>(
+          `document.querySelector('.kbv-tree a[aria-current="page"]').getAttribute('href')`,
+        ),
+      ).toBe('#adr-0001-example')
+      expect(
+        await page.evaluate<string>(`document.querySelector('.sk-crumbs').textContent`),
+      ).toContain('Export Jobs Run on the Job Queue')
+      expect(await page.evaluate<string>('document.title')).toContain(
+        'Export Jobs Run on the Job Queue',
+      )
+      // The tree lists the sections of the open page.
+      expect(
+        await page.evaluate<string[]>(
+          `[...document.querySelectorAll('.kbv-sections a')].map(a => a.getAttribute('href'))`,
+        ),
+      ).toContain('#adr-0001-example--decision')
+
+      await page.evaluate(`location.hash = '#prd'`)
+      await showsPage(page, '/prd/index.html')
+
+      // An old anchor of the knowledge base page shows its pane of the overview.
+      await page.evaluate(`location.hash = '#p-prd-2026-12-01-example'`)
+      const kb = await showsPage(page, '/overview.html')
+      await kb.waitForFunction(`!document.getElementById('p-prd-2026-12-01-example').hidden`)
+      // The next anchor shows its pane in the same frame, with no load.
+      await kb.evaluate(`window.__same = true`)
+      await page.evaluate(`location.hash = '#whats-new'`)
+      await kb.waitForFunction(
+        `!document.getElementById('whats-new').hidden && document.getElementById('p-prd-2026-12-01-example').hidden`,
+      )
+      expect(await kb.evaluate<boolean>('window.__same')).toBe(true)
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows the overview and "No page has the link" for a hash that no page has',
+    async () => {
+      const page = await open('#adr-9999-nothing')
+      await showsPage(page, '/overview.html')
+      const note = await page.evaluate<string>(`document.querySelector('.kbv-missing').textContent`)
+      expect(note).toContain('No page has the link')
+      expect(note).toContain('#adr-9999-nothing')
+      await page.evaluate(`location.hash = '#prd'`)
+      await showsPage(page, '/prd/index.html')
+      expect(
+        await page.evaluate<boolean>(
+          `!document.querySelector('.kbv-missing') || document.querySelector('.kbv-missing').hidden`,
+        ),
+      ).toBe(true)
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'swaps the page in place on a link in the page, and Back shows the page again',
+    async () => {
+      const page = await open('#prd-2026-12-01-example')
+      const prd = await showsPage(page, '/prd/2026-12-01-example/index.html')
+      await prd.click('.kb-test-link a')
+      await showsPage(page, '/adr/0001-example/index.html')
+      expect(await page.evaluate<string>('location.hash')).toBe('#adr-0001-example--decision')
+      await page.evaluate('history.back()')
+      await showsPage(page, '/prd/2026-12-01-example/index.html')
+      expect(await page.evaluate<string>('location.hash')).toBe('#prd-2026-12-01-example')
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)('keeps the page and shows a load bar while a slow page loads', async () => {
+    const page = await open('#prd-2026-12-01-example')
+    await showsPage(page, '/prd/2026-12-01-example/index.html')
+    slow.add('/adr/0001-example/index.html')
+    try {
+      await page.evaluate(`location.hash = '#adr-0001-example'`)
+      await page.waitForFunction(
+        `document.querySelector('.kbv-bar') && !document.querySelector('.kbv-bar').hidden`,
+      )
+      // The old page stays on top while the next one loads.
+      expect(
+        await page.evaluate<number>(`document.querySelectorAll('.kbv-stage iframe').length`),
+      ).toBe(2)
+      expect(
+        await page.evaluate<string>(
+          `new URL(document.querySelector('.kbv-stage iframe.on').src).pathname`,
+        ),
+      ).toBe('/prd/2026-12-01-example/index.html')
+      await showsPage(page, '/adr/0001-example/index.html')
+      expect(await page.evaluate<boolean>(`document.querySelector('.kbv-bar').hidden`)).toBe(true)
+    } finally {
+      slow.clear()
+    }
+    await page.close()
+  })
+
+  it.skipIf(!found)('opens a link to another site in a new tab, and the viewer stays', async () => {
+    const page = await open('#prd-2026-12-01-example')
+    const prd = await showsPage(page, '/prd/2026-12-01-example/index.html')
+    // No test calls the network: the other site answers from the test.
+    await page
+      .context()
+      .route('https://www.nngroup.com/**', route =>
+        route.fulfill({ contentType: 'text/html', body: '<title>Other site</title>' }),
+      )
+    const popup = page.waitForEvent('popup', { timeout: 10_000 })
+    await prd.click('a[href^="https://www.nngroup.com/"]')
+    const tab = await popup
+    expect(tab.url()).toContain('nngroup.com')
+    await tab.close()
+    expect(await page.evaluate<string>('location.hash')).toBe('#prd-2026-12-01-example')
+    await page.close()
+  })
+
+  it.skipIf(!found)(
+    'lists the pull requests of the polish ladders under their project, and in Maintenance',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const prs = await page.evaluate<{ text: string; href: string; target: string }[]>(
+        `[...document.querySelectorAll('.kbv-tree a.kbv-pr')].map(a => ({ text: a.textContent, href: a.href, target: a.target }))`,
+      )
+      expect(prs).toEqual([
+        { text: 'PR#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
+        { text: 'PRFix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
+      ])
+      // The pull request of the PRD is under the project of the PRD.
+      expect(
+        await page.evaluate<string>(
+          `document.querySelector('a.kbv-pr').closest('.sk-project').querySelector('.sk-project-link').getAttribute('href')`,
+        ),
+      ).toBe('#prd-2026-12-01-example')
+      // Maintenance comes after the groups and before the indexes. Its project shows its pane.
+      expect(
+        await page.evaluate<string>(
+          `[...document.querySelectorAll('.kbv-tree .sk-group-title')].at(-2).textContent`,
+        ),
+      ).toBe('Maintenance')
+      await page.evaluate(`location.hash = '#prd'`)
+      await showsPage(page, '/prd/index.html')
+      await page.click('.kbv-tree a[href="#p-maintenance"]')
+      const kb = await showsPage(page, '/overview.html')
+      await kb.waitForFunction(`!document.getElementById('p-maintenance').hidden`)
+      expect(await page.evaluate<string>('location.hash')).toBe('#p-maintenance')
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'finds pages and sections at once, then the text of the pages, and Enter opens the first',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      await page.fill('.kbv-search', 'export jobs')
+      await page.waitForFunction(`document.querySelectorAll('.kbv-results a').length > 1`)
+      const hits = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.kbv-results a')].map(a => a.getAttribute('href'))`,
+      )
+      expect(hits).toContain('#prd-2026-12-01-example')
+      expect(hits).toContain('#adr-0001-example')
+      // A section heading.
+      await page.fill('.kbv-search', 'consequences')
+      await page.waitForFunction(
+        `[...document.querySelectorAll('.kbv-results a')].some(a => a.getAttribute('href') === '#adr-0001-example--consequences')`,
+      )
+      // A word that is only in the text of a page comes after the Markdown loads.
+      const word = 'approximately'
+      await page.fill('.kbv-search', word)
+      await page.waitForFunction(
+        `[...document.querySelectorAll('.kbv-results a')].some(a => a.dataset.text === '1')`,
+        undefined,
+        { timeout: 10_000 },
+      )
+      await page.fill('.kbv-search', 'export jobs')
+      await page.waitForFunction(`document.querySelectorAll('.kbv-results a').length > 1`)
+      const first = await page.evaluate<string>(
+        `document.querySelector('.kbv-results a').getAttribute('href')`,
+      )
+      await page.focus('.kbv-search')
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(`location.hash === ${JSON.stringify(first)}`)
+      expect(await page.evaluate<string>(`document.querySelector('.kbv-search').value`)).toBe('')
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)('draws the next page in the dark theme from its first paint', async () => {
+    const page = await browser!.newPage({ viewport: { width: 1280, height: 800 } })
+    await page.addInitScript(`
+      if (window !== top) new MutationObserver((list, obs) => {
+        if (!document.body) return;
+        window.__themeAtBody = document.documentElement.dataset.theme || '';
+        obs.disconnect();
+      }).observe(document, { childList: true, subtree: true });`)
+    await page.goto(`${base}/index.html`)
+    const kb = await showsPage(page, '/overview.html')
+    await page.click('.sk-top .theme-toggle')
+    const theme = await page.evaluate<string>('document.documentElement.dataset.theme')
+    await kb.waitForFunction(`document.documentElement.dataset.theme === ${JSON.stringify(theme)}`)
+    await page.evaluate(`location.hash = '#adr-0001-example'`)
+    const adr = await showsPage(page, '/adr/0001-example/index.html')
+    expect(await adr.evaluate<string>('window.__themeAtBody')).toBe(theme)
+    await page.close()
+  })
+
+  it.skipIf(!found)(
+    'opens the Markdown view of the page, and saves Download .md through the viewer',
+    async () => {
+      const page = await browser!.newPage({ viewport: { width: 1280, height: 800 } })
+      await page.addInitScript(`
+      if (window === top) window.claude = { use: async (name) => name === 'downloads'
+        ? { save: async (file) => { window.__saved = file } } : null };`)
+      await page.goto(`${base}/index.html#prd-2026-12-01-example`)
+      const prd = await showsPage(page, '/prd/2026-12-01-example/index.html')
+      await page.click('.kbv-md')
+      await page.waitForFunction(
+        `document.querySelector('.kbv-md').getAttribute('aria-expanded') === 'true'`,
+      )
+      expect(
+        await prd.evaluate<boolean>(`!document.getElementById('skillsaw-markdown').hidden`),
+      ).toBe(true)
+      await prd.click('#skillsaw-markdown [data-act="save"]')
+      await page.waitForFunction('window.__saved')
+      const saved = await page.evaluate<{ filename: string; data: string }>('window.__saved')
+      expect(saved.filename).toBe('2026-12-01-example.md')
+      expect(saved.data).toMatch(/^# /)
+      await prd.waitForFunction(
+        `document.querySelector('#skillsaw-markdown .md-said').textContent === 'Saved.'`,
+      )
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'gives the page and its parts the team link first, and the top bar a Share button',
+    async () => {
+      const page = await open('#prd-2026-12-01-example', {
+        permissions: ['clipboard-read', 'clipboard-write'],
+      })
+      const prd = await showsPage(page, '/prd/2026-12-01-example/index.html')
+      // The Share button of the top bar.
+      await page.click('.sk-top .sk-share-btn')
+      const urls = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.sk-top .sk-share-panel input[id^="sk-share-"]')].map(i => i.value)`,
+      )
+      expect(urls).toEqual([
+        `${TEAM}#prd-2026-12-01-example`,
+        `${PUBLIC}/docs/index.html#prd-2026-12-01-example`,
+      ])
+      await page.keyboard.press('Escape')
+      // The Share panel of the page.
+      await prd.click('.sk-share-btn')
+      const inPage = await prd.evaluate<string[]>(
+        `[...document.querySelectorAll('.sk-share-panel input[id^="sk-share-"]')].map(i => i.value)`,
+      )
+      expect(inPage[0]).toBe(`${TEAM}#prd-2026-12-01-example`)
+      // The # button of a work item.
+      await prd.click('#WI-1 > h3 .sk-part-link')
+      await page.waitForFunction(`location.hash === '#prd-2026-12-01-example--WI-1'`)
+      expect(await page.evaluate<string>('navigator.clipboard.readText()')).toBe(
+        `${TEAM}#prd-2026-12-01-example--WI-1`,
+      )
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)('ignores a message from a window that is not its frame', async () => {
+    const page = await open('#prd-2026-12-01-example')
+    await showsPage(page, '/prd/2026-12-01-example/index.html')
+    await page.evaluate(`(() => {
+      const f = document.createElement('iframe');
+      f.srcdoc = '<script>parent.postMessage({ skillsawKb: 1, type: "nav", path: "/adr/0001-example/index.html", part: "" }, "*")<\\/script>';
+      document.body.append(f);
+    })()`)
+    await new Promise(r => setTimeout(r, 400))
+    expect(await page.evaluate<string>('location.hash')).toBe('#prd-2026-12-01-example')
+    expect(
+      await page.evaluate<string>(
+        `new URL(document.querySelector('.kbv-stage iframe.on').src).pathname`,
+      ),
+    ).toBe('/prd/2026-12-01-example/index.html')
+    expect(
+      await page.evaluate<number>(`document.querySelectorAll('.kbv-stage iframe').length`),
+    ).toBe(1)
+    await page.close()
+  })
+
+  it.skipIf(!found)('makes the tree a drawer on a narrow screen, with the keyboard', async () => {
+    const page = await open('', { viewport: { width: 600, height: 800 } })
+    await showsPage(page, '/overview.html')
+    expect(
+      await page.evaluate<boolean>(
+        `getComputedStyle(document.querySelector('.kbv-tree')).visibility === 'hidden'`,
+      ),
+    ).toBe(true)
+    await page.focus('.kbv-pages')
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(
+      `getComputedStyle(document.querySelector('.kbv-tree')).visibility === 'visible'`,
+    )
+    expect(
+      await page.evaluate<string>(
+        `document.querySelector('.kbv-pages').getAttribute('aria-expanded')`,
+      ),
+    ).toBe('true')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(
+      `document.querySelector('.kbv-pages').getAttribute('aria-expanded') === 'false'`,
+    )
+    expect(
+      await page.evaluate<boolean>(
+        `document.activeElement === document.querySelector('.kbv-pages')`,
+      ),
+    ).toBe(true)
+    // A link of the tree opens its page and closes the drawer.
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(
+      `getComputedStyle(document.querySelector('.kbv-tree')).visibility === 'visible'`,
+    )
+    await page.focus('.kbv-tree a[href="#adr-0001-example"]')
+    await page.keyboard.press('Enter')
+    await showsPage(page, '/adr/0001-example/index.html')
+    expect(
+      await page.evaluate<string>(
+        `document.querySelector('.kbv-pages').getAttribute('aria-expanded')`,
+      ),
+    ).toBe('false')
+    await page.close()
+  })
+
+  it.skipIf(!found)(
+    'passes an axe audit on the overview, on a PRD and with the Share panel open',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      await page.evaluate(AXE)
+      const audit = () =>
+        page.evaluate<{ id: string; nodes: string[] }[]>(
+          `axe.run(document, { iframes: false }).then(r => r.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target.join(' ')) })))`,
+        )
+      expect(await audit()).toEqual([])
+      await page.evaluate(`location.hash = '#prd-2026-12-01-example'`)
+      await showsPage(page, '/prd/2026-12-01-example/index.html')
+      expect(await audit()).toEqual([])
+      await page.click('.sk-top .sk-share-btn')
+      expect(await audit()).toEqual([])
+      await page.close()
+    },
+  )
+})

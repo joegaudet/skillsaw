@@ -115,6 +115,36 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `tree publish-record` keeps the hash of the source. base.js saves **Download .md** with the
   `downloads` capability when `window.claude.use` is there, and hides the button when the
   viewer gives no capability.
+- `skillsaw publish tree [--assets cdn|files] [--out DIR] [--json]` (`src/bundle/`) writes the
+  knowledge base as one artifact, the bundle, to `.skillsaw/publish/tree/`. `index.html` is the
+  viewer (`assets/tree/viewer.*`), and the knowledge base page is `overview.html`. Each page of
+  the knowledge base is at its path under the docs folder, with its `index.md` and its files,
+  and with no crumbs block. A page opened alone goes to the viewer at its page link. The root
+  files are `tree.json` (the data of the viewer), and `index.md` and `llms.txt` (the Markdown
+  map). `assets/` has each asset one time, with its hash in its name: the style of a page is
+  split into its files (`splitStyle`), so `base.css` is there one time. With `cdn` (the
+  default), the scripts and the styles of the package and Mermaid come from jsDelivr at the
+  version of the CLI, with `integrity`; only the livery CSS, the data and the Mermaid licence
+  stay local. `bundle.exclude` of `tree.json` keeps pages out: a link to one gets its public
+  link or becomes text. The pre-check warns on each file that the outside review can refuse.
+- The page link of a key is `<kind>-<folder>` (`prd-2026-12-04-slug`), a kind index is `<kind>`,
+  and a part adds `--<id>` (`pageLink` in `src/share/links.ts`). The viewer reads it from its
+  hash: it shows the page in a frame and swaps two frames when the next page is ready, so a
+  click shows no blank frame. A frame runs the page in embed mode (`?kb=1`): base.js hides its
+  top bar and talks to the viewer with `postMessage` (`skillsawKb: 1`). The page sends `ready`,
+  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown` and
+  `said`. Each side checks `e.source`, and the origin when it is not opaque.
+- `tree publish-record tree` reads the bundle folder and records `published.tree`: the link, the
+  digest of each page (`pages`), the asset names, the digest of the root files, the CLI version
+  and the mode. `publish tree --json` then marks each changed file and lists `remove`; with no
+  `pages`, `replace` is true. `tree stale` lists `tree` for the bundle, and a page only for its
+  own link.
+- `share.js` adds a Share button to the header of each page and a `#` button to each section and
+  card with an id. The links come from `script.sk-share`, which `tree build` writes: the public
+  link under `tracker.pagesUrl`. A page has no claude.ai link of its own in it, because a
+  publish must not change the page that it published. In the viewer, the viewer gives the
+  links: the bundle link and the public viewer, each with the page link.
+  `tracker url <page> [--part ID] [--team]` prints the same links.
 - The header of each page has an `h1`, a `p.lead`, `dd[data-meta="status"][data-status]` with a
   `span.tag`, and `dd[data-meta="owner"]`. A `section#changelog` has rows of date, author and
   change. `pageRow` in `src/core/index-page.ts` reads these for the index.
@@ -159,6 +189,17 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   ABC-123, or `owner/name#123` for GitHub. The decisions of an item are the cards that share a
   requirement with it, and its ADRs are their `p.adr` links. The keys are sorted and the file
   has no time, so the build writes it only when the plan changes.
+- The `artifacts` section of `tree.json` has the polish ladders: one for each branch
+  (`polish/<branch slug>`), with one rung for each round. `polish ladder add --record` writes
+  a rung of a round with a published report, and finds the parent (`--parent`, the PR body,
+  the ticket, else the Maintenance group). `polish ladder sync` writes the PR state with gh.
+  `tree build` calls no network. The pure logic is `src/tree/ladders.ts`.
+- Only the knowledge base lists the ladders (the Polish row and the side tree), so a new rung
+  makes only the knowledge base stale. In the bundle, the tree of the viewer and the map list
+  them too: each pull request opens the report of its last round (`viewerLadders`). The report of a round with a ladder shows its place:
+  the crumbs, the Plan and Pull request cells and the strip of rounds (`reportFrame`).
+- The review body of `polish review` has the order and the words of the report. The command
+  gives it the base, the date and the place of the round (`reviewFacts`).
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the

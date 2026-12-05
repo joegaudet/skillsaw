@@ -11,6 +11,11 @@
       "id": "agents",
       "title": "Pages for agents",
       "summary": "How skillsaw publishes its pages to claude.ai, and how an agent reads them."
+    },
+    {
+      "id": "polish",
+      "title": "Polish and quality",
+      "summary": "The polish skills, the quality report and their place in the knowledge base."
     }
   ],
   "place": {
@@ -20,6 +25,13 @@
     "one-pager/2026-12-03-artifact-files": {
       "group": "agents",
       "order": 1
+    },
+    "prd/2026-12-04-kb-bundle": {
+      "group": "agents",
+      "order": 2
+    },
+    "prd/2026-12-04-polish-ladder": {
+      "group": "polish"
     }
   },
   "published": {

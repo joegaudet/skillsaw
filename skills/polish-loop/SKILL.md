@@ -67,6 +67,17 @@ If no condition is true, start the next round.
 - With `comments=yes`, test the conditions after step 7 of the round, before its review.
   If one is true, put the stop line in `stop` of its round record
   (`polish-once/reference/round-comment.md`).
+- Each round adds its rung to the ladder of the branch in `tree.json` (`polish-once`, step
+  8), and puts that change in the commit of the round. No round publishes the knowledge base.
+
+### 4. Knowledge base
+
+Do this one time, after the last round:
+
+1. In case (a), run `npx @skillsaw/cli polish ladder sync`. It writes the state of the pull
+   request of each open ladder.
+2. Do step 10 of `polish-once`: `tree build`, the publish procedure, and with `comments=yes`
+   one commit of the files that changed.
 
 ## Result
 
@@ -79,4 +90,5 @@ If no condition is true, start the next round.
 - For `LIMIT` and `SCORE`: a recommended next step.
 - With `comments=no`: a note that nothing is committed.
 - With `comments=yes`: the review URL of each round, or in case (b) the paths of the review files.
+- The link of the knowledge base, or a note that it is not published.
 - Each assumption that you made with no question.

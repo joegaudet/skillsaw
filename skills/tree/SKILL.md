@@ -15,6 +15,11 @@ Each page also gets the tree as data in its crumb block. The page runtime shows 
 page: a top bar with the logo, the crumbs, a search and the theme button, and the tree at the side
 with the sections of the page under it.
 
+On claude.ai, the knowledge base is one artifact: the bundle (`publish tree`). Its viewer shows
+the tree, the crumbs and a search, and shows each page in place, with no new document. A link
+with a page link in its hash, such as `…#prd-2026-12-01-billing-export--rollout`, opens that page
+at that part. Each page has a **Share** button that copies its links.
+
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 | File | Contents |
@@ -26,6 +31,9 @@ with the sections of the page under it.
 - Each `new` and `build` of each kind rebuilds the tree. This skill is for the parts that the
   CLI cannot know: the groups, the order, and the parents of pages with no link.
 - The page is in the folder of `docs.tree` (`npx @skillsaw/cli docs show`), with `tree.json`.
+- The Polish row of a project shows the polish ladders: one for each pull request, with one
+  rung for each round of `polish-once`. Each rung links the quality report of its round.
+  `polish ladder add` writes them. Pull requests with no plan go in the Maintenance group.
 
 ## Procedure
 
@@ -40,8 +48,10 @@ with the sections of the page under it.
 
 ## Where is a document?
 
-When the user asks for a document, run `tree show` and give the link of the page from
-`tree.json` (`published`), or its path.
+When the user asks for a document, run `tree show` to find it. Then give its link: run
+`npx @skillsaw/cli tracker url <page> --team` for the claude.ai link, or with no `--team` for
+the public link. With no published link, give its path.
+The report of a polish round is the `url` of its rung in `artifacts`.
 
 ## Checklist
 

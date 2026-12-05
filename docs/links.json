@@ -278,6 +278,148 @@
       ],
       "title": "Core observe option and the frame reporter"
     },
+    "prd/2026-12-04-kb-bundle#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-3",
+        "DEC-8",
+        "DEC-10"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-9",
+        "NFR-2",
+        "NFR-3"
+      ],
+      "title": "publish tree writes the bundle"
+    },
+    "prd/2026-12-04-kb-bundle#WI-2": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4",
+        "DEC-6",
+        "DEC-11"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-3",
+        "FR-11",
+        "NFR-5"
+      ],
+      "title": "Embed mode in base.js"
+    },
+    "prd/2026-12-04-kb-bundle#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-1",
+        "WI-2",
+        "WI-6"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "FR-3",
+        "FR-10",
+        "FR-11",
+        "NFR-1",
+        "NFR-3",
+        "NFR-4"
+      ],
+      "title": "The viewer"
+    },
+    "prd/2026-12-04-kb-bundle#WI-4": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-7"
+      ],
+      "title": "The Markdown map and the files for agents"
+    },
+    "prd/2026-12-04-kb-bundle#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-2",
+        "DEC-7",
+        "DEC-9"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "FR-8"
+      ],
+      "title": "The bundle record and the change list"
+    },
+    "prd/2026-12-04-kb-bundle#WI-6": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-4",
+        "DEC-7",
+        "DEC-9",
+        "DEC-11"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "NFR-4",
+        "NFR-5"
+      ],
+      "title": "Share links in the header of each page"
+    },
+    "prd/2026-12-04-kb-bundle#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-3",
+        "DEC-7",
+        "DEC-10"
+      ],
+      "depends": [
+        "WI-3",
+        "WI-4",
+        "WI-5",
+        "WI-6"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-4",
+        "FR-7",
+        "FR-8"
+      ],
+      "title": "Skills, rules, the guide and the release"
+    },
+    "prd/2026-12-04-kb-bundle#WI-8": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-9"
+      ],
+      "title": "The bundle in each host repo"
+    },
     "prd/2026-12-04-kiln-links-and-polish#WI-1": {
       "adrs": [],
       "decisions": [],
@@ -345,6 +487,127 @@
         "NFR-1"
       ],
       "title": "The Kiln option of polish app"
+    },
+    "prd/2026-12-04-polish-ladder#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-5"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "NFR-3"
+      ],
+      "title": "The artifacts section of tree.json and polish ladder add"
+    },
+    "prd/2026-12-04-polish-ladder#WI-2": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-3"
+      ],
+      "title": "Find the parent of a ladder from the PR body and the ticket"
+    },
+    "prd/2026-12-04-polish-ladder#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-7"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2"
+      ],
+      "title": "polish ladder sync"
+    },
+    "prd/2026-12-04-polish-ladder#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3",
+        "DEC-7"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-6",
+        "FR-8",
+        "NFR-2"
+      ],
+      "title": "Ladders in the layout of the tree"
+    },
+    "prd/2026-12-04-polish-ladder#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5",
+        "FR-7",
+        "NFR-1",
+        "NFR-4"
+      ],
+      "title": "The Polish row of the project pane"
+    },
+    "prd/2026-12-04-polish-ladder#WI-6": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-2",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-9"
+      ],
+      "title": "The crumbs and the rung strip of a polish report"
+    },
+    "prd/2026-12-04-polish-ladder#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-10",
+        "FR-11"
+      ],
+      "title": "The review body in the order of the report"
+    },
+    "prd/2026-12-04-polish-ladder#WI-8": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-3",
+        "WI-5",
+        "WI-6",
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-12"
+      ],
+      "title": "The polish and tree skills use the ladder"
     }
   },
   "pages": {
@@ -369,11 +632,25 @@
       "title": "Live Mock-ups with the Components of the App",
       "tracker": null
     },
+    "prd/2026-12-04-kb-bundle": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-04-kb-bundle/index.html",
+      "title": "The Knowledge Base as One Artifact",
+      "tracker": null
+    },
     "prd/2026-12-04-kiln-links-and-polish": {
       "kind": "prd",
       "onePager": null,
       "path": "docs/prd/2026-12-04-kiln-links-and-polish/index.html",
       "title": "Kiln Links and Polish Reports",
+      "tracker": null
+    },
+    "prd/2026-12-04-polish-ladder": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-04-polish-ladder/index.html",
+      "title": "Polish Ladder in the Knowledge Base",
       "tracker": null
     }
   },

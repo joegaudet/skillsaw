@@ -78,3 +78,13 @@ svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
 .q-facts dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .q-facts dd{margin:2px 0 0;color:var(--ink);font-variant-numeric:tabular-nums}
 @media print{.q-filters{display:none}}
+/* The strip of the rounds of a polish ladder, under the header of the report of a round. */
+.q-ladder{margin:var(--space-4) 0 0;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.q-ladder .overline{margin:0 0 var(--space-2)}
+.q-ladder ol{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
+.q-ladder li{display:flex;align-items:center;margin:0}
+.q-ladder li+li::before{content:"";width:18px;border-top:2px solid var(--line-strong)}
+.q-ladder li>*{font-size:13px;padding:2px 10px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);font-variant-numeric:tabular-nums;color:var(--text);text-decoration:none}
+.q-ladder li[aria-current]>*{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.q-ladder li.later>*{border-style:dashed;color:var(--muted)}
+.q-ladder p{margin:var(--space-2) 0 0;font-size:13px;color:var(--muted)}

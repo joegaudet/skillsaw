@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">
+  <rect width="520" height="200" fill="#f6f5f2"/>
+  <g fill="#fff" stroke="#8a8780">
+    <rect x="16" y="24" width="120" height="30" rx="5"/><rect x="16" y="64" width="120" height="30" rx="5"/><rect x="16" y="104" width="120" height="30" rx="5"/>
+    <rect x="200" y="54" width="120" height="50" rx="5"/>
+    <rect x="384" y="24" width="120" height="40" rx="5"/><rect x="384" y="94" width="120" height="40" rx="5"/>
+  </g>
+  <g fill="#2b2a27" text-anchor="middle">
+    <text x="76" y="43">process 1: raw file</text><text x="76" y="83">process 2: raw file</text><text x="76" y="123">process 3: raw file</text>
+    <text x="260" y="76">report command</text><text x="260" y="92">merges the files</text>
+    <text x="444" y="48">text report</text><text x="444" y="118">HTML report</text>
+  </g>
+  <g stroke="#5c5a55" fill="none"><path d="M136 39H168V79H200M136 79H200M136 119H168V79"/><path d="M320 79H352V44H384M352 79V114H384"/></g>
+  <text x="16" y="170" fill="#5c5a55">During the tests: each process writes raw data.</text>
+  <text x="16" y="188" fill="#5c5a55">After the tests: one command reads all the files.</text>
+</svg>
