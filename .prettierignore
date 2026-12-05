@@ -22,3 +22,5 @@ rules/
 packages/cli/tests/quality/fixtures/out/go-list.json
 # The round records of the polish skills
 .skillsaw/polish/
+# The knowledge base bundle that pages.yml writes.
+site/docs/
