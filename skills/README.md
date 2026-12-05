@@ -112,6 +112,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `pr` |
 | `polish.rounds` | `5` | The default round limit of `polish-loop`. | Agent: `polish-loop`, `pr` |
 | `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. | Agent: `polish-once`, `polish-loop`, `pr` |
+| `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `pr` |
 | `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once` |
 | `pr.base` | The default branch of the remote | The base branch of the pull request and of the polish diff. | Agent: `pr`, `polish-once`, `polish-loop` |
 | `pr.draft` | `true` | `true`: open the pull request as a draft. | Agent: `pr` |

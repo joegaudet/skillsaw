@@ -1,7 +1,7 @@
 ---
 name: polish-loop
 description: Repeat polish-once on the current diff until a round changes nothing, the quality score does not increase, or the loop is at the round limit of the interview. Use when you want to polish a change until it is stable.
-argument-hint: "[rounds=N] [level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]"
+argument-hint: "[rounds=N] [level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo]"
 ---
 
 # Polish loop
@@ -12,10 +12,10 @@ This skill runs `polish-once` one time for each round, and has no passes of its 
 safety rules and the two cases ("Two cases: GitHub or not") of `polish-once` apply to each
 round.
 
-| Argument                          | Values              | Default                      |
-| --------------------------------- | ------------------- | ---------------------------- |
-| `rounds`                          | A number, 1 or more | `polish.rounds`, else 5      |
-| `level`, `comments`, `base`, `pr` | As in `polish-once` | As in `polish-once`          |
+| Argument                                    | Values              | Default                 |
+| ------------------------------------------- | ------------------- | ----------------------- |
+| `rounds`                                    | A number, 1 or more | `polish.rounds`, else 5 |
+| `level`, `comments`, `base`, `pr`, `report` | As in `polish-once` | As in `polish-once`     |
 
 ## Steps
 
@@ -44,8 +44,8 @@ npx @skillsaw/cli quality measure --json --base <base>
 
 For each round, from 1 to `rounds`:
 
-1. Run `polish-once` with `level`, `comments`, `base`, `pr`, the round number and the round
-   limit. It asks no questions.
+1. Run `polish-once` with `level`, `comments`, `base`, `pr`, `report`, the round number and the
+   round limit. It asks no questions.
 2. Read `changed` and the score after the round. The score before a round is the score after
    the round before it, or the baseline.
 3. Stop at the first condition that is true, in this order:
@@ -69,6 +69,8 @@ If no condition is true, start the next round.
   (`polish-once/reference/round-comment.md`).
 - Each round adds its rung to the ladder of the branch in `tree.json` (`polish-once`, step
   8), and puts that change in the commit of the round. No round publishes the knowledge base.
+- With `report=repo`, each round commits its report page into the quality folder of the
+  branch, and adds no rung. Its review has the polish marker with the page key of the report.
 
 ### 4. Knowledge base
 
@@ -76,8 +78,8 @@ Do this one time, after the last round:
 
 1. In case (a), run `npx @skillsaw/cli polish ladder sync`. It writes the state of the pull
    request of each open ladder.
-2. Do step 10 of `polish-once`: `tree build`, the publish procedure, and with `comments=yes`
-   one commit of the files that changed.
+2. With `report=artifact`, do step 10 of `polish-once`: `tree build`, the publish procedure,
+   and with `comments=yes` one commit of the files that changed.
 
 ## Result
 

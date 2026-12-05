@@ -1,7 +1,7 @@
 ---
 name: polish-once
 description: Run one polish round on the current diff (simplify, code quality, code review, security review), fix each actionable finding, and optionally post one review on the pull request, with each finding inline and a reply with its remediation, or write it to a file. Use for one quick pass before or after a pull request; use polish-loop to repeat until the diff is stable.
-argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]"
+argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo]"
 ---
 
 # Polish once
@@ -9,10 +9,9 @@ argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 One round has four passes in a fixed order. Fix the findings of each pass before the next
-pass. In `reference/`,
-`interview.md` has the questions, `passes.md` the method of each pass, the severities and the
-levels, `round-comment.md` the round record and the review, and `stack-and-verify.md` the
-verify phase, stacks and the review account.
+pass. In `reference/`, `interview.md` has the questions, `passes.md` the passes, severities
+and levels, `round-comment.md` the record and the review, and `stack-and-verify.md` the verify
+phase, stacks and the review account.
 
 ## Safety rules
 
@@ -36,9 +35,12 @@ verify phase, stacks and the review account.
 | `comments` | `yes`, `no`             | `polish.comments`, else `no`                |
 | `base`     | A git ref               | The pull request base, else `pr.base`, else the default branch |
 | `pr`       | A pull request number   | The pull request of the branch, in case (a)                     |
+| `report`   | `artifact`, `repo`      | `polish.report`, else `artifact`                                |
 
 The agent reads the keys from `.skillsaw/config.json`; the CLI does not. `polish.rounds` is
-the round limit of `polish-loop`. `polish.gates` is a list of gate commands.
+the round limit of `polish-loop`. `polish.gates` is a list of gate commands. `report=repo`
+commits the report page into the quality folder (step 8). With no `tree.json`, use `artifact`
+and say so in `notes`.
 
 ## Two cases: GitHub or not
 
@@ -50,13 +52,7 @@ Find the case before the interview, and tell the user.
 - **(b)** Any test of (a) fails. `comments=yes` makes one commit, and writes the review to
   `.skillsaw/polish/<branch-slug>/round-<n>.json` and `round-<n>.md`.
 
-`<branch-slug>` is the branch name, with `-` for each character that is not a letter, a digit,
-`.`, `_` or `-`. `<n>` is the round number, or with no loop the first free number.
-
-`.skillsaw/polish/` is for the user to commit or ignore. Do not stage it or add it to
-`.gitignore`. Before the first file there, add `.skillsaw/polish/` to the ignore file of the
-formatter (for example `.prettierignore`), if one exists. Tell the user, and commit that file
-with the round.
+`reference/round-comment.md` gives `<branch-slug>`, `<n>` and the rules of `.skillsaw/polish/`.
 
 ## Steps
 
@@ -138,14 +134,16 @@ If step 4 ran, build the report after the verify phase:
 1. Write the findings file again with the open findings only.
 2. Run
    `npx @skillsaw/cli quality report --base <base> --findings <file> --record <record> [--accepted .skillsaw/polish/<branch-slug>/accepted.json] --out <dir>`.
-   `<dir>` is a new temporary folder outside the repo (`mktemp -d`). The CLI also writes one
-   point in `.skillsaw/quality-history.json`, and a section for the round on the page.
+   `<dir>` is a new temporary folder outside the repo (`mktemp -d`). With `report=repo`, give
+   no `--out`: the page goes to the quality folder. The CLI also writes one point in
+   `.skillsaw/quality-history.json`, and a section for the round on the page.
 3. Put the score after the round (the number after the arrow in the health line) and each
    `Warning:` line in the record.
-4. Read the page. Publish it as a new claude.ai artifact (for example with the `Artifact` tool
-   of Claude Code), and put the link in `report`. With no tool for that, leave `report` out and
-   say so in `notes`.
-5. With a link in `report`, run
+4. With `report=repo`, put the printed page key in `report`. Else read the page,
+   publish it as a new claude.ai artifact (for example with the `Artifact` tool of Claude
+   Code), and put the link in `report`. With no tool for that, leave `report` out and say so in
+   `notes`.
+5. With a claude.ai link in `report`, run
    `npx @skillsaw/cli polish ladder add --record <record> [--pr <n>]`. It adds the round to the
    ladder of the branch in `tree.json`, and names each file that it wrote.
 
@@ -154,11 +152,12 @@ Make one report for each round. At other times, use `quality measure --json` or
 
 ### 9. Commit and review (only with `comments=yes`)
 
-If the round changed files:
+If the round changed files, or with `report=repo`:
 
 1. Stage the changed paths by name and make one commit, in the style of
    `git log --oneline -10`. Stage `.skillsaw/quality-history.json` only if git tracks it. Also
-   stage each file that `polish ladder add` named.
+   stage each file that `polish ladder add` named. With `report=repo`, also stage the report
+   folder, the quality index and the knowledge base page.
 2. If the remote is a GitHub host, run `git push`; if it fails, stop and tell the user. Else
    tell the user that the commit is local.
 3. Put the short SHA into `commit`.
@@ -170,7 +169,8 @@ that found nothing. Case (a): `polish review --post`. Case (b): `polish review -
 
 ### 10. Knowledge base
 
-In a loop, skip this step: `polish-loop` does it one time, at its end. Run
+In a loop, skip this step: `polish-loop` does it one time, at its end. With `report=repo`,
+skip it too. Run
 `npx @skillsaw/cli tree build`, then the publish procedure of `skillsaw-interviews.md`
 (section 9). With `comments=yes`, commit and push the files that changed.
 
@@ -179,7 +179,7 @@ In a loop, skip this step: `polish-loop` does it one time, at its end. Run
 - The round record.
 - `changed`: yes or no, against step 2. Do not count the files of `quality report`, of
   `polish ladder add` or of `.skillsaw/polish/`.
-- The score before and after, and the report link.
+- The score before and after, and the report link or page key.
 - The findings not fixed, with reasons, and the accepted findings.
 - Case (a): the review URL. Case (b): the paths of the review, and if the commit is pushed.
 - The link of the knowledge base, or a note that it is not published.

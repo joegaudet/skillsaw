@@ -200,6 +200,17 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   the crumbs, the Plan and Pull request cells and the strip of rounds (`reportFrame`).
 - The review body of `polish review` has the order and the words of the report. The command
   gives it the base, the date and the place of the round (`reviewFacts`).
+- The first line of the review body is the polish marker,
+  `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`: the round, and the page key
+  of a report in the quality folder. A review app finds the polish rounds of a pull request with
+  it. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
+- With `report=repo` (`polish.report`), a polish round commits its report page into the quality
+  folder, and `report` of the round record holds its page key (`reportKey`). `polish review`
+  refuses a page key with no report page in its folder. It links the page with the team link of
+  the bundle, else the public link, else gives its path (`reportPage` in `src/tree/tree.ts`).
+- The side tree of each page leaves out the quality reports, except the own entry of a report.
+  Only the knowledge base lists them. So a round commit changes the report folder, the quality
+  index, the knowledge base page and the quality history, and no other page.
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the
@@ -237,7 +248,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - `quality report` writes a new folder for each run: `<date>-<branch-slug>`, then `-02`, `-03`
   for the next reports of that day and branch. On a detached HEAD the folder is
   `<date>-<sha7>`. It also writes the index and one point in
-  `.skillsaw/quality-history.json`. `--no-save` prints the summary only.
+  `.skillsaw/quality-history.json`. The last line of its summary is the page key of the folder
+  (`Page key: quality/<folder>`). `--no-save` prints the summary only, and `--out` writes the
+  page outside the repo, with no page key.
 - A history point has `commitTime`, the commit date of the measured head, and `time`, when the
   report was built. The trend shows the points in the order of the commits.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
