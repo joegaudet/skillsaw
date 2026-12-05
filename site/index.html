@@ -73,18 +73,18 @@
       <div class="installs">
         <div class="install" data-copy-block>
           <p class="install-label">Claude Code plugin</p>
-          <pre><code>claude plugin marketplace add joegaudet/skillsaw
-claude plugin install skillsaw@skillsaw</code></pre>
+          <pre><code><span class="tok-cmd">claude</span> plugin marketplace add joegaudet/skillsaw
+<span class="tok-cmd">claude</span> plugin install skillsaw@skillsaw</code></pre>
           <button type="button" class="copy" data-copy aria-label="Copy the plugin commands">Copy</button>
         </div>
         <div class="install" data-copy-block>
           <p class="install-label">Any agent, with npm</p>
-          <pre><code>npx @skillsaw/cli install</code></pre>
+          <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install</code></pre>
           <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
         </div>
         <div class="install" data-copy-block>
           <p class="install-label">Only for you: <a href="guide/index.html#local">no change for your team</a></p>
-          <pre><code>npx @skillsaw/cli install --local</code></pre>
+          <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install <span class="tok-flag">--local</span></code></pre>
           <button type="button" class="copy" data-copy aria-label="Copy the local install command">Copy</button>
         </div>
       </div>
@@ -399,7 +399,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         </fieldset>
         <div class="install" data-copy-block>
           <p class="install-label">The command that sets it</p>
-          <pre><code data-livery-command>npx @skillsaw/cli livery set --name "Acme" --accent "#0ea5e9"</code></pre>
+          <pre><code data-livery-command><span class="tok-cmd">npx</span> @skillsaw/cli livery set <span class="tok-flag">--name</span> <span class="tok-str">"Acme"</span> <span class="tok-flag">--accent</span> <span class="tok-str">"#0ea5e9"</span></code></pre>
           <button type="button" class="copy" data-copy aria-label="Copy the livery command">Copy</button>
         </div>
       </div>
@@ -431,8 +431,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </div>
       <div class="install" data-copy-block>
         <p class="install-label">The command that records it</p>
-        <pre><code>npx @skillsaw/cli design set --system "Harbor UI" \
-  --tokens app/styles/tokens.css --chrome design/chrome.html</code></pre>
+        <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli design set <span class="tok-flag">--system</span> <span class="tok-str">"Harbor UI"</span> <span class="tok-cont">\</span>
+  <span class="tok-flag">--tokens</span> app/styles/tokens.css <span class="tok-flag">--chrome</span> design/chrome.html</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the design command">Copy</button>
       </div>
     </div>
@@ -742,7 +742,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         </p>
       </div>
       <div class="install" data-copy-block>
-        <pre><code>npx @skillsaw/cli help</code></pre>
+        <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli help</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the help command">Copy</button>
       </div>
       <h3 style="margin-top: 2rem">The limits, stated</h3>

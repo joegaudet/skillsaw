@@ -10,11 +10,13 @@
 //           site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css)
 //
 // The output is committed, because GitHub Pages publishes site/ with no build step. The pages
-// use no `fetch`, so they also work from `file://`. Two runs give the same bytes.
+// use no `fetch`, so they also work from `file://`. Two runs give the same bytes. The build
+// highlights each code block (scripts/highlight.mjs), so a page loads no highlighter.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { highlight, highlightBlocks } from './highlight.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://joegaudet.com/skillsaw/'
@@ -294,9 +296,10 @@ ${[found, skipped, asked, end].filter(Boolean).join('\n')}
 
 function commandsView(run) {
   const lines = run.commands.map(c => {
-    if (/^[#(]/.test(c)) return `<span class="c">${esc(c)}</span>`
+    // A note of the run: a comment, a remark in brackets, or a `---` line between two parts.
+    if (/^(?:#|\(|---)/.test(c)) return `<span class="c">${esc(c)}</span>`
     const [, cmd, note = ''] = /^(.*?)(\s{2,}[#(].*)?$/.exec(c)
-    return `<span class="p" aria-hidden="true">$ </span>${esc(cmd)}${note && `<span class="c">${esc(note)}</span>`}`
+    return `<span class="p" aria-hidden="true">$ </span>${highlight(cmd)}${note && `<span class="c">${esc(note)}</span>`}`
   })
   const scratch = run.commands.some(c => c.includes('<S>') || c.includes('<out>'))
     ? '\n<p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>'
@@ -573,10 +576,12 @@ export function build(root) {
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),
   }
   const expand = body =>
-    body.replace(/<!--@([\w-]+)((?: [^ >]+)*)-->/g, (all, name, args) => {
-      if (!directives[name]) throw new Error(`unknown directive: ${all}`)
-      return directives[name](...args.trim().split(' ').filter(Boolean))
-    })
+    highlightBlocks(
+      body.replace(/<!--@([\w-]+)((?: [^ >]+)*)-->/g, (all, name, args) => {
+        if (!directives[name]) throw new Error(`unknown directive: ${all}`)
+        return directives[name](...args.trim().split(' ').filter(Boolean))
+      }),
+    )
 
   const home = { ...parse(read('site/_src/pages/index.html')), url: '' }
   const pages = new Map(

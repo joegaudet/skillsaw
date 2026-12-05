@@ -10,6 +10,7 @@ const BROWSER = [
   'tests/runtime/embed.test.ts',
   'tests/share/kinds.test.ts',
   'tests/share/share.test.ts',
+  'tests/site/code.test.ts',
   'tests/tree/frame.test.ts',
   'tests/tree/viewer.test.ts',
   'tests/walkthrough/page-runtime.test.ts',

@@ -330,51 +330,51 @@
   This list is the full record, with the captures that failed. <code>skillsaw</code> is the
   built CLI of the repo.
 </p>
-<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>git clone --local ~/dev/switchyard &lt;S&gt;/examples/walk/switchyard<span class="c">   (branch feat/design-skill was the checked-out branch)</span>
-<span class="p" aria-hidden="true">$ </span>pnpm install &amp;&amp; pnpm build<span class="c">   (in the clone root, 29 s)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough profile show<span class="c">   (exit code 1)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw livery show<span class="c">   (exit code 1)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw docs show
-<span class="p" aria-hidden="true">$ </span>skillsaw livery set --name Switchyard --accent '#4f46e5' --logo docs/logo.svg
-<span class="p" aria-hidden="true">$ </span>skillsaw docs set --adr skillsaw/adr --prd skillsaw/prd --one-pager skillsaw/one-pagers --walkthrough skillsaw/walkthroughs --quality skillsaw/quality
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough profile set --base-url http://localhost:4327/switchyard/guide/ --start-command &quot;pnpm --filter docs-app exec vite --port 4327 --strictPort&quot; --sign-in none
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> clone <span class="tok-flag">--local</span> ~/dev/switchyard <span class="tok-ph">&lt;S&gt;</span>/examples/walk/switchyard<span class="c">   (branch feat/design-skill was the checked-out branch)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> install <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> build<span class="c">   (in the clone root, 29 s)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough profile show<span class="c">   (exit code 1)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> livery show<span class="c">   (exit code 1)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> docs show
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> livery set <span class="tok-flag">--name</span> Switchyard <span class="tok-flag">--accent</span> <span class="tok-str">'#4f46e5'</span> <span class="tok-flag">--logo</span> docs/logo.svg
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> docs set <span class="tok-flag">--adr</span> skillsaw/adr <span class="tok-flag">--prd</span> skillsaw/prd <span class="tok-flag">--one-pager</span> skillsaw/one-pagers <span class="tok-flag">--walkthrough</span> skillsaw/walkthroughs <span class="tok-flag">--quality</span> skillsaw/quality
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough profile set <span class="tok-flag">--base-url</span> http://localhost:4327/switchyard/guide/ <span class="tok-flag">--start-command</span> <span class="tok-str">"pnpm --filter docs-app exec vite --port 4327 --strictPort"</span> <span class="tok-flag">--sign-in</span> none
 <span class="c">(in docs-app) node ../packages/cli/dist/cli.js design build designs/order --out public/designs/order.html &amp;&amp; node ../packages/cli/dist/cli.js design build designs/text-editor --out public/designs/text-editor.html</span>
-<span class="p" aria-hidden="true">$ </span>printf '# Built by skillsaw: generated HTML pages.\nskillsaw/\n' &gt;&gt; .prettierignore
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough new fetch-with-retries --title &quot;Fetch, with retries&quot; --owner &quot;Joe Gaudet&quot; --audience both
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">printf</span> <span class="tok-str">'# Built by skillsaw: generated HTML pages.\nskillsaw/\n'</span> <span class="tok-op">&gt;&gt;</span> .prettierignore
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough new fetch-with-retries <span class="tok-flag">--title</span> <span class="tok-str">"Fetch, with retries"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Joe Gaudet"</span> <span class="tok-flag">--audience</span> both
 <span class="c">(wrote steps.json)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start<span class="c">   (exit 1: goto timeout 10000 ms)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start<span class="c">   (exit 2: start command stopped with exit code 1, the port was not free yet)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start<span class="c">   (exit 1: goto timeout again)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough profile set --action-timeout 60000
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start<span class="c">   (exit 0, 79 s, 7 screenshots; the example was at the bottom edge of the screenshots)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries <span class="tok-flag">--start</span><span class="c">   (exit 1: goto timeout 10000 ms)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries <span class="tok-flag">--start</span><span class="c">   (exit 2: start command stopped with exit code 1, the port was not free yet)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries <span class="tok-flag">--start</span><span class="c">   (exit 1: goto timeout again)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough profile set <span class="tok-flag">--action-timeout</span> 60000
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries <span class="tok-flag">--start</span><span class="c">   (exit 0, 79 s, 7 screenshots; the example was at the bottom edge of the screenshots)</span>
 <span class="c">(added a scroll action to step 1)</span>
-<span class="p" aria-hidden="true">$ </span>pnpm --filter docs-app exec vite --port 4327 --strictPort &amp;<span class="c">   (server started by hand, to save the start time of each run)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (exit 1: goto timeout 60000 ms)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough profile set --action-timeout 120000
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (exit 0, 13 s; the scroll went too far)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> <span class="tok-flag">--filter</span> docs-app exec vite <span class="tok-flag">--port</span> 4327 <span class="tok-flag">--strictPort</span> <span class="tok-op">&amp;</span><span class="c">   (server started by hand, to save the start time of each run)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (exit 1: goto timeout 60000 ms)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough profile set <span class="tok-flag">--action-timeout</span> 120000
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (exit 0, 13 s; the scroll went too far)</span>
 <span class="c">(changed the scroll target of step 1)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (exit 0, 18 s; all 7 screenshots correct)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough build skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough check skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html<span class="c">   (exit 1: 4 placeholder problems)</span>
-<span class="p" aria-hidden="true">$ </span>rm skillsaw/walkthroughs/2026-12-02-fetch-with-retries/shots/failed-01-open.png
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (exit 0, 18 s; all 7 screenshots correct)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough build skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough check skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html<span class="c">   (exit 1: 4 placeholder problems)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">rm</span> skillsaw/walkthroughs/2026-12-02-fetch-with-retries/shots/failed-01-open.png
 <span class="c">(wrote the lead, 'Before you start' and the interview record in index.html)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough build …/index.html &amp;&amp; skillsaw walkthrough check …/index.html<span class="c">   (ok)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (second capture with no change: exit 0, 77 s, same 7 file names)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough build …/index.html --inline<span class="c">   (copied as inline.html)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough build …/index.html &amp;&amp; skillsaw walkthrough check …/index.html<span class="c">   (ok)</span>
-<span class="p" aria-hidden="true">$ </span>node &lt;S&gt;/examples/walk/tools/pagetest.mjs &lt;out&gt;<span class="c">   (Playwright library script: tabs, results, exports, lightbox, screenshots)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough build …/index.html <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">skillsaw</span> walkthrough check …/index.html<span class="c">   (ok)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries<span class="c">   (second capture with no change: exit 0, 77 s, same 7 file names)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough build …/index.html <span class="tok-flag">--inline</span><span class="c">   (copied as inline.html)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough build …/index.html <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">skillsaw</span> walkthrough check …/index.html<span class="c">   (ok)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">node</span> <span class="tok-ph">&lt;S&gt;</span>/examples/walk/tools/pagetest.mjs <span class="tok-ph">&lt;out&gt;</span><span class="c">   (Playwright library script: tabs, results, exports, lightbox, screenshots)</span>
 <span class="c">(changed straight quotation marks in steps.json to curved ones; no change to actions)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough build …/index.html --inline; skillsaw walkthrough build …/index.html; skillsaw walkthrough check …/index.html<span class="c">   (ok)</span>
-<span class="p" aria-hidden="true">$ </span>node &lt;S&gt;/examples/walk/tools/pagetest.mjs &lt;out&gt;<span class="c">   (no errors)</span>
-<span class="p" aria-hidden="true">$ </span>pkill -f 'walk/switchyard.*vite'; lsof -nP -iTCP:4327 -sTCP:LISTEN<span class="c">   (the port is free)</span>
-<span class="p" aria-hidden="true">$ </span>--- 2026-12-02, with the fixed CLI: the commands below made the pages of this folder ---
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough build …/index.html <span class="tok-flag">--inline</span><span class="tok-op">;</span> <span class="tok-cmd">skillsaw</span> walkthrough build …/index.html<span class="tok-op">;</span> <span class="tok-cmd">skillsaw</span> walkthrough check …/index.html<span class="c">   (ok)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">node</span> <span class="tok-ph">&lt;S&gt;</span>/examples/walk/tools/pagetest.mjs <span class="tok-ph">&lt;out&gt;</span><span class="c">   (no errors)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pkill</span> <span class="tok-flag">-f</span> <span class="tok-str">'walk/switchyard.*vite'</span><span class="tok-op">;</span> <span class="tok-cmd">lsof</span> <span class="tok-flag">-nP</span> <span class="tok-flag">-iTCP</span>:4327 <span class="tok-flag">-sTCP</span>:LISTEN<span class="c">   (the port is free)</span>
+<span class="c">--- 2026-12-02, with the fixed CLI: the commands below made the pages of this folder ---</span>
 <span class="c">(changed steps.json to the current schema: `expected` is the screen of the screenshot, `expectedAfter` is the result of the `after` actions, `settle` is `animations` on the five steps that come after a change of state; removed the scroll action of step 1)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough profile set --navigation-timeout 180000 --action-timeout 10000 --start-timeout 180000
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start<span class="c">   (exit 0; the port was free after it)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries --start<span class="c">   (directly after the first one: exit 0; the same 7 files, byte for byte)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough build …/index.html --inline<span class="c">   (copied as inline.html)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw walkthrough build …/index.html; skillsaw walkthrough check …/index.html<span class="c">   (ok)</span>
-<span class="p" aria-hidden="true">$ </span>lsof -nP -iTCP:4327 -sTCP:LISTEN<span class="c">   (the port is free)</span></code></pre>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough profile set <span class="tok-flag">--navigation-timeout</span> 180000 <span class="tok-flag">--action-timeout</span> 10000 <span class="tok-flag">--start-timeout</span> 180000
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries <span class="tok-flag">--start</span><span class="c">   (exit 0; the port was free after it)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough capture skillsaw/walkthroughs/2026-12-02-fetch-with-retries <span class="tok-flag">--start</span><span class="c">   (directly after the first one: exit 0; the same 7 files, byte for byte)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough build …/index.html <span class="tok-flag">--inline</span><span class="c">   (copied as inline.html)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> walkthrough build …/index.html<span class="tok-op">;</span> <span class="tok-cmd">skillsaw</span> walkthrough check …/index.html<span class="c">   (ok)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">lsof</span> <span class="tok-flag">-nP</span> <span class="tok-flag">-iTCP</span>:4327 <span class="tok-flag">-sTCP</span>:LISTEN<span class="c">   (the port is free)</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
 <h2 id="learned">What we learned from this run</h2>
