@@ -151,6 +151,14 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   common parent of the kind folders), with `tree.json`: groups, places and the claude.ai links.
   `updateIndex` rebuilds it, so each `new` and `build` updates it. A page in a repo with no
   pages is not written.
+- `tree build` also writes `links.json` next to `tree.json` (`src/tree/links.ts`): version 1,
+  `tracker` (`kind`, `space` and `issueUrl` of the config), `issues` (each issue ID to its work
+  item keys, such as `prd/<dir>#WI-8`), `items` (title, issue URL, reqs, decisions, ADRs and
+  depends of each work item) and `pages` (title, kind, path, one-pager and tracker link of each
+  PRD, ADR and one-pager). The issue ID is the first part of the `data-issue` path with the form
+  ABC-123, or `owner/name#123` for GitHub. The decisions of an item are the cards that share a
+  requirement with it, and its ADRs are their `p.adr` links. The keys are sorted and the file
+  has no time, so the build writes it only when the plan changes.
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the

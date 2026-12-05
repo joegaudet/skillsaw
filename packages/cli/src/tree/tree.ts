@@ -14,6 +14,7 @@ import { assetDir } from '../core/paths'
 import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
 import { factsOf } from './facts'
+import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
   emptyTree,
@@ -55,6 +56,8 @@ export interface Repo {
   pages: Page[]
   /** The repo path of each page and kind index, by key. A kind index has the key `<kind>/index`. */
   files: Map<string, string>
+  /** The parsed document of each page, by key. */
+  docs: Map<string, Node>
 }
 
 export const kbPath = (dir: string) => posix.join(dir, 'index.html')
@@ -102,6 +105,7 @@ export function readRepo(root: string): Repo {
     }
   }
   const pages: Page[] = []
+  const docs = new Map<string, Node>()
   const byPath = new Map(read.map(r => [r.path, r.key]))
   for (const r of read) {
     let row
@@ -112,6 +116,7 @@ export function readRepo(root: string): Repo {
       continue
     }
     files.set(r.key, r.path)
+    docs.set(r.key, r.doc)
     const cells = r.doc.findAll('dd').filter(dd => dd.attrs['data-meta'])
     const cell = (name: string) => cells.find(dd => dd.attrs['data-meta'] === name)
     const date = flat(cell('created')?.text() ?? cell('date')?.text() ?? '')
@@ -135,7 +140,7 @@ export function readRepo(root: string): Repo {
       facts: factsOf(r.kind, r.doc),
     })
   }
-  return { root, config, dir: config.tree, pages, files }
+  return { root, config, dir: config.tree, pages, files, docs }
 }
 
 /** The first http(s) link of the tracker project cell of a header, when there is one. */
@@ -443,11 +448,30 @@ export interface Built {
   path: string
   pages: number
   groups: number
+  /** links.json, when the build wrote it: its path and its counts. */
+  links?: { path: string; issues: number; items: number }
+}
+
+/** Writes links.json next to tree.json when its text changes. Returns its counts when it wrote. */
+function writeLinks(repo: Repo): Built['links'] {
+  const byPath = new Map([...repo.files].map(([key, path]) => [path, key]))
+  const links = linksOf(
+    repo.pages.map(page => ({
+      page,
+      path: repo.files.get(page.key)!,
+      doc: repo.docs.get(page.key)!,
+    })),
+    repo.config.raw,
+    (from, href) => linkedKey(from, href, byPath),
+  )
+  const path = posix.join(repo.dir, LINKS_FILE)
+  if (!writeIfChanged(join(repo.root, path), linksText(links))) return undefined
+  return { path, issues: Object.keys(links.issues).length, items: Object.keys(links.items).length }
 }
 
 /**
- * Writes the knowledge base page, tree.json when it is absent, and the breadcrumbs of each page
- * and kind index. A file that does not change is not written. In a repo with no pages it writes
+ * Writes the knowledge base page, tree.json when it is absent, the breadcrumbs of each page
+ * and kind index, and links.json. A file that does not change is not written. In a repo with no pages it writes
  * nothing and returns undefined.
  *
  * @throws UsageError when the index.html of the tree folder is not a knowledge base page.
@@ -466,7 +490,13 @@ export function buildTree(root: string): Built | undefined {
   const { groups } = layout(repo.pages, tree)
   writeIfChanged(kb, renderKb(repo, tree, groups))
   writeCrumbs(repo, tree, groups)
-  return { path: kbPath(repo.dir), pages: repo.pages.length, groups: groups.length }
+  const links = writeLinks(repo)
+  return {
+    path: kbPath(repo.dir),
+    pages: repo.pages.length,
+    groups: groups.length,
+    ...(links ? { links } : {}),
+  }
 }
 
 let building = false

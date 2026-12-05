@@ -598,7 +598,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <p>A functional requirement is <code>FR-n</code>. A non-functional requirement is <code>NFR-n</code>.</p>
   <article class="req" id="FR-1">
     <h3><span class="req-id">FR-1</span><code>tree build</code> writes <code>links.json</code></h3>
-    <p><code>tree build</code> writes <code>links.json</code>, version 1, next to <code>tree.json</code>. <code>issues</code> maps each issue ID to its work items. <code>items</code> gives each work item with its title, issue URL, requirements, decisions, ADRs and dependencies. <code>pages</code> gives each PRD, ADR and one-pager. <code>tracker</code> copies <code>kind</code>, <code>space</code> and <code>issueUrl</code> from the config.</p>
+    <p><code>tree build</code> writes <code>links.json</code>, version 1, next to <code>tree.json</code>. <code>issues</code> maps each issue ID to its work items. <code>items</code> gives each work item with its title, issue URL, requirements, decisions, ADRs and dependencies. <code>pages</code> gives each PRD, ADR and one-pager, with its title and repo path. <code>tracker</code> copies <code>kind</code>, <code>space</code> and <code>issueUrl</code> from the config.</p>
     <p>The issue ID is the first part of the <code>data-issue</code> path with the form <code>ABC-123</code>, as Linear and Jira use. A GitHub issue URL gives <code>owner/name#123</code>. Any other URL is its own ID. The decisions of an item are the decision cards that share a requirement with it. Its ADRs are the <code>p.adr</code> links of those cards.</p>
     <ul class="ac">
       <li><b>Given</b> the PRD <code>prd/2026-12-01-lattice-plan</code> with WI-8, <code>data-issue="https://linear.app/workbench/issue/LAT-42/port-tests"</code>, <code>data-reqs="FR-3"</code> and <code>data-depends="WI-7"</code><br><b>And</b> the card DEC-2 with <code>data-reqs="FR-3"</code> and a <code>p.adr</code> link to <code>adr/0003-port-tests-first</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> <code>docs/links.json</code> maps <code>LAT-42</code> to <code>prd/2026-12-01-lattice-plan#WI-8</code><br><b>And</b> that item has the reqs <code>FR-3</code>, the decisions <code>DEC-2</code>, the ADRs <code>adr/0003-port-tests-first</code> and the depends <code>WI-7</code><br></li>
@@ -791,6 +791,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
             string key
             string title
             string kind
+            string path
             string onePager
             string tracker
           }
@@ -805,7 +806,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
          "LINKS_FILE": {"title": "links.json (new)", "summary": "Next to tree.json.", "body": "version is 1. tracker is the tracker section of the config, or null. The keys are sorted.", "why": "The issue of a pull request must lead to its plan with one read, and the CLI never calls a tracker.", "reqs": ["FR-1", "FR-2", "NFR-2"]},
          "ISSUE_LINK": {"title": "issues (new)", "summary": "Issue ID to work items.", "body": "The key is the issue ID, such as LAT-42. The value is a list of item keys, such as prd/2026-12-01-lattice-plan#WI-8.", "why": "Kiln has an issue ID from the branch, the title or the description, and must find its items.", "reqs": ["FR-1"]},
          "WORK_ITEM": {"title": "items (new)", "summary": "One work item card.", "body": "The key is the page key and the work item id. The value has the title, the issue URL, the reqs, the decisions, the ADRs and the depends.", "why": "The plan panel of Kiln shows these, and the agent reads them for a ticket.", "reqs": ["FR-1"]},
-         "PLAN_PAGE": {"title": "pages (new)", "summary": "One PRD, ADR or one-pager.", "body": "The title, the kind, the page key of its one-pager, and the epic or project link of its header.", "why": "The chips of Kiln need the titles, and a quality report must not change the file.", "reqs": ["FR-1", "NFR-2"]}}
+         "PLAN_PAGE": {"title": "pages (new)", "summary": "One PRD, ADR or one-pager.", "body": "The title, the kind, the repo path, the page key of its one-pager, and the epic or project link of its header.", "why": "The chips of Kiln need the titles, and a quality report must not change the file. The path opens the page with no config.", "reqs": ["FR-1", "NFR-2"]}}
       </script>
     </figure>
     <p>No migration and no backfill. <code>links.json</code> appears at the next <code>tree build</code> of each repo. A round record with a URL or a path stays valid. A <code>polish.app</code> with <code>id</code> and <code>slug</code> stays valid.</p>
@@ -816,7 +817,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
    "issue": "https://linear.app/workbench/issue/LAT-42/port-tests",
    "reqs": ["FR-3"], "decisions": ["DEC-2"], "adrs": ["adr/0003-port-tests-first"], "depends": ["WI-7"]}},
  "pages": {"prd/2026-12-01-lattice-plan": {"title": "Lattice plan", "kind": "prd",
-   "onePager": null, "tracker": null}}}</code></pre>
+   "path": "docs/prd/2026-12-01-lattice-plan/index.html", "onePager": null, "tracker": null}}}</code></pre>
   </div>
   <div class="api">
     <h3 id="api">API</h3>
@@ -1209,7 +1210,8 @@ Authorization: Bearer gho_… (the token of gh)
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the Kiln brief: <code>links.json</code>, the polish reports in the knowledge base, the marker and the Kiln app option. The <code>stacks</code> command leaves the skillsaw plans. The worker URL of a self-hosted Kiln is in the config.</td></tr>
+    <tbody><tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-1: <code>tree build</code> writes <code>links.json</code>, and <code>tracker set --issue-url</code> writes <code>tracker.issueUrl</code>. Each page of <code>pages</code> also has its repo path. Kiln reads a page at its path, and a key alone does not give the folder of its kind.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the Kiln brief: <code>links.json</code>, the polish reports in the knowledge base, the marker and the Kiln app option. The <code>stacks</code> command leaves the skillsaw plans. The worker URL of a self-hosted Kiln is in the config.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>The Kiln PRD and the Kiln one-pager moved to the repo joegaudet/kiln. The Related cell links their artifacts and the repo.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Recorded the answers of the owner. The hosted worker is at kiln-auth.ember-workbench.dev. The bundle gets a report at the next publish. The marker holds the round and the report only. The CLI sends the gh token.</td></tr>
   </tbody>

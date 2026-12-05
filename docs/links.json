@@ -1,0 +1,382 @@
+{
+  "issues": {},
+  "items": {
+    "prd/2026-12-03-artifact-files#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-2"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-2",
+        "FR-4",
+        "NFR-2",
+        "NFR-3"
+      ],
+      "title": "The publish folder"
+    },
+    "prd/2026-12-03-artifact-files#WI-2": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-3"
+      ],
+      "title": "A wider item text"
+    },
+    "prd/2026-12-03-artifact-files#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-5"
+      ],
+      "title": "Download .md through the viewer"
+    },
+    "prd/2026-12-03-artifact-files#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-1",
+        "WI-2",
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "FR-6",
+        "NFR-1"
+      ],
+      "title": "The skills publish the folder"
+    },
+    "prd/2026-12-03-artifact-files#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-6"
+      ],
+      "title": "Release @skillsaw/cli"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-6"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-9",
+        "FR-17"
+      ],
+      "title": "Mock-up frame markup, lock file and check rules"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-10": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-13"
+      ],
+      "title": "@switchyard-ts/react"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-11": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-14"
+      ],
+      "title": "@switchyard-ts/vue"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-12": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-15"
+      ],
+      "title": "switchyard diagram --format details"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-13": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-12"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-15"
+      ],
+      "title": "prd diagram"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-14": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-4",
+        "WI-5",
+        "WI-6",
+        "WI-7",
+        "WI-8",
+        "WI-9",
+        "WI-13"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-16"
+      ],
+      "title": "Skills, examples and guide"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-2": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "FR-3"
+      ],
+      "title": "Framework detection, ui set and ui new"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-5",
+        "DEC-6",
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-1",
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-8",
+        "NFR-1",
+        "NFR-3",
+        "NFR-6"
+      ],
+      "title": "ui build: the Vite of the app, the plugin, stills and budget"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5"
+      ],
+      "title": "React and Vue mount adapters"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5"
+      ],
+      "title": "Ember mount adapter"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-6": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "FR-7"
+      ],
+      "title": "Component links and the current check"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3",
+        "DEC-6",
+        "DEC-7"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "FR-11",
+        "NFR-2",
+        "NFR-4",
+        "NFR-5"
+      ],
+      "title": "Page runtime: mock-up frame, component list and machine panel"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-8": {
+      "adrs": [],
+      "decisions": [
+        "DEC-8"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-10",
+        "NFR-1"
+      ],
+      "title": "tree bundle and the new publish procedure"
+    },
+    "prd/2026-12-03-live-story-mockups#WI-9": {
+      "adrs": [],
+      "decisions": [
+        "DEC-7"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-12",
+        "NFR-5"
+      ],
+      "title": "Core observe option and the frame reporter"
+    },
+    "prd/2026-12-04-kiln-links-and-polish#WI-1": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "NFR-2"
+      ],
+      "title": "links.json in tree build"
+    },
+    "prd/2026-12-04-kiln-links-and-polish#WI-2": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2"
+      ],
+      "title": "links.json in the knowledge base bundle"
+    },
+    "prd/2026-12-04-kiln-links-and-polish#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-3",
+        "DEC-4"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-3",
+        "FR-4",
+        "NFR-3"
+      ],
+      "title": "Polish reports in the knowledge base"
+    },
+    "prd/2026-12-04-kiln-links-and-polish#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3",
+        "DEC-5"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5"
+      ],
+      "title": "The polish marker"
+    },
+    "prd/2026-12-04-kiln-links-and-polish#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "FR-7",
+        "NFR-1"
+      ],
+      "title": "The Kiln option of polish app"
+    }
+  },
+  "pages": {
+    "one-pager/2026-12-03-artifact-files": {
+      "kind": "one-pager",
+      "onePager": null,
+      "path": "docs/one-pagers/2026-12-03-artifact-files/index.html",
+      "title": "Publish each page with its Markdown, as one artifact with several files",
+      "tracker": null
+    },
+    "prd/2026-12-03-artifact-files": {
+      "kind": "prd",
+      "onePager": "one-pager/2026-12-03-artifact-files",
+      "path": "docs/prd/2026-12-03-artifact-files/index.html",
+      "title": "Pages as Artifact Files",
+      "tracker": null
+    },
+    "prd/2026-12-03-live-story-mockups": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-03-live-story-mockups/index.html",
+      "title": "Live Mock-ups with the Components of the App",
+      "tracker": null
+    },
+    "prd/2026-12-04-kiln-links-and-polish": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-04-kiln-links-and-polish/index.html",
+      "title": "Kiln Links and Polish Reports",
+      "tracker": null
+    }
+  },
+  "tracker": null,
+  "version": 1
+}

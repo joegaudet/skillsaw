@@ -83,6 +83,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `tracker.kind` | empty | The issue tracker: `linear`, `github`, `jira` or `other`. | CLI: `src/commands/tracker.ts`. Write with `tracker set --kind`. |
 | `tracker.space` | empty | The team key, the repo (`owner/name`) or the project key where tickets go. | Agent: `ticket`, `tickets`. `tracker set --space`. |
 | `tracker.pagesUrl` | empty | The https URL where the pages are served. `tracker url` links a page under it; with no value, it gives the file on the GitHub remote. | CLI: `src/core/tracker.ts`. `tracker set --pages-url`. |
+| `tracker.issueUrl` | empty | The https URL of an issue, with `{id}` for the issue ID. `tree build` copies it into `links.json`, so a reader makes the link of an issue. | CLI: `src/tree/links.ts`. `tracker set --issue-url`. |
 | `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
 | `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
 | `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |
