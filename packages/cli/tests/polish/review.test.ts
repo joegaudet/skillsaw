@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { diffLines } from '../../src/polish/diff'
 import type { RoundRecord } from '../../src/polish/record'
-import { EMOJI, buildPlan, type ReviewFacts } from '../../src/polish/review'
+import { EMOJI, buildPlan, polishMarker, type ReviewFacts } from '../../src/polish/review'
 import { DIFF, HEAD, fullRecord, record } from './helpers'
 
 const rec = (over: Partial<RoundRecord> = {}) => ({ ...(record() as RoundRecord), ...over })
@@ -70,8 +70,12 @@ describe('buildPlan: the body has the order and the words of the report (FR-10)'
       JSON.stringify(at),
     ).toBe(true)
     expect([...at].sort((x, y) => x - y)).toEqual(at)
-    expect(b).toMatch(/^### 🪚 Polish round 2 of 5 · level medium\n/)
-    expect(body(full({ rounds: undefined }))).toMatch(/^### 🪚 Polish round 2 · level/)
+    expect(b).toMatch(
+      /^<!-- skillsaw:polish \{"round":2\} -->\n\n### 🪚 Polish round 2 of 5 · level medium\n/,
+    )
+    expect(body(full({ rounds: undefined }))).toMatch(
+      /^<!-- [^\n]+ -->\n\n### 🪚 Polish round 2 · level/,
+    )
   })
 
   it('has the crumbs of the round in the knowledge base', () => {
@@ -442,14 +446,78 @@ describe('buildPlan: links, commits and cells', () => {
 })
 
 describe('buildPlan: a review that posts as the user', () => {
-  it('starts the body, each comment and each reply with the skillsaw line', () => {
+  it('starts the body after the marker, each comment and each reply with the skillsaw line', () => {
     const p = buildPlan(rec(), { repo: 'acme/widget', lines, byUser: true })
-    for (const text of [
-      p.review.body,
-      ...p.review.comments.map(c => c.body),
-      ...p.replies.map(r => r.body),
-    ])
+    expect(p.review.body).toMatch(
+      /^<!-- skillsaw:polish \{"round":2\} -->\n\n🪚 skillsaw review\n\n/,
+    )
+    for (const text of [...p.review.comments.map(c => c.body), ...p.replies.map(r => r.body)])
       expect(text).toMatch(/^🪚 skillsaw review\n\n/)
     expect(plan().review.body).not.toContain('skillsaw review\n')
+  })
+})
+
+describe('buildPlan: the polish marker (FR-5 of the Kiln links PRD)', () => {
+  const KEY = 'quality/2026-12-04-feat-x'
+  const first = (r: RoundRecord, byUser = false) =>
+    buildPlan(r, { repo: 'acme/widget', lines, byUser }).review.body.split('\n')[0]
+
+  it('is the first line of the body, with the round and the page key of the report', () => {
+    expect(first(rec({ report: KEY }))).toBe(
+      '<!-- skillsaw:polish {"round":2,"report":"quality/2026-12-04-feat-x"} -->',
+    )
+  })
+
+  it('has the round only for a report URL, a report path or no report', () => {
+    for (const report of [R2, 'docs/quality/2026-12-02-jobs-retry/index.html', undefined])
+      expect(first(rec({ report })), String(report)).toBe('<!-- skillsaw:polish {"round":2} -->')
+  })
+
+  it('comes before the skillsaw line of a review that posts as the user', () => {
+    const p = buildPlan(rec({ report: KEY }), { repo: 'acme/widget', lines, byUser: true })
+    expect(p.review.body).toMatch(
+      /^<!-- skillsaw:polish \{"round":2,"report":"quality\/2026-12-04-feat-x"\} -->\n\n🪚 skillsaw review\n\n### /,
+    )
+  })
+
+  it('is only in the body: no comment and no reply has it', () => {
+    const p = plan(rec({ report: KEY }))
+    for (const text of [...p.review.comments.map(c => c.body), ...p.replies.map(r => r.body)])
+      expect(text).not.toContain('skillsaw:polish')
+  })
+
+  it('writes each < and > of its JSON as an escape, so the comment cannot close early', () => {
+    const line = polishMarker({ round: 3, report: 'quality/a--><b>' })
+    expect(line).toBe(
+      '<!-- skillsaw:polish {"round":3,"report":"quality/a--\\u003e\\u003cb\\u003e"} -->',
+    )
+    expect(line.indexOf('-->')).toBe(line.length - 3)
+    const json = /^<!-- skillsaw:polish (.*) -->$/.exec(line)![1]!
+    expect(JSON.parse(json)).toEqual({ round: 3, report: 'quality/a--><b>' })
+  })
+})
+
+describe('buildPlan: the link of a report in the quality folder (FR-4 of the Kiln links PRD)', () => {
+  const KEY = 'quality/2026-12-04-feat-row-pinning'
+  const PATH = 'docs/quality/2026-12-04-feat-row-pinning/index.html'
+  const TEAM = 'https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning'
+
+  it('links the team link or the public link of the page in the header table and the AI line', () => {
+    const b = body(full({ report: KEY }), { ...FACTS, report: { path: PATH, url: TEAM } })
+    expect(b).toContain(`| 2026-12-02 | [Round 2](${TEAM}) |`)
+    expect(b).toContain(
+      `The [quality report](${TEAM}) also has the metrics by file, the coupling of the modules and the glossary.</sub>`,
+    )
+  })
+
+  it('gives the path of the page in the repo when there is no link', () => {
+    const b = body(full({ report: KEY }), { ...FACTS, report: { path: PATH } })
+    expect(b).toContain(`| 2026-12-02 | \`${PATH}\` |`)
+    expect(b).not.toContain('[quality report]')
+  })
+
+  it('keeps the table of the findings, so the review is full before the bundle has the page', () => {
+    const b = body(full({ report: KEY }), { ...FACTS, report: { path: PATH, url: TEAM } })
+    expect(rows(b).length).toBe(full().findings.length)
   })
 })

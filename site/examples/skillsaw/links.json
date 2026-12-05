@@ -1,0 +1,117 @@
+{
+  "issues": {},
+  "items": {
+    "prd/2026-12-02-coverage-command#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1"
+      ],
+      "title": "The coverage object gives its report as data"
+    },
+    "prd/2026-12-02-coverage-command#WI-2": {
+      "adrs": [
+        "adr/0001-coverage-data-transport"
+      ],
+      "decisions": [
+        "DEC-2",
+        "DEC-3",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "NFR-1",
+        "NFR-2",
+        "NFR-4"
+      ],
+      "title": "writeCoverage writes report files in Node runners"
+    },
+    "prd/2026-12-02-coverage-command#WI-3": {
+      "adrs": [
+        "adr/0001-coverage-data-transport"
+      ],
+      "decisions": [
+        "DEC-2",
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-3",
+        "NFR-4"
+      ],
+      "title": "Browser runs give their data to the runner, with testem first"
+    },
+    "prd/2026-12-02-coverage-command#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-5"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "FR-7",
+        "FR-9"
+      ],
+      "title": "switchyard coverage reads, merges and prints"
+    },
+    "prd/2026-12-02-coverage-command#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-5"
+      ],
+      "depends": [
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "NFR-3"
+      ],
+      "title": "switchyard coverage --html writes the coverage page"
+    }
+  },
+  "pages": {
+    "adr/0001-coverage-data-transport": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "skillsaw/adr/0001-coverage-data-transport/index.html",
+      "title": "Coverage Data Goes to the CLI Through an Explicit Write Call",
+      "tracker": null
+    },
+    "one-pager/2026-12-02-coverage-command": {
+      "kind": "one-pager",
+      "onePager": null,
+      "path": "skillsaw/one-pagers/2026-12-02-coverage-command/index.html",
+      "title": "switchyard coverage: see what the tests did not reach",
+      "tracker": null
+    },
+    "prd/2026-12-02-coverage-command": {
+      "kind": "prd",
+      "onePager": "one-pager/2026-12-02-coverage-command",
+      "path": "skillsaw/prd/2026-12-02-coverage-command/index.html",
+      "title": "Switchyard Coverage Command",
+      "tracker": null
+    }
+  },
+  "tracker": null,
+  "version": 1
+}

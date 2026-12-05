@@ -13,7 +13,7 @@ import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
 import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
-import type { ShareData } from '../share/links'
+import { pageLink, withPart, type ShareData } from '../share/links'
 import { factsOf } from './facts'
 import { LINKS_FILE, linksOf, linksText } from './links'
 import {
@@ -421,7 +421,8 @@ export const MAINTENANCE = {
 /**
  * The side tree of one page. With `ladders`, each project lists its pull requests, and the
  * Maintenance group comes last. Only the knowledge base and the report of a round have them
- * (DEC-6): a new round then changes no other page.
+ * (DEC-6): a new round then changes no other page. For the same reason, only the knowledge base
+ * lists the quality reports; a report lists itself. A project or a group with no entry goes.
  */
 function navData(
   repo: Repo,
@@ -448,27 +449,36 @@ function navData(
         },
       ]
     : []
+  // Only the knowledge base lists the quality reports. Another page lists only its own entry, so a
+  // new report changes no other page (DEC-4 of the Kiln links PRD).
+  const listed = (d: TreeNode) => onKb || d.page.kind !== 'quality' || d.key === key
   return {
     here: key,
     kb: onKb ? '#' : kb,
     groups: [
-      ...groups.map(g => ({
-        title: g.title,
-        projects: g.nodes.map(n => ({
-          title: n.page.title,
-          href: `${onKb ? '' : kb}#${paneId(n.key)}`,
-          docs: [
-            ...flatten(n).map(d => ({
-              key: d.key,
-              label: KINDS[d.page.kind as Kind]?.label ?? d.page.kind,
-              title: d.page.title,
-              // The own entry links to the page itself, so its publish does not change it again.
-              href: d.key === key ? '#' : href(d.key),
-            })),
-            ...(ladders ? ladderDocs(projectLadders(n, ladders), key) : []),
-          ],
-        })),
-      })),
+      ...groups
+        .map(g => ({
+          title: g.title,
+          projects: g.nodes
+            .map(n => ({
+              title: n.page.title,
+              href: `${onKb ? '' : kb}#${paneId(n.key)}`,
+              docs: [
+                ...flatten(n)
+                  .filter(listed)
+                  .map(d => ({
+                    key: d.key,
+                    label: KINDS[d.page.kind as Kind]?.label ?? d.page.kind,
+                    title: d.page.title,
+                    // The own entry links to the page itself, so its publish does not change it again.
+                    href: d.key === key ? '#' : href(d.key),
+                  })),
+                ...(ladders ? ladderDocs(projectLadders(n, ladders), key) : []),
+              ],
+            }))
+            .filter(p => p.docs.length),
+        }))
+        .filter(g => g.projects.length),
       ...maintenance,
     ],
   }
@@ -1062,6 +1072,27 @@ function ladderPlace(repo: Repo, tree: TreeFile, groups: GroupNodes[], ladder: L
     crumbs,
     pane: { label: `Knowledge base: ${where}`, href: kb && `${kb}#${pane}` } as Crumb,
   }
+}
+
+/**
+ * The report page of a page key in the quality folder, such as `quality/2026-12-04-feat-x`: its
+ * path in the repo, and the link that opens it in the knowledge base bundle. The link is the team
+ * link (the claude.ai link of the bundle), else the public link (the viewer under
+ * `tracker.pagesUrl`), with the page link of the key. With neither, there is no link. The bundle
+ * gets a new page at its next publish, so the link can open before the page is there.
+ */
+export function reportPage(root: string, key: string): { path: string; url?: string } {
+  const config = loadConfig(root)
+  const path = posix.join(config.docs.quality, key.slice(key.indexOf('/') + 1), 'index.html')
+  const team = readTree(root, config.tree).published[TREE_KEY]?.url
+  const pagesUrl = (config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
+  const base =
+    team && CLAUDE_URL.test(team)
+      ? team
+      : typeof pagesUrl === 'string' && HTTP.test(pagesUrl)
+        ? `${pagesUrl.replace(/\/+$/, '')}/${kbPath(config.tree)}`
+        : undefined
+  return { path, ...(base ? { url: withPart(base, pageLink(key)) } : {}) }
 }
 
 /**

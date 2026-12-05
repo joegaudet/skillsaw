@@ -2,7 +2,15 @@
 // one inline comment for each finding on a line of the diff (the call), and one reply to it (the
 // response). No I/O here.
 import { roundWords, type ReviewPlace } from '../tree/ladders'
-import { LEVELS, PASSES, SEVERITIES, STATES, type RoundFinding, type RoundRecord } from './record'
+import {
+  LEVELS,
+  PASSES,
+  SEVERITIES,
+  STATES,
+  reportKey,
+  type RoundFinding,
+  type RoundRecord,
+} from './record'
 
 export interface ReviewComment {
   path: string
@@ -38,6 +46,11 @@ export interface ReviewFacts {
   base?: { ref: string; sha?: string }
   /** The place of the round in the knowledge base, when tree.json has a ladder for the branch. */
   place?: ReviewPlace
+  /**
+   * The report page of a page key in `report`: its path in the repo, and its link, the team link
+   * of the bundle, else the public link. With no link, the review gives the path.
+   */
+  report?: { path: string; url?: string }
 }
 
 /** The emoji of each pass, severity and state. The review uses no other emoji. */
@@ -147,6 +160,12 @@ function direction(score: RoundRecord['score']) {
   return { status: `No change · ${after}`, words: 'No change' }
 }
 
+/** The https link of the report: the URL of `report`, else the link of its page key. */
+function reportHref(r: RoundRecord, facts: ReviewFacts): string | undefined {
+  if (r.report && /^https:\/\//.test(r.report)) return r.report
+  return reportKey(r) ? facts.report?.url : undefined
+}
+
 /** The header table: the status, the health, the commit, the base, the date and the report. */
 function headerTable(r: RoundRecord, l: Links, facts: ReviewFacts): string {
   const dir = direction(r.score)
@@ -160,11 +179,9 @@ function headerTable(r: RoundRecord, l: Links, facts: ReviewFacts): string {
     : /^[0-9a-f]{7,40}$/.test(b.ref)
       ? `\`${b.sha ?? b.ref.slice(0, 9)}\``
       : `\`${b.ref}\`${b.sha ? ` at \`${b.sha}\`` : ''}`
-  const report = !r.report
-    ? 'None'
-    : /^https:\/\//.test(r.report)
-      ? mdLink(`Round ${r.round}`, r.report)
-      : `\`${r.report}\``
+  const href = reportHref(r, facts)
+  const path = (reportKey(r) && facts.report?.path) || r.report
+  const report = href ? mdLink(`Round ${r.round}`, href) : path ? `\`${path}\`` : 'None'
   const commit = r.commit ? l.sha(r.commit) : 'None: the round changed nothing'
   return mdTable(
     ['Status', 'Health', 'Commit', 'Base', 'Date', 'Report'],
@@ -332,12 +349,11 @@ function historySection(r: RoundRecord, place: ReviewPlace | undefined): string[
   ]
 }
 
-/** The AI line, with the link of a published report. */
-function aiLine(r: RoundRecord): string {
-  const report =
-    r.report && /^https:\/\//.test(r.report)
-      ? ` The ${mdLink('quality report', r.report)} also has the metrics by file, the coupling of the modules and the glossary.`
-      : ''
+/** The AI line, with the link of a published report or of a report page. */
+function aiLine(href: string | undefined): string {
+  const report = href
+    ? ` The ${mdLink('quality report', href)} also has the metrics by file, the coupling of the modules and the glossary.`
+    : ''
   return `<sub>${AI_LINE}${report}</sub>`
 }
 
@@ -348,7 +364,8 @@ export const roundTitle = (r: RoundRecord) =>
 /**
  * The body of a round, in the order of the quality report: the title, the crumbs, the header
  * table, Health, Passes and Findings of the round, then the details block, the history and the
- * AI line. The body is the same with or without a published report.
+ * AI line. The body is the same with or without a published report. `buildPlan` puts the polish
+ * marker before it.
  */
 function body(r: RoundRecord, l: Links, inline: Set<number>, facts: ReviewFacts): string {
   const crumbs = facts.place?.crumbs.map(c => mdLink(c.label, c.href)).join(' › ')
@@ -362,8 +379,18 @@ function body(r: RoundRecord, l: Links, inline: Set<number>, facts: ReviewFacts)
     ...detailsBlock(r),
     ...historySection(r, facts.place),
     '---',
-    aiLine(r),
+    aiLine(reportHref(r, facts)),
   ].join('\n\n')
+}
+
+/**
+ * The polish marker: an HTML comment with the round and the page key of the report as JSON. A
+ * review app finds the polish rounds of a pull request with it, and GitHub does not show it. Each
+ * `<` and `>` of the JSON is an escape, so the comment cannot close early.
+ */
+export function polishMarker(data: { round: number; report?: string }): string {
+  const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
+  return `<!-- skillsaw:polish ${json} -->`
 }
 
 /**
@@ -379,6 +406,12 @@ function commentHead(f: RoundFinding, n: number, r: RoundRecord): string {
     `round ${r.round}`,
     `level ${r.level}`,
   ].join(' · ')
+}
+
+/** The marker of a round: the page key of its report, when `report` is one. */
+function marker(r: RoundRecord): string {
+  const key = reportKey(r)
+  return polishMarker({ round: r.round, ...(key ? { report: key } : {}) })
 }
 
 /** The review of a round: its body, its inline comments and the reply to each one. */
@@ -397,7 +430,8 @@ export function buildPlan(r: RoundRecord, ctx: PlanContext): Plan {
     review: {
       commit_id: r.head,
       event: 'COMMENT',
-      body: sign(body(r, l, new Set(inline.map(({ i }) => i)), ctx.facts ?? {})),
+      // The marker is the first line, also before the skillsaw line of a review by the user.
+      body: `${marker(r)}\n\n${sign(body(r, l, new Set(inline.map(({ i }) => i)), ctx.facts ?? {}))}`,
       comments,
     },
     replies: inline.map(({ f }, n) => ({

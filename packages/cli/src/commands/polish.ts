@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, isAbsolute, join, posix } from 'node:path'
 import { flag, parseArgs, required, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
@@ -11,22 +11,33 @@ import { ladderAdd, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
-import { readRecord, recordBlocks, type RoundFinding, type RoundRecord } from '../polish/record'
+import {
+  readRecord,
+  recordBlocks,
+  reportKey,
+  type RoundFinding,
+  type RoundRecord,
+} from '../polish/record'
 import { moveFinding, type Move } from '../polish/remap'
 import { buildPlan, type ReviewFacts } from '../polish/review'
 import { readStack } from '../polish/stack'
 import { formatProblem, lintBlocks } from '../prose/prose'
 import { readHistory } from '../quality/report'
-import { reviewPlace } from '../tree/tree'
+import { reportPage, reviewPlace } from '../tree/tree'
 
 const USAGE = `skillsaw polish <action>
 
   review --record FILE (--pr NUMBER | --base REF) [--repo OWNER/NAME] [--post] [--out FILE]
                        Build the GitHub review of one polish round from its round record: the round
                        table in the body, one inline comment for each finding on a line of the diff,
-                       and one reply to each comment with the state and the remediation.
-                       Exit code 1: the text of the record is not STE (\`prose check\`), or "guides"
-                       does not list a review guide of the diff (\`polish guides\`); nothing posts.
+                       and one reply to each comment with the state and the remediation. The body
+                       starts with the polish marker: an HTML comment with the round and the page key
+                       of the report, <!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->.
+                       "report" can be the page key of a report in the quality folder: the review
+                       links it in the bundle (tree.json), else under tracker.pagesUrl, else gives
+                       its path. Exit code 1: the text of the record is not STE (\`prose check\`),
+                       "guides" does not list a review guide of the diff (\`polish guides\`), or the
+                       page key names no report page; nothing posts.
 
   --record FILE        The round record, as JSON (polish-once/reference/round-comment.md).
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
@@ -105,6 +116,8 @@ function diff(exec: Exec, s: DiffSource): string {
 }
 
 const NO_APP = 'polish: no GitHub App is set up, so the review posts as you. See "polish app".'
+const NO_PAGE =
+  '"report" names this folder, and it has no report page. Run `quality report` with no --out, or correct "report".'
 const GUIDE_PROBLEM =
   'a review guide of the diff. Read it, check the diff against it, then add its path to "guides".'
 
@@ -218,6 +231,11 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   // People read this text on the pull request: it must be STE before the plan or the post.
   const prose = lintBlocks(recordBlocks(record)).map(formatProblem)
   if (prose.length) return printCheck(io, file, prose) ? 1 : 0
+  // A page key must name a report page of the quality folder, so the link of the review opens.
+  const key = reportKey(record)
+  const page = key ? reportPage(io.cwd, key) : undefined
+  if (page && !existsSync(join(io.cwd, page.path)))
+    return printCheck(io, file, [`${posix.dirname(page.path)}: ${NO_PAGE}`]) ? 1 : 0
   const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
   if (args.flags.post && !repo)
     throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
@@ -234,7 +252,10 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
       ? 1
       : 0
   const lines = diffLines(text)
-  const facts = reviewFacts(exec, io.cwd, record, flag(args, 'base'), deps.now)
+  const facts = {
+    ...reviewFacts(exec, io.cwd, record, flag(args, 'base'), deps.now),
+    ...(page ? { report: page } : {}),
+  }
   if (args.flags.post)
     return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr), facts })
   return writePlan(

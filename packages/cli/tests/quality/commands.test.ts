@@ -55,6 +55,10 @@ describe('quality report', () => {
     expect(r.out).toContain('Health: 100 → 46 (DOWN)')
     const path = /Report: (\S+)/.exec(r.out)![1]!
     expect(existsSync(join(root, path))).toBe(true)
+    // The last line gives the page key, for "report" of the round record.
+    const key = /^Page key: (quality\/\S+)$/m.exec(r.out)![1]!
+    expect(path).toBe(`docs/${key}/index.html`)
+    expect(r.out.split('\n').at(-1)).toBe(`Page key: ${key}`)
     expect(existsSync(join(root, 'docs/quality/index.html'))).toBe(true)
     expect(
       JSON.parse(readFileSync(join(root, '.skillsaw/quality-history.json'), 'utf8')).runs,
@@ -72,6 +76,7 @@ describe('quality report --no-save', () => {
     expect(r.out).toContain('Health: 100 → 46 (DOWN)')
     expect(r.out).toContain('Findings: 3 Important, 0 Nit, 0 Good')
     expect(r.out).toContain('Report: not saved (--no-save)')
+    expect(r.out).not.toContain('Page key:')
     expect(existsSync(join(r.root, 'docs'))).toBe(false)
     expect(existsSync(join(r.root, '.skillsaw'))).toBe(false)
   })

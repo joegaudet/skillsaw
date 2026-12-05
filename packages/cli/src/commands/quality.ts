@@ -15,6 +15,7 @@ const USAGE = `skillsaw quality <action>
   measure [--base REF] [--json]             Measure the files that changed against the base and print a table.
   report [--base REF] [--findings FILE] [--accepted FILE] [--record FILE] [--out DIR] [--no-save]
                                             Measure, write the report page in a new folder, the index and one history point. Print the summary.
+                                            Its last line is the page key of the report (quality/<folder>), for "report" of a round record.
   check <file>                              Validate a report page. Exit code 1 and one line for each problem.
 
   --base REF       The git ref to compare with. Default: quality.base of .skillsaw/config.json, the base of the

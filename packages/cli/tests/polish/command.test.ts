@@ -326,6 +326,87 @@ describe('polish review', () => {
   })
 })
 
+describe('polish review: a report in the quality folder (FR-4 of the Kiln links PRD)', () => {
+  const KEY = 'quality/2026-12-04-feat-row-pinning'
+  const PAGE = 'docs/quality/2026-12-04-feat-row-pinning/index.html'
+  const BUNDLE = 'https://claude.ai/artifact/abc'
+
+  /** A repo with the report page of KEY, a round record that names it, and the given files. */
+  function reportRepo(files: Record<string, unknown> = {}, report = KEY) {
+    const root = repo({ ...record(), report })
+    mkdirSync(join(root, 'docs/quality/2026-12-04-feat-row-pinning'), { recursive: true })
+    writeFileSync(join(root, PAGE), '<!doctype html><title>Report</title>')
+    for (const [path, data] of Object.entries(files)) {
+      mkdirSync(join(root, path, '..'), { recursive: true })
+      writeFileSync(join(root, path), JSON.stringify(data))
+    }
+    return root
+  }
+  const planBody = async (root: string) => {
+    const r = await run(['review', '--record', 'round.json', '--pr', '7'], remote().exec, root)
+    expect(r.code).toBe(0)
+    return JSON.parse(r.out).review.body as string
+  }
+  const tree = (published: unknown) => ({
+    title: 'Knowledge base',
+    owner: 'skillsaw',
+    groups: [],
+    place: {},
+    published,
+  })
+
+  it('links the page in the bundle with the team link, and keeps the table of the findings', async () => {
+    const root = reportRepo({
+      'docs/tree.json': tree({ tree: { url: BUNDLE, hash: 'x', pages: {} } }),
+      '.skillsaw/config.json': { tracker: { pagesUrl: 'https://joegaudet.com/skillsaw' } },
+    })
+    const body = await planBody(root)
+    const team = `${BUNDLE}#quality-2026-12-04-feat-row-pinning`
+    expect(body).toContain(`[Round 2](${team})`)
+    expect(body).toContain(`The [quality report](${team}) also has the metrics by file`)
+    expect(body).toContain('#### Findings of the round')
+    expect(body.split('\n')[0]).toBe(
+      '<!-- skillsaw:polish {"round":2,"report":"quality/2026-12-04-feat-row-pinning"} -->',
+    )
+  })
+
+  it('gives the public link with no bundle link, and the path with neither', async () => {
+    const pages = reportRepo({
+      '.skillsaw/config.json': { tracker: { pagesUrl: 'https://joegaudet.com/skillsaw/' } },
+    })
+    expect(await planBody(pages)).toContain(
+      '[Round 2](https://joegaudet.com/skillsaw/docs/index.html#quality-2026-12-04-feat-row-pinning)',
+    )
+    const neither = await planBody(reportRepo())
+    expect(neither).toContain(`| \`${PAGE}\` |`)
+    expect(neither).not.toContain('[quality report]')
+  })
+
+  it('finds the page in the quality folder of the config', async () => {
+    const root = reportRepo({ '.skillsaw/config.json': { docs: { quality: 'reports/quality' } } })
+    mkdirSync(join(root, 'reports/quality/2026-12-04-feat-row-pinning'), { recursive: true })
+    writeFileSync(
+      join(root, 'reports/quality/2026-12-04-feat-row-pinning/index.html'),
+      '<title>R</title>',
+    )
+    expect(await planBody(root)).toContain(
+      '| `reports/quality/2026-12-04-feat-row-pinning/index.html` |',
+    )
+  })
+
+  it('exits 1 and names the folder when the page key names no report, and posts nothing', async () => {
+    const root = reportRepo({}, 'quality/2026-12-09-none')
+    const g = remote()
+    const r = await run(['review', '--record', 'round.json', '--pr', '7', '--post'], g.exec, root)
+    expect(r.code).toBe(1)
+    expect(r.out.split('\n')).toEqual([
+      'round.json: 1 problem',
+      '  - docs/quality/2026-12-09-none: "report" names this folder, and it has no report page. Run `quality report` with no --out, or correct "report".',
+    ])
+    expect(g.calls.some(c => c.args.includes('repos/acme/widget/pulls/7/reviews'))).toBe(false)
+  })
+})
+
 describe('polish guides', () => {
   it('lists the review guides of the diff, the changes that are not committed and new files', async () => {
     const root = repo()
@@ -371,7 +452,9 @@ describe('polish review --post: who posts', () => {
     expect(r.err).toBe(
       'polish: no GitHub App is set up, so the review posts as you. See "polish app".',
     )
-    expect(reviewBody(g)).toMatch(/^🪚 skillsaw review\n\n### 🪚 Polish round/)
+    expect(reviewBody(g)).toMatch(
+      /^<!-- skillsaw:polish \{"round":2\} -->\n\n🪚 skillsaw review\n\n### 🪚 Polish round/,
+    )
     expect(g.calls.some(c => c.env)).toBe(false)
   })
 
@@ -386,7 +469,7 @@ describe('polish review --post: who posts', () => {
     )
     expect(r.code).toBe(0)
     expect(r.err).toBe('')
-    expect(reviewBody(g)).toMatch(/^### 🪚 Polish round/)
+    expect(reviewBody(g)).toMatch(/^<!-- skillsaw:polish \{"round":2\} -->\n\n### 🪚 Polish round/)
     const posts = g.calls.filter(c => c.cmd === 'gh' && c.args[0] === 'api')
     expect(posts.length).toBeGreaterThan(3)
     expect(posts.every(c => c.env?.GH_TOKEN === 'ghs_secret')).toBe(true)

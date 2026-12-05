@@ -58,7 +58,10 @@ export interface RoundRecord {
   head: string
   score?: { before: number | null; after: number | null }
   gates: { command: string; result: string }[]
-  /** An https URL of the published quality report, or its path in the repo. */
+  /**
+   * An https URL of the published quality report, its path in the repo, or its page key in the
+   * quality folder (`quality/<folder>`, see `reportKey`).
+   */
   report?: string
   notes?: string[]
   /** The stop line of `polish-loop`. It stays in the comment when the report has the notes. */
@@ -105,7 +108,7 @@ const RECORD_CHECKS: Check[] = [
     r => !/^[0-9a-f]{40}$/.test(String(r.head)),
     '"head" must be the full SHA of the pull request head',
   ],
-  [r => r.report !== undefined && !text(r.report), '"report" must be a URL or a path'],
+  [r => r.report !== undefined && !text(r.report), '"report" must be a URL, a path or a page key'],
   [r => !Array.isArray(r.findings), '"findings" must be a list'],
   [r => !lines(r.notes), '"notes" must be a list of lines'],
   [r => r.stop !== undefined && !text(r.stop), '"stop" must be a line of text'],
@@ -205,6 +208,17 @@ export function readRecord(path: string): RoundRecord {
     ...(raw.verify === undefined ? {} : { verify: raw.verify as Verify }),
     findings,
   }
+}
+
+/** A page key of one folder of the quality folder. The first character is not a dot. */
+const REPORT_KEY = /^quality\/[A-Za-z0-9][A-Za-z0-9._-]*$/
+
+/**
+ * The page key of the report, such as `quality/2026-12-04-feat-x`, when `report` names one folder
+ * of the quality folder. Undefined for a URL, a path or no report.
+ */
+export function reportKey(r: Pick<RoundRecord, 'report'>): string | undefined {
+  return r.report !== undefined && REPORT_KEY.test(r.report) ? r.report : undefined
 }
 
 /** The text of the record that people read in the review, for the STE check. */

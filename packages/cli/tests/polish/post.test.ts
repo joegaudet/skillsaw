@@ -181,7 +181,7 @@ describe('postReview: the identity', () => {
     expect(g.calls.length).toBe(5)
     expect(g.calls.every(c => c.env?.GH_TOKEN === 'ghs_secret')).toBe(true)
     const review = g.calls.find(c => is(c, 'POST', `${API}/reviews`))!.input as { body: string }
-    expect(review.body).toMatch(/^### 🪚 Polish round/)
+    expect(review.body).toMatch(/^<!-- skillsaw:polish \{"round":2\} -->\n\n### 🪚 Polish round/)
   })
 
   it('with no token, uses the gh of the user and starts each text with the skillsaw line', () => {
@@ -195,7 +195,10 @@ describe('postReview: the identity', () => {
         return [i.body, ...(i.comments ?? []).map(x => x.body)]
       })
     expect(texts).toHaveLength(5)
-    for (const t of texts) expect(t).toMatch(/^🪚 skillsaw review\n\n/)
+    // The polish marker comes first in the body of the review; the skillsaw line follows it.
+    const marker = /^<!-- skillsaw:polish \{"round":2\} -->\n\n/
+    expect(texts[0]).toMatch(marker)
+    for (const t of texts) expect(t.replace(marker, '')).toMatch(/^🪚 skillsaw review\n\n/)
   })
 })
 
