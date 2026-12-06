@@ -450,6 +450,40 @@ describe('build', () => {
     }
   })
 
+  it('highlights each code block of each page, and loads no highlighter in the browser', () => {
+    for (const [name, html] of first) {
+      if (!name.endsWith('.html')) continue
+      const blocks = [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(m => m[1])
+      for (const block of blocks) assert.match(block, /<span class="tok-cmd">/, `${name}: ${block}`)
+      const scripts = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]*)"/g)].map(m => m[1])
+      assert.deepEqual(scripts, [`${name.includes('/') ? '../' : ''}site.js`], name)
+    }
+  })
+
+  it('highlights the commands of a run after the prompt, and keeps the notes as comments', () => {
+    const html = first.get('guide/code-quality.html')
+    assert.match(
+      html,
+      /<span class="p" aria-hidden="true">\$ <\/span><span class="tok-cmd">skillsaw<\/span> livery set <span class="tok-flag">--name<\/span> <span class="tok-str">"Switchyard"<\/span> <span class="tok-flag">--accent<\/span> <span class="tok-str">'#4f46e5'<\/span>/,
+    )
+    assert.match(
+      html,
+      /<span class="tok-cmd">skillsaw<\/span> quality doctor<span class="c">   # before the install/,
+    )
+  })
+
+  it('shows a --- line of a run as a note, with no prompt', () => {
+    const html = first.get('guide/walkthrough.html')
+    assert.match(html, /\n<span class="c">--- 2026-12-02, with the fixed CLI/)
+  })
+
+  it('keeps the livery command a highlighted command that site.js can change', () => {
+    assert.match(
+      first.get('index.html'),
+      /<code data-livery-command><span class="tok-cmd">npx<\/span> @skillsaw\/cli livery set <span class="tok-flag">--name<\/span> <span class="tok-str">"Acme"<\/span> <span class="tok-flag">--accent<\/span> <span class="tok-str">"#0ea5e9"<\/span><\/code>/,
+    )
+  })
+
   it('puts the same footer on the marketing page and on each guide page', () => {
     const footers = [...first]
       .filter(([name]) => name.endsWith('.html'))
