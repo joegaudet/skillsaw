@@ -175,6 +175,13 @@ npx @skillsaw/cli help
 
 The skills call these commands. You do not usually run them by hand.
 
+## With or without Veneer
+
+skillsaw does not depend on Ember or on Veneer, a downstream distribution of Ember. Veneer uses
+skillsaw for its plan pages: its one-pager is a skillsaw page.
+[Veneer](https://joegaudet.com/veneer/) is not released yet, so no Veneer package is on npm,
+RubyGems or PyPI.
+
 ## Develop
 
 ```sh
