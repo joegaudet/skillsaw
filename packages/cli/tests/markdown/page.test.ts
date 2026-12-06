@@ -11,6 +11,7 @@ import { writeReport } from '../../src/quality/report'
 import { resolvePlaywright } from '../../src/walkthrough/playwright'
 import { makeRepo as reviewRepo, sample, writeSample } from '../design-review/helpers'
 import { fill, makeRepo } from '../prd/helpers'
+import { makeRepo as noteRepo, notePage } from '../note/helpers'
 import { fakeRun, pyRepo } from '../quality/helpers'
 import { example, onePager, walkthrough } from './helpers'
 
@@ -76,6 +77,7 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
     pages['the example one-pager'] = onePager()
     pages['a design review'] = `${dir}/index.html`
     pages['a walkthrough'] = walkthrough()
+    pages['a note'] = notePage(noteRepo())
     const mod = (await import(pathToFileURL(found).href)) as {
       chromium?: { launch(): Promise<Browser> }
       default?: { chromium: { launch(): Promise<Browser> } }

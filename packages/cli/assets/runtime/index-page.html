@@ -38,7 +38,7 @@ td.last .clamp{font-size:13px}
     </table>
     <div class="empty" id="empty" hidden></div>
   </div>
-  <p class="foot">The <code>__SKILL__</code> skill of skillsaw writes this index. Do not edit it by hand: run <code>skillsaw index __KIND__</code>.</p>
+  <p class="foot">The <code>__SKILL__</code> __BY__ of skillsaw writes this index. Do not edit it by hand: run <code>skillsaw index __KIND__</code>.</p>
 </main>
 </div>
 <script type="application/json" id="records">__ROWS__</script>
@@ -66,7 +66,7 @@ td.last .clamp{font-size:13px}
       return tr;
     }));
     count.textContent = `${records.length} ${records.length === 1 ? 'record' : 'records'}` + (f ? `, ${shown.length} shown` : '');
-    empty.textContent = records.length ? '' : 'No records yet. The __SKILL__ skill adds a row each time it writes a page.';
+    empty.textContent = records.length ? '' : 'No records yet. The __SKILL__ __BY__ adds a row each time it writes a page.';
     empty.hidden = records.length > 0;
   }
   q.addEventListener('input', render);
