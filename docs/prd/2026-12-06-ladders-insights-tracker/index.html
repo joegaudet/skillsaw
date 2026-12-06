@@ -694,7 +694,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       <div class="screen-state" data-state="proposed"><img src="screens/kiln-list-after.png" alt="The Tree with a Polish column between Restack and State, a 1 insight badge on the repo row, the label Lattice plan, the Kiln gem in the bar and the Workbench footer"></div>
     </div>
     <ol class="pins">
-      <li>The bar shows the Kiln gem before the word Kiln (FR-20).</li>
+      <li>The bar shows the Kiln gem, the gem line and the amber brand word. Primary buttons are amber (FR-20).</li>
       <li>The repo row has the badge "1 insight" (FR-25).</li>
       <li>The stack label is the title of its one plan, "Lattice plan" (FR-17).</li>
       <li>A Polish column comes after Restack. Each value has an icon and a word, as the other signals do (FR-14).</li>
@@ -913,10 +913,11 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     </ul>
   </article>
   <article class="req" id="FR-20">
-    <h3><span class="req-id">FR-20</span>The Kiln gem in the bar</h3>
-    <p>The brand of the title bar of the desktop app and of the bar of the PWA shows the Kiln gem before the word Kiln.</p>
+    <h3><span class="req-id">FR-20</span>The Kiln gem and its colour</h3>
+    <p>The bar shows the Kiln gem before the word Kiln, with a gem line on top. The Joinery tokens take the amber of the gem: primary actions, focus and the selected place. Warnings move to an ochre hue.</p>
     <ul class="ac">
-      <li><b>Given</b> the PWA at /kiln/app/<br><b>When</b> the page loads<br><b>Then</b> the bar shows the Kiln gem and the name Kiln<br></li>
+      <li><b>Given</b> the PWA at /kiln/app/<br><b>When</b> the page loads<br><b>Then</b> the bar shows the Kiln gem and the name Kiln<br><b>And</b> the primary button has the background #b45309 with white text<br></li>
+      <li><b>Given</b> the light and the dark scheme<br><b>When</b> the accessibility audit of the list, the pull request frame and the sign-in screen runs<br><b>Then</b> it finds 0 contrast violations<br></li>
     </ul>
   </article>
   <article class="req" id="FR-21">
@@ -1486,8 +1487,8 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
     <p>The stick-plan route of kiln PR #7 shows the pull requests of each work item with their polish signal.</p>
   </article>
   <article class="work" id="WI-14" data-depends="" data-reqs="FR-20 FR-21" data-estimate="3" data-team="Kiln" data-issue="">
-    <h3><span class="work-id">WI-14</span>The Kiln gem and the Workbench footer</h3>
-    <p>The gem in the brand of the title bar and the PWA bar. The footer at the end of the main region, and the app target in workbench-footer.json.</p>
+    <h3><span class="work-id">WI-14</span>The Kiln gem, its colour and the Workbench footer</h3>
+    <p>The gem and the amber Joinery tokens of the gem, with warnings moved to an ochre hue. The footer at the end of the main region, and the app target in workbench-footer.json.</p>
   </article>
   <article class="work" id="WI-15" data-depends="WI-4 WI-7" data-reqs="FR-23 FR-25 NFR-8" data-estimate="5" data-team="Kiln" data-issue="">
     <h3><span class="work-id">WI-15</span>The Coder insights screen and the badge</h3>
@@ -1817,6 +1818,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
   <div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
     <tbody>
+      <tr><td>Which colour is the Kiln brand?</td><td>The colour of the Kiln gem: amber #d97706 to #78350f.</td><td>User</td></tr>
       <tr><td>Does the planned Kiln UI match Kiln?</td><td>No. Build each part into the Tree, the signals, the tabs, the plan panel and the story stick that Kiln has.</td><td>User</td></tr>
       <tr><td>Which plans does this PRD join?</td><td>The Coder Insights handoff, the Kiln polish ladders handoff and the Kiln tracker plan, as one plan in skillsaw.</td><td>User</td></tr>
       <tr><td>Which host and which Postgres does the tracker server use?</td><td>Vercel and Neon, with the new Postgres and Vercel entry of Dovetail, for now.</td><td>User</td></tr>
@@ -1862,6 +1864,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>First draft: the Coder Insights PRD, the Kiln polish ladders handoff and the Kiln tracker plan in one PRD.</td></tr>
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Approved: the owner chose the host, the CRDT, the recommended decisions and an autonomous build.</td></tr>
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The Kiln parts now go into the screens that Kiln has: a fifth signal, a fifth tab, the plan panel and the story stick. Added DEC-17 and screenshots.</td></tr>
+      <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The Kiln brand takes the amber of the gem. FR-20 covers the tokens and the contrast.</td></tr>
     </tbody>
   </table></div>
 </section>
