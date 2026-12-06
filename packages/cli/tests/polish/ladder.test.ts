@@ -150,6 +150,39 @@ describe('polish ladder add', () => {
     expect(rungs.map(x => (x.findings as unknown[]).length)).toEqual([0, 2])
   })
 
+  it('gives the rung of round 2 one item with pass, severity, file, state and finding for each of 3 findings (FR-1)', async () => {
+    const root = await ladderRepo()
+    const name = writeRecord(root, {}, 'round-2.record.json')
+    expect(record().findings).toHaveLength(3)
+    const r = await run(root, ['ladder', 'add', '--record', name], git(LINK).exec)
+    expect(r.code).toBe(0)
+    const rung = treeJson(root).artifacts!['polish/wi-3-export-dialog']!.rungs.find(
+      x => x.round === 2,
+    )!
+    const items = rung.findings as Record<string, unknown>[]
+    expect(items).toHaveLength(3)
+    for (const item of items)
+      for (const key of ['pass', 'severity', 'file', 'state', 'finding'])
+        expect(typeof item[key], key).toBe('string')
+  })
+
+  it('grows the rung by 10 KB or less for a round with 20 findings of 600 characters (NFR-4)', async () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({
+      ...record().findings[0]!,
+      id: 'CQ-CC',
+      file: `src/jobs/a-long-folder-name/file-${i}.ts`,
+      line: 1000 + i,
+      finding: 'x'.repeat(600),
+    }))
+    const size = async (findings: unknown[]) => {
+      const root = await ladderRepo()
+      const name = writeRecord(root, { findings })
+      expect((await run(root, ['ladder', 'add', '--record', name], git(LINK).exec)).code).toBe(0)
+      return Buffer.byteLength(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
+    }
+    expect((await size(many)) - (await size([]))).toBeLessThanOrEqual(10 * 1024)
+  })
+
   it('writes one rung for a round that runs again, with the values of the new record', async () => {
     const root = await ladderRepo()
     const g = git(LINK)
