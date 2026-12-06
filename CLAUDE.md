@@ -191,12 +191,18 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   has no time, so the build writes it only when the plan changes.
 - The `artifacts` section of `tree.json` has the polish ladders: one for each branch
   (`polish/<branch slug>`), with one rung for each round. `polish ladder add --record` writes
-  a rung of a round with a published report, and finds the parent (`--parent`, the PR body,
-  the ticket, else the Maintenance group). `polish ladder sync` writes the PR state with gh.
-  `tree build` calls no network. The pure logic is `src/tree/ladders.ts`.
+  a rung of a round with a published report, or with the page key of its report page in the
+  quality folder (`report=repo`), and finds the parent (`--parent`, the PR body, the ticket,
+  else the Maintenance group). `polish ladder sync` writes the PR state with gh. `tree build`
+  calls no network. The pure logic is `src/tree/ladders.ts`.
+- The tree places the report page of a rung with a page key under the page of the parent of its
+  ladder (`ladderParents` in `src/tree/core.ts`). A manual parent wins, and the ladder wins over
+  the cites. A ladder with no parent page places no report. `tree.json` gets no `place` entry
+  for it, so `--parent` moves the ladder and its reports.
 - Only the knowledge base lists the ladders (the Polish row and the side tree), so a new rung
   makes only the knowledge base stale. In the bundle, the tree of the viewer and the map list
-  them too: each pull request opens the report of its last round (`viewerLadders`). The report of a round with a ladder shows its place:
+  them too: each pull request opens the report of its last round (`viewerLadders`), a report
+  page of the bundle at its page link. The report of a round with a ladder shows its place:
   the crumbs, the Plan and Pull request cells and the strip of rounds (`reportFrame`).
 - The review body of `polish review` has the order and the words of the report. The command
   gives it the base, the date and the place of the round (`reviewFacts`).
@@ -208,9 +214,12 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   folder, and `report` of the round record holds its page key (`reportKey`). `polish review`
   refuses a page key with no report page in its folder. It links the page with the team link of
   the bundle, else the public link, else gives its path (`reportPage` in `src/tree/tree.ts`).
+  The review body gives the link in the Report cell, in a line `The quality report:` after the
+  header table, and in the AI line. The marker stays the first line.
 - The side tree of each page leaves out the quality reports, except the own entry of a report.
   Only the knowledge base lists them. So a round commit changes the report folder, the quality
-  index, the knowledge base page and the quality history, and no other page.
+  index, the knowledge base page, the quality history and `tree.json` (the rung), and no other
+  page.
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the

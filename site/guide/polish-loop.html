@@ -208,9 +208,10 @@
 </p>
 <p>
   With <code>report=repo</code>, each round commits its report page into the quality folder of
-  the branch, and adds no rung. The review of the round links the page, and its polish marker
-  has the page key. The loop does not publish the knowledge base. The bundle gets the reports at
-  its next publish from the default branch.
+  the branch. Its rung has the page key, and the knowledge base puts the page under the plan of
+  the branch. The review of the round links the page, and its polish marker has the page key.
+  The loop does not publish the knowledge base. The bundle gets the reports at its next publish
+  from the default branch.
 </p>
 <div class="polish">
 <div class="tabs" data-tabs>
@@ -1010,7 +1011,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.rounds</code></td><td><code>5</code></td><td>The default round limit of <code>polish-loop</code>.</td><td>Agent: <code>polish-loop</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder. The review has the polish marker with its page key, and a line with its link.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>
 <tr><td><code>pr.base</code></td><td>The default branch of the remote</td><td>The base branch of the pull request and of the polish diff.</td><td>Agent: <code>pr</code>, <code>polish-once</code>, <code>polish-loop</code></td></tr>
 </tbody>

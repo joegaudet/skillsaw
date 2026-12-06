@@ -670,7 +670,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-4">
     <h3><span class="req-id">FR-4</span>The review links the report with a team link</h3>
-    <p>When <code>report</code> is a page key, <code>polish review</code> writes the team link of the page. With no bundle link, it writes the public link. With neither, it writes the path in the repo. The body keeps the table of the findings, so the review is full before the bundle has the page. The bundle gets the page at the next publish from the default branch. polish-once does not publish it after a round.</p>
+    <p>When <code>report</code> is a page key, <code>polish review</code> writes the team link of the page. With no bundle link, it writes the public link. With neither, it writes the path in the repo. The line "The quality report:" after the header table gives it. The body keeps the table of the findings, so the review is full before the bundle has the page. The bundle gets the page at the next publish from the default branch. polish-once does not publish it after a round.</p>
     <ul class="ac">
       <li><b>Given</b> <code>published.tree.url</code> <code>https://claude.ai/artifact/abc</code> in <code>tree.json</code><br><b>And</b> a record with <code>"report": "quality/2026-12-04-feat-row-pinning"</code><br><b>When</b> the agent runs <code>polish review --record round-1.json --pr 226 --post</code><br><b>Then</b> the body has the line "The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning"<br><b>And</b> the body has the table of the findings<br></li>
       <li><b>Given</b> no bundle link and <code>tracker.pagesUrl</code> <code>https://joegaudet.com/skillsaw</code><br><b>When</b> the agent runs <code>polish review</code><br><b>Then</b> the link is <code>https://joegaudet.com/skillsaw/docs/index.html#quality-2026-12-04-feat-row-pinning</code><br></li>
@@ -724,9 +724,9 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="NFR-3">
     <h3><span class="req-id">NFR-3</span>A round commit stays small</h3>
-    <p>A polish round adds its report folder. It changes 3 other files or fewer: the quality index, the knowledge base page and the quality history. The side tree of the other pages leaves out the quality reports (DEC-4).</p>
+    <p>A polish round adds its report folder. It changes 4 other files or fewer: the quality index, the knowledge base page, the quality history and <code>tree.json</code>, which gets the rung of the round. The side tree of the other pages leaves out the quality reports (DEC-4).</p>
     <ul class="ac">
-      <li><b>Given</b> a knowledge base of 30 pages<br><b>When</b> polish-once commits round 1<br><b>Then</b> the files of the commit in <code>docs/</code> and <code>.skillsaw/</code> are the report folder and 3 other files or fewer<br></li>
+      <li><b>Given</b> a knowledge base of 30 pages<br><b>When</b> polish-once commits round 1<br><b>Then</b> the files of the commit in <code>docs/</code> and <code>.skillsaw/</code> are the report folder and 4 other files or fewer<br></li>
     </ul>
   </article>
 </section>
@@ -907,9 +907,12 @@ Review: https://github.com/joegaudet/ember-lattice/pull/226#pullrequestreview-1
 The review body:
 <ins>&lt;!-- skillsaw:polish {"round":1,"report":"quality/2026-12-04-feat-row-pinning"} --&gt;</ins>
 ### 🪚 Polish round 1 of 3 · level medium
+| Status | Health | Commit | Base | Date | Report |
 …
-<del>The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/xyz</del>
-<ins>The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning</ins></code></pre></div>
+<ins>The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning</ins>
+#### Health
+…
+<del>The quality report has the table of the findings, the gates and the notes: https://claude.ai/artifact/xyz</del></code></pre></div>
       </div>
     </details>
     <details class="endpoint" id="api-polish-app" data-change="changed" data-kind="command" data-reqs="FR-7 NFR-1">
@@ -1035,12 +1038,12 @@ Authorization: Bearer gho_… (the token of gh)
           PolishCommand --> PostReview
       </script>
       <script type="application/json" class="uml-details">
-        {"TreeBuild": {"title": "tree build (src/tree/tree.ts)", "summary": "Calls writeLinks, and keeps reports out of the side tree.", "body": "sideTree takes the quality reports out of the groups that navData gives to the other pages. The knowledge base page and the kind index still list them.", "why": "A new report must change no other page, and the plan file must come from the same build as the tree.", "reqs": ["FR-1", "NFR-3"], "paths": ["packages/cli/src/tree/tree.ts:236", "packages/cli/src/tree/tree.ts:455"]},
+        {"TreeBuild": {"title": "tree build (src/tree/tree.ts)", "summary": "Calls writeLinks, and keeps reports out of the side tree.", "body": "sideTree takes the quality reports out of the groups that navData gives to the other pages. The knowledge base page and the kind index still list them. ladderParents puts the report page of a rung under the parent of its ladder.", "why": "A new report must change no other page, and the plan file must come from the same build as the tree.", "reqs": ["FR-1", "NFR-3"], "paths": ["packages/cli/src/tree/tree.ts:236", "packages/cli/src/tree/tree.ts:455"]},
          "LinksFile": {"title": "LinksFile (new, src/tree/links.ts)", "summary": "Writes links.json.", "body": "linksOf reads the cards of each PRD and the header cells of each plan page. issueId gives LAT-42, owner/name#12 or the URL. writeLinks writes the file when its text changes.", "why": "No module reads the work item cards of all pages today, and Kiln needs one file.", "reqs": ["FR-1", "NFR-2"]},
          "ShareLinks": {"title": "ShareLinks (new, src/share/)", "summary": "From the knowledge base bundle PRD.", "body": "pageLink makes #quality-2026-12-04-feat-x. shareLinks gives the team link and the public link of a page key.", "why": "The review must give the same link as the Share button of the page.", "reqs": ["FR-4"]},
          "QualityReport": {"title": "quality report (src/quality/report.ts)", "summary": "Prints the page key.", "body": "pageKey gives quality/ and the folder name of the new page.", "why": "The agent needs the page key for the round record, with no guess of the folder rules.", "reqs": ["FR-3"], "paths": ["packages/cli/src/quality/report.ts:78"]},
          "RoundRecord": {"title": "Round record (src/polish/record.ts)", "summary": "report accepts a page key.", "body": "reportKey gives the page key when report starts with quality/ and names one folder, else undefined.", "why": "The marker and the link need the page key, and an old record with a URL must stay valid.", "reqs": ["FR-4", "FR-5"], "paths": ["packages/cli/src/polish/record.ts:108"]},
-         "ReviewPlan": {"title": "Review plan (src/polish/review.ts)", "summary": "Marker and team link.", "body": "marker gives the first line of the body. reportLink gives the team link, else the public link, else the path.", "why": "Kiln needs the marker, and a reader on GitHub needs a link that opens the page.", "reqs": ["FR-4", "FR-5"], "paths": ["packages/cli/src/polish/review.ts:268"]},
+         "ReviewPlan": {"title": "Review plan (src/polish/review.ts)", "summary": "Marker and team link.", "body": "marker gives the first line of the body. reportLink gives the team link, else the public link, else the path. reportLine gives the line of the link after the header table.", "why": "Kiln needs the marker, and a reader on GitHub needs a link that opens the page.", "reqs": ["FR-4", "FR-5"], "paths": ["packages/cli/src/polish/review.ts:268"]},
          "PolishApp": {"title": "PolishApp (src/polish/app.ts)", "summary": "Reads the Kiln mode and the trust file.", "body": "readApp gives an own app or a Kiln app. trusted reads ~/.config/skillsaw/kiln.json.", "why": "The config gets a second form, and a worker URL from a pull request must not get the token of the user.", "reqs": ["FR-7", "NFR-1"], "paths": ["packages/cli/src/polish/app.ts:39"]},
          "KilnWorker": {"title": "KilnWorker (new, src/polish/kiln.ts)", "summary": "The client of the auth worker.", "body": "userToken runs gh auth token with no shell. kilnToken makes one https call and gives the token, its end time and the app name.", "why": "The Kiln mode has no key on the computer, so the token comes from the worker.", "reqs": ["FR-6", "NFR-1"]},
          "PolishCommand": {"title": "polish command (src/commands/polish.ts)", "summary": "Same methods, a second branch.", "body": "token calls kilnToken in the Kiln mode. app and appSet show and write the Kiln mode.", "reqs": ["FR-6", "FR-7"], "paths": ["packages/cli/src/commands/polish.ts:125", "packages/cli/src/commands/polish.ts:287"]},
@@ -1102,11 +1105,11 @@ Authorization: Bearer gho_… (the token of gh)
   </article>
   <article class="work" id="WI-3" data-depends="" data-reqs="FR-3 FR-4 NFR-3" data-estimate="5" data-team="skillsaw" data-issue="">
     <h3><span class="work-id">WI-3</span>Polish reports in the knowledge base</h3>
-    <p><code>quality report</code> prints the page key. The side tree leaves out the quality reports. The round record accepts a page key, and <code>polish review</code> checks its folder and writes the link. Steps 8 and 9 of polish-once change. Tests cover the record, the plan, and the files of a round commit in a fixture repo.</p>
+    <p><code>quality report</code> prints the page key. The side tree leaves out the quality reports. The round record accepts a page key, and <code>polish review</code> checks its folder and writes the link. The body gives the link in a line after the header table. <code>polish ladder add</code> accepts the page key, so the round adds its rung, with the parent of a published report. <code>tree build</code> places the report page under the page of the parent of its ladder. Steps 8 and 9 of polish-once change. Tests cover the record, the plan, the rung, the place of the report and the files of a round commit in a fixture repo.</p>
   </article>
   <article class="work" id="WI-4" data-depends="WI-3" data-reqs="FR-5" data-estimate="1" data-team="skillsaw" data-issue="">
     <h3><span class="work-id">WI-4</span>The polish marker</h3>
-    <p><code>buildPlan</code> writes the marker as the first line of the body, with <code>&lt;</code> and <code>&gt;</code> escaped. Tests cover a page key, a URL, no report, and a review as the user.</p>
+    <p><code>buildPlan</code> writes the marker as the first line of the body, with <code>&lt;</code> and <code>&gt;</code> escaped. The line of the report link comes after the header table (FR-4), so the marker stays first. Tests cover a page key, a URL, no report, and a review as the user.</p>
   </article>
   <article class="work" id="WI-5" data-depends="" data-reqs="FR-6 FR-7 NFR-1" data-estimate="3" data-team="skillsaw" data-issue="">
     <h3><span class="work-id">WI-5</span>The Kiln option of <code>polish app</code></h3>
@@ -1124,7 +1127,7 @@ Authorization: Bearer gho_… (the token of gh)
   </article>
   <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-3">
     <h3><span class="future-id">FW-2</span>Each report under the plan of its work item</h3>
-    <p>polish-once finds the work item of the branch in <code>links.json</code>, and the report header links its PRD. The tree then shows the report under that PRD.</p>
+    <p>WI-3 places the report of each rung under the page of the parent of its ladder. A ladder of the Maintenance group has no parent and places no report. Its reports stay in "Not placed". polish-once can find the work item of such a branch in <code>links.json</code>. The tree then shows the report under that PRD.</p>
   </article>
 </section>
 
@@ -1178,7 +1181,7 @@ Authorization: Bearer gho_… (the token of gh)
     <div class="table-wrap"><table class="options">
       <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
       <tbody>
-        <tr class="chosen"><td>Leave the quality reports out of the side tree of the other pages</td><td>One filter in <code>navData</code></td><td>A round changes its folder and 3 other files or fewer. The knowledge base page and the kind index still list each report. <a href="#NFR-3">NFR-3</a></td></tr>
+        <tr class="chosen"><td>Leave the quality reports out of the side tree of the other pages</td><td>One filter in <code>navData</code></td><td>A round changes its folder and 4 other files or fewer. The knowledge base page and the kind index still list each report. <a href="#NFR-3">NFR-3</a></td></tr>
         <tr><td>Build the crumbs of each page again</td><td>None</td><td>Each round changes each page of the knowledge base, and the reviewer must skip them.</td></tr>
         <tr><td>Write the report folder only, with no index and no tree build</td><td>None</td><td>The bundle lists the page only after the next build, so the team link opens no page until then.</td></tr>
       </tbody>
@@ -1209,7 +1212,7 @@ Authorization: Bearer gho_… (the token of gh)
       <tr><td>A pull request points <code>polish.app.worker</code> to a host of an attacker</td><td>Low</td><td>High</td><td>The CLI sends the token only to the hosted worker or to a URL in the trust file of the user (NFR-1).</td></tr>
       <tr><td>The worker route of Kiln is late, or its shape changes</td><td>Medium</td><td>Medium</td><td>WI-5 ships last. Its tests use a fake worker with the shape of the API card.</td></tr>
       <tr><td>A team link opens before the bundle has the page</td><td>High</td><td>Medium</td><td>The body keeps the table of the findings (FR-4), and Kiln reads the report at the head. See the open questions.</td></tr>
-      <tr><td>Many rounds add many pages to the knowledge base</td><td>High</td><td>Low</td><td>DEC-4 keeps each commit small, and the kind index lists the reports. FW-2 places them under their plans.</td></tr>
+      <tr><td>Many rounds add many pages to the knowledge base</td><td>High</td><td>Low</td><td>DEC-4 keeps each commit small, and the kind index lists the reports. WI-3 places them under their plans.</td></tr>
       <tr><td>The share module of the knowledge base bundle PRD is late</td><td>Medium</td><td>Medium</td><td>WI-3 writes the public link, else the path, until <code>src/share/</code> ships.</td></tr>
     </tbody>
   </table></div>
@@ -1240,13 +1243,14 @@ Authorization: Bearer gho_… (the token of gh)
       <tr><td>What does the marker hold?</td><td><code>round</code> and <code>report</code>, the page key. Kiln reads only these two keys.</td><td>Kiln PRD</td></tr>
       <tr><td>How does the CLI get a token of the Kiln app?</td><td>It sends the token of gh to the auth worker. The worker checks the install and the write access, and gives a token for one repo, pull requests write, one hour.</td><td>Kiln brief, 2026-12-04</td></tr>
       <tr><td>What does polish-once do in a repo with no knowledge base?</td><td>It keeps the temporary folder and its own artifact, and says so in <code>notes</code>.</td><td>Assumption</td></tr>
-      <tr><td>Which files does a round commit?</td><td>The report folder and 3 other files or fewer, because the side tree leaves out the reports (DEC-4).</td><td>Assumption, from <code>packages/cli/src/tree/tree.ts:236</code></td></tr>
+      <tr><td>Which files does a round commit?</td><td>The report folder and 4 other files or fewer, because the side tree leaves out the reports (DEC-4). <code>tree.json</code> gets the rung.</td><td>Assumption, from <code>packages/cli/src/tree/tree.ts:236</code></td></tr>
       <tr><td>Can a worker URL from the repo config get the token of the user?</td><td>Only the hosted worker, or a URL in the trust file of the user.</td><td>Assumption</td></tr>
       <tr><td>Who does the work, and in which unit?</td><td>The skillsaw maintainers, in points.</td><td>Assumption</td></tr>
       <tr><td>What is the URL of the hosted Kiln worker?</td><td><code>kiln-auth.ember-workbench.dev</code>, on Vercel functions.</td><td>User</td></tr>
       <tr><td>When does a report page join the knowledge base bundle?</td><td>"Next publish from main".</td><td>User</td></tr>
       <tr><td>What does the polish marker hold?</td><td>"Round and report only". Kiln reads the level, the score and the head from the report page.</td><td>User</td></tr>
       <tr><td>Which token does the CLI send to the worker?</td><td>"The gh token". The worker checks that the user can write to the repo.</td><td>User</td></tr>
+      <tr><td>What does a round with <code>report=repo</code> add before the release?</td><td>A separate line with the report link in the review body, after the marker. A rung of the ladder, with the parent of <code>polish ladder add</code>. The report page goes under its plan in the knowledge base, not in "Not placed".</td><td>User</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1255,7 +1259,8 @@ Authorization: Bearer gho_… (the token of gh)
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-3 and WI-4 as the option <code>report=repo</code> of the polish skills (config <code>polish.report</code>). The default stays <code>artifact</code>, so the decisions of the ladder plan do not change. A round with <code>report=repo</code> commits its report page and adds no rung. The link goes into the Report cell and the AI line of the review body. The body gets no new line for it. The marker is the first line of the body. The team link needs a claude.ai link in <code>published.tree</code>.</td></tr>
+    <tbody><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Changed WI-3 and WI-4 before the release, as the owner decided. The review body has a line with the report link after the header table, and the marker stays first. A round with <code>report=repo</code> adds a rung: <code>polish ladder add</code> accepts the page key and finds the parent as before. <code>tree build</code> places the report page under the page of the parent of its ladder, so a round commit also changes <code>tree.json</code> (NFR-3: 4 other files). A ladder in the Maintenance group places no report (FW-2).</td></tr>
+    <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-3 and WI-4 as the option <code>report=repo</code> of the polish skills (config <code>polish.report</code>). The default stays <code>artifact</code>, so the decisions of the ladder plan do not change. A round with <code>report=repo</code> commits its report page and adds no rung. The link goes into the Report cell and the AI line of the review body. The body gets no new line for it. The marker is the first line of the body. The team link needs a claude.ai link in <code>published.tree</code>.</td></tr>
     <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-1: <code>tree build</code> writes <code>links.json</code>, and <code>tracker set --issue-url</code> writes <code>tracker.issueUrl</code>. Each page of <code>pages</code> also has its repo path. Kiln reads a page at its path, and a key alone does not give the folder of its kind.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the Kiln brief: <code>links.json</code>, the polish reports in the knowledge base, the marker and the Kiln app option. The <code>stacks</code> command leaves the skillsaw plans. The worker URL of a self-hosted Kiln is in the config.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>The Kiln PRD and the Kiln one-pager moved to the repo joegaudet/kiln. The Related cell links their artifacts and the repo.</td></tr>

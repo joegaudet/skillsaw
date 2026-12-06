@@ -291,7 +291,7 @@ img{max-width:100%;height:auto}
             </div>
             <div>
               <dt>Last change</dt>
-              <dd data-meta="date">2026-12-05</dd>
+              <dd data-meta="date">2026-12-06</dd>
             </div>
           </dl>
         </header>
@@ -349,10 +349,10 @@ img{max-width:100%;height:auto}
 <section class="kb-pane" id="p-prd-2026-12-04-kiln-links-and-polish" aria-labelledby="p-prd-2026-12-04-kiln-links-and-polish-h">
 <p class="kb-path">Not placed</p>
 <h2 id="p-prd-2026-12-04-kiln-links-and-polish-h">Kiln Links and Polish Reports</h2>
-<p class="kb-tags"><span class="tag">Draft</span><span>Joe Gaudet</span><span>Changed 2026-12-05</span></p>
+<p class="kb-tags"><span class="tag">Draft</span><span>Joe Gaudet</span><span>Changed 2026-12-06</span></p>
 <p class="kb-lead">Kiln, the review app of Ember Workbench, needs three parts from skillsaw.</p>
 <div class="kb-row" data-kind="one-pager"><h3>Feature one-pagers</h3><p class="kb-none">None yet</p></div>
-<div class="kb-row" data-kind="prd"><h3>Product requirements</h3><ul><li><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a> <span class="tag">Draft</span><p>7 FRs · 3 NFRs · 5 work items · 2 future-work items · changed 2026-12-05.</p></li></ul></div>
+<div class="kb-row" data-kind="prd"><h3>Product requirements</h3><ul><li><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a> <span class="tag">Draft</span><p>7 FRs · 3 NFRs · 5 work items · 2 future-work items · changed 2026-12-06.</p></li></ul></div>
 <div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><p class="kb-none">None yet</p></div>
 <div class="kb-row" data-kind="walkthrough"><h3>Walkthroughs</h3><p class="kb-none">None yet</p></div>
 </section>
@@ -370,7 +370,8 @@ img{max-width:100%;height:auto}
                 </tr>
               </thead>
               <tbody>
-                <tr><td>2026-12-05</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Built WI-3 and WI-4 as the option report=repo of the polish skills (config polish.report). The default stays artifact, so the decisions of the ladder plan do not change. A round with report=repo commits its report page and adds no rung. The link goes into the Report cell and the AI line of the review body. The body gets no new line for it. The marker is the first line of the body. The team link needs a claude.ai link in published.tree.</td></tr>
+                <tr><td>2026-12-06</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Changed WI-3 and WI-4 before the release, as the owner decided. The review body has a line with the report link after the header table, and the marker stays first. A round with report=repo adds a rung: polish ladder add accepts the page key and finds the parent as before. tree build places the report page under the page of the parent of its ladder, so a round commit also changes tree.json (NFR-3: 4 other files). A ladder in the Maintenance group places no report (FW-2).</td></tr>
+<tr><td>2026-12-05</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Built WI-3 and WI-4 as the option report=repo of the polish skills (config polish.report). The default stays artifact, so the decisions of the ladder plan do not change. A round with report=repo commits its report page and adds no rung. The link goes into the Report cell and the AI line of the review body. The body gets no new line for it. The marker is the first line of the body. The team link needs a claude.ai link in published.tree.</td></tr>
 <tr><td>2026-12-05</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Built WI-1: tree build writes links.json, and tracker set --issue-url writes tracker.issueUrl. Each page of pages also has its repo path. Kiln reads a page at its path, and a key alone does not give the folder of its kind.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html">The Knowledge Base as One Artifact</a></td><td>Joe Gaudet (agent)</td><td>First draft, from the prototype of the viewer and the clipboard probe in the claude.ai viewer.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html">The Knowledge Base as One Artifact</a></td><td>Joe Gaudet (agent)</td><td>WI-6 built. A page alone has no claude.ai link in it, because a publish must not change the page that it published (FR-6, DEC-9). The part link of a page alone is #part (FR-5), and the redirect of FR-9 keeps the part. tracker url --part checks that the page has the part.</td></tr>

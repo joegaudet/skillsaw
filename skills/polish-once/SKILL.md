@@ -143,7 +143,7 @@ If step 4 ran, build the report after the verify phase:
    publish it as a new claude.ai artifact (for example with the `Artifact` tool of Claude
    Code), and put the link in `report`. With no tool for that, leave `report` out and say so in
    `notes`.
-5. With a claude.ai link in `report`, run
+5. With a claude.ai link or a page key in `report`, run
    `npx @skillsaw/cli polish ladder add --record <record> [--pr <n>]`. It adds the round to the
    ladder of the branch in `tree.json`, and names each file that it wrote.
 
@@ -157,7 +157,7 @@ If the round changed files, or with `report=repo`:
 1. Stage the changed paths by name and make one commit, in the style of
    `git log --oneline -10`. Stage `.skillsaw/quality-history.json` only if git tracks it. Also
    stage each file that `polish ladder add` named. With `report=repo`, also stage the report
-   folder, the quality index and the knowledge base page.
+   folder and the quality index.
 2. If the remote is a GitHub host, run `git push`; if it fails, stop and tell the user. Else
    tell the user that the commit is local.
 3. Put the short SHA into `commit`.

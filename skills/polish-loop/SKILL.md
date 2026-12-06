@@ -70,7 +70,9 @@ If no condition is true, start the next round.
 - Each round adds its rung to the ladder of the branch in `tree.json` (`polish-once`, step
   8), and puts that change in the commit of the round. No round publishes the knowledge base.
 - With `report=repo`, each round commits its report page into the quality folder of the
-  branch, and adds no rung. Its review has the polish marker with the page key of the report.
+  branch. Its rung has the page key of the report. The knowledge base puts the report page
+  under the plan of the ladder. The review has the polish marker with the page key, and a line
+  with the link of the report.
 
 ### 4. Knowledge base
 

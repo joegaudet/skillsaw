@@ -44,7 +44,7 @@ user, and commit that file with the round.
 | `head`     | The full SHA of the pull request head after the push (`git rev-parse HEAD`).                                                                                         |
 | `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 8. A round compares two heads; do not use `score.before` of the JSON. |
 | `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
-| `report`   | Optional. The claude.ai link of the quality report, or with `report=repo` its page key (`quality/<folder>`). The header table and the AI line link it.                |
+| `report`   | Optional. The claude.ai link of the quality report, or with `report=repo` its page key (`quality/<folder>`). The header table, the line `The quality report:` after it and the AI line link it. |
 | `notes`    | Optional. Lines in your own words for the report, for example why two scores do not compare.
 | `stop`     | Optional. The stop line of `polish-loop`, for example "The loop stopped after round 3: the round changed nothing." The Health section shows it.             |
 | `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |

@@ -83,12 +83,15 @@ description: The polish-once skill runs one polish round on the current diff: si
   A review app reads it to find each polish round of a pull request. The marker has the page key
   of the report only with <code>report=repo</code>. The review then links the report page in the
   bundle of the knowledge base, or under your <code>pagesUrl</code>. With neither, it gives the
-  path of the page.
+  path of the page. The line after the header table also links the report:
+  <code>The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning</code>.
 </p>
 <p>
   <code>polish ladder add</code> adds the round to the ladder of the branch in the
   <a href="tree.html">knowledge base</a>. The review and the report then show the crumbs of the
-  round: the group, the plan, the work item, the pull request and the round.
+  round: the group, the plan, the work item, the pull request and the round. With
+  <code>report=repo</code>, the rung has the page key of the report. The knowledge base then puts
+  the report page under the plan of the branch.
 </p>
 <p>
   The example knowledge base has the ladder of the two rounds below. It is under the first
