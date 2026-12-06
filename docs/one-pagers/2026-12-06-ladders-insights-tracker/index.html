@@ -321,10 +321,13 @@ img{max-width:100%;height:auto}
 
 <section id="examples">
   <h2>UI examples, in delivery order</h2>
-  <p>Each page is interactive. The tabs follow the order of the release steps. The Kiln screens are on the private design canvas of the ladders plan, and the PRD describes them.</p>
+  <p>Each page is interactive. The tabs follow the order of the release steps. Each Kiln page is the live Kiln demo with the planned parts, made from the elements and the styles of Kiln.</p>
   <div class="tabs" data-group="ui">
     <button data-tab="kb-insights"><span class="id">1</span>Findings that come back<span class="pr">Steps 3 and 4</span></button>
     <button data-tab="insight-pr"><span class="id">2</span>The insight pull request<span class="pr">Step 5</span></button>
+    <button data-tab="kiln-list"><span class="id">3</span>Polish in the stack list<span class="pr">Steps 6 and 8</span></button>
+    <button data-tab="kiln-polish"><span class="id">4</span>The Polish tab<span class="pr">Step 7</span></button>
+    <button data-tab="kiln-insights"><span class="id">5</span>Coder insights in Kiln<span class="pr">Step 9</span></button>
   </div>
   <div class="tab-panel" data-group="ui" data-tab="kb-insights">
     <div class="viewer">
@@ -368,6 +371,59 @@ img{max-width:100%;height:auto}
       </ol>
     </div>
   </div>
+  <div class="tab-panel" data-group="ui" data-tab="kiln-list">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The Tree of Kiln from the live demo, with a Polish column, the insight badge, the stack name, the Kiln gem and the footer.</p>
+        <a href="ui/kiln-list.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/kiln-list.html" title="Polish in the stack list" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 3</span>
+      <h3>How it works</h3>
+      <ol class="flow">
+        <li><span class="where">laddersQuery</span><div><b>Kiln reads tree.json at each head</b>One query for each stack, and a cache by commit.</div></li>
+        <li><span class="where">Signal</span><div><b>The fifth signal</b>Polish and the health of the last round, or Due when the branch has a commit after it.</div></li>
+        <li><span class="where">Group label</span><div><b>The stack name</b>The title of the one plan of the stack, else Stack #n.</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="tab-panel" data-group="ui" data-tab="kiln-polish">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The pull request frame of #229 with the polish signal, the fifth tab, the round detail, Run a round and the requirement text.</p>
+        <a href="ui/kiln-polish.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/kiln-polish.html" title="The Polish tab" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 4</span>
+      <h3>How it works</h3>
+      <ol class="flow">
+        <li><span class="where">Tab enum</span><div><b>Polish is the fifth tab</b>The count is the number of rounds.</div></li>
+        <li><span class="where">Rung findings</span><div><b>The round detail</b>From the findings of the rung, else from the marker review of the round.</div></li>
+        <li><span class="where">Plan panel</span><div><b>The requirement text</b>From the PRD page at the head of the default branch.</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="tab-panel" data-group="ui" data-tab="kiln-insights">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The new Coder insights screen of one repo, with four groups in four states.</p>
+        <a href="ui/kiln-insights.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/kiln-insights.html" title="Coder insights in Kiln" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 5</span>
+      <h3>How it works</h3>
+      <ol class="flow">
+        <li><span class="where">links.json</span><div><b>The recorded groups</b>The insights key of version 2.</div></li>
+        <li><span class="where">Pull request list</span><div><b>The live state</b>An open insight pull request shows before links.json has it.</div></li>
+      </ol>
+    </div>
+  </div>
 </section>
 
 <section id="codebase">
@@ -381,7 +437,7 @@ img{max-width:100%;height:auto}
       <tr><td>skillsaw: links.json</td><td><code>packages/cli/src/tree/links.ts</code></td><td>Version 2 (PR #32), then the <code>insights</code> key.</td></tr>
       <tr><td>skillsaw: the skill</td><td><code>skills/coder-insights/</code> (new), <code>site/_src/pages/guide/</code></td><td>The skill, its guide page and the registries.</td></tr>
       <tr><td>Kiln: links and ladders</td><td><code>packages/stacks/src/links.ts</code>, <code>packages/github/src/queries/links.ts</code></td><td>The <code>insights</code> key, and the read of tree.json at the head of each pull request.</td></tr>
-      <tr><td>Kiln: screens</td><td><code>app/app/components/</code>, <code>app/app/route-map.ts</code>, <code>app/app/enums.ts</code></td><td>The ladder strip, the Polish tab, the stack page, the Plan page, Coder insights, the bar and the footer.</td></tr>
+      <tr><td>Kiln: screens</td><td><code>app/app/components/</code>, <code>app/app/route-map.ts</code>, <code>app/app/enums.ts</code></td><td>A fifth signal, a fifth tab, the plan panel, the plan page of the story stick, Coder insights, the gem and the footer.</td></tr>
       <tr><td>Kiln: desktop</td><td><code>desktop/</code>, <code>packages/host/src/host.ts</code></td><td>The insights run in a temporary worktree, after the Claude panel of the Kiln plan.</td></tr>
       <tr><td>Kiln: tracker</td><td><code>packages/tracker/</code>, <code>packages/db/</code>, <code>server/</code> (new)</td><td>The 34 work items of the Kiln Tracker PRD.</td></tr>
       <tr><td>Dovetail, Benchdog, ember-lattice</td><td><code>packages/neon/</code>, <code>packages/server/src/postgres.ts</code>, the Kysely store, the Lattice timeline and board</td><td>The parts of the tracker that live in the sibling repos.</td></tr>
@@ -431,7 +487,7 @@ img{max-width:100%;height:auto}
     <li>
       <h3>Kiln reads the ladder of each pull request</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">The head commit in the model, the ladders query and a cache by commit. Each card gets the ladder strip with the stale and restacked marks.</dd>
+        <dt>Ships</dt><dd data-part="ships">The head commit in the model, the ladders query and a cache by commit. Each row gets a fifth signal, Polish, with the value Due when the ladder is stale.</dd>
         <dt>Rollback</dt><dd data-part="rollback">Revert the pull requests and deploy the PWA again. Kiln stores no GitHub data, so nothing stays.</dd>
       </dl>
     </li>
@@ -443,10 +499,10 @@ img{max-width:100%;height:auto}
       </dl>
     </li>
     <li>
-      <h3>The stack page, the Plan page and the Workbench brand</h3>
+      <h3>The plan in the frame and on the story stick, and the Kiln brand</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">The stack page with four tiles and the plan panel, the Plan page and Plans in the bar. Also the Workbench bar with the Kiln gem, and the footer.</dd>
-        <dt>Rollback</dt><dd data-part="rollback">Revert each pull request. The routes are new, so no old link breaks.</dd>
+        <dt>Ships</dt><dd data-part="ships">The requirement text in the plan panel, and the pull requests on the plan page of the story stick. Also the stack name, the Kiln gem and the Workbench footer.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert each pull request. No route changes.</dd>
       </dl>
     </li>
     <li>
@@ -512,9 +568,9 @@ img{max-width:100%;height:auto}
       <tr><td>Knowledge base</td><td>Coder insights pane and side tree group</td><td>New. What's new gets a row for each change of state.</td></tr>
       <tr><td>Agents</td><td><code>/coder-insights days=60 prs=3 branches=2 open=3</code></td><td>New skill. It asks nothing when it gets all the arguments.</td></tr>
       <tr><td>GitHub</td><td>The insight pull request</td><td>A draft on <code>insights/&lt;id&gt;</code> with the title "Coder insights: …".</td></tr>
-      <tr><td>Kiln</td><td>Stack card, stack page, Polish tab, Plan page, Plans in the bar</td><td>The ladder strip, the four tiles, the rungs, and the plan with its requirements.</td></tr>
-      <tr><td>Kiln</td><td>Workbench bar and footer</td><td>The dark bar with the Kiln gem, and the shared footer.</td></tr>
-      <tr><td>Kiln</td><td>Coder insights screen, the badge, the Polish tab hint</td><td>New. The desktop app also has the Run button.</td></tr>
+      <tr><td>Kiln</td><td>Tree, Cards, stack rail, frame header, Tab enum, plan panel, plan page of the story stick</td><td>A fifth signal, Polish; a fifth tab, Polish; the requirement text; the pull requests of each work item.</td></tr>
+      <tr><td>Kiln</td><td>The bar and the footer</td><td>The Kiln gem before the word Kiln, and the shared Workbench footer.</td></tr>
+      <tr><td>Kiln</td><td>Coder insights screen, the badge, the Polish tab hint</td><td>One new route, #/insights/:owner/:repo. The desktop app also has the Run button.</td></tr>
       <tr><td>Kiln</td><td>The tracker screens</td><td>The screens of the Kiln Tracker PRD: stick, issues, board, table, palette, projects, triage, inbox and Operate.</td></tr>
     </tbody>
   </table></div>
@@ -572,7 +628,7 @@ img{max-width:100%;height:auto}
       <tr><td>Is the Kiln ladders PRD on GitHub?</td><td>No. Its branch was not pushed, and its claude.ai pages are private. This plan uses the handoff note of the ladders plan.</td><td>Kiln polish ladders handoff</td></tr>
       <tr><td>Does Kiln read tree.json at the head of a pull request today?</td><td>No. It reads it only at the head of the default branch (<code>packages/github/src/queries/links.ts:39</code> of Kiln).</td><td>Kiln polish ladders handoff</td></tr>
       <tr><td>Is the Claude panel of Kiln built?</td><td>No. WI-7 of the Kiln plan is not built, so the desktop runs wait for it.</td><td>Kiln plan</td></tr>
-      <tr><td>Do mock-ups of the Kiln screens exist?</td><td>Yes, on the private design canvas of the ladders plan. This page shows only the skillsaw screens.</td><td>Kiln polish ladders handoff</td></tr>
+      <tr><td>Does the planned Kiln UI match Kiln?</td><td>No. Build each part into the Tree, the signals, the tabs, the plan panel and the story stick that Kiln has.</td><td>User</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -584,6 +640,7 @@ img{max-width:100%;height:auto}
     <tbody>
       <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Draft, from the three handoffs and the answers of the owner.</td></tr>
       <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Approved: the owner chose an autonomous build with the recommended decisions.</td></tr>
+      <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>The Kiln parts now go into the screens that Kiln has. Added three Kiln mock-ups from the live demo.</td></tr>
     </tbody>
   </table></div>
 </section>

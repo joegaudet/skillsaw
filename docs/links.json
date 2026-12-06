@@ -636,7 +636,7 @@
         "FR-15",
         "NFR-8"
       ],
-      "title": "The ladder strip and the stale and restacked marks"
+      "title": "The polish signal"
     },
     "prd/2026-12-06-ladders-insights-tracker#WI-11": {
       "adrs": [],
@@ -659,6 +659,7 @@
     "prd/2026-12-06-ladders-insights-tracker#WI-12": {
       "adrs": [],
       "decisions": [
+        "DEC-17",
         "DEC-8",
         "DEC-12"
       ],
@@ -671,20 +672,23 @@
         "FR-18",
         "NFR-8"
       ],
-      "title": "The stack page"
+      "title": "The stack name and the requirement text"
     },
     "prd/2026-12-06-ladders-insights-tracker#WI-13": {
       "adrs": [],
-      "decisions": [],
+      "decisions": [
+        "DEC-17"
+      ],
       "depends": [
-        "WI-12"
+        "WI-10",
+        "WI-3"
       ],
       "issue": null,
       "reqs": [
         "FR-19",
         "NFR-8"
       ],
-      "title": "The Plan page and Plans in the bar"
+      "title": "Pull requests on the plan page of the story stick"
     },
     "prd/2026-12-06-ladders-insights-tracker#WI-14": {
       "adrs": [],
@@ -697,7 +701,7 @@
         "FR-20",
         "FR-21"
       ],
-      "title": "The Workbench bar and footer"
+      "title": "The Kiln gem and the Workbench footer"
     },
     "prd/2026-12-06-ladders-insights-tracker#WI-15": {
       "adrs": [],
