@@ -47,11 +47,15 @@ skillsaw gives the agent a method for each of those parts:
 | `pr`                              | Opens a pull request, then polishes it. Each round can post one review as the `skillsaw-review` app: each finding on its line, with the remediation as a reply.  | The pull request and its comments.                                                                                              |
 | `switchyard`, `switchyard-design` | Write and design Switchyard state machines. Copied from `@switchyard-ts/skills`.                                                                                 | A machine and its design page.                                                                                                  |
 
-Each ADR, PRD, one-pager, walkthrough, design review, triage and report page gets a row in the index page of its
+Each ADR, PRD, one-pager, walkthrough, design review, triage, report and note page gets a row in the index page of its
 folder. The CLI writes the index again each time it builds a page.
 
 - **Folders.** The pages are in `docs/<kind>`. When `docs/` of your repo has a different use,
   they are in `skillsaw/<kind>` at the repo root. `docs set` writes the folders.
+- **Notes.** A note is a page that a person writes, with no skill: `note new <title>` makes
+  `docs/notes/<date>-<slug>/index.html`. It has the header of each page, its own sections in any
+  order, and a changelog. `--related <page>` links a page, and the knowledge base puts the note
+  under it. `note check` gives a sentence that is not ASD-STE100 as a warning.
 - **Small pages.** A PRD or ADR page loads Mermaid from the `_assets/` folder of its kind.
   `build --inline` also writes one portable file with all in it.
 - **Markdown for an LLM.** Each page has a **Markdown** button next to the light / dark toggle.
@@ -168,6 +172,7 @@ npx @skillsaw/cli help
 | `review`                                       | `new` (from PRD decision cards and one-pager screens), `build`, `check`, `status`, `close`, `round`, `merge`, `summary` and `invite` of a design review. |
 | `tree`                                         | `build`, `show`, `check`, `stale` and `publish-record` of the knowledge base.                                                                            |
 | `triage`                                       | `new`, `add`, `next`, `build`, `check`, `status` and `publish-record` of a triage run.                                                                   |
+| `note`                                         | `new`, `build` and `check` a note: a page that a person writes, with any sections.                                                                       |
 | `quality doctor`, `measure`, `report`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
 | `hints`                                        | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |
 | `prose check`, `prose hook`                    | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |

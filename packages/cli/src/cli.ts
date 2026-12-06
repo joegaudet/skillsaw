@@ -12,6 +12,7 @@ import { command as install } from './commands/install'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
 import { command as livery } from './commands/livery'
+import { command as note } from './commands/note'
 import { command as onePager } from './commands/one-pager'
 import { command as polish } from './commands/polish'
 import { command as prd } from './commands/prd'
@@ -42,6 +43,7 @@ export const COMMANDS: Command[] = [
   walkthrough,
   review,
   triage,
+  note,
   tree,
   markdown,
   publish,

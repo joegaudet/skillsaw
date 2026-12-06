@@ -1,5 +1,6 @@
 // The markup contract of a PRD page. `skills/prd/reference/sections.md` and `diagrams.md` give the same
-// rules for an author. `checkCommon`, `checkHeader` and `checkInterview` are for ADR pages too.
+// rules for an author. `checkCommon`, `checkHeader` and `checkInterview` are for ADR pages too, and
+// a note uses `placeholderErrors` and `duplicateIdErrors`.
 import { readFileSync } from 'node:fs'
 import { parse, type Node } from '../core/html'
 import { DATE } from '../core/repo'
@@ -26,13 +27,13 @@ function runtimeErrors(text: string, root: string, kind: PageKind): string[] {
 }
 
 /** Not after a word character, so that a Mermaid hexagon node `Hex{{Decide}}` is not a placeholder. */
-function placeholderErrors(authored: string): string[] {
+export function placeholderErrors(authored: string): string[] {
   const holes = [...new Set(authored.match(/(?<![\w-])\{\{[^}]*\}\}/g) ?? [])].sort()
   return holes.slice(0, 10).map(ph => `unfilled placeholder ${ph}`)
 }
 
 /** Requirement links, the contents rail and the runtime find elements by id, so each id is there one time. */
-function duplicateIdErrors(doc: Node): string[] {
+export function duplicateIdErrors(doc: Node): string[] {
   const seen = new Map<string, number>()
   for (const el of doc.findAll())
     if (el.attrs.id) seen.set(el.attrs.id, (seen.get(el.attrs.id) ?? 0) + 1)
