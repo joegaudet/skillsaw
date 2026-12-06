@@ -60,7 +60,7 @@ import {
   type ReviewPlace,
 } from './ladders'
 
-const TREE_FILE = 'tree.json'
+export const TREE_FILE = 'tree.json'
 /** The mark of a knowledge base page. The build never writes over an index.html with no mark. */
 const MARK = '<meta name="skillsaw:tree" content="1">'
 const HTTP = /^https?:\/\/[^\s"'<>]+$/

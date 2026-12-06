@@ -49,7 +49,7 @@ export const ladderKey = (branch: string) =>
 export const FINDING_CHARS = 160
 
 /** The text with one space for each run of white space, cut at `FINDING_CHARS` code points. */
-function cut(text: string): string {
+export function cut(text: string): string {
   const chars = [...text.replace(/\s+/g, ' ').trim()]
   return chars.length <= FINDING_CHARS
     ? chars.join('')
