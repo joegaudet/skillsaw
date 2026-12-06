@@ -6,7 +6,7 @@ import { polishCommand } from '../../src/commands/polish'
 import type { AppDeps } from '../../src/polish/app'
 import type { Exec } from '../../src/polish/exec'
 import { fakeExec, fakeFetch, record, type Call } from './helpers'
-import { PRD, PRD_DIR, TICKET, ladderRepo, treeJson } from './ladder-fixture'
+import { PRD, PRD_DIR, TICKET, ladderRepo, reportPage, treeJson } from './ladder-fixture'
 
 const REPORT = 'https://claude.ai/artifact/0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRS'
 const BRANCH = 'wi-3-export-dialog'
@@ -155,6 +155,52 @@ describe('polish ladder add', () => {
     ).rejects.toThrow(`WI-9 is not a work item of ${PRD}: it has WI-1 to WI-5`)
     expect(readFileSync(join(root, 'docs/tree.json'), 'utf8')).toBe(before)
     expect(g.calls.filter(c => c.cmd === 'gh')).toEqual([])
+  })
+
+  it('records a round with the page key of its report in the quality folder (report=repo)', async () => {
+    const root = await ladderRepo()
+    const key = reportPage(root, '2026-12-02-wi-3-export-dialog')
+    const r = await run(
+      root,
+      ['ladder', 'add', '--record', writeRecord(root, { report: key })],
+      git(LINK).exec,
+    )
+    expect(r.code).toBe(0)
+    expect(r.out.split('\n')).toEqual([
+      'polish/wi-3-export-dialog: round 2 of 5, health 71 → 74',
+      `parent: ${PRD}#WI-3 (from the PR body of #219)`,
+      'docs/tree.json: written',
+      'docs/index.html: built',
+    ])
+    const l = treeJson(root).artifacts!['polish/wi-3-export-dialog']!
+    expect([l.parent, l.parentFrom]).toEqual([`${PRD}#WI-3`, 'pr-body'])
+    expect(l.rungs).toEqual([
+      {
+        round: 2,
+        rounds: 5,
+        date: '2026-12-02',
+        author: 'Dana Okafor (agent)',
+        url: key,
+        head: '3f9c2ab',
+        health: [71, 74],
+        open: { Nit: 1 },
+      },
+    ])
+  })
+
+  it('refuses a page key whose folder has no report page, names the folder and writes nothing', async () => {
+    const root = await ladderRepo()
+    const before = readFileSync(join(root, 'docs/tree.json'), 'utf8')
+    await expect(
+      run(
+        root,
+        ['ladder', 'add', '--record', writeRecord(root, { report: 'quality/2026-12-09-none' })],
+        git(LINK).exec,
+      ),
+    ).rejects.toThrow(
+      'docs/quality/2026-12-09-none: "report" names this folder, and it has no report page',
+    )
+    expect(readFileSync(join(root, 'docs/tree.json'), 'utf8')).toBe(before)
   })
 
   it('refuses a record with no https claude.ai report link, names the field and writes nothing', async () => {

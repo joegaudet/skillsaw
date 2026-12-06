@@ -13,12 +13,15 @@ import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
 import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
-import type { ShareData } from '../share/links'
+import { pageLink, withPart, type ShareData } from '../share/links'
 import { factsOf } from './facts'
+import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
   emptyTree,
   layout,
+  MAINTENANCE,
+  maintenanceReports,
   OLD_STATES,
   projectName,
   RANK,
@@ -76,6 +79,8 @@ export interface Repo {
   pages: Page[]
   /** The repo path of each page and kind index, by key. A kind index has the key `<kind>/index`. */
   files: Map<string, string>
+  /** The parsed document of each page, by key. */
+  docs: Map<string, Node>
 }
 
 export const kbPath = (dir: string) => posix.join(dir, 'index.html')
@@ -135,6 +140,7 @@ export function readRepo(root: string): Repo {
     }
   }
   const pages: Page[] = []
+  const docs = new Map<string, Node>()
   const byPath = new Map(read.map(r => [r.path, r.key]))
   for (const r of read) {
     let row
@@ -145,6 +151,7 @@ export function readRepo(root: string): Repo {
       continue
     }
     files.set(r.key, r.path)
+    docs.set(r.key, r.doc)
     const cells = r.doc.findAll('dd').filter(dd => dd.attrs['data-meta'])
     const cell = (name: string) => cells.find(dd => dd.attrs['data-meta'] === name)
     const date = flat(cell('created')?.text() ?? cell('date')?.text() ?? '')
@@ -169,7 +176,7 @@ export function readRepo(root: string): Repo {
       ...(r.kind === 'prd' ? { workItems: workItemsOf(r.doc) } : {}),
     })
   }
-  return { root, config, dir: config.tree, pages, files }
+  return { root, config, dir: config.tree, pages, files, docs }
 }
 
 /** The first http(s) link of the tracker project cell of a header, when there is one. */
@@ -335,7 +342,8 @@ function absHref(repo: Repo, tree: TreeFile, key: string): string | undefined {
   return undefined
 }
 
-const groupAnchor = (id: string) => `group-${id || 'not-placed'}`
+const groupAnchor = (id: string) =>
+  id === MAINTENANCE.id ? MAINTENANCE.id : `group-${id || 'not-placed'}`
 
 /** `tracker.pagesUrl` with no slash at its end, when it is an http(s) URL. */
 function publicBase(repo: Repo): string | undefined {
@@ -394,29 +402,47 @@ interface Nav {
 /** The ladders of the polish rounds: by page, and the ones with no parent. */
 type Ladders = ReturnType<typeof ladderTree>
 
+/** The link of the report of a rung (its `url`), or undefined when it has none. */
+type RungLink = (url: string) => string | undefined
+
+/** True when the `url` of a rung is the page key of a report page of the repo (`report=repo`). */
+const isReport = (repo: Repo, url: string) =>
+  repo.pages.some(p => p.key === url && p.kind === 'quality')
+
+/**
+ * The link of the report of a rung in a page of the repo: the link of its report page (`hrefOf`),
+ * or its claude.ai URL.
+ */
+const rungLinkIn =
+  (repo: Repo, tree: TreeFile, from: string, local = false): RungLink =>
+  url =>
+    isReport(repo, url) ? hrefOf(repo, tree, url, from, local) : HTTPS.test(url) ? url : undefined
+
 /** The side tree entry of each ladder: it links the report of the last round. */
-const ladderDocs = (nodes: LadderNode[], here = '') =>
+const ladderDocs = (nodes: LadderNode[], here: string, rung: RungLink) =>
   nodes.map(({ key, ladder }) => ({
     key,
     label: 'PR',
     title: ladderLabel(ladder),
-    href: key === here ? '#' : (ladder.rungs.at(-1)?.url ?? '#'),
+    href: key === here ? '#' : (rung(ladder.rungs.at(-1)?.url ?? '') ?? '#'),
   }))
+
+/** The pages of the Maintenance group, in tree order: the report pages of the ladders with no parent. */
+const maintenanceDocs = (groups: GroupNodes[]) =>
+  (groups.find(g => g.id === MAINTENANCE.id)?.nodes ?? []).flatMap(flatten)
 
 /** The ladders of the pages of a project, in tree order. */
 const projectLadders = (n: TreeNode, ladders: Ladders) =>
   flatten(n).flatMap(d => (ladders.byPage.get(d.key) ?? []).flatMap(b => b.ladders))
 
-export const MAINTENANCE = {
-  title: 'Maintenance',
-  pane: 'Pull requests with no plan',
-  id: 'p-maintenance',
-}
+export { MAINTENANCE }
 
 /**
  * The side tree of one page. With `ladders`, each project lists its pull requests, and the
  * Maintenance group comes last. Only the knowledge base and the report of a round have them
- * (DEC-6): a new round then changes no other page.
+ * (DEC-6): a new round then changes no other page. For the same reason, only the knowledge base
+ * lists the quality reports; a report lists itself. A project or a group with no entry goes.
+ * `rung` gives the link of the report of a rung; the default is the link in the page `from`.
  */
 function navData(
   repo: Repo,
@@ -425,20 +451,38 @@ function navData(
   from: string | ((key: string) => string),
   key: string,
   ladders?: Ladders,
+  rung: RungLink = typeof from === 'string' ? rungLinkIn(repo, tree, from) : () => undefined,
 ): Nav {
   const href = typeof from === 'string' ? (k: string) => hrefOf(repo, tree, k, from) : from
   const kb = href(TREE_KEY)
   const onKb = key === TREE_KEY
-  const maintenance = ladders?.maintenance.length
+  // Only the knowledge base lists the quality reports. Another page lists only its own entry, so a
+  // new report changes no other page (DEC-4 of the Kiln links PRD).
+  const listed = (d: TreeNode) => onKb || d.page.kind !== 'quality' || d.key === key
+  const docOf = (d: TreeNode) => ({
+    key: d.key,
+    label: KINDS[d.page.kind as Kind]?.label ?? d.page.kind,
+    title: d.page.title,
+    // The own entry links to the page itself, so its publish does not change it again.
+    href: d.key === key ? '#' : href(d.key),
+  })
+  // The Maintenance group: each ladder with no parent, then its report pages.
+  const reports = maintenanceDocs(groups).filter(listed)
+  const ladderOf = maintenanceReports(repo.pages, tree)
+  const near = new Set((ladders?.maintenance ?? []).map(n => n.key))
+  const docs = [
+    ...(ladders?.maintenance ?? []).flatMap(n => [
+      ...ladderDocs([n], key, rung),
+      ...reports.filter(d => ladderOf.get(d.key) === n.key).map(docOf),
+    ]),
+    ...reports.filter(d => !near.has(ladderOf.get(d.key) ?? '')).map(docOf),
+  ]
+  const maintenance = docs.length
     ? [
         {
           title: MAINTENANCE.title,
           projects: [
-            {
-              title: MAINTENANCE.pane,
-              href: `${onKb ? '' : kb}#${MAINTENANCE.id}`,
-              docs: ladderDocs(ladders.maintenance, key),
-            },
+            { title: MAINTENANCE.pane, href: `${onKb ? '' : kb}#${MAINTENANCE.id}`, docs },
           ],
         },
       ]
@@ -447,23 +491,22 @@ function navData(
     here: key,
     kb: onKb ? '#' : kb,
     groups: [
-      ...groups.map(g => ({
-        title: g.title,
-        projects: g.nodes.map(n => ({
-          title: n.page.title,
-          href: `${onKb ? '' : kb}#${paneId(n.key)}`,
-          docs: [
-            ...flatten(n).map(d => ({
-              key: d.key,
-              label: KINDS[d.page.kind as Kind]?.label ?? d.page.kind,
-              title: d.page.title,
-              // The own entry links to the page itself, so its publish does not change it again.
-              href: d.key === key ? '#' : href(d.key),
-            })),
-            ...(ladders ? ladderDocs(projectLadders(n, ladders), key) : []),
-          ],
-        })),
-      })),
+      ...groups
+        .filter(g => g.id !== MAINTENANCE.id)
+        .map(g => ({
+          title: g.title,
+          projects: g.nodes
+            .map(n => ({
+              title: n.page.title,
+              href: `${onKb ? '' : kb}#${paneId(n.key)}`,
+              docs: [
+                ...flatten(n).filter(listed).map(docOf),
+                ...(ladders ? ladderDocs(projectLadders(n, ladders), key, rung) : []),
+              ],
+            }))
+            .filter(p => p.docs.length),
+        }))
+        .filter(g => g.projects.length),
       ...maintenance,
     ],
   }
@@ -572,31 +615,36 @@ const lastChange = (p: Page) =>
 const HTTPS = /^https:\/\/[^\s"'<>]+$/
 
 /** One rung link: "R2 <b>74</b> ▲", with the direction in words in its title (NFR-4). */
-function rungHtml(r: LadderNode['ladder']['rungs'][number]): string {
+function rungHtml(r: LadderNode['ladder']['rungs'][number], rung: RungLink): string {
   const { text, title } = rungLabel(r)
   const [round, health, ...rest] = text.split(' ')
   const body = [esc(round), health && `<b>${esc(health)}</b>`, ...rest.map(esc)]
     .filter(Boolean)
     .join(' ')
-  const href = HTTPS.test(r.url) ? ` href="${esc(r.url)}"` : ''
+  const to = rung(r.url)
+  const href = to ? ` href="${esc(to)}"` : ''
   return `<li><a${href} title="${esc(title)}">${body}</a></li>`
 }
 
-/** One ladder: the PR link, the tag, the rungs and the facts line. */
-function ladderHtml({ ladder: l }: LadderNode): string {
+/** One ladder: the PR link (else the report of the last round), the tag, the rungs and the facts line. */
+function ladderHtml({ ladder: l }: LadderNode, rung: RungLink): string {
   const tag = ladderTag(l)
   const label = ladderLabel(l)
   const short = l.pr === undefined ? l.title : `#${l.pr}`
   const status = tag.status ? ` data-status="${esc(tag.status)}"` : ''
+  const last = l.rungs.at(-1)
   return (
-    `<li class="kb-pr"${status}>${link(l.prUrl ?? l.rungs.at(-1)?.url, label)} <span class="tag">${esc(tag.text)}</span>` +
-    `<ol class="kb-rungs" aria-label="${esc(`Polish rounds of ${short}`)}">${l.rungs.map(rungHtml).join('')}</ol>` +
+    `<li class="kb-pr"${status}>${link(l.prUrl ?? (last && rung(last.url)), label)} <span class="tag">${esc(tag.text)}</span>` +
+    `<ol class="kb-rungs" aria-label="${esc(`Polish rounds of ${short}`)}">${l.rungs.map(r => rungHtml(r, rung)).join('')}</ol>` +
     `<p>${esc(ladderFacts(l))}</p></li>`
   )
 }
 
 /** The Polish row: one block for each page or work item with its ladders, and the work items with none. */
-function polishRow(blocks: { page: Page; href: string; blocks: LadderBlock[] }[]): string {
+function polishRow(
+  blocks: { page: Page; href: string; blocks: LadderBlock[] }[],
+  rung: RungLink,
+): string {
   const parts = blocks.flatMap(({ page, href, blocks: list }) => [
     ...list.map(b => {
       const head = b.wi
@@ -606,7 +654,7 @@ function polishRow(blocks: { page: Page; href: string; blocks: LadderBlock[] }[]
         b.ladders.length > 1
           ? ` <span class="kb-roll">${esc(rollText(rollUp(b.ladders.map(x => x.ladder)), true))}</span>`
           : ''
-      return `<div class="kb-wi"><p class="kb-wi-h">${head}${roll}</p><ul>${b.ladders.map(ladderHtml).join('')}</ul></div>`
+      return `<div class="kb-wi"><p class="kb-wi-h">${head}${roll}</p><ul>${b.ladders.map(x => ladderHtml(x, rung)).join('')}</ul></div>`
     }),
     ...(noPullRequest(page, list)
       ? [`<p class="kb-none">${esc(noPullRequest(page, list))}</p>`]
@@ -615,8 +663,11 @@ function polishRow(blocks: { page: Page; href: string; blocks: LadderBlock[] }[]
   return `<div class="kb-row" data-kind="polish"><h3>Polish</h3><div class="kb-ladders">${parts.join('')}</div></div>`
 }
 
-/** The pane of the Maintenance group: the ladders with no parent, newest first. */
-function maintenancePane(nodes: LadderNode[]): string {
+/**
+ * The pane of the Maintenance group: the ladders with no parent, newest first, then the row of
+ * their report pages (`reports`, the items of the row), when they have some.
+ */
+function maintenancePane(nodes: LadderNode[], rung: RungLink, reports: string[]): string {
   const ladders = nodes.map(x => x.ladder)
   const changed = nodes[0]?.ladder.rungs.at(-1)?.date
   const tags = [
@@ -630,9 +681,48 @@ function maintenancePane(nodes: LadderNode[]): string {
 <h2 id="${id}-h">${esc(MAINTENANCE.pane)}</h2>
 <p class="kb-tags">${tags}</p>
 <p class="kb-lead">The polish rounds of the branches that link no page of the plans, newest first. To move a branch, run <code>polish ladder add</code> with <code>--parent</code>.</p>
-<div class="kb-row" data-kind="polish"><h3>Polish</h3><div class="kb-ladders"><div class="kb-wi"><ul>${nodes.map(ladderHtml).join('')}</ul></div></div></div>
+<div class="kb-row" data-kind="polish"><h3>Polish</h3><div class="kb-ladders"><div class="kb-wi"><ul>${nodes.map(x => ladderHtml(x, rung)).join('')}</ul></div></div></div>${reports.length ? `\n${kindRow('quality', reports)}` : ''}
 </section>`
 }
+
+/**
+ * One page in a row of a pane: its link and tag, its lead when it is not `lead` (the lead of the
+ * project), its facts, the page that replaces it, and the roll-up of its ladders.
+ */
+function docItem(
+  repo: Repo,
+  tree: TreeFile,
+  q: Page,
+  from: string,
+  local: boolean,
+  ladders: Ladders,
+  lead: string,
+): string {
+  const byPath = new Map([...repo.files].map(([k, v]) => [v, k]))
+  const title = (key: string) => repo.pages.find(x => x.key === key)?.title ?? key
+  const old = OLD_STATES.includes(q.state)
+  const by =
+    old && q.replacedBy ? linkedKey(repo.files.get(q.key)!, q.replacedBy, byPath) : undefined
+  const replaced =
+    old && q.replacedBy
+      ? ` Replaced by ${by ? link(hrefOf(repo, tree, by, from, local), title(by)) : link(q.replacedBy, q.replacedBy)}.`
+      : ''
+  // The lead of a page often repeats the lead of its project: show it only when it differs.
+  const own = q.summary && q.summary !== lead ? q.summary : ''
+  const facts = [q.facts, lastChange(q) && `changed ${lastChange(q)}`].filter(Boolean).join(' · ')
+  const sub = [own, facts && `${facts[0]!.toUpperCase()}${facts.slice(1)}.`]
+    .filter(Boolean)
+    .join(' ')
+  const mine = (ladders.byPage.get(q.key) ?? []).flatMap(b => b.ladders.map(x => x.ladder))
+  const roll = mine.length
+    ? `<p class="kb-roll-line">${esc(`Polish: ${rollText(rollUp(mine), true)}.`)}</p>`
+    : ''
+  return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from, local), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}${roll}</li>`
+}
+
+/** The row of one kind in a pane, with "None yet" when it has no page. */
+const kindRow = (kind: Kind, items: string[]) =>
+  `<div class="kb-row" data-kind="${esc(kind)}"><h3>${esc(KINDS[kind].title)}</h3>${items.length ? `<ul>${items.join('')}</ul>` : '<p class="kb-none">None yet</p>'}</div>`
 
 /** The right column: one pane for each project, with its documents in one row for each kind. */
 function paneHtml(
@@ -647,8 +737,6 @@ function paneHtml(
   const p = n.page
   const docs = flatten(n)
   const all = projectLadders(n, ladders).map(x => x.ladder)
-  const byPath = new Map([...repo.files].map(([k, v]) => [v, k]))
-  const title = (key: string) => repo.pages.find(x => x.key === key)?.title ?? key
   const tags = [
     `<span class="tag">${esc(p.status)}</span>`,
     p.owner && `<span>${esc(p.owner)}</span>`,
@@ -660,31 +748,8 @@ function paneHtml(
     .map(kind => {
       const of = docs.filter(d => d.page.kind === kind)
       if (!of.length && !CORE_KINDS.includes(kind)) return ''
-      const items = of.map(d => {
-        const q = d.page
-        const old = OLD_STATES.includes(q.state)
-        const by =
-          old && q.replacedBy ? linkedKey(repo.files.get(q.key)!, q.replacedBy, byPath) : undefined
-        const replaced =
-          old && q.replacedBy
-            ? ` Replaced by ${by ? link(hrefOf(repo, tree, by, from, local), title(by)) : link(q.replacedBy, q.replacedBy)}.`
-            : ''
-        // The lead of a page often repeats the lead of its project: show it only when it differs.
-        const lead = q.summary && q.summary !== p.summary ? q.summary : ''
-        const facts = [q.facts, lastChange(q) && `changed ${lastChange(q)}`]
-          .filter(Boolean)
-          .join(' · ')
-        const sub = [lead, facts && `${facts[0]!.toUpperCase()}${facts.slice(1)}.`]
-          .filter(Boolean)
-          .join(' ')
-        const own = (ladders.byPage.get(q.key) ?? []).flatMap(b => b.ladders.map(x => x.ladder))
-        const roll = own.length
-          ? `<p class="kb-roll-line">${esc(`Polish: ${rollText(rollUp(own), true)}.`)}</p>`
-          : ''
-        return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from, local), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}${roll}</li>`
-      })
-      const body = items.length ? `<ul>${items.join('')}</ul>` : '<p class="kb-none">None yet</p>'
-      const row = `<div class="kb-row" data-kind="${esc(kind)}"><h3>${esc(KINDS[kind].title)}</h3>${body}</div>`
+      const items = of.map(d => docItem(repo, tree, d.page, from, local, ladders, p.summary))
+      const row = kindRow(kind, items)
       // A project with a ladder gets the Polish row after Walkthroughs (FR-5).
       if (kind !== 'walkthrough' || !all.length) return row
       const blocks = docs
@@ -694,7 +759,7 @@ function paneHtml(
           href: hrefOf(repo, tree, d.key, from, local),
           blocks: ladders.byPage.get(d.key)!,
         }))
-      return `${row}\n${polishRow(blocks)}`
+      return `${row}\n${polishRow(blocks, rungLinkIn(repo, tree, from, local))}`
     })
     .filter(Boolean)
     .join('\n')
@@ -715,20 +780,30 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[], local = fals
   const from = kbPath(repo.dir)
   const ladders = ladderTree(repo.pages, tree)
   const feed = whatsNew(repo.pages, 30, 50, ladderFeed(tree))
+  const rung = rungLinkIn(repo, tree, from, local)
   const title = (key: string) => repo.pages.find(p => p.key === key)?.title ?? key
+  // The report pages of the Maintenance group, in the order of their ladders.
+  const ladderOf = maintenanceReports(repo.pages, tree)
+  const order = ladders.maintenance.map(n => n.key)
+  const reports = maintenanceDocs(groups)
+    .map((d, i) => ({ d, at: order.indexOf(ladderOf.get(d.key) ?? ''), i }))
+    .sort((a, b) => (a.at < 0 ? Infinity : a.at) - (b.at < 0 ? Infinity : b.at) || a.i - b.i)
+    .map(({ d }) => docItem(repo, tree, d.page, from, local, ladders, ''))
   const values: Record<string, string> = {
     MARK,
     TITLE: esc(tree.title),
     LEAD: esc(`${plural(repo.pages.length, 'page')} in ${plural(groups.length, 'group')}.`),
     OWNER: esc(tree.owner),
     PANES: [
-      ...groups.flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from, ladders, local))),
-      ...(ladders.maintenance.length ? [maintenancePane(ladders.maintenance)] : []),
+      ...groups
+        .filter(g => g.id !== MAINTENANCE.id)
+        .flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from, ladders, local))),
+      ...(ladders.maintenance.length ? [maintenancePane(ladders.maintenance, rung, reports)] : []),
     ].join('\n'),
     FEED: feed
       .map(
         r =>
-          `<tr><td>${esc(r.date)}</td><td>${link(r.href ?? hrefOf(repo, tree, r.key, from, local), r.title ?? title(r.key))}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
+          `<tr><td>${esc(r.date)}</td><td>${link(r.href === undefined ? hrefOf(repo, tree, r.key, from, local) : rung(r.href), r.title ?? title(r.key))}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
       )
       .join('\n'),
     CHANGED: esc(feed[0]?.date ?? ''),
@@ -746,7 +821,7 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[], local = fals
     page,
     crumbBlock(
       [...top, ...(repo.config.livery.name ? [] : [here(tree.title)])],
-      navData(repo, tree, groups, from, TREE_KEY, ladders),
+      navData(repo, tree, groups, from, TREE_KEY, ladders, rung),
       shareData(repo, tree, TREE_KEY),
     ),
   )
@@ -782,7 +857,8 @@ export interface PrLink {
 /**
  * The pull requests of the ladders, for the tree of the viewer: by project, and the ones in
  * Maintenance. A ladder of a page that `exclude` names goes to Maintenance, as in the overview.
- * A ladder with no report URL has no entry.
+ * A report page in the bundle (`report=repo`) opens at its page link; an excluded one, at its
+ * public link. A ladder with no link of its last report has no entry.
  */
 export function viewerLadders(
   repo: Repo,
@@ -793,12 +869,18 @@ export function viewerLadders(
     repo.pages.filter(p => !exclude.has(p.key)),
     tree,
   )
+  const report = (url: string) =>
+    !isReport(repo, url)
+      ? HTTP.test(url)
+        ? url
+        : undefined
+      : exclude.has(url)
+        ? absHref(repo, tree, url)
+        : `#${pageLink(url)}`
   const links = (nodes: LadderNode[]) =>
     nodes.flatMap(({ key, ladder }) => {
-      const href = ladder.rungs.at(-1)?.url
-      return href && HTTP.test(href)
-        ? [{ key, title: ladderLabel(ladder), state: ladder.state, href }]
-        : []
+      const href = report(ladder.rungs.at(-1)?.url ?? '')
+      return href ? [{ key, title: ladderLabel(ladder), state: ladder.state, href }] : []
     })
   return {
     project: n => links(projectLadders(n, ladders)),
@@ -813,11 +895,30 @@ export interface Built {
   path: string
   pages: number
   groups: number
+  /** links.json, when the build wrote it: its path and its counts. */
+  links?: { path: string; issues: number; items: number }
+}
+
+/** Writes links.json next to tree.json when its text changes. Returns its counts when it wrote. */
+function writeLinks(repo: Repo): Built['links'] {
+  const byPath = new Map([...repo.files].map(([key, path]) => [path, key]))
+  const links = linksOf(
+    repo.pages.map(page => ({
+      page,
+      path: repo.files.get(page.key)!,
+      doc: repo.docs.get(page.key)!,
+    })),
+    repo.config.raw,
+    (from, href) => linkedKey(from, href, byPath),
+  )
+  const path = posix.join(repo.dir, LINKS_FILE)
+  if (!writeIfChanged(join(repo.root, path), linksText(links))) return undefined
+  return { path, issues: Object.keys(links.issues).length, items: Object.keys(links.items).length }
 }
 
 /**
- * Writes the knowledge base page, tree.json when it is absent, and the breadcrumbs of each page
- * and kind index. A file that does not change is not written. In a repo with no pages it writes
+ * Writes the knowledge base page, tree.json when it is absent, the breadcrumbs of each page
+ * and kind index, and links.json. A file that does not change is not written. In a repo with no pages it writes
  * nothing and returns undefined.
  *
  * @throws UsageError when the index.html of the tree folder is not a knowledge base page.
@@ -836,7 +937,13 @@ export function buildTree(root: string): Built | undefined {
   const { groups } = layout(repo.pages, tree)
   writeIfChanged(kb, renderKb(repo, tree, groups))
   writeCrumbs(repo, tree, groups)
-  return { path: kbPath(repo.dir), pages: repo.pages.length, groups: groups.length }
+  const links = writeLinks(repo)
+  return {
+    path: kbPath(repo.dir),
+    pages: repo.pages.length,
+    groups: groups.length,
+    ...(links ? { links } : {}),
+  }
 }
 
 let building = false
@@ -992,13 +1099,16 @@ function pathTo(
   return undefined
 }
 
-/** One round of the strip: "Round 1 · 71 ▲", with the direction in words in its title. */
-function stripItem(r: Parameters<typeof rungLabel>[0], current: boolean): string {
+/**
+ * One round of the strip: "Round 1 · 71 ▲", with the direction in words in its title. An earlier
+ * round links its report, when `to` gives a link.
+ */
+function stripItem(r: Parameters<typeof rungLabel>[0], current: boolean, to?: string): string {
   const { title } = rungLabel(r)
   const words = roundWords(r)
   if (current)
     return `<li aria-current="page"><span title="${esc(title)}">${esc(words)}</span></li>`
-  const href = HTTPS.test(r.url) ? ` href="${esc(r.url)}"` : ''
+  const href = to ? ` href="${esc(to)}"` : ''
   return `<li><a${href} title="${esc(title)}">${esc(words)}</a></li>`
 }
 
@@ -1035,6 +1145,42 @@ function ladderPlace(repo: Repo, tree: TreeFile, groups: GroupNodes[], ladder: L
 }
 
 /**
+ * The report page of a page key in the quality folder, such as `quality/2026-12-04-feat-x`: its
+ * path in the repo, and the link that opens it in the knowledge base bundle. The link is the team
+ * link (the claude.ai link of the bundle), else the public link (the viewer under
+ * `tracker.pagesUrl`), with the page link of the key. With neither, there is no link. The bundle
+ * gets a new page at its next publish, so the link can open before the page is there.
+ */
+export function reportPage(root: string, key: string): { path: string; url?: string } {
+  const config = loadConfig(root)
+  const path = posix.join(config.docs.quality, key.slice(key.indexOf('/') + 1), 'index.html')
+  const url = bundleUrl(config, readTree(root, config.tree), key)
+  return { path, ...(url ? { url } : {}) }
+}
+
+/** The team link of a page key in the bundle, else its public link, else undefined (`reportPage`). */
+function bundleUrl(config: Config, tree: TreeFile, key: string): string | undefined {
+  const team = tree.published[TREE_KEY]?.url
+  const pagesUrl = (config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
+  const base =
+    team && CLAUDE_URL.test(team)
+      ? team
+      : typeof pagesUrl === 'string' && HTTP.test(pagesUrl)
+        ? `${pagesUrl.replace(/\/+$/, '')}/${kbPath(config.tree)}`
+        : undefined
+  return base ? withPart(base, pageLink(key)) : undefined
+}
+
+/**
+ * The link of the report of a rung from outside the repo, as on the pull request: its claude.ai
+ * URL, else for a report page in the quality folder the link of `reportPage`.
+ */
+const rungLinkOut =
+  (repo: Repo, tree: TreeFile): RungLink =>
+  url =>
+    isReport(repo, url) ? bundleUrl(repo.config, tree, url) : HTTPS.test(url) ? url : undefined
+
+/**
  * The place of a polish round for its review on the pull request: the crumbs, the earlier rounds
  * and the pane in the knowledge base. Undefined when tree.json has no ladder for the branch.
  */
@@ -1047,11 +1193,12 @@ export function reviewPlace(root: string, branch: string, round: number): Review
   const place = ladderPlace(repo, tree, groups, ladder)
   const short = ladder.pr === undefined ? ladder.title : `#${ladder.pr}`
   const date = ladder.rungs.find(r => r.round === round)?.date
+  const rung = rungLinkOut(repo, tree)
   return {
     crumbs: [...place.crumbs, { label: short, href: ladder.prUrl }, { label: `Round ${round}` }],
     earlier: ladder.rungs
       .filter(r => r.round < round)
-      .map(r => ({ round: r.round, health: r.health, url: r.url })),
+      .map(r => ({ round: r.round, health: r.health, url: rung(r.url) ?? '' })),
     kb: place.pane,
     ...(date ? { date } : {}),
   }
@@ -1089,7 +1236,8 @@ export function reportFrame(
     link(ladder.prUrl, short),
     here(`Round ${round.round}`),
   ]
-  const nav = navData(repo, tree, groups, k => abs(k) ?? '#', key, ladders)
+  const rung = rungLinkOut(repo, tree)
+  const nav = navData(repo, tree, groups, k => abs(k) ?? '#', key, ladders, rung)
   const plan = page
     ? `${link(abs(page.key), page.page.title)}${wi ? ` · ${link(wiHref, wi)}` : ''}`
     : `None: the ${esc(MAINTENANCE.title)} group`
@@ -1116,7 +1264,7 @@ export function reportFrame(
     `<nav class="q-ladder" aria-label="${esc(`Rounds of ${short}`)}"><p class="overline">${esc(`Rounds of ${short}`)}</p><ol>` +
     ladder.rungs
       .filter(r => r.round < round.round)
-      .map(r => stripItem(r, false))
+      .map(r => stripItem(r, false, rung(r.url)))
       .join('') +
     stripItem(now, true) +
     later +

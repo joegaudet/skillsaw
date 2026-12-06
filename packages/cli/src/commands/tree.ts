@@ -46,10 +46,16 @@ interface Call {
 function runBuild(c: Call): number {
   const built = buildTree(c.io.cwd)
   if (!built) c.io.out('no pages: nothing to build')
-  else
+  else {
     c.io.out(
       `${built.path}: ${built.pages} ${built.pages === 1 ? 'page' : 'pages'} in ${built.groups} ${built.groups === 1 ? 'group' : 'groups'}`,
     )
+    const { links } = built
+    if (links)
+      c.io.out(
+        `${links.path}: ${links.issues} ${links.issues === 1 ? 'issue' : 'issues'}, ${links.items} work ${links.items === 1 ? 'item' : 'items'}`,
+      )
+  }
   return 0
 }
 

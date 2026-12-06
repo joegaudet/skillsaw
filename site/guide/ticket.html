@@ -123,6 +123,7 @@
 <tr><td><code>tracker.kind</code></td><td>empty</td><td>The issue tracker: <code>linear</code>, <code>github</code>, <code>jira</code> or <code>other</code>.</td><td>CLI: <code>src/commands/tracker.ts</code>. Write with <code>tracker set --kind</code>.</td></tr>
 <tr><td><code>tracker.space</code></td><td>empty</td><td>The team key, the repo (<code>owner/name</code>) or the project key where tickets go.</td><td>Agent: <code>ticket</code>, <code>tickets</code>. <code>tracker set --space</code>.</td></tr>
 <tr><td><code>tracker.pagesUrl</code></td><td>empty</td><td>The https URL where the pages are served. <code>tracker url</code> links a page under it; with no value, it gives the file on the GitHub remote.</td><td>CLI: <code>src/core/tracker.ts</code>. <code>tracker set --pages-url</code>.</td></tr>
+<tr><td><code>tracker.issueUrl</code></td><td>empty</td><td>The https URL of an issue, with <code>{id}</code> for the issue ID. <code>tree build</code> copies it into <code>links.json</code>, so a reader makes the link of an issue.</td><td>CLI: <code>src/tree/links.ts</code>. <code>tracker set --issue-url</code>.</td></tr>
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">

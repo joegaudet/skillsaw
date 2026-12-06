@@ -8,9 +8,7 @@ The round record is the result of one round: a JSON file that you write.
 - One inline comment (the call) for each finding on a line of the diff.
 - One reply (the response) to each inline comment: the state and the remediation.
 
-The CLI resolves no thread. Each finding stays open and expanded on the pull request, so that
-a reader sees each call and its response with no click. The reviews of all rounds are the
-review record of the pull request.
+The CLI resolves no thread, so each finding stays open on the pull request.
 
 ## Rules for the text
 
@@ -30,7 +28,12 @@ review record of the pull request.
 
 ## The record
 
-Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
+Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`. `<branch-slug>` is the
+branch name, with `-` for each character that is not a letter, a digit, `.`, `_` or `-`. `<n>`
+is the round number, or with no loop the first free number. That folder is for the user
+to commit or ignore: do not stage it or add it to `.gitignore`. Before its first file, add it
+to the ignore file of the formatter (for example `.prettierignore`), if one exists. Tell the
+user, and commit that file with the round.
 
 | Field      | Contents                                                                                                                                                             |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,9 +44,9 @@ Write it to `.skillsaw/polish/<branch-slug>/round-<n>.record.json`.
 | `head`     | The full SHA of the pull request head after the push (`git rev-parse HEAD`).                                                                                         |
 | `score`    | Optional. `{ "before", "after" }`: `score.after` of step 4 and the score of the report of step 8. A round compares two heads; do not use `score.before` of the JSON. |
 | `gates`    | `[{ "command", "result" }]`, for example `{ "command": "pnpm test", "result": "212 passed, 0 failed" }`.                                                             |
-| `report`   | Optional. The claude.ai link of the quality report of the round. The header table and the AI line link it.                                                           |
+| `report`   | Optional. The claude.ai link of the quality report, or with `report=repo` its page key (`quality/<folder>`). The header table, the line `The quality report:` after it and the AI line link it. |
 | `notes`    | Optional. Lines in your own words for the report, for example why two scores do not compare.
-| `stop`     | Optional. The stop line of `polish-loop`. The Health section shows it.                                                                                   |
+| `stop`     | Optional. The stop line of `polish-loop`, for example "The loop stopped after round 3: the round changed nothing." The Health section shows it.             |
 | `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
 | `guides`   | The paths that `polish guides` printed: the review guides that the code-review pass read. `polish review` refuses a record that does not list each guide of the diff. The details block names them. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
@@ -100,7 +103,10 @@ The CLI checks the record. A bad record exits with code 2 and one message: corre
 
 ## The body
 
-The CLI writes it. Each location links to its line at `head`, and each SHA to its commit.
+The CLI writes it. Its first line is the hidden polish marker for review apps:
+`<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`, with `report` only for a page
+key. A page key links its page in the bundle, else under `tracker.pagesUrl`, else shows its
+path. Each location links to its line at `head`, and each SHA to its commit.
 The crumbs and the history come from the ladder of the branch in `docs/tree.json`. The base is
 `--base`, else the base of the last quality report of the branch.
 
@@ -177,12 +183,3 @@ fixed: <reason>", and "🛠️ Level <x> fixes it." below the level.
 - The table has 20 rows or fewer, by severity. One line names the other findings.
 - 💬 marks an inline comment. A finding with no inline comment has its reason and its
   remediation in its row.
-
-## The last review of a loop
-
-`polish-loop` puts its stop line in `stop` of the last round. The Health section shows it in
-the place of "The loop continues":
-
-```markdown
-**74 → 74** (No change). The loop stopped after round 3: the round changed nothing.
-```

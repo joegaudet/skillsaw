@@ -30,6 +30,7 @@ export interface ViewerPr {
   /** `#<number> <title>`, or the title when the ladder has no pull request number. */
   title: string
   state: string
+  /** The claude.ai link of the report, or `#` and the page link of a report page in the bundle. */
   href: string
 }
 
@@ -68,9 +69,17 @@ export interface ViewerData {
       docs: ViewerDoc[]
       /** The pull requests of the ladders of the pages of the project. */
       prs?: ViewerPr[]
+      /**
+       * In the group of the Maintenance pane (the id of `maintenance.pane`): the key of the ladder
+       * of the report page. The viewer and the map put the page next to its pull request.
+       */
+      ladder?: string
     }[]
   }[]
-  /** The pull requests with no plan: the Maintenance group, with its pane of the overview. */
+  /**
+   * The pull requests with no plan: the Maintenance group, with its pane of the overview. Their
+   * report pages are in the group of `groups` with the id `pane`.
+   */
   maintenance?: { title: string; project: string; pane: string; prs: ViewerPr[] }
   indexes: ViewerIndex[]
 }

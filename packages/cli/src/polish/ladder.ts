@@ -1,6 +1,7 @@
 // `polish ladder add` and `polish ladder sync`: the rungs of the polish rounds in tree.json. The
 // pure logic is in tree/ladders.ts; this file reads the record, runs git and gh, and writes.
-import { isAbsolute, join } from 'node:path'
+import { existsSync } from 'node:fs'
+import { isAbsolute, join, posix } from 'node:path'
 import { flag, required, type Args } from '../core/args'
 import { UsageError, type IO } from '../core/command'
 import { today } from '../core/repo'
@@ -14,10 +15,10 @@ import {
   rungOf,
   healthText,
 } from '../tree/ladders'
-import { ladderContext, writeLadders } from '../tree/tree'
+import { ladderContext, reportPage, writeLadders } from '../tree/tree'
 import type { Exec } from './exec'
 import { resolveRepo } from './post'
-import { readRecord } from './record'
+import { NO_REPORT_PAGE, readRecord, reportKey } from './record'
 
 /** The pull request of `gh pr view`. */
 interface PrView {
@@ -72,15 +73,21 @@ function parentLine(l: Ladder): string {
 
 /**
  * Records the round of `--record` as a rung of the ladder of the branch. At the first rung, or with
- * `--parent`, it sets the parent; a later rung keeps it. Nothing is written when an input is bad.
+ * `--parent`, it sets the parent; a later rung keeps it. The rung has the claude.ai URL of the
+ * report, or the page key of its report page in the quality folder (`report=repo`). Nothing is
+ * written when an input is bad.
  */
 export function ladderAdd(exec: Exec, args: Args, io: IO, now: () => number): number {
   const file = required(args, 'record')
   const record = readRecord(isAbsolute(file) ? file : join(io.cwd, file))
-  if (!record.report || !CLAUDE_URL.test(record.report))
+  const report = reportKey(record)
+  if (!report && !(record.report && CLAUDE_URL.test(record.report)))
     throw new UsageError(
-      `${file}: "report" must be the https://claude.ai/ URL of the published report: publish the report first`,
+      `${file}: "report" must be the https://claude.ai/ URL of the published report, or the page key of a report in the quality folder: publish the report first, or run \`quality report\` with no --out`,
     )
+  const page = report ? reportPage(io.cwd, report) : undefined
+  if (page && !existsSync(join(io.cwd, page.path)))
+    throw new UsageError(`${file}: ${posix.dirname(page.path)}: ${NO_REPORT_PAGE}`)
   const pr = flag(args, 'pr')
   checkPr(pr)
   const branch = git(exec, io.cwd, ['branch', '--show-current'])

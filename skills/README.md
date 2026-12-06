@@ -83,6 +83,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `tracker.kind` | empty | The issue tracker: `linear`, `github`, `jira` or `other`. | CLI: `src/commands/tracker.ts`. Write with `tracker set --kind`. |
 | `tracker.space` | empty | The team key, the repo (`owner/name`) or the project key where tickets go. | Agent: `ticket`, `tickets`. `tracker set --space`. |
 | `tracker.pagesUrl` | empty | The https URL where the pages are served. `tracker url` links a page under it; with no value, it gives the file on the GitHub remote. | CLI: `src/core/tracker.ts`. `tracker set --pages-url`. |
+| `tracker.issueUrl` | empty | The https URL of an issue, with `{id}` for the issue ID. `tree build` copies it into `links.json`, so a reader makes the link of an issue. | CLI: `src/tree/links.ts`. `tracker set --issue-url`. |
 | `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
 | `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
 | `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |
@@ -111,6 +112,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `pr` |
 | `polish.rounds` | `5` | The default round limit of `polish-loop`. | Agent: `polish-loop`, `pr` |
 | `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. | Agent: `polish-once`, `polish-loop`, `pr` |
+| `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `pr` |
 | `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once` |
 | `pr.base` | The default branch of the remote | The base branch of the pull request and of the polish diff. | Agent: `pr`, `polish-once`, `polish-loop` |
 | `pr.draft` | `true` | `true`: open the pull request as a draft. | Agent: `pr` |

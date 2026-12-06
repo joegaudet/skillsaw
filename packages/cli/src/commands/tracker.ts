@@ -12,7 +12,7 @@ import { kbPath, keyOf, readRepo, readTree } from '../tree/tree'
 const USAGE = `skillsaw tracker <action>
 
   show   Print the tracker config as JSON. Exit code 1: the repo has no tracker config.
-  set [--kind ${TRACKERS.join('|')}] [--space NAME] [--pages-url URL]
+  set [--kind ${TRACKERS.join('|')}] [--space NAME] [--pages-url URL] [--issue-url URL]
          Write the tracker config into .skillsaw/config.json. One flag or more is necessary.
   url <file> [--part ID] [--team]
          Print the URL that opens a page from a ticket.
@@ -21,6 +21,8 @@ const USAGE = `skillsaw tracker <action>
   --space      The team, the repo (owner/name) or the project key where tickets go.
   --pages-url  The https URL where the pages of the repo are served. A ticket links a page under it.
                With no pages URL, url gives the blob URL of a GitHub remote origin.
+  --issue-url  The https URL of an issue, with {id} for the issue ID, for example
+               https://linear.app/team/issue/{id}. tree build copies it into links.json.
   --part       The id of a section or a card of the page, such as FR-2 or rollout. The page must have it.
   --team       Print the claude.ai link of the page (tree publish-record writes it), not the public link.
                A page in the published bundle gets the link of the bundle with its page link.
@@ -104,12 +106,18 @@ export const command: Command = {
       const kind = flag(args, 'kind')
       const space = flag(args, 'space')
       const pagesUrl = flag(args, 'pages-url')
+      const issueUrl = flag(args, 'issue-url')
       if (kind !== undefined && !(TRACKERS as readonly string[]).includes(kind))
         throw new UsageError(`--kind must be one of: ${TRACKERS.join(', ')}`)
       if (pagesUrl !== undefined && !/^https:\/\/[^\s"<>]+$/.test(pagesUrl))
         throw new UsageError('--pages-url must be an https URL')
+      if (
+        issueUrl !== undefined &&
+        !(/^https:\/\/[^\s"<>]+$/.test(issueUrl) && issueUrl.includes('{id}'))
+      )
+        throw new UsageError('--issue-url must be an https URL with {id} in it')
       const patch = Object.fromEntries(
-        Object.entries({ kind, space, pagesUrl }).filter(e => e[1] !== undefined),
+        Object.entries({ kind, space, pagesUrl, issueUrl }).filter(e => e[1] !== undefined),
       )
       if (!Object.keys(patch).length)
         throw new UsageError('tracker set needs one flag or more, for example --kind')

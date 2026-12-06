@@ -29,7 +29,7 @@ import { buildText, inlineJs, inlineJson } from '../core/runtime'
 import { itemMarkdown, pageMarkdown } from '../markdown/page'
 import { ownFiles, PUBLISH_DIR, TOP } from '../publish/publish'
 import { pageLink } from '../share/links'
-import { TREE_KEY, type Page, type TreeNode } from '../tree/core'
+import { maintenanceReports, TREE_KEY, type Page, type TreeNode } from '../tree/core'
 import {
   kbPath,
   linkedKey,
@@ -337,19 +337,26 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     }
     return [doc, ...n.children.flatMap(c => docs(c, depth + 1))]
   }
-  // The pull requests of the polish ladders: each opens the report of its last round.
+  // The pull requests of the polish ladders: each opens the report of its last round. A report
+  // page of the Maintenance group names its ladder, so the viewer puts it next to its pull request.
   const ladders = viewerLadders(repo, tree, exclude)
+  const ladderOf = maintenanceReports(
+    repo.pages.filter(p => !exclude.has(p.key)),
+    tree,
+  )
   const viewerGroups: ViewerData['groups'] = groups.map(g => ({
     id: g.id,
     title: g.title,
     projects: g.nodes.map(n => {
       const prs = ladders.project(n)
+      const ladder = g.id === MAINTENANCE.id ? ladderOf.get(n.key) : undefined
       return {
         key: n.key,
         title: n.page.title,
         pane: `p-${n.key.replace(/[^A-Za-z0-9-]+/g, '-')}`,
         docs: docs(n, 0),
         ...(prs.length ? { prs } : {}),
+        ...(ladder ? { ladder } : {}),
       }
     }),
   }))
@@ -386,7 +393,7 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
     ...(base ? { public: `${base}/${kbPath(repo.dir)}`, publicBase: base } : {}),
     overview: OVERVIEW,
     groups: viewerGroups,
-    ...(ladders.maintenance.length
+    ...(ladders.maintenance.length || groups.some(g => g.id === MAINTENANCE.id)
       ? {
           maintenance: {
             title: MAINTENANCE.title,

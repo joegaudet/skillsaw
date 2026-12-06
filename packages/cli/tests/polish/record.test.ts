@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
-import { readRecord } from '../../src/polish/record'
+import { readRecord, reportKey } from '../../src/polish/record'
 import { HEAD, record } from './helpers'
 
 function write(data: unknown): string {
@@ -95,6 +95,41 @@ describe('readRecord', () => {
   it('refuses a gate with no command or no result', () => {
     expect(fails({ ...record(), gates: [{ command: 'pnpm test' }] })).toThrow(
       /gates 1 needs "command" and "result"/,
+    )
+  })
+})
+
+describe('reportKey: the page key of a report in the quality folder (FR-4, FR-5 of the Kiln links PRD)', () => {
+  const keyOf = (report: unknown) => reportKey(readRecord(write({ ...record(), report })))
+
+  it('gives the page key of one folder of the quality folder', () => {
+    expect(keyOf('quality/2026-12-04-feat-row-pinning')).toBe('quality/2026-12-04-feat-row-pinning')
+    expect(keyOf('quality/2026-12-04-feat-row-pinning-02')).toBe(
+      'quality/2026-12-04-feat-row-pinning-02',
+    )
+  })
+
+  it('gives nothing for a URL, a path, a key of an other kind or no report', () => {
+    expect(keyOf('https://claude.ai/artifact/xyz')).toBeUndefined()
+    expect(keyOf('docs/quality/2026-12-04-feat-x/index.html')).toBeUndefined()
+    expect(keyOf('prd/2026-12-04-plan')).toBeUndefined()
+    expect(keyOf(undefined)).toBeUndefined()
+  })
+
+  it('gives nothing for a key that leaves the quality folder or names two folders', () => {
+    for (const report of [
+      'quality/..',
+      'quality/.hidden',
+      'quality/a/b',
+      'quality/',
+      'quality/a b',
+    ])
+      expect(keyOf(report), report).toBeUndefined()
+  })
+
+  it('names the page key in the message of a bad report', () => {
+    expect(fails({ ...record(), report: '' })).toThrow(
+      /"report" must be a URL, a path or a page key/,
     )
   })
 })

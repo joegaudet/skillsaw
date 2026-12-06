@@ -10,6 +10,7 @@ import {
   LADDERS,
   PRD,
   ladderRepo,
+  reportPage,
   reportUrl,
   seedLadders,
   treeJson,
@@ -31,8 +32,13 @@ const ladder = (parent?: string) => ({
 })
 
 /** A git repo with pages, a ladder for its branch, and the report of round 2 written to a folder outside it. */
-async function built(artifacts: Record<string, unknown> | undefined, config = {}) {
+async function built(
+  artifacts: Record<string, unknown> | undefined,
+  config = {},
+  prepare: (root: string) => void = () => {},
+) {
   const root = await ladderRepo({ livery: { name: 'Fernbook' }, ...config }, pyRepo())
+  prepare(root)
   if (artifacts) await seedLadders(root, artifacts)
   const out = mkdtempSync(join(tmpdir(), 'skillsaw-round-'))
   const m = measure(root, { base: 'main', run: fakeRun(root) })
@@ -99,6 +105,20 @@ describe('the report of a polish round with a ladder', () => {
     const docs = nav.groups[0]!.projects[0]!.docs
     expect(docs.find(d => d.key === 'polish/feature-tangle')!.href).toBe('#')
     expect(checkReport(r.path)).toEqual([])
+  })
+
+  it('links an earlier round with a report page in the quality folder in the bundle', async () => {
+    const folder = '2026-12-01-feature-tangle'
+    const l = ladder(`${PRD}#WI-3`)
+    const r = await built(
+      { 'polish/feature-tangle': { ...l, rungs: [{ ...l.rungs[0]!, url: `quality/${folder}` }] } },
+      { tracker: { pagesUrl: PAGES } },
+      root => reportPage(root, folder, '2026-12-01'),
+    )
+    const first = r.doc.findAll('nav', 'q-ladder')[0]!.findAll('li')[0]!
+    expect(first.findAll('a')[0]!.attrs.href).toBe(
+      `${PAGES}/docs/index.html#quality-2026-12-01-feature-tangle`,
+    )
   })
 
   it('names the Maintenance group for a ladder with no parent', async () => {

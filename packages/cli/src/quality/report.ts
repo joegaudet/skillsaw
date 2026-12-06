@@ -173,7 +173,8 @@ export interface ReportOptions {
  * appends the run to the history file and writes the index again. One call with `save` gives
  * exactly one page and one history point.
  *
- * @returns the path of the page, and a short summary to paste into a reply or a PR comment.
+ * @returns the path of the page, and a short summary to paste into a reply or a PR comment. The
+ *   summary of a page in the quality folder ends with its page key.
  */
 export function writeReport(
   root: string,
@@ -229,8 +230,13 @@ export function writeReport(
   }
   writeFiles(root, join(docs, id), fill, history)
   const path = join(docs, id, 'index.html')
-  return { path, summary: summaryLines(m, findings, reportPlace(root, path, m)) }
+  const summary = summaryLines(m, findings, reportPlace(root, path, m))
+  // The page key goes into "report" of the round record of a polish round.
+  return { path, summary: [...summary, `Page key: ${pageKey(id)}`] }
 }
+
+/** The page key of a report folder of the quality folder, such as `quality/2026-12-04-feat-x`. */
+export const pageKey = (folder: string) => `quality/${folder}`
 
 export { checkReport } from './report-check'
 export { readAccepted, readFindings } from './report-findings'

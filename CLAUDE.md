@@ -181,17 +181,48 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   common parent of the kind folders), with `tree.json`: groups, places and the claude.ai links.
   `updateIndex` rebuilds it, so each `new` and `build` updates it. A page in a repo with no
   pages is not written.
+- `tree build` also writes `links.json` next to `tree.json` (`src/tree/links.ts`): version 1,
+  `tracker` (`kind`, `space` and `issueUrl` of the config), `issues` (each issue ID to its work
+  item keys, such as `prd/<dir>#WI-8`), `items` (title, issue URL, reqs, decisions, ADRs and
+  depends of each work item) and `pages` (title, kind, path, one-pager and tracker link of each
+  PRD, ADR and one-pager). The issue ID is the first part of the `data-issue` path with the form
+  ABC-123, or `owner/name#123` for GitHub. The decisions of an item are the cards that share a
+  requirement with it, and its ADRs are their `p.adr` links. The keys are sorted and the file
+  has no time, so the build writes it only when the plan changes.
 - The `artifacts` section of `tree.json` has the polish ladders: one for each branch
   (`polish/<branch slug>`), with one rung for each round. `polish ladder add --record` writes
-  a rung of a round with a published report, and finds the parent (`--parent`, the PR body,
-  the ticket, else the Maintenance group). `polish ladder sync` writes the PR state with gh.
-  `tree build` calls no network. The pure logic is `src/tree/ladders.ts`.
+  a rung of a round with a published report, or with the page key of its report page in the
+  quality folder (`report=repo`), and finds the parent (`--parent`, the PR body, the ticket,
+  else the Maintenance group). `polish ladder sync` writes the PR state with gh. `tree build`
+  calls no network. The pure logic is `src/tree/ladders.ts`.
+- The tree places the report page of a rung with a page key under the page of the parent of its
+  ladder (`ladderParents` in `src/tree/core.ts`). A manual parent wins, and the ladder wins over
+  the cites. `tree.json` gets no `place` entry for it, so `--parent` moves the ladder and its
+  reports. The report pages of a ladder with no parent page go in the Maintenance group, the last
+  group of `layout` (`maintenanceReports`). The side tree, the Maintenance pane, the viewer and
+  the map show each one next to its ladder, so `tree check --strict` does not report them.
 - Only the knowledge base lists the ladders (the Polish row and the side tree), so a new rung
   makes only the knowledge base stale. In the bundle, the tree of the viewer and the map list
-  them too: each pull request opens the report of its last round (`viewerLadders`). The report of a round with a ladder shows its place:
+  them too: each pull request opens the report of its last round (`viewerLadders`), a report
+  page of the bundle at its page link. The report of a round with a ladder shows its place:
   the crumbs, the Plan and Pull request cells and the strip of rounds (`reportFrame`).
 - The review body of `polish review` has the order and the words of the report. The command
   gives it the base, the date and the place of the round (`reviewFacts`).
+- The first line of the review body is the polish marker,
+  `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`: the round, and the page key
+  of a report in the quality folder. A review app finds the polish rounds of a pull request with
+  it. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
+- With `report=repo` (`polish.report`), a polish round commits its report page into the quality
+  folder, and `report` of the round record holds its page key (`reportKey`). `polish review`
+  refuses a page key with no report page in its folder. It links the page with the team link of
+  the bundle, else the public link, else gives its path (`reportPage` in `src/tree/tree.ts`).
+  The review body gives the link in the Report cell, in a line `The quality report:` after the
+  header table, and in the AI line. A published report gets the same line, with its URL. The
+  marker stays the first line.
+- The side tree of each page leaves out the quality reports, except the own entry of a report.
+  Only the knowledge base lists them. So a round commit changes the report folder, the quality
+  index, the knowledge base page, the quality history and `tree.json` (the rung), and no other
+  page.
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the
@@ -229,7 +260,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - `quality report` writes a new folder for each run: `<date>-<branch-slug>`, then `-02`, `-03`
   for the next reports of that day and branch. On a detached HEAD the folder is
   `<date>-<sha7>`. It also writes the index and one point in
-  `.skillsaw/quality-history.json`. `--no-save` prints the summary only.
+  `.skillsaw/quality-history.json`. The last line of its summary is the page key of the folder
+  (`Page key: quality/<folder>`). `--no-save` prints the summary only, and `--out` writes the
+  page outside the repo, with no page key.
 - A history point has `commitTime`, the commit date of the measured head, and `time`, when the
   report was built. The trend shows the points in the order of the commits.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
