@@ -1,5 +1,0 @@
----
-'@skillsaw/cli': minor
----
-
-Add the `note` kind: a page that a person writes by hand, for example in a knowledge base app. `skillsaw note new <title>` makes `docs/notes/<date>-<slug>/index.html`, with the slug from the title (`--owner`, default the user name of git; `--date`; `--related <page>`; `--slug`). `note build` fills the runtime blocks and writes the note index. `note check` checks the header: the status (draft, in-review, current or superseded), the owner, the date and an optional Related link to a page of the repo. It also checks the summary, the sections (each with an id and an h2, in any order), the changelog, the runtime and the placeholders. A sentence that is not ASD-STE100 gets a warning, and the note passes. The knowledge base puts a note under the page that its Related cell links, or in its group. The bundle, the kind index, the share links and the Markdown view have notes too. `docs set --note DIR` sets the folder, and `<meta name="note:source">` keeps the id of the source of a note.
