@@ -72,6 +72,7 @@ describe('polish ladder add', () => {
     expect(r.out.split('\n')).toEqual([
       'polish/wi-3-export-dialog: round 2 of 5, health 71 → 74',
       `parent: ${PRD}#WI-3 (from the PR body of #219)`,
+      'findings: 3 (1 fixed, 1 accepted, 1 not-fixed)',
       'docs/tree.json: written',
       'docs/index.html: built',
     ])
@@ -94,12 +95,59 @@ describe('polish ladder add', () => {
             head: '3f9c2ab',
             health: [71, 74],
             open: { Nit: 1 },
+            findings: [
+              {
+                pass: 'Code review',
+                severity: 'Important',
+                file: 'src/jobs/retry.ts',
+                line: 42,
+                state: 'fixed',
+                finding: 'The retry count does not go back to zero after a success.',
+              },
+              {
+                pass: 'Code quality',
+                severity: 'Important',
+                id: 'CQ-CC',
+                file: 'src/jobs/queue.ts',
+                line: 12,
+                state: 'accepted',
+                finding: '`nextJob` breaks CQ-CC (14).',
+              },
+              {
+                pass: 'Code quality',
+                severity: 'Nit',
+                file: 'src/jobs/old.ts',
+                line: 3,
+                state: 'not-fixed',
+                finding: 'The docstring style is not the style of the package.',
+              },
+            ],
           },
         ],
       },
     })
     // The other keys of tree.json stay.
     expect(treeJson(root).groups).toEqual([{ id: 'notebooks', title: 'Notebooks' }])
+  })
+
+  it('copies the findings of the record into the rung, and prints their count (FR-1)', async () => {
+    const root = await ladderRepo()
+    const g = git(LINK)
+    const none = await run(
+      root,
+      ['ladder', 'add', '--record', writeRecord(root, { round: 1, findings: [] })],
+      g.exec,
+    )
+    expect(none.out.split('\n')).toContain('findings: 0')
+    const two = record().findings.map(f => ({ ...f, state: 'fixed' }))
+    const r = await run(
+      root,
+      ['ladder', 'add', '--record', writeRecord(root, { findings: two.slice(0, 2) })],
+      g.exec,
+    )
+    expect(r.out.split('\n')).toContain('findings: 2 (2 fixed)')
+    const rungs = treeJson(root).artifacts!['polish/wi-3-export-dialog']!.rungs
+    expect(rungs.map(x => (x.findings as unknown[]).length)).toEqual([0, 2])
   })
 
   it('writes one rung for a round that runs again, with the values of the new record', async () => {
@@ -169,6 +217,7 @@ describe('polish ladder add', () => {
     expect(r.out.split('\n')).toEqual([
       'polish/wi-3-export-dialog: round 2 of 5, health 71 → 74',
       `parent: ${PRD}#WI-3 (from the PR body of #219)`,
+      'findings: 3 (1 fixed, 1 accepted, 1 not-fixed)',
       'docs/tree.json: written',
       'docs/index.html: built',
     ])
@@ -184,6 +233,33 @@ describe('polish ladder add', () => {
         head: '3f9c2ab',
         health: [71, 74],
         open: { Nit: 1 },
+        findings: [
+          {
+            pass: 'Code review',
+            severity: 'Important',
+            file: 'src/jobs/retry.ts',
+            line: 42,
+            state: 'fixed',
+            finding: 'The retry count does not go back to zero after a success.',
+          },
+          {
+            pass: 'Code quality',
+            severity: 'Important',
+            id: 'CQ-CC',
+            file: 'src/jobs/queue.ts',
+            line: 12,
+            state: 'accepted',
+            finding: '`nextJob` breaks CQ-CC (14).',
+          },
+          {
+            pass: 'Code quality',
+            severity: 'Nit',
+            file: 'src/jobs/old.ts',
+            line: 3,
+            state: 'not-fixed',
+            finding: 'The docstring style is not the style of the package.',
+          },
+        ],
       },
     ])
   })
