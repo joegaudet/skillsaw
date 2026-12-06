@@ -669,7 +669,8 @@
       "reqs": [
         "FR-17",
         "FR-18",
-        "NFR-8"
+        "NFR-8",
+        "NFR-9"
       ],
       "title": "The stack page"
     },
@@ -695,7 +696,8 @@
       "issue": null,
       "reqs": [
         "FR-20",
-        "FR-21"
+        "FR-21",
+        "NFR-10"
       ],
       "title": "The Workbench bar and footer"
     },

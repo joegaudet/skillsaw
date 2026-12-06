@@ -431,7 +431,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>Three plans of 2026-12-06 touch the same data: the rungs of tree.json, the keys of links.json and the Polish tab of Kiln. This PRD joins them in one order. A rung keeps a short copy of its findings. The coder-insights skill groups the findings that come back. It opens one draft pull request with a check, a guide line, a rule or a skill. Kiln reads the ladder of each pull request at its head commit. It shows the ladder on the stack, on a Polish tab, on a stack page and on a Plan page. Kiln also gets the Workbench brand, a Coder insights screen and the 34 work items of the Kiln Tracker PRD. The tracker server runs on Vercel and Neon through Dovetail, with Yjs documents. The PRD has 30 functional and 8 non-functional requirements and 24 work items. The most risk is in step 14, the first write of Kiln to Linear, which has no rollback.</p>
+  <p>Three plans of 2026-12-06 touch the same data: the rungs of tree.json, the keys of links.json and the Polish tab of Kiln. This PRD joins them in one order. A rung keeps a short copy of its findings. The coder-insights skill groups the findings that come back. It opens one draft pull request with a check, a guide line, a rule or a skill. Kiln reads the ladder of each pull request at its head commit. It shows the ladder on the stack, on a Polish tab, on a stack page and on a Plan page. Kiln also gets the Workbench brand, a Coder insights screen and the 34 work items of the Kiln Tracker PRD. The tracker server runs on Vercel and Neon through Dovetail, with Yjs documents. The PRD has 30 functional and 10 non-functional requirements and 24 work items. The most risk is in step 14, the first write of Kiln to Linear, which has no rollback.</p>
 </section>
 
 <section id="glossary">
@@ -656,7 +656,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="ui">
   <h2>User interface and prior art</h2>
-  <p>The skillsaw screens are new: the Coder insights pane of the knowledge base, and the insight pull request on GitHub. The mock-ups use Fernbook, the invented product of the skill examples. The Kiln screens follow the private design canvas of the ladders plan. It has the stack page, the Polish tab, the Plan page, the bar and the footer. Kiln builds each screen from Joinery parts, with a Jig story for each.</p>
+  <p>The skillsaw screens are new: the Coder insights pane of the knowledge base, and the insight pull request on GitHub. The mock-ups use Fernbook, the invented product of the skill examples. The Kiln screens follow the design canvas of the ladders plan. Each Kiln figure shows the live Kiln demo of today, then the board of the canvas. Kiln builds each screen from Joinery parts, with a Jig story for each.</p>
   <a class="walkthrough" href="">Walkthrough <span>Run coder-insights on a repo with ladders, open the draft pull request, merge it, and read the recurrence in the knowledge base.</span></a>
   <figure class="screen" id="ui-kb-insights" data-new data-title="Coder insights pane of the knowledge base" data-reqs="FR-8 FR-9 FR-10" data-where="The knowledge base page (docs/index.html, or its claude.ai link). Select Coder insights in the side tree. Each reader of the knowledge base.">
     <span class="screen-title">Findings that come back in Fernbook</span>
@@ -686,7 +686,49 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       <li>The last line says how to dismiss the group: close the pull request.</li>
     </ol>
   </figure>
-  <p>The design canvas of the ladders plan has the boards Main, PullRequest, Plan, Bar and Footer. They show the ladder strip on each card (FR-14) and the Polish tab with a vertical list of rungs (FR-16). They also show the stack page with four tiles (FR-17) and the Plan page (FR-19). The last two boards show the dark Workbench bar with the Kiln gem (FR-20) and the footer (FR-21). The Coder insights screen of each repo (FR-23) has one row for each group. A row has the kind, the state, the evidence links, the insight pull request and the recurrence. The tracker screens are in the Kiln Tracker PRD.</p>
+  <figure class="screen" id="ui-kiln-stack" data-title="Kiln stack page" data-reqs="FR-14 FR-15 FR-17 FR-18 FR-20 FR-21" data-where="The stack page of Kiln, from a stack of the Stacks list. Each signed-in user.">
+    <span class="screen-title">Stack #5 of joegaudet/harnessed: Playwright driver</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="current"><img src="screens/kiln-list-before.png" alt="The Stacks list of Kiln today: a Tree with the columns Review, Checks, Restack and State, a plain bar and no ladder"></div>
+      <div class="screen-state" data-state="proposed"><img src="screens/canvas-stack.png" alt="The stack page of the canvas: the dark Workbench bar with the gem, four tiles, a card for each pull request with its polish ladder, and the PRD, requirements and decisions in the side column"></div>
+    </div>
+    <ol class="pins">
+      <li>The dark Workbench bar with the Kiln gem, and Stacks, Plans and Review requests (FR-20).</li>
+      <li>The stack takes the name of its plan, "Playwright driver" (FR-17).</li>
+      <li>Four tiles: Plan, Polish, Review and Checks (FR-17).</li>
+      <li>Each card has its polish ladder: a bar for each round, the health and the open findings (FR-14).</li>
+      <li>#142 is stale: 2 commits after round 1, and a dashed Due bar (FR-15).</li>
+      <li>The side column has the PRD, the requirements and the decisions of the stack (FR-18).</li>
+      <li>The Workbench footer ends the page (FR-21).</li>
+    </ol>
+  </figure>
+  <figure class="screen" id="ui-kiln-polish" data-title="Kiln Polish tab" data-reqs="FR-16 FR-18 FR-24 FR-27" data-where="The pull request frame. Open a pull request, then select Polish.">
+    <span class="screen-title">#144 Add the Playwright driver, the Polish tab</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="current"><img src="screens/kiln-pr-before.png" alt="The pull request frame today: the stack rail, four tabs and the plan panel with the links"></div>
+      <div class="screen-state" data-state="proposed"><img src="screens/canvas-polish.png" alt="The Polish tab of the canvas: the rail with a mini ladder for each pull request, the rounds newest first, the round detail with health, gates and findings, and the plan of the pull request"></div>
+    </div>
+    <ol class="pins">
+      <li>The rail shows a mini ladder under each pull request (FR-14).</li>
+      <li>Polish is the last tab, with the count of rounds (FR-16).</li>
+      <li>The rounds are a vertical list, newest first. The selected round is amber (FR-16).</li>
+      <li>The round detail has the health, the gates, the findings and "Show in the diff" (FR-16).</li>
+      <li>"Run a round" copies the command (FR-27).</li>
+      <li>The plan of the pull request has the work item, the requirements, the criteria and the decisions (FR-18).</li>
+    </ol>
+  </figure>
+  <figure class="screen" id="ui-kiln-plan" data-new data-title="Kiln Plan page" data-reqs="FR-19" data-where="Plans in the bar, then a plan.">
+    <span class="screen-title">Playwright driver, the plan of Stack #5</span>
+    <div class="screen-states">
+      <div class="screen-state" data-state="proposed"><img src="screens/canvas-plan.png" alt="The Plan page of the canvas: the work items in stack order with their pull requests and mini ladders, the requirements, the polish ladders of the plan and the decisions"></div>
+    </div>
+    <ol class="pins">
+      <li>"Plans" in the bar opens it (FR-19).</li>
+      <li>Each work item shows its pull request, its review state and its mini ladder.</li>
+      <li>"Polish ladders of the plan" shows each ladder with its health and its open findings.</li>
+    </ol>
+  </figure>
+  <p>The Coder insights screen (FR-23) uses the same bar, canvas and card styles. The canvas has no board for it. The tracker screens are in the Kiln Tracker PRD.</p>
   <h3 id="ui-prior">Prior art</h3>
   <p>One standard and one product that opens pull requests for the team.</p>
   <div class="priors">
@@ -848,7 +890,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-17">
     <h3><span class="req-id">FR-17</span>The stack page</h3>
-    <p>The route #/stack/:owner/:repo/:number shows one stack with four tiles and its plan panel. The name of a stack is the title of its PRD when the stack has one plan, else "Stack #n".</p>
+    <p>The route #/stack/:owner/:repo/:number shows one stack with four tiles (Plan, Polish, Review and Checks) and its plan panel. The name of a stack is the title of its PRD when the stack has one plan, else "Stack #n".</p>
     <ul class="ac">
       <li><b>Given</b> a stack whose pull requests link one PRD, "Notebook Export Jobs"<br><b>When</b> the user opens the stack page<br><b>Then</b> the title is "Notebook Export Jobs"<br><b>And</b> the page shows four tiles and the plan panel<br></li>
       <li><b>Given</b> a stack with no plan<br><b>When</b> the user opens the stack page<br><b>Then</b> the title is "Stack #142"<br></li>
@@ -870,9 +912,9 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-20">
     <h3><span class="req-id">FR-20</span>The Workbench bar with the Kiln gem</h3>
-    <p>Kiln shows the dark bar of Ember Workbench with the Kiln gem, in the desktop app and in the PWA.</p>
+    <p>Kiln shows the dark bar of Ember Workbench, in the desktop app and in the PWA. The bar has the Kiln gem and the links Stacks, Plans and Review requests. The page canvas is warm, and links and primary actions take the amber of the gem.</p>
     <ul class="ac">
-      <li><b>Given</b> the PWA at /kiln/app/<br><b>When</b> the page loads<br><b>Then</b> the bar shows the Kiln gem and the name Kiln<br></li>
+      <li><b>Given</b> the PWA at /kiln/app/<br><b>When</b> the page loads<br><b>Then</b> the bar shows the Kiln gem and the name Kiln<br><b>And</b> the bar is #0b0b14, the canvas is #f6f4f1 and the primary button is #b45309<br></li>
     </ul>
   </article>
   <article class="req" id="FR-21">
@@ -1005,6 +1047,20 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p>Each new Kiln screen passes the accessibility audit of the Kiln test suite, and each control works with the keyboard.</p>
     <ul class="ac">
       <li><b>Given</b> the stack page, the Polish tab, the Plan page and the Coder insights screen<br><b>When</b> the acceptance tests run a11yAuditChecked<br><b>Then</b> each screen has 0 violations<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-9">
+    <h3><span class="req-id">NFR-9</span>The Kiln screens work on a phone</h3>
+    <p>The stack page, the Polish tab and the Plan page work at 390 px wide, in one column.</p>
+    <ul class="ac">
+      <li><b>Given</b> a viewport of 390 px<br><b>When</b> the user opens the stack page of Stack #5<br><b>Then</b> the page has one column and no horizontal scroll<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-10">
+    <h3><span class="req-id">NFR-10</span>The PWA stays in its script budget</h3>
+    <p>The new screens keep the scripts of the PWA within the gzip budget of the Kiln perf check.</p>
+    <ul class="ac">
+      <li><b>Given</b> the build of the PWA with each Kiln work item of this PRD<br><b>When</b> the perf check runs<br><b>Then</b> the gzip size of the scripts is within its budget<br></li>
     </ul>
   </article>
 </section>
@@ -1437,7 +1493,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
     <h3><span class="work-id">WI-11</span>The Polish tab</h3>
     <p>The fifth tab with the rungs, the round detail from the rung findings or the marker review, and the insight hint.</p>
   </article>
-  <article class="work" id="WI-12" data-depends="WI-10" data-reqs="FR-17 FR-18 NFR-8" data-estimate="5" data-team="Kiln" data-issue="">
+  <article class="work" id="WI-12" data-depends="WI-10" data-reqs="FR-17 FR-18 NFR-8 NFR-9" data-estimate="5" data-team="Kiln" data-issue="">
     <h3><span class="work-id">WI-12</span>The stack page</h3>
     <p>The route #/stack/:owner/:repo/:number, the four tiles, the name rule and the plan panel from the PRD page.</p>
   </article>
@@ -1445,7 +1501,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
     <h3><span class="work-id">WI-13</span>The Plan page and Plans in the bar</h3>
     <p>The route #/plan/:owner/:repo/*key and the Plans link.</p>
   </article>
-  <article class="work" id="WI-14" data-depends="" data-reqs="FR-20 FR-21" data-estimate="3" data-team="Kiln" data-issue="">
+  <article class="work" id="WI-14" data-depends="" data-reqs="FR-20 FR-21 NFR-10" data-estimate="3" data-team="Kiln" data-issue="">
     <h3><span class="work-id">WI-14</span>The Workbench bar and footer</h3>
     <p>The dark bar with the Kiln gem, and the app target in workbench-footer.json.</p>
   </article>
@@ -1773,7 +1829,9 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
       <tr><td>Can 20 findings stay under 5 KB?</td><td>No. 20 findings add 8.7 KB to the pretty-printed tree.json, so NFR-4 is 10 KB.</td><td>Coder Insights handoff</td></tr>
       <tr><td>Which links.json version gets the insights key?</td><td>Version 2. Skillsaw PR #32 sets LINKS_VERSION to 2 for the tracker.</td><td>Code</td></tr>
       <tr><td>Where did the ladders plan get the round findings?</td><td>The marker review (its DEC-5). This PRD reads the rung findings first (DEC-11).</td><td>Kiln polish ladders handoff</td></tr>
-      <tr><td>Is the Kiln ladders PRD on GitHub?</td><td>No. Its branch was not pushed, and its claude.ai pages are private, so this PRD uses its handoff note.</td><td>Kiln polish ladders handoff</td></tr>
+      <tr><td>Which design do the Kiln screens follow?</td><td>The design canvas of the ladders plan, with the boards Main, PullRequest, Plan, Bar and Footer.</td><td>User</td></tr>
+      <tr><td>Which colour is the Kiln brand?</td><td>The colour of the Kiln gem: the amber #b45309 of the canvas, from the gem #d97706 to #78350f.</td><td>User</td></tr>
+      <tr><td>Where are the Kiln ladders PRD and the canvas?</td><td>The PRD page and the design canvas on claude.ai. Their branch was not pushed. This PRD takes its FRs, NFRs and decisions.</td><td>Kiln Polish Ladders and Plans</td></tr>
       <tr><td>Is the Claude panel of Kiln built?</td><td>No. WI-7 of the Kiln plan is open and waits for the terms.</td><td>Kiln plan</td></tr>
       <tr><td>How many tracker work items are done?</td><td>9 of 34, with 3 in a pull request and 3 partly built.</td><td>Kiln tracker plan</td></tr>
       <tr><td>Which data counts as a Kiln session?</td><td>The polish rounds on the pull requests of the repo, by any author or bot.</td><td>User</td></tr>
@@ -1807,6 +1865,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
     <tbody>
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>First draft: the Coder Insights PRD, the Kiln polish ladders handoff and the Kiln tracker plan in one PRD.</td></tr>
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Approved: the owner chose the host, the CRDT, the recommended decisions and an autonomous build.</td></tr>
+      <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The Kiln screens follow the design canvas, with its boards as figures. Added NFR-9 and NFR-10 from the Kiln ladders PRD.</td></tr>
     </tbody>
   </table></div>
 </section>

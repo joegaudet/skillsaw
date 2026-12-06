@@ -321,10 +321,13 @@ img{max-width:100%;height:auto}
 
 <section id="examples">
   <h2>UI examples, in delivery order</h2>
-  <p>Each page is interactive. The tabs follow the order of the release steps. The Kiln screens are on the private design canvas of the ladders plan, and the PRD describes them.</p>
+  <p>Each page is interactive. The tabs follow the order of the release steps. The Kiln pages are the boards of the design canvas of the ladders plan.</p>
   <div class="tabs" data-group="ui">
     <button data-tab="kb-insights"><span class="id">1</span>Findings that come back<span class="pr">Steps 3 and 4</span></button>
     <button data-tab="insight-pr"><span class="id">2</span>The insight pull request<span class="pr">Step 5</span></button>
+    <button data-tab="kiln-stack"><span class="id">3</span>The stack page<span class="pr">Steps 6 and 8</span></button>
+    <button data-tab="kiln-polish"><span class="id">4</span>The Polish tab<span class="pr">Step 7</span></button>
+    <button data-tab="kiln-plan"><span class="id">5</span>The Plan page<span class="pr">Step 8</span></button>
   </div>
   <div class="tab-panel" data-group="ui" data-tab="kb-insights">
     <div class="viewer">
@@ -365,6 +368,58 @@ img{max-width:100%;height:auto}
         <li><span class="where">The agent</span><div><b>The agent groups the findings</b>A group passes with 3 pull requests or more from 2 branches or more.</div></li>
         <li><span class="where">insights/&lt;id&gt;</span><div><b>The agent writes and proves the change</b>It replays a check on the evidence and runs the gates of the repo.</div></li>
         <li><span class="where">gh pr create --draft</span><div><b>The agent opens one draft</b>A repo has 3 insight pull requests open at most.</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="tab-panel" data-group="ui" data-tab="kiln-stack">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The stack page of the canvas, with the Workbench bar, four tiles and a polish ladder on each card.</p>
+        <a href="ui/kiln-stack.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/kiln-stack.html" title="The stack page" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 3</span>
+      <h3>How it works</h3>
+      <ol class="flow">
+        <li><span class="where">laddersQuery</span><div><b>Kiln reads tree.json at each head</b>One query for each stack, and a cache by commit.</div></li>
+        <li><span class="where">Ladder</span><div><b>A bar for each round</b>The health and the open findings of each round. A stale ladder shows a dashed Due bar.</div></li>
+        <li><span class="where">Plan panel</span><div><b>The plan of the stack</b>The PRD page at the head of the default branch gives the requirements.</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="tab-panel" data-group="ui" data-tab="kiln-polish">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The Polish tab of the canvas, with the rounds newest first and the detail of one round.</p>
+        <a href="ui/kiln-polish.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/kiln-polish.html" title="The Polish tab" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 4</span>
+      <h3>How it works</h3>
+      <ol class="flow">
+        <li><span class="where">Tab</span><div><b>Polish is the last tab</b>The count is the number of rounds.</div></li>
+        <li><span class="where">Rung findings</span><div><b>The round detail</b>From the findings of the rung, else from the marker review of the round.</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="tab-panel" data-group="ui" data-tab="kiln-plan">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The Plan page of the canvas, opened from Plans in the bar.</p>
+        <a href="ui/kiln-plan.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/kiln-plan.html" title="The Plan page" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 5</span>
+      <h3>How it works</h3>
+      <ol class="flow">
+        <li><span class="where">PRD page</span><div><b>The work items and requirements</b>Parsed from article.work and article.req.</div></li>
+        <li><span class="where">Ladders</span><div><b>The ladders of the plan</b>One row for each work item with a pull request.</div></li>
       </ol>
     </div>
   </div>
@@ -572,7 +627,8 @@ img{max-width:100%;height:auto}
       <tr><td>Is the Kiln ladders PRD on GitHub?</td><td>No. Its branch was not pushed, and its claude.ai pages are private. This plan uses the handoff note of the ladders plan.</td><td>Kiln polish ladders handoff</td></tr>
       <tr><td>Does Kiln read tree.json at the head of a pull request today?</td><td>No. It reads it only at the head of the default branch (<code>packages/github/src/queries/links.ts:39</code> of Kiln).</td><td>Kiln polish ladders handoff</td></tr>
       <tr><td>Is the Claude panel of Kiln built?</td><td>No. WI-7 of the Kiln plan is not built, so the desktop runs wait for it.</td><td>Kiln plan</td></tr>
-      <tr><td>Do mock-ups of the Kiln screens exist?</td><td>Yes, on the private design canvas of the ladders plan. This page shows only the skillsaw screens.</td><td>Kiln polish ladders handoff</td></tr>
+      <tr><td>Which design do the Kiln screens follow?</td><td>The design canvas of the ladders plan: the boards Main, PullRequest, Plan, Bar and Footer.</td><td>User</td></tr>
+      <tr><td>Which colour is the Kiln brand?</td><td>The colour of the Kiln gem: the amber #b45309 of the canvas.</td><td>User</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -584,6 +640,7 @@ img{max-width:100%;height:auto}
     <tbody>
       <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Draft, from the three handoffs and the answers of the owner.</td></tr>
       <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Approved: the owner chose an autonomous build with the recommended decisions.</td></tr>
+      <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Added the boards of the Kiln design canvas as the Kiln UI examples.</td></tr>
     </tbody>
   </table></div>
 </section>
