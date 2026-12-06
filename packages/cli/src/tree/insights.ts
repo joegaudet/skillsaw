@@ -104,7 +104,8 @@ export const withState = (g: Insight, state: Insight['state'], day: string): Ins
 
 /**
  * The group of `record` in `tree`: a new group, or the group that exists with the new evidence,
- * state and pull request. The title and the kind of a group that exists stay.
+ * state and pull request. The title and the kind of a group that exists stay. A record state
+ * before the state of the group does not move the group back.
  * @throws UsageError for a dismissed group, or for evidence that is not a finding of a rung.
  */
 export function putInsight(
@@ -137,7 +138,10 @@ export function putInsight(
     ...(record.prUrl ? { prUrl: record.prUrl } : {}),
     evidence,
   }
-  return withState(g, record.state ?? g.state, day)
+  // A group never moves back: listed, open, merged, measured is the order of INSIGHT_STATES.
+  const rank = (s: Insight['state']) => INSIGHT_STATES.indexOf(s)
+  const forward = record.state && rank(record.state) > rank(g.state)
+  return withState(g, forward ? record.state! : g.state, day)
 }
 
 /** The keys of the polished PRs: ladders with a PR and a rung, not of an insights branch, by first round. */

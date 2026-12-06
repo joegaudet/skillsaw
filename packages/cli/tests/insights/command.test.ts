@@ -111,11 +111,13 @@ describe('insights add', () => {
     })
   })
 
-  it('writes no author name or login, with findings from 5 authors (NFR-3)', async () => {
+  it('writes no author name or login when insights add and tree build run, with findings from 5 authors (NFR-3)', async () => {
     const root = await repo()
     const r = await run(root, ['add', '--record', writeRecord(root, { login: 'dokafor' })])
     expect(r.code).toBe(0)
-    const text = JSON.stringify(insights(root)) + r.out
+    expect(await cli(root, 'tree', 'build')).toBe(0)
+    const links = readFileSync(join(root, 'docs/links.json'), 'utf8')
+    const text = JSON.stringify(insights(root)) + r.out + links
     expect(text).not.toMatch(/author|login|dokafor/)
     for (const a of AUTHORS) for (const part of a.split(' ')) expect(text).not.toContain(part)
   })
@@ -200,10 +202,10 @@ describe('insights sync', () => {
     expect(raw(root)).toBe(before)
   })
 
-  it('counts the recurrence of a merged group: 3 of 10 before, 1 of 10 after, measured (FR-9)', async () => {
-    // 21 polished PRs, #300 to #320, first polished on 2026-11-01 to 2026-11-21.
+  /** Polished PRs from #300, first polished from 2026-11-01, and dialog-focus-return merged on 2026-11-11. */
+  async function mergedRepo(count: number) {
     const ladders = Object.fromEntries(
-      Array.from({ length: 21 }, (_, i) => {
+      Array.from({ length: count }, (_, i) => {
         const pr = 300 + i
         const date = `2026-11-${String(i + 1).padStart(2, '0')}`
         const rung = { ...LADDERS['polish/bump-pdf'].rungs[0]!, date, findings: [] }
@@ -216,7 +218,6 @@ describe('insights sync', () => {
     const ev = (pr: number) => ({ ladder: `polish/b-${pr}`, round: 1, index: 0 })
     const root = await ladderRepo()
     await seedLadders(root, ladders)
-    const file = join(root, 'docs/tree.json')
     const group = {
       title: 'The focus does not go back after a dialog closes',
       kind: 'rule',
@@ -226,15 +227,39 @@ describe('insights sync', () => {
       evidence: [ev(303), ev(306), ev(310), { ...ev(315), after: true }],
     }
     writeFileSync(
-      file,
+      join(root, 'docs/tree.json'),
       JSON.stringify({ ...treeJson(root), insights: { 'dialog-focus-return': group } }),
     )
+    return root
+  }
+
+  it('counts the recurrence of a merged group: 3 of 10 before, 1 of 10 after, measured (FR-9)', async () => {
+    const root = await mergedRepo(21)
     const r = await run(root, ['sync'], fakeExec(() => undefined).exec)
     expect(r.code).toBe(0)
     expect(r.out.split('\n')[0]).toBe('dialog-focus-return: measured, 3 → 1 of 10 (−67%)')
     const s = insights(root)['dialog-focus-return']!
     expect(s.state).toBe('measured')
     expect(s.recurrence).toEqual({ before: [3, 10], after: [1, 10] })
+  })
+
+  it('gives 1 of 6 so far with 6 polished PRs after the merge, and the state stays merged (FR-9)', async () => {
+    const root = await mergedRepo(17)
+    const r = await run(root, ['sync'], fakeExec(() => undefined).exec)
+    expect(r.code).toBe(0)
+    expect(r.out.split('\n')[0]).toBe('dialog-focus-return: merged, 3 of 10 → 1 of 6 so far')
+    const s = insights(root)['dialog-focus-return']!
+    expect(s.state).toBe('merged')
+    expect(s.recurrence).toEqual({ before: [3, 10], after: [1, 6] })
+  })
+
+  it('prints no recurrence line for a merged group with no polished PR after the merge (FR-9)', async () => {
+    const root = await mergedRepo(11)
+    const r = await run(root, ['sync'], fakeExec(() => undefined).exec)
+    expect(r.code).toBe(0)
+    expect(r.out).not.toContain('dialog-focus-return')
+    const s = insights(root)['dialog-focus-return']!
+    expect([s.state, s.recurrence]).toEqual(['merged', { before: [3, 10], after: [0, 0] }])
   })
 
   it('reports a bad insights section of tree.json', async () => {

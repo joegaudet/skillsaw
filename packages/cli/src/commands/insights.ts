@@ -15,7 +15,8 @@ const USAGE = `skillsaw insights <action>
                        build the tree. The coder-insights skill writes FILE: { id, title, kind,
                        state (listed or open), pr, prUrl, evidence: [{ ladder, round, index,
                        after }] }. A group that exists gets the new evidence, state and pull
-                       request; its title and kind stay. The command refuses a dismissed group, and
+                       request; its title and kind stay. Its state never moves back, so a listed
+                       record keeps an open group open. The command refuses a dismissed group, and
                        an evidence key that is not a finding of a rung. Nothing is written then.
 
   sync [--repo OWNER/NAME]

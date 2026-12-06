@@ -132,6 +132,42 @@ describe('putInsight', () => {
     expect(g.evidence.at(-1)).toEqual(ev(310, true))
   })
 
+  it('keeps an open group open when a later run records it as listed, so sync still reads #241 (FR-8)', () => {
+    const open = putInsight(tree(), record(), '2026-12-06')
+    const t = tree(LADDERS, { 'console-log-in-src': open })
+    const r = record({ state: 'listed', pr: undefined, prUrl: undefined, evidence: [ev(305)] })
+    const g = putInsight(t, r, '2026-12-07')
+    expect(g.state).toBe('open')
+    expect(g.pr).toBe(241)
+    expect(g.dates).toEqual({ open: '2026-12-06' })
+    expect(g.evidence.at(-1)).toEqual(ev(305))
+  })
+
+  it('keeps a merged group merged when a later run records it as open (FR-8)', () => {
+    const merged: Insight = {
+      ...putInsight(tree(), record(), '2026-12-06'),
+      state: 'merged',
+      dates: { open: '2026-12-06', merged: '2026-12-08' },
+    }
+    const t = tree(LADDERS, { 'console-log-in-src': merged })
+    const g = putInsight(t, record(), '2026-12-09')
+    expect(g.state).toBe('merged')
+    expect(g.dates).toEqual({ open: '2026-12-06', merged: '2026-12-08' })
+  })
+
+  it('keeps a measured group measured, with its recurrence after, when a later run records it as listed (FR-9)', () => {
+    const measured: Insight = {
+      ...putInsight(tree(), record(), '2026-11-05'),
+      state: 'measured',
+      dates: { open: '2026-11-05', merged: '2026-11-11', measured: '2026-12-01' },
+      recurrence: { before: [3, 10], after: [1, 10] },
+    }
+    const t = tree(LADDERS, { 'console-log-in-src': measured })
+    const g = putInsight(t, record({ state: 'listed' }), '2026-12-09')
+    expect(g.state).toBe('measured')
+    expect(measure(g, LADDERS, '2026-12-09').recurrence!.after).toBeDefined()
+  })
+
   it('refuses a dismissed group (FR-8)', () => {
     const t = tree(LADDERS, {
       'console-log-in-src': {
@@ -174,7 +210,7 @@ describe('recurrence (FR-9)', () => {
   // #300 is outside the 10 before; #315 is in the group after the merge.
   const evidence = [ev(300), ev(303), ev(306), ev(310), ev(315, true)]
 
-  it('counts 3 of the 10 before the merge and 1 of the 10 after, and the group is measured', () => {
+  it('counts 3 of the 10 before the merge and 1 of the 10 after, and the group is measured (FR-9)', () => {
     expect(recurrence(merged(evidence), LADDERS, '2026-11-11')).toEqual({
       before: [3, 10],
       after: [1, 10],
@@ -185,7 +221,7 @@ describe('recurrence (FR-9)', () => {
     expect(recurrenceText(g)).toBe('3 → 1 of 10 (−67%)')
   })
 
-  it('gives "1 of 6 so far" with 6 polished PRs after the merge, and the state stays merged', () => {
+  it('gives "1 of 6 so far" with 6 polished PRs after the merge, and the state stays merged (FR-9)', () => {
     const six = Object.fromEntries(Object.entries(LADDERS).slice(0, 17))
     const g = measure(merged(evidence), six, '2026-12-06')
     expect(g.recurrence).toEqual({ before: [3, 10], after: [1, 6] })
