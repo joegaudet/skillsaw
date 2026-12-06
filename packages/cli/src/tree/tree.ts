@@ -15,12 +15,25 @@ import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
 import { pageLink, withPart, type ShareData } from '../share/links'
 import { factsOf } from './facts'
+import {
+  evidenceRungs,
+  insightFacts,
+  insightFeed,
+  insightItems,
+  insightLinks,
+  insightTag,
+  isHttps,
+  KIND_LABEL,
+  paneGroups,
+  recurrenceLine,
+} from './insights'
 import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
   emptyTree,
   INSIGHT_KINDS,
   INSIGHT_STATES,
+  INSIGHTS_PANE,
   layout,
   MAINTENANCE,
   maintenanceReports,
@@ -521,6 +534,23 @@ function navData(
         },
       ]
     : []
+  // Only the knowledge base lists the insights, so a change of a group changes no other page.
+  const pane = `#${INSIGHTS_PANE.id}`
+  const insights =
+    onKb && Object.keys(tree.insights ?? {}).length
+      ? [
+          {
+            title: INSIGHTS_PANE.title,
+            projects: [
+              {
+                title: INSIGHTS_PANE.pane,
+                href: pane,
+                docs: insightItems(tree).map(d => ({ ...d, href: pane })),
+              },
+            ],
+          },
+        ]
+      : []
   return {
     here: key,
     kb: onKb ? '#' : kb,
@@ -542,6 +572,7 @@ function navData(
         }))
         .filter(g => g.projects.length),
       ...maintenance,
+      ...insights,
     ],
   }
 }
@@ -720,6 +751,59 @@ function maintenancePane(nodes: LadderNode[], rung: RungLink, reports: string[])
 }
 
 /**
+ * The pane of the Coder insights group (FR-10): one block for each group, with its kind, its state
+ * tag, its evidence rungs, its https PR link, its facts and its recurrence.
+ */
+function insightPane(tree: TreeFile, rung: RungLink): string {
+  const groups = paneGroups(tree)
+  const count = (s: string) => groups.filter(([, g]) => g.state === s).length
+  const summary = [
+    plural(groups.length, 'group'),
+    count('open') && `${count('open')} open PR`,
+    count('measured') && `${count('measured')} measured`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const changed = groups
+    .flatMap(([, g]) => Object.values(g.dates))
+    .sort()
+    .at(-1)
+  const tags = [
+    '<span class="tag">Auto group</span>',
+    `<span>${esc(summary)}</span>`,
+    changed ? `<span>Changed ${esc(changed)}</span>` : '',
+  ].join('')
+  const STATUS: Record<string, string> = {
+    open: 'up',
+    merged: 'up',
+    measured: 'up',
+    dismissed: 'down',
+  }
+  const blocks = groups.map(([, g]) => {
+    const status = STATUS[g.state] ? ` data-status="${STATUS[g.state]}"` : ''
+    const kind = g.kind ? `<span class="kb-ins-kind">${esc(KIND_LABEL[g.kind])}</span> ` : ''
+    const title = isHttps(g.prUrl) ? link(g.prUrl, g.title) : esc(g.title)
+    const ev = evidenceRungs(tree, g).map(r => link(rung(r.url), r.label))
+    const line = recurrenceLine(g)
+    return (
+      `<div class="kb-ins"${status}><p class="kb-ins-h">${kind}${title} <span class="tag">${esc(insightTag(g))}</span></p>` +
+      (ev.length ? `<p class="kb-ins-ev">Evidence: ${ev.join(' ')}</p>` : '') +
+      `<p>${esc(insightFacts(tree, g))}</p>` +
+      (line ? `<p class="kb-roll-line">${esc(line)}.</p>` : '') +
+      '</div>'
+    )
+  })
+  const id = INSIGHTS_PANE.id
+  return `<section class="kb-pane" id="${id}" aria-labelledby="${id}-h">
+<p class="kb-path">${esc(INSIGHTS_PANE.title)}</p>
+<h2 id="${id}-h">${esc(INSIGHTS_PANE.pane)}</h2>
+<p class="kb-tags">${tags}</p>
+<p class="kb-lead">The polish findings that occur again in many pull requests, and the change that stops each one. The <code>coder-insights</code> skill records each group with <code>insights add</code>.</p>
+<div class="kb-row" data-kind="insights"><h3>${esc(INSIGHTS_PANE.title)}</h3><div class="kb-insights">${blocks.join('\n')}</div></div>
+</section>`
+}
+
+/**
  * One page in a row of a pane: its link and tag, its lead when it is not `lead` (the lead of the
  * project), its facts, the page that replaces it, and the roll-up of its ladders.
  */
@@ -813,7 +897,7 @@ ${rows}
 function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[], local = false): string {
   const from = kbPath(repo.dir)
   const ladders = ladderTree(repo.pages, tree)
-  const feed = whatsNew(repo.pages, 30, 50, ladderFeed(tree))
+  const feed = whatsNew(repo.pages, 30, 50, [...ladderFeed(tree), ...insightFeed(tree)])
   const rung = rungLinkIn(repo, tree, from, local)
   const title = (key: string) => repo.pages.find(p => p.key === key)?.title ?? key
   // The report pages of the Maintenance group, in the order of their ladders.
@@ -833,11 +917,12 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[], local = fals
         .filter(g => g.id !== MAINTENANCE.id)
         .flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from, ladders, local))),
       ...(ladders.maintenance.length ? [maintenancePane(ladders.maintenance, rung, reports)] : []),
+      ...(Object.keys(tree.insights ?? {}).length ? [insightPane(tree, rung)] : []),
     ].join('\n'),
     FEED: feed
       .map(
         r =>
-          `<tr><td>${esc(r.date)}</td><td>${link(r.href === undefined ? hrefOf(repo, tree, r.key, from, local) : rung(r.href), r.title ?? title(r.key))}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
+          `<tr><td>${esc(r.date)}</td><td>${link(r.href === undefined ? hrefOf(repo, tree, r.key, from, local) : r.href.startsWith('#') ? r.href : rung(r.href), r.title ?? title(r.key))}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
       )
       .join('\n'),
     CHANGED: esc(feed[0]?.date ?? ''),
@@ -929,12 +1014,14 @@ export interface Built {
   path: string
   pages: number
   groups: number
+  /** The count of the Coder insights groups. */
+  insights: number
   /** links.json, when the build wrote it: its path and its counts. */
-  links?: { path: string; issues: number; items: number }
+  links?: { path: string; issues: number; items: number; insights: number }
 }
 
 /** Writes links.json next to tree.json when its text changes. Returns its counts when it wrote. */
-function writeLinks(repo: Repo): Built['links'] {
+function writeLinks(repo: Repo, tree: TreeFile): Built['links'] {
   const byPath = new Map([...repo.files].map(([key, path]) => [path, key]))
   const links = linksOf(
     repo.pages.map(page => ({
@@ -945,9 +1032,17 @@ function writeLinks(repo: Repo): Built['links'] {
     repo.config.raw,
     (from, href) => linkedKey(from, href, byPath),
   )
+  // The key is there only with a group, so a repo with no insights keeps its file.
+  const insights = insightLinks(tree)
+  if (Object.keys(insights).length) links.insights = insights
   const path = posix.join(repo.dir, LINKS_FILE)
   if (!writeIfChanged(join(repo.root, path), linksText(links))) return undefined
-  return { path, issues: Object.keys(links.issues).length, items: Object.keys(links.items).length }
+  return {
+    path,
+    issues: Object.keys(links.issues).length,
+    items: Object.keys(links.items).length,
+    insights: Object.keys(insights).length,
+  }
 }
 
 /**
@@ -971,11 +1066,12 @@ export function buildTree(root: string): Built | undefined {
   const { groups } = layout(repo.pages, tree)
   writeIfChanged(kb, renderKb(repo, tree, groups))
   writeCrumbs(repo, tree, groups)
-  const links = writeLinks(repo)
+  const links = writeLinks(repo, tree)
   return {
     path: kbPath(repo.dir),
     pages: repo.pages.length,
     groups: groups.length,
+    insights: Object.keys(tree.insights ?? {}).length,
     ...(links ? { links } : {}),
   }
 }

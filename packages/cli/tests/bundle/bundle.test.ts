@@ -447,6 +447,32 @@ describe('publish tree: the options and the checks', () => {
     expect(plan.data.public).toBe('https://example.com/site/docs/index.html')
   })
 
+  it('gives the viewer the Coder insights group, and none with no insights section (FR-10)', () => {
+    const root = copy(fixture)
+    expect(planBundle(root).data).not.toHaveProperty('insights')
+    const tree = JSON.parse(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
+    const group = (title: string, kind: string, state: string) => ({
+      title,
+      kind,
+      state,
+      dates: { listed: '2026-12-02' },
+      evidence: [],
+    })
+    tree.insights = {
+      'log-in-src': group('console.log in product code', 'check', 'open'),
+      'old-doc': group('A doc comment above the wrong function', 'skill', 'dismissed'),
+    }
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(tree))
+    const plan = planBundle(root)
+    expect(plan.data.insights).toEqual({
+      title: 'Coder insights',
+      project: 'Findings that come back',
+      pane: 'p-coder-insights',
+      items: [{ key: 'insights/log-in-src', label: 'Check', title: 'console.log in product code' }],
+    })
+    expect(plan.files.get('overview.html')).toContain('id="p-coder-insights"')
+  })
+
   it('gives the viewer the polish ladders: under the project of their page, and in Maintenance', () => {
     const root = copy(fixture)
     const tree = JSON.parse(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
