@@ -670,10 +670,11 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   </article>
   <article class="req" id="FR-4">
     <h3><span class="req-id">FR-4</span>The review links the report with a team link</h3>
-    <p>When <code>report</code> is a page key, <code>polish review</code> writes the team link of the page. With no bundle link, it writes the public link. With neither, it writes the path in the repo. The line "The quality report:" after the header table gives it. The body keeps the table of the findings, so the review is full before the bundle has the page. The bundle gets the page at the next publish from the default branch. polish-once does not publish it after a round.</p>
+    <p>When <code>report</code> is a page key, <code>polish review</code> writes the team link of the page. With no bundle link, it writes the public link. With neither, it writes the path in the repo. The line "The quality report:" after the header table gives it. A published claude.ai report gets the same line, with its URL. The body keeps the table of the findings, so the review is full before the bundle has the page. The bundle gets the page at the next publish from the default branch. polish-once does not publish it after a round.</p>
     <ul class="ac">
       <li><b>Given</b> <code>published.tree.url</code> <code>https://claude.ai/artifact/abc</code> in <code>tree.json</code><br><b>And</b> a record with <code>"report": "quality/2026-12-04-feat-row-pinning"</code><br><b>When</b> the agent runs <code>polish review --record round-1.json --pr 226 --post</code><br><b>Then</b> the body has the line "The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning"<br><b>And</b> the body has the table of the findings<br></li>
       <li><b>Given</b> no bundle link and <code>tracker.pagesUrl</code> <code>https://joegaudet.com/skillsaw</code><br><b>When</b> the agent runs <code>polish review</code><br><b>Then</b> the link is <code>https://joegaudet.com/skillsaw/docs/index.html#quality-2026-12-04-feat-row-pinning</code><br></li>
+      <li><b>Given</b> a record with <code>"report": "https://claude.ai/artifact/xyz"</code><br><b>When</b> the agent runs <code>polish review</code><br><b>Then</b> the body has the line "The quality report: https://claude.ai/artifact/xyz"<br><b>And</b> the Report cell links the same URL<br></li>
       <li><b>Given</b> a record with <code>"report": "quality/2026-12-09-none"</code> and no such folder<br><b>When</b> the agent runs <code>polish review</code><br><b>Then</b> the command exits with code 1 and names the folder<br><b>And</b> nothing posts<br></li>
     </ul>
   </article>
@@ -1105,7 +1106,7 @@ Authorization: Bearer gho_… (the token of gh)
   </article>
   <article class="work" id="WI-3" data-depends="" data-reqs="FR-3 FR-4 NFR-3" data-estimate="5" data-team="skillsaw" data-issue="">
     <h3><span class="work-id">WI-3</span>Polish reports in the knowledge base</h3>
-    <p><code>quality report</code> prints the page key. The side tree leaves out the quality reports. The round record accepts a page key, and <code>polish review</code> checks its folder and writes the link. The body gives the link in a line after the header table. <code>polish ladder add</code> accepts the page key, so the round adds its rung, with the parent of a published report. <code>tree build</code> places the report page under the page of the parent of its ladder. Steps 8 and 9 of polish-once change. Tests cover the record, the plan, the rung, the place of the report and the files of a round commit in a fixture repo.</p>
+    <p><code>quality report</code> prints the page key. The side tree leaves out the quality reports. The round record accepts a page key, and <code>polish review</code> checks its folder and writes the link. The body gives the link in a line after the header table. <code>polish ladder add</code> accepts the page key, so the round adds its rung, with the parent of a published report. <code>tree build</code> places the report page under the page of the parent of its ladder, or in the Maintenance group. Steps 8 and 9 of polish-once change. Tests cover the record, the plan, the rung, the place of the report and the files of a round commit in a fixture repo.</p>
   </article>
   <article class="work" id="WI-4" data-depends="WI-3" data-reqs="FR-5" data-estimate="1" data-team="skillsaw" data-issue="">
     <h3><span class="work-id">WI-4</span>The polish marker</h3>
@@ -1127,7 +1128,7 @@ Authorization: Bearer gho_… (the token of gh)
   </article>
   <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-3">
     <h3><span class="future-id">FW-2</span>Each report under the plan of its work item</h3>
-    <p>WI-3 places the report of each rung under the page of the parent of its ladder. A ladder of the Maintenance group has no parent and places no report. Its reports stay in "Not placed". polish-once can find the work item of such a branch in <code>links.json</code>. The tree then shows the report under that PRD.</p>
+    <p>WI-3 places the report of each rung under the page of the parent of its ladder. A ladder with no parent puts its reports in the Maintenance group, next to the ladder. What is left: polish-once can find the work item of such a branch in <code>links.json</code>. The tree then shows the report under that PRD.</p>
   </article>
 </section>
 
@@ -1250,6 +1251,8 @@ Authorization: Bearer gho_… (the token of gh)
       <tr><td>When does a report page join the knowledge base bundle?</td><td>"Next publish from main".</td><td>User</td></tr>
       <tr><td>What does the polish marker hold?</td><td>"Round and report only". Kiln reads the level, the score and the head from the report page.</td><td>User</td></tr>
       <tr><td>Which token does the CLI send to the worker?</td><td>"The gh token". The worker checks that the user can write to the repo.</td><td>User</td></tr>
+      <tr><td>Where do the report pages of a ladder with no parent go?</td><td>"Maintenance pane". They go in the Maintenance group, next to their ladder, and <code>tree check --strict</code> does not report them.</td><td>User</td></tr>
+      <tr><td>Does a published claude.ai report also get the line "The quality report:"?</td><td>"Both modes". The Report cell keeps its link. A plain path or no report gives no line.</td><td>User</td></tr>
       <tr><td>What does a round with <code>report=repo</code> add before the release?</td><td>A separate line with the report link in the review body, after the marker. A rung of the ladder, with the parent of <code>polish ladder add</code>. The report page goes under its plan in the knowledge base, not in "Not placed".</td><td>User</td></tr>
     </tbody>
   </table></div>
@@ -1259,7 +1262,8 @@ Authorization: Bearer gho_… (the token of gh)
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Changed WI-3 and WI-4 before the release, as the owner decided. The review body has a line with the report link after the header table, and the marker stays first. A round with <code>report=repo</code> adds a rung: <code>polish ladder add</code> accepts the page key and finds the parent as before. <code>tree build</code> places the report page under the page of the parent of its ladder, so a round commit also changes <code>tree.json</code> (NFR-3: 4 other files). A ladder in the Maintenance group places no report (FW-2).</td></tr>
+    <tbody><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Recorded the answers of the owner. The report pages of a ladder with no parent go in the Maintenance group, next to their ladder (FW-2). They are not in "Not placed". The line "The quality report:" is in both modes: a page key and a published claude.ai report (FR-4).</td></tr>
+    <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Changed WI-3 and WI-4 before the release, as the owner decided. The review body has a line with the report link after the header table, and the marker stays first. A round with <code>report=repo</code> adds a rung: <code>polish ladder add</code> accepts the page key and finds the parent as before. <code>tree build</code> places the report page under the page of the parent of its ladder, so a round commit also changes <code>tree.json</code> (NFR-3: 4 other files). A ladder in the Maintenance group places no report (FW-2).</td></tr>
     <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-3 and WI-4 as the option <code>report=repo</code> of the polish skills (config <code>polish.report</code>). The default stays <code>artifact</code>, so the decisions of the ladder plan do not change. A round with <code>report=repo</code> commits its report page and adds no rung. The link goes into the Report cell and the AI line of the review body. The body gets no new line for it. The marker is the first line of the body. The team link needs a claude.ai link in <code>published.tree</code>.</td></tr>
     <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-1: <code>tree build</code> writes <code>links.json</code>, and <code>tracker set --issue-url</code> writes <code>tracker.issueUrl</code>. Each page of <code>pages</code> also has its repo path. Kiln reads a page at its path, and a key alone does not give the folder of its kind.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the Kiln brief: <code>links.json</code>, the polish reports in the knowledge base, the marker and the Kiln app option. The <code>stacks</code> command leaves the skillsaw plans. The worker URL of a self-hosted Kiln is in the config.</td></tr>

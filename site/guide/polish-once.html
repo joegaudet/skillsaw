@@ -224,15 +224,16 @@
   A review app reads it to find each polish round of a pull request. The marker has the page key
   of the report only with <code>report=repo</code>. The review then links the report page in the
   bundle of the knowledge base, or under your <code>pagesUrl</code>. With neither, it gives the
-  path of the page. The line after the header table also links the report:
-  <code>The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning</code>.
+  path of the page. In both modes, the line after the header table also links the report, for
+  example <code>The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning</code>.
 </p>
 <p>
   <code>polish ladder add</code> adds the round to the ladder of the branch in the
   <a href="tree.html">knowledge base</a>. The review and the report then show the crumbs of the
   round: the group, the plan, the work item, the pull request and the round. With
   <code>report=repo</code>, the rung has the page key of the report. The knowledge base then puts
-  the report page under the plan of the branch.
+  the report page under the plan of the branch. A branch with no plan puts it in the Maintenance
+  group, next to its pull request.
 </p>
 <p>
   The example knowledge base has the ladder of the two rounds below. It is under the first
@@ -351,6 +352,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <tr><td>▲ UP · 69</td><td>64 → 69</td><td><code>debe71e</code></td><td><code>050e9da61</code></td><td>2026-12-02</td><td><a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html">Round 1</a></td></tr>
 </tbody>
 </table></div>
+<p>The quality report: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html</a></p>
 <h4>Health</h4>
 <p><strong>64 → 69</strong> (▲ UP, +5). The loop continues: round 2 of 2.</p>
 <p>🛠️ 8 Nit are fixable at a higher level: <code>/skillsaw:polish-once level=high</code></p>
@@ -692,6 +694,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <tr><td>▲ UP · 74</td><td>69 → 74</td><td><code>38a5b0f</code></td><td><code>050e9da61</code></td><td>2026-12-02</td><td><a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">Round 2</a></td></tr>
 </tbody>
 </table></div>
+<p>The quality report: <a href="../examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html</a></p>
 <h4>Health</h4>
 <p><strong>69 → 74</strong> (▲ UP, +5).</p>
 <p>🛠️ 9 Nit are fixable at a higher level: <code>/skillsaw:polish-once level=high</code></p>
@@ -1065,7 +1068,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <tbody>
 <tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder. The review has the polish marker with its page key, and a line with its link.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>
 <tr><td><code>pr.base</code></td><td>The default branch of the remote</td><td>The base branch of the pull request and of the polish diff.</td><td>Agent: <code>pr</code>, <code>polish-once</code>, <code>polish-loop</code></td></tr>
 </tbody>

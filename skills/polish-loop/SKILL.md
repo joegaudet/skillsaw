@@ -71,8 +71,8 @@ If no condition is true, start the next round.
   8), and puts that change in the commit of the round. No round publishes the knowledge base.
 - With `report=repo`, each round commits its report page into the quality folder of the
   branch. Its rung has the page key of the report. The knowledge base puts the report page
-  under the plan of the ladder. The review has the polish marker with the page key, and a line
-  with the link of the report.
+  under the plan of the ladder, else in the Maintenance group. The review has the polish marker
+  with the page key.
 
 ### 4. Knowledge base
 

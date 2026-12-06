@@ -197,8 +197,10 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   calls no network. The pure logic is `src/tree/ladders.ts`.
 - The tree places the report page of a rung with a page key under the page of the parent of its
   ladder (`ladderParents` in `src/tree/core.ts`). A manual parent wins, and the ladder wins over
-  the cites. A ladder with no parent page places no report. `tree.json` gets no `place` entry
-  for it, so `--parent` moves the ladder and its reports.
+  the cites. `tree.json` gets no `place` entry for it, so `--parent` moves the ladder and its
+  reports. The report pages of a ladder with no parent page go in the Maintenance group, the last
+  group of `layout` (`maintenanceReports`). The side tree, the Maintenance pane, the viewer and
+  the map show each one next to its ladder, so `tree check --strict` does not report them.
 - Only the knowledge base lists the ladders (the Polish row and the side tree), so a new rung
   makes only the knowledge base stale. In the bundle, the tree of the viewer and the map list
   them too: each pull request opens the report of its last round (`viewerLadders`), a report
@@ -215,7 +217,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   refuses a page key with no report page in its folder. It links the page with the team link of
   the bundle, else the public link, else gives its path (`reportPage` in `src/tree/tree.ts`).
   The review body gives the link in the Report cell, in a line `The quality report:` after the
-  header table, and in the AI line. The marker stays the first line.
+  header table, and in the AI line. A published report gets the same line, with its URL. The
+  marker stays the first line.
 - The side tree of each page leaves out the quality reports, except the own entry of a report.
   Only the knowledge base lists them. So a round commit changes the report folder, the quality
   index, the knowledge base page, the quality history and `tree.json` (the rung), and no other
