@@ -540,8 +540,18 @@ describe('buildPlan: the link of a report in the quality folder (FR-4 of the Kil
     expect(b.split('\n\n')).toContain(`The quality report: \`${PATH}\``)
   })
 
-  it('has no line for a report URL, a report path or no report', () => {
-    for (const report of [R2, 'docs/quality/2026-12-02-jobs-retry/index.html', undefined])
+  it('has the same line for a published report URL, and the Report cell keeps its link', () => {
+    const b = body(full({ report: R2 }), FACTS)
+    const parts = b.split('\n\n')
+    const table = parts.findIndex(p => p.startsWith('| Status |'))
+    expect(parts.slice(table + 1, table + 3)).toEqual([`The quality report: ${R2}`, '#### Health'])
+    expect(parts[table]).toContain(`| [Round 2](${R2}) |`)
+    expect(parts[0]).toBe('<!-- skillsaw:polish {"round":2} -->')
+    expect(b.split('The quality report:').length).toBe(2)
+  })
+
+  it('has no line for a report path or no report', () => {
+    for (const report of ['docs/quality/2026-12-02-jobs-retry/index.html', undefined])
       expect(body(full({ report })), String(report)).not.toContain('The quality report:')
   })
 })

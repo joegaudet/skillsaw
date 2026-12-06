@@ -190,13 +190,14 @@ function headerTable(r: RoundRecord, l: Links, facts: ReviewFacts): string {
 }
 
 /**
- * The line of a report page in the quality folder, after the header table: "The quality report:"
- * and its link, else its path (FR-4 of the Kiln links PRD). Nothing for a URL, a path or no report.
+ * The line of the report after the header table: "The quality report:" and its link (FR-4 of the
+ * Kiln links PRD). The link is the published URL, or the link of a report page in the quality
+ * folder, else the path of that page. Nothing for a plain path or no report.
  */
 function reportLine(r: RoundRecord, facts: ReviewFacts): string[] {
-  if (!reportKey(r)) return []
   const href = reportHref(r, facts)
-  return [`The quality report: ${href ?? `\`${facts.report?.path ?? r.report}\``}`]
+  if (href) return [`The quality report: ${href}`]
+  return reportKey(r) ? [`The quality report: \`${facts.report?.path ?? r.report}\``] : []
 }
 
 /** The not-fixed findings that a higher level fixes, as one line with the command, or nothing. */

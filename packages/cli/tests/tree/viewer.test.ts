@@ -1,4 +1,5 @@
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -108,6 +109,8 @@ describe(`the viewer of the bundle${reason}`, () => {
   let base: string
   /** The page link of the quality report of the repo. */
   let REPORT = ''
+  /** The page link of a copy of that report: a report page of the ladder with no plan. */
+  let MAINT = ''
   const slow = new Set<string>()
 
   beforeAll(async () => {
@@ -123,6 +126,11 @@ describe(`the viewer of the bundle${reason}`, () => {
     // polish/wi-2-docs has the page key of the quality report of the repo (report=repo).
     const report = readdirSync(join(repo, 'docs/quality')).find(f => !f.endsWith('.html'))!
     REPORT = `quality-${report}`
+    // polish/fix-typo has a report page of the repo in round 1, so it is in Maintenance too.
+    cpSync(join(repo, 'docs/quality', report), join(repo, 'docs/quality', `${report}-02`), {
+      recursive: true,
+    })
+    MAINT = `quality-${report}-02`
     const rung = (round: number, url: string) => ({
       round,
       date: '2026-12-02',
@@ -137,7 +145,7 @@ describe(`the viewer of the bundle${reason}`, () => {
         title: 'Fix a typo',
         branch: 'fix-typo',
         state: 'merged',
-        rungs: [rung(1, 'https://claude.ai/r/3')],
+        rungs: [rung(1, `quality/${report}-02`), rung(2, 'https://claude.ai/r/3')],
       },
       'polish/wi-1-api': {
         title: 'The API',
@@ -286,6 +294,35 @@ describe(`the viewer of the bundle${reason}`, () => {
     }
     await page.close()
   })
+
+  it.skipIf(!found)(
+    'puts a report page of a ladder with no plan next to its pull request, in Maintenance',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const titles = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.kbv-tree .sk-group-title')].map(t => t.textContent)`,
+      )
+      expect(titles.filter(t => t === 'Maintenance')).toHaveLength(1)
+      const items = await page.evaluate<{ text: string; href: string }[]>(
+        `[...[...document.querySelectorAll('.kbv-tree .sk-group')].find(g => g.querySelector('.sk-group-title')?.textContent === 'Maintenance').querySelectorAll('a')].map(a => ({ text: a.textContent, href: a.getAttribute('href') }))`,
+      )
+      expect(items.map(i => i.href)).toEqual([
+        '#p-maintenance',
+        'https://claude.ai/r/3',
+        `#${MAINT}`,
+      ])
+      expect(items[2]!.text.startsWith('Quality report')).toBe(true)
+      await page.click(`.kbv-tree a[href="#${MAINT}"]`)
+      await showsPage(page, `/${MAINT.replace('-', '/')}/index.html`)
+      expect(
+        await page.evaluate<string[]>(
+          `[...document.querySelectorAll('.sk-crumbs li')].map(l => l.textContent)`,
+        ),
+      ).toEqual(['Overview', 'Maintenance', items[2]!.text.slice('Quality report'.length)])
+      await page.close()
+    },
+  )
 
   it.skipIf(!found)('opens a link to another site in a new tab, and the viewer stays', async () => {
     const page = await open('#prd-2026-12-01-example')

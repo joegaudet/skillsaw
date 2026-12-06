@@ -562,6 +562,55 @@ describe('publish tree: the options and the checks', () => {
     )
   })
 
+  it('puts the report page of a ladder with no parent next to its pull request, in Maintenance', () => {
+    const root = copy(fixture)
+    const folder = readdirSync(join(root, 'docs/quality')).find(f => !f.endsWith('.html'))!
+    const key = `quality/${folder}`
+    const tree = JSON.parse(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
+    tree.artifacts = {
+      'polish/fix-typo': {
+        title: 'Fix a typo',
+        branch: 'fix-typo',
+        state: 'open',
+        rungs: [
+          {
+            round: 1,
+            date: '2026-12-02',
+            author: 'Dana (agent)',
+            url: key,
+            head: 'abc1234',
+            health: [70, 72],
+            open: {},
+          },
+        ],
+      },
+    }
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(tree))
+    const plan = planBundle(root)
+    expect(plan.data.maintenance).toEqual({
+      title: 'Maintenance',
+      project: 'Pull requests with no plan',
+      pane: 'p-maintenance',
+      prs: [
+        { key: 'polish/fix-typo', title: 'Fix a typo', state: 'open', href: `#quality-${folder}` },
+      ],
+    })
+    // The report is in the group of the Maintenance pane, with the key of its ladder.
+    const groups = plan.data.groups.filter(g => g.projects.some(p => p.key === key))
+    expect(groups.map(g => [g.id, g.title])).toEqual([['p-maintenance', 'Maintenance']])
+    expect(groups[0]!.projects.map(p => [p.key, p.ladder])).toEqual([[key, 'polish/fix-typo']])
+    // The map has one Maintenance section: the pull request, then its report under it.
+    const map = String(plan.files.get('index.md'))
+    expect(map.split('## Maintenance').length).toBe(2)
+    const lines = map.split('## Maintenance')[1]!.trim().split('\n')
+    expect(lines[0]).toBe(
+      `- Pull request Fix a typo: open · last polish report index.html#quality-${folder}`,
+    )
+    expect(lines[1]).toMatch(/^ {2}- Code quality/)
+    expect(lines[1]).toContain(`index.html#quality-${folder}`)
+    expect(plan.files.get('overview.html')).toContain(`<a href="quality/${folder}/index.html">`)
+  })
+
   it('warns on a srcdoc frame and on an AVIF image, and names the file', async () => {
     const root = copy(fixture)
     const prd = join(root, PRD, 'index.html')

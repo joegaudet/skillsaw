@@ -298,6 +298,112 @@ describe('a ladder of report pages in the quality folder (report=repo)', () => {
   })
 })
 
+describe('the report pages of a ladder with no parent (report=repo)', () => {
+  const RB = 'quality/2026-12-03-bump-pdf'
+  const RF = 'quality/2026-12-01-fix-label'
+  const BUMP = LADDERS['polish/bump-pdf']
+  const FIX = LADDERS['polish/fix-label']
+
+  /** The two ladders of the Maintenance group, with a report page of the repo in the last rung. */
+  async function maintenanceRepo() {
+    const root = await ladderRepo()
+    reportPage(root, RB.slice('quality/'.length), '2026-12-03')
+    reportPage(root, RF.slice('quality/'.length), '2026-12-01')
+    await seedLadders(root, {
+      ...LADDERS,
+      'polish/bump-pdf': { ...BUMP, rungs: [BUMP.rungs[0]!, { ...BUMP.rungs[1]!, url: RB }] },
+      'polish/fix-label': { ...FIX, rungs: [{ ...FIX.rungs[0]!, url: RF }] },
+    })
+    return root
+  }
+
+  it('puts them in the Maintenance group, next to their ladder, and not in Not placed', async () => {
+    const root = await maintenanceRepo()
+    const nav = navOf(kb(root))
+    expect(nav.groups.map(g => g.title)).toEqual(['Notebooks', 'Maintenance'])
+    expect(nav.groups.at(-1)!.projects).toEqual([
+      {
+        title: 'Pull requests with no plan',
+        href: '#p-maintenance',
+        docs: [
+          {
+            key: 'polish/bump-pdf',
+            label: 'PR',
+            title: '#226 Update the PDF library',
+            href: `${RB}/index.html`,
+          },
+          {
+            key: RB,
+            label: 'Quality report',
+            title: 'Code quality: 2026-12-03-bump-pdf',
+            href: `${RB}/index.html`,
+          },
+          {
+            key: 'polish/fix-label',
+            label: 'PR',
+            title: '#224 Fix the label of the export button',
+            href: `${RF}/index.html`,
+          },
+          {
+            key: RF,
+            label: 'Quality report',
+            title: 'Code quality: 2026-12-01-fix-label',
+            href: `${RF}/index.html`,
+          },
+        ],
+      },
+    ])
+    expect((await run(root, 'tree', 'check', '--strict')).code).toBe(0)
+  })
+
+  it('lists them in the Maintenance pane, and gives no pane of their own', async () => {
+    const root = await maintenanceRepo()
+    const doc = kb(root)
+    expect(doc.byId(`p-${RB.replace('/', '-')}`)).toBeUndefined()
+    const row = doc
+      .byId('p-maintenance')!
+      .findAll('div', 'kb-row')
+      .find(r => r.attrs['data-kind'] === 'quality')!
+    expect(row.findAll('a').map(a => [flat(a), a.attrs.href])).toEqual([
+      ['Code quality: 2026-12-03-bump-pdf', `${RB}/index.html`],
+      ['Code quality: 2026-12-01-fix-label', `${RF}/index.html`],
+    ])
+  })
+
+  it('gives each report page the crumbs of the Maintenance group', async () => {
+    const root = await maintenanceRepo()
+    const page = parse(readFileSync(join(root, 'docs', RF, 'index.html'), 'utf8'))
+    const crumbs = page.findAll('nav', 'sk-crumbs')[0]!
+    expect(crumbs.findAll('li').map(flat)).toEqual([
+      'Knowledge base',
+      'Maintenance',
+      'Code quality: 2026-12-01-fix-label',
+    ])
+    expect(crumbs.findAll('a').map(a => a.attrs.href)).toEqual([
+      '../../index.html',
+      '../../index.html#p-maintenance',
+    ])
+    // The side tree of a report lists only its own entry, in the Maintenance group (DEC-4).
+    expect(navOf(page).groups.at(-1)).toEqual({
+      title: 'Maintenance',
+      projects: [
+        {
+          title: 'Pull requests with no plan',
+          href: '../../index.html#p-maintenance',
+          docs: [
+            {
+              key: RF,
+              label: 'Quality report',
+              title: 'Code quality: 2026-12-01-fix-label',
+              href: '#',
+            },
+          ],
+        },
+      ],
+    })
+  })
+})
+
 describe('the build', () => {
   it('writes the same files on two different days (NFR-2)', async () => {
     const root = await ladderRepo()
