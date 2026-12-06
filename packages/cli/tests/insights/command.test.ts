@@ -4,8 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { insightsCommand } from '../../src/commands/insights'
 import type { Exec } from '../../src/polish/exec'
-import { fakeExec, type Call } from '../polish/helpers'
+import type { RoundRecord } from '../../src/polish/record'
+import { measure } from '../../src/quality/measure'
+import { writeReport } from '../../src/quality/report'
+import { fakeExec, record, type Call } from '../polish/helpers'
 import { LADDERS, cli, ladderRepo, seedLadders, treeJson } from '../polish/ladder-fixture'
+import { fakeRun, pyRepo } from '../quality/helpers'
 
 const NOW = () => Date.parse('2026-12-06T12:00:00')
 const AUTHORS = ['Dana Okafor', 'Ravi Menon', 'Ines Duarte', 'Tomasz Wolny', 'Aiko Mori']
@@ -129,6 +133,52 @@ describe('insights add', () => {
     const r = await run(root, ['add', '--record', writeRecord(root, { evidence: bad })])
     expect(r.code).toBe(2)
     expect(r.err).toContain('polish/bump-pdf round 1 finding 4 is not a finding of a rung')
+    expect(raw(root)).toBe(before)
+  })
+
+  /** The Fernbook ladders, with round 1 of polish/bump-pdf an older rung (no findings list) at `url`. */
+  async function olderRung(page: boolean) {
+    const root = await ladderRepo({}, pyRepo())
+    let url = LADDERS['polish/bump-pdf']!.rungs[0]!.url
+    if (page) {
+      const m = measure(root, { base: 'main', run: fakeRun(root) })
+      const { summary } = writeReport(root, m, undefined, {
+        now: new Date('2026-12-02T10:00:00Z'),
+        owner: 'Dana Okafor',
+        run: fakeRun(root),
+        round: record() as RoundRecord,
+      })
+      url = summary.at(-1)!.match(/quality\/\S+/)![0]
+    }
+    const all = withFindings()
+    const bump = all['polish/bump-pdf']!
+    const [first, ...rest] = bump.rungs
+    const { findings: _, ...older } = first!
+    await seedLadders(root, {
+      ...all,
+      'polish/bump-pdf': { ...bump, rungs: [{ ...older, url }, ...rest] },
+    })
+    return root
+  }
+
+  it('reads the report page of an older rung: index 2 of 3 rows is a finding, index 3 is not', async () => {
+    const root = await olderRung(true)
+    const at = (index: number) => [{ ladder: 'polish/bump-pdf', round: 1, index }]
+    const bad = await run(root, ['add', '--record', writeRecord(root, { evidence: at(3) })])
+    expect(bad.code).toBe(2)
+    expect(bad.err).toContain('polish/bump-pdf round 1 finding 3 is not a finding of a rung')
+    const ok = await run(root, ['add', '--record', writeRecord(root, { evidence: at(2) })])
+    expect(ok.code).toBe(0)
+    expect(insights(root)['console-log-in-src']!.evidence).toEqual(at(2))
+  })
+
+  it('refuses every index of an older rung with only a claude.ai link', async () => {
+    const root = await olderRung(false)
+    const before = raw(root)
+    const bad = [{ ladder: 'polish/bump-pdf', round: 1, index: 0 }]
+    const r = await run(root, ['add', '--record', writeRecord(root, { evidence: bad })])
+    expect(r.code).toBe(2)
+    expect(r.err).toContain('polish/bump-pdf round 1 finding 0 is not a finding of a rung')
     expect(raw(root)).toBe(before)
   })
 
