@@ -1,11 +1,59 @@
 import { type Node } from '../core/html'
 import { GHERKIN, HTTPS, PRIMARY, REQ_ID, unknownReqErrors, words } from './check-base'
 
-/** The estimate, the team and the issue link of a work item. */
+const POINTS = /^\d+(\.\d+)?$/
+
+/**
+ * The categories of a workflow state of the Kiln tracker (Kiln Tracker PRD FR-8). The optional
+ * `data-state` of a work item takes one of them, and links.json version 2 copies it.
+ */
+export const WORK_STATES = [
+  'triage',
+  'backlog',
+  'todo',
+  'started',
+  'review',
+  'done',
+  'in-release',
+  'live',
+  'canceled',
+] as const
+
+/**
+ * The optional range of a work item (Kiln Tracker PRD FR-5): `data-estimate-min` and
+ * `data-estimate-max` come together, and the minimum, the median (`data-estimate`) and the maximum
+ * are in order.
+ */
+function rangeErrors(w: Node, wid: string): string[] {
+  const min = w.attrs['data-estimate-min']
+  const max = w.attrs['data-estimate-max']
+  if (min === undefined && max === undefined) return []
+  if (min === undefined || max === undefined)
+    return [`${wid} needs data-estimate-min and data-estimate-max together`]
+  const errors: string[] = []
+  for (const [name, value] of [
+    ['data-estimate-min', min],
+    ['data-estimate-max', max],
+  ] as const)
+    if (!POINTS.test(value)) errors.push(`${wid} ${name} must be a number of points`)
+  const median = w.attrs['data-estimate'] ?? ''
+  if (errors.length || !POINTS.test(median)) return errors
+  if (Number(min) > Number(median))
+    errors.push(`${wid} data-estimate-min (${min}) must not be over data-estimate (${median})`)
+  if (Number(median) > Number(max))
+    errors.push(`${wid} data-estimate (${median}) must not be over data-estimate-max (${max})`)
+  return errors
+}
+
+/** The estimate, its range, the state, the team and the issue link of a work item. */
 export function workFieldErrors(w: Node, wid: string): string[] {
   const errors: string[] = []
-  if (!/^\d+(\.\d+)?$/.test(w.attrs['data-estimate'] ?? ''))
+  if (!POINTS.test(w.attrs['data-estimate'] ?? ''))
     errors.push(`${wid} needs a numeric data-estimate (points)`)
+  errors.push(...rangeErrors(w, wid))
+  const state = w.attrs['data-state']
+  if (state !== undefined && !(WORK_STATES as readonly string[]).includes(state))
+    errors.push(`${wid} data-state must be one of: ${WORK_STATES.join(', ')}`)
   if (!(w.attrs['data-team'] ?? '').trim()) errors.push(`${wid} needs a data-team`)
   const issue = w.attrs['data-issue'] ?? ''
   if (issue && !HTTPS.test(issue))

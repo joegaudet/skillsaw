@@ -445,6 +445,28 @@ describe('prd check', () => {
     ).toBe(true)
   })
 
+  it('checks the range and the state of a work item when it has them (Kiln Tracker FR-5)', () => {
+    const range = (attrs: string) => check(base.replace('data-estimate="3"', attrs))
+    expect(range('data-estimate="3" data-estimate-min="2" data-estimate-max="8"')).toEqual([])
+    expect(range('data-estimate="3" data-estimate-min="3" data-estimate-max="3"')).toEqual([])
+    expect(range('data-estimate="3" data-estimate-min="5" data-estimate-max="8"')).toContain(
+      'WI-1 data-estimate-min (5) must not be over data-estimate (3)',
+    )
+    expect(range('data-estimate="3" data-estimate-min="2" data-estimate-max="2"')).toContain(
+      'WI-1 data-estimate (3) must not be over data-estimate-max (2)',
+    )
+    expect(range('data-estimate="3" data-estimate-min="two" data-estimate-max="8"')).toContain(
+      'WI-1 data-estimate-min must be a number of points',
+    )
+    expect(range('data-estimate="3" data-estimate-min="2"')).toContain(
+      'WI-1 needs data-estimate-min and data-estimate-max together',
+    )
+    expect(range('data-estimate="3" data-state="started"')).toEqual([])
+    expect(range('data-estimate="3" data-state="doing"')).toContain(
+      'WI-1 data-state must be one of: triage, backlog, todo, started, review, done, in-release, live, canceled',
+    )
+  })
+
   it('permits an https issue URL of each tracker in a work item', () => {
     expect(
       has(

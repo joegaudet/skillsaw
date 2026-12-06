@@ -41,6 +41,20 @@ function append(parent: Node, html: string): void {
 const idLinks = (ids: string[]): string =>
   ids.map(r => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ')
 
+/** The estimate of a work item, with its range when it has one: "5 pts (range 3 to 8)". */
+function estimateText(a: Record<string, string>): string {
+  const min = a['data-estimate-min']
+  const max = a['data-estimate-max']
+  const range = min && max ? ` (range ${min} to ${max})` : ''
+  return `${a['data-estimate'] || '?'} pts${range}`
+}
+
+/** The words of a state category of the Kiln tracker: "in-release" is "In release". */
+function stateText(state: string): string {
+  const text = state.replace(/-/g, ' ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 /**
  * What prd.js adds to a PRD when it loads: the facts of each work item and each future item, and
  * the Mermaid gantt of the work items. The HTML is the same as the HTML of prd.js.
@@ -60,7 +74,10 @@ function preparePrd(root: Node): void {
       el,
       `<dl class="work-meta"><div><dt>Covers</dt><dd>${idLinks(words(a, 'data-reqs'))}</dd></div>` +
         `<div><dt>Depends on</dt><dd>${idLinks(words(a, 'data-depends')) || 'None'}</dd></div>` +
-        `<div><dt>Estimate</dt><dd>${esc(a['data-estimate'] || '?')} pts</dd></div>` +
+        `<div><dt>Estimate</dt><dd>${esc(estimateText(a))}</dd></div>` +
+        (a['data-state']
+          ? `<div><dt>State</dt><dd>${esc(stateText(a['data-state']))}</dd></div>`
+          : '') +
         `<div><dt>Team</dt><dd>${esc(a['data-team'] ?? '')}</dd></div>` +
         `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`,
     )

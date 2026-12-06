@@ -688,6 +688,16 @@
     if (!items.length) return;
     const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && n.classList.contains('work-id'))).map((n) => n.textContent).join('').trim();
     const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
+    // The estimate with its range (Kiln Tracker FR-5), and the words of a state category (FR-8).
+    // src/markdown/page.ts has the same two functions.
+    const estimateText = (el) => {
+      const { estimateMin: min, estimateMax: max } = el.dataset;
+      return `${el.dataset.estimate || '?'} pts${min && max ? ` (range ${min} to ${max})` : ''}`;
+    };
+    const stateText = (state) => {
+      const text = state.replace(/-/g, ' ');
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    };
     let points = 0;
     items.forEach((el) => {
       points += +el.dataset.estimate || 0;
@@ -700,7 +710,9 @@
       el.insertAdjacentHTML(
         'beforeend',
         `<dl class="work-meta"><div><dt>Covers</dt><dd>${reqs}</dd></div><div><dt>Depends on</dt><dd>${deps}</dd></div>` +
-          `<div><dt>Estimate</dt><dd>${esc(el.dataset.estimate || '?')} pts</dd></div><div><dt>Team</dt><dd>${esc(el.dataset.team || '')}</dd></div>` +
+          `<div><dt>Estimate</dt><dd>${esc(estimateText(el))}</dd></div>` +
+          (el.dataset.state ? `<div><dt>State</dt><dd>${esc(stateText(el.dataset.state))}</dd></div>` : '') +
+          `<div><dt>Team</dt><dd>${esc(el.dataset.team || '')}</dd></div>` +
           `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`
       );
     });

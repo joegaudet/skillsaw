@@ -88,7 +88,9 @@ Gantt chart of the cards in `figure.work-graph`.
 | `id` | `WI-n` |
 | `data-reqs` | One requirement or more. With the future work, the cards cover each requirement. |
 | `data-depends` | Ids of other work items, or empty. No cycle. |
-| `data-estimate` | A number (points) |
+| `data-estimate` | A number (points): the median of the difficulty |
+| `data-estimate-min`, `data-estimate-max` | Optional, together: the 10th and the 90th percentile of the difficulty, in points. The minimum is not over the median, and the median is not over the maximum. The story stick of Kiln draws the range. |
+| `data-state` | Optional: `triage`, `backlog`, `todo`, `started`, `review`, `done`, `in-release`, `live` or `canceled` |
 | `data-team` | The team that does the work |
 | `data-issue` | Empty, or the https URL of the issue |
 
