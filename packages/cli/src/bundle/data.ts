@@ -30,6 +30,7 @@ export interface ViewerPr {
   /** `#<number> <title>`, or the title when the ladder has no pull request number. */
   title: string
   state: string
+  /** The claude.ai link of the report, or `#` and the page link of a report page in the bundle. */
   href: string
 }
 

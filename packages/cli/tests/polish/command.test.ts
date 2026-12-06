@@ -7,7 +7,7 @@ import { polishCommand } from '../../src/commands/polish'
 import type { AppDeps } from '../../src/polish/app'
 import type { Exec } from '../../src/polish/exec'
 import { DIFF, HEAD, KEY, fakeExec, fakeFetch, record, type Call } from './helpers'
-import { ladderRepo, reportUrl, seedLadders } from './ladder-fixture'
+import { LADDERS, ladderRepo, reportPage, reportUrl, seedLadders } from './ladder-fixture'
 
 function repo(data: unknown = record()) {
   const root = mkdtempSync(join(tmpdir(), 'polish-cmd-'))
@@ -112,6 +112,25 @@ describe('polish review: the facts of the round (FR-10)', () => {
       'main',
       HEAD,
     ])
+  })
+
+  it('links an earlier round with a report page in the quality folder in the history', async () => {
+    const root = await ladderRepo({ tracker: { pagesUrl: PAGES } })
+    const key = reportPage(root, '2026-12-01-wi-3-export-dialog', '2026-12-01')
+    const wi3 = LADDERS['polish/wi-3-export-dialog']
+    await seedLadders(root, {
+      'polish/wi-3-export-dialog': { ...wi3, rungs: [{ ...wi3.rungs[0]!, url: key }] },
+    })
+    writeFileSync(join(root, 'round.json'), JSON.stringify(record()))
+    const r = await run(
+      ['review', '--record', 'round.json', '--pr', '7', '--base', 'main'],
+      onBranch('wi-3-export-dialog').exec,
+      root,
+    )
+    expect(r.code).toBe(0)
+    expect(JSON.parse(r.out).review.body).toContain(
+      `[Round 1 · 71 ▲](${PAGES}/docs/index.html#quality-2026-12-01-wi-3-export-dialog) → **Round 2 · 74 ▲**`,
+    )
   })
 
   it('takes the base from the quality history of the branch, and the date of today with no ladder', async () => {
@@ -363,6 +382,7 @@ describe('polish review: a report in the quality folder (FR-4 of the Kiln links 
     const body = await planBody(root)
     const team = `${BUNDLE}#quality-2026-12-04-feat-row-pinning`
     expect(body).toContain(`[Round 2](${team})`)
+    expect(body).toContain(`\n\nThe quality report: ${team}\n\n`)
     expect(body).toContain(`The [quality report](${team}) also has the metrics by file`)
     expect(body).toContain('#### Findings of the round')
     expect(body.split('\n')[0]).toBe(
@@ -379,6 +399,7 @@ describe('polish review: a report in the quality folder (FR-4 of the Kiln links 
     )
     const neither = await planBody(reportRepo())
     expect(neither).toContain(`| \`${PAGE}\` |`)
+    expect(neither).toContain(`\n\nThe quality report: \`${PAGE}\`\n\n`)
     expect(neither).not.toContain('[quality report]')
   })
 

@@ -12,6 +12,7 @@ import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
 import {
+  NO_REPORT_PAGE,
   readRecord,
   recordBlocks,
   reportKey,
@@ -35,9 +36,10 @@ const USAGE = `skillsaw polish <action>
                        of the report, <!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->.
                        "report" can be the page key of a report in the quality folder: the review
                        links it in the bundle (tree.json), else under tracker.pagesUrl, else gives
-                       its path. Exit code 1: the text of the record is not STE (\`prose check\`),
-                       "guides" does not list a review guide of the diff (\`polish guides\`), or the
-                       page key names no report page; nothing posts.
+                       its path, also in a line after the round table. Exit code 1: the text of the
+                       record is not STE (\`prose check\`), "guides" does not list a review guide of
+                       the diff (\`polish guides\`), or the page key names no report page; nothing
+                       posts.
 
   --record FILE        The round record, as JSON (polish-once/reference/round-comment.md).
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
@@ -79,10 +81,12 @@ const USAGE = `skillsaw polish <action>
   ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
                        Record the round as one rung of the ladder of the current branch, in
                        "artifacts" of tree.json, then build the tree. "report" of the record must be
-                       the claude.ai URL of the published report. At the first rung, the parent is
-                       --parent, else the first link of the PR body to a page of the repo, else the
-                       work item whose data-issue is the ticket of the PR. No parent: the
-                       Maintenance group. A later rung keeps the parent, unless it gives --parent.
+                       the claude.ai URL of the published report, or the page key of its report page
+                       in the quality folder (report=repo): the tree then places that page under the
+                       page of the parent. At the first rung, the parent is --parent, else the first
+                       link of the PR body to a page of the repo, else the work item whose
+                       data-issue is the ticket of the PR. No parent: the Maintenance group. A later
+                       rung keeps the parent, unless it gives --parent.
                        Prints each file that it wrote: the commit of the round stages them.
 
   ladder sync [--repo OWNER/NAME]
@@ -116,8 +120,6 @@ function diff(exec: Exec, s: DiffSource): string {
 }
 
 const NO_APP = 'polish: no GitHub App is set up, so the review posts as you. See "polish app".'
-const NO_PAGE =
-  '"report" names this folder, and it has no report page. Run `quality report` with no --out, or correct "report".'
 const GUIDE_PROBLEM =
   'a review guide of the diff. Read it, check the diff against it, then add its path to "guides".'
 
@@ -235,7 +237,7 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   const key = reportKey(record)
   const page = key ? reportPage(io.cwd, key) : undefined
   if (page && !existsSync(join(io.cwd, page.path)))
-    return printCheck(io, file, [`${posix.dirname(page.path)}: ${NO_PAGE}`]) ? 1 : 0
+    return printCheck(io, file, [`${posix.dirname(page.path)}: ${NO_REPORT_PAGE}`]) ? 1 : 0
   const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
   if (args.flags.post && !repo)
     throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')

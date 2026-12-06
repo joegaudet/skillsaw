@@ -56,7 +56,10 @@ export interface Rung {
   rounds?: number
   date: string
   author: string
-  /** The claude.ai link of the report artifact of the round. */
+  /**
+   * The claude.ai link of the report artifact of the round, or with `report=repo` the page key of
+   * its report page in the quality folder (`quality/<folder>`).
+   */
   url: string
   /** The short SHA of the head after the round. */
   head: string
@@ -222,13 +225,32 @@ function citedParents(pages: Map<string, Page>, also: Map<string, string[]>): Ma
 }
 
 /**
- * The parent of each page. A manual parent (`place[key].parent`) wins over the cites. A loop is
- * only possible through manual parents: the build ignores the manual parent that closes it.
+ * The parent of each report page of a polish ladder: the page of the parent of the ladder, as for
+ * the ladder itself. A rung with `report=repo` has the page key of its report in `url`. As a cited
+ * parent, it has a lower rank than the report. A ladder with no parent page places no report.
+ */
+function ladderParents(pages: Map<string, Page>, file: TreeFile): Map<string, string> {
+  const parent = new Map<string, string>()
+  for (const l of Object.values(file.artifacts ?? {})) {
+    const up = l.parent === undefined ? undefined : pages.get(splitParent(l.parent)[0])
+    if (!up) continue
+    for (const r of l.rungs) {
+      const report = pages.get(r.url)
+      if (report?.kind === 'quality' && rank(up) < rank(report)) parent.set(report.key, up.key)
+    }
+  }
+  return parent
+}
+
+/**
+ * The parent of each page. A manual parent (`place[key].parent`) wins over the ladder of a report,
+ * and the ladder wins over the cites. A loop is only possible through manual parents: the build
+ * ignores the manual parent that closes it.
  */
 function parentsOf(list: Page[], file: TreeFile): Parents {
   const pages = new Map(list.map(p => [p.key, p]))
   const also = new Map<string, string[]>()
-  const cited = citedParents(pages, also)
+  const cited = new Map([...citedParents(pages, also), ...ladderParents(pages, file)])
   const parent = new Map(cited)
   const manual = new Set<string>()
   for (const [key, place] of Object.entries(file.place)) {
@@ -386,7 +408,10 @@ export function workItemRange(items: WorkItem[]): string {
   return ids.length ? ids.join(' and ') : 'no work item'
 }
 
-/** The problems of the ladders: a parent that is not a page or a work item, a bad URL, a round two times. */
+/**
+ * The problems of the ladders: a parent that is not a page or a work item, a bad URL, a page key
+ * that names no report page, a round two times.
+ */
 function ladderErrors(list: Page[], file: TreeFile): string[] {
   const pages = new Map(list.map(p => [p.key, p]))
   const out: string[] = []
@@ -402,7 +427,12 @@ function ladderErrors(list: Page[], file: TreeFile): string[] {
     }
     const rounds = l.rungs.map(r => r.round)
     for (const r of l.rungs)
-      if (!CLAUDE_URL.test(r.url))
+      if (r.url.startsWith('quality/')) {
+        if (pages.get(r.url)?.kind !== 'quality')
+          out.push(
+            `artifacts: the report ${r.url} of round ${r.round} of ${key} names no page of the quality folder`,
+          )
+      } else if (!CLAUDE_URL.test(r.url))
         out.push(
           `artifacts: the url of round ${r.round} of ${key} must be an https://claude.ai/ URL`,
         )

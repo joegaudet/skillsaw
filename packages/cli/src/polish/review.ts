@@ -189,6 +189,16 @@ function headerTable(r: RoundRecord, l: Links, facts: ReviewFacts): string {
   )
 }
 
+/**
+ * The line of a report page in the quality folder, after the header table: "The quality report:"
+ * and its link, else its path (FR-4 of the Kiln links PRD). Nothing for a URL, a path or no report.
+ */
+function reportLine(r: RoundRecord, facts: ReviewFacts): string[] {
+  if (!reportKey(r)) return []
+  const href = reportHref(r, facts)
+  return [`The quality report: ${href ?? `\`${facts.report?.path ?? r.report}\``}`]
+}
+
 /** The not-fixed findings that a higher level fixes, as one line with the command, or nothing. */
 function fixableLine(r: RoundRecord): string[] {
   const found = r.findings.filter(f => higherLevel(f, r.level))
@@ -363,9 +373,9 @@ export const roundTitle = (r: RoundRecord) =>
 
 /**
  * The body of a round, in the order of the quality report: the title, the crumbs, the header
- * table, Health, Passes and Findings of the round, then the details block, the history and the
- * AI line. The body is the same with or without a published report. `buildPlan` puts the polish
- * marker before it.
+ * table, the line of a report page in the quality folder, Health, Passes and Findings of the
+ * round, then the details block, the history and the AI line. The body is the same with or
+ * without a published report. `buildPlan` puts the polish marker before it.
  */
 function body(r: RoundRecord, l: Links, inline: Set<number>, facts: ReviewFacts): string {
   const crumbs = facts.place?.crumbs.map(c => mdLink(c.label, c.href)).join(' › ')
@@ -373,6 +383,7 @@ function body(r: RoundRecord, l: Links, inline: Set<number>, facts: ReviewFacts)
     `### ${EMOJI.saw} ${roundTitle(r)}`,
     ...(crumbs ? [`<sub>${crumbs}</sub>`] : []),
     headerTable(r, l, facts),
+    ...reportLine(r, facts),
     ...healthSection(r),
     ...passSection(r),
     ...findingSection(r, l, inline),

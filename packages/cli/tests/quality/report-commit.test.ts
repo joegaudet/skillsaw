@@ -1,14 +1,18 @@
-// A polish round that commits its report page into the quality folder (`report=repo`): the files of
-// the round commit, and the side tree of the other pages (NFR-3 and DEC-4 of the Kiln links PRD).
-import { readFileSync, readdirSync } from 'node:fs'
+// A polish round that commits its report page into the quality folder (`report=repo`): the rung of
+// the round, the place of the report under the plan, the files of the round commit, and the side
+// tree of the other pages (NFR-3 and DEC-4 of the Kiln links PRD).
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
+import { polishCommand } from '../../src/commands/polish'
 import type { IO } from '../../src/core/command'
 import type { RoundRecord } from '../../src/polish/record'
 import { measure } from '../../src/quality/measure'
 import { writeReport } from '../../src/quality/report'
-import { record } from '../polish/helpers'
+import { showTree } from '../../src/tree/tree'
+import { fakeExec, fakeFetch, record } from '../polish/helpers'
 import { fakeRun, pyRepo } from './helpers'
 
 interface Nav {
@@ -41,19 +45,52 @@ function snapshot(root: string): Map<string, string> {
 const changed = (before: Map<string, string>, after: Map<string, string>) =>
   [...after].filter(([file, text]) => before.get(file) !== text).map(([file]) => file)
 
+const PLAN = 'docs/prd/2026-11-03-hold'
+
+/** git on the branch of the repo, and gh with pull request 31, whose body links the plan. */
+const gh = fakeExec(c => {
+  if (c.cmd === 'git' && c.args.includes('--show-current')) return { stdout: 'feature/tangle\n' }
+  if (c.cmd === 'git' && c.args.includes('user.name')) return { stdout: 'Dev\n' }
+  if (c.cmd === 'gh' && c.args[0] === 'pr' && c.args[1] === 'view')
+    return {
+      stdout: JSON.stringify({
+        number: 31,
+        title: 'Untangle the sample',
+        body: `Builds [the plan](${PLAN}/index.html).`,
+        url: 'https://github.com/acme/hold/pull/31',
+      }),
+    }
+  return undefined
+})
+
 describe('a round that commits its report page', () => {
   const root = pyRepo()
   const io: IO = { cwd: root, out: () => {}, err: () => {} }
   const run = (...argv: string[]) => main(argv, io)
-  const report = (hour: number) =>
-    writeReport(root, measure(root, { base: 'main', run: fakeRun(root) }), undefined, {
+  /** Step 8 of polish-once with report=repo: the report, then the rung with its page key. */
+  const round = async (n: number, hour: number) => {
+    const made = writeReport(root, measure(root, { base: 'main', run: fakeRun(root) }), undefined, {
       now: new Date(`2026-12-02T${hour}:00:00Z`),
       owner: 'Dev',
       round: record() as RoundRecord,
     })
-  let first: ReturnType<typeof report>
+    // The agent reads the page key from the last line of the summary.
+    const key = made.summary.at(-1)!.replace(/^Page key: /, '')
+    const file = join(root, `round-${n}.json`)
+    writeFileSync(file, JSON.stringify({ ...record(), round: n, report: key }))
+    const deps = {
+      fetch: fakeFetch().fetch,
+      env: {},
+      home: mkdtempSync(join(tmpdir(), 'polish-home-')),
+      now: () => Date.parse('2026-12-02T12:00:00Z'),
+    }
+    const code = await polishCommand(gh.exec, deps).run(['ladder', 'add', '--record', file], io)
+    expect(code).toBe(0)
+    return made
+  }
+  let first: Awaited<ReturnType<typeof round>>
   let before: Map<string, string>
-  let second: ReturnType<typeof report>
+  let second: Awaited<ReturnType<typeof round>>
   let after: Map<string, string>
 
   beforeAll(async () => {
@@ -81,12 +118,12 @@ describe('a round that commits its report page', () => {
       '--date',
       '2026-11-03',
     )
-    await run('prd', 'build', 'docs/prd/2026-11-03-hold/index.html')
+    await run('prd', 'build', `${PLAN}/index.html`)
     await run('tree', 'build')
-    first = report(10)
+    first = await round(1, 10)
     await run('tree', 'build')
     before = snapshot(root)
-    second = report(11)
+    second = await round(2, 11)
     after = snapshot(root)
   }, 60_000)
 
@@ -95,19 +132,44 @@ describe('a round that commits its report page', () => {
     expect(second.summary.at(-1)).toBe('Page key: quality/2026-12-02-feature-tangle-02')
   })
 
-  it('changes 3 files or fewer next to the report folder (NFR-3)', () => {
+  it('adds a rung with the page key of the report to the ladder of the branch', () => {
+    const tree = JSON.parse(after.get('docs/tree.json')!) as {
+      artifacts: Record<string, { parent: string; rungs: { round: number; url: string }[] }>
+    }
+    const ladder = tree.artifacts['polish/feature-tangle']!
+    expect(ladder.parent).toBe('prd/2026-11-03-hold')
+    expect(ladder.rungs.map(r => [r.round, r.url])).toEqual([
+      [1, 'quality/2026-12-02-feature-tangle'],
+      [2, 'quality/2026-12-02-feature-tangle-02'],
+    ])
+  })
+
+  it('places each report under the plan of the ladder, and not as a root of its own', () => {
+    // Each line of the tree: a group, or the indent and the key of a page. The one-pager has no
+    // group in this repo.
+    expect(showTree(root).map(l => l.replace(/^(\s+\S+).*$/, '$1'))).toEqual([
+      'Not placed',
+      '  one-pager/2026-11-02-hold',
+      '    prd/2026-11-03-hold',
+      '      quality/2026-12-02-feature-tangle',
+      '      quality/2026-12-02-feature-tangle-02',
+    ])
+  })
+
+  it('changes 4 files or fewer next to the report folder (NFR-3)', () => {
     expect(changed(before, after).sort()).toEqual([
       '.skillsaw/quality-history.json',
       'docs/index.html',
       'docs/quality/2026-12-02-feature-tangle-02/index.html',
       'docs/quality/index.html',
+      'docs/tree.json',
     ])
   })
 
   it('leaves the quality reports out of the side tree of the other pages (DEC-4)', () => {
     for (const page of [
       'docs/one-pagers/2026-11-02-hold/index.html',
-      'docs/prd/2026-11-03-hold/index.html',
+      `${PLAN}/index.html`,
       'docs/prd/index.html',
     ]) {
       const nav = navOf(root, page)
@@ -120,7 +182,7 @@ describe('a round that commits its report page', () => {
         page,
       ).toBe(true)
     }
-    expect(keys(navOf(root, 'docs/prd/2026-11-03-hold/index.html'))).toEqual([
+    expect(keys(navOf(root, `${PLAN}/index.html`))).toEqual([
       'one-pager/2026-11-02-hold',
       'prd/2026-11-03-hold',
     ])

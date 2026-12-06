@@ -210,6 +210,10 @@ export function readRecord(path: string): RoundRecord {
   }
 }
 
+/** The problem of a page key whose folder has no report page. The folder comes before it. */
+export const NO_REPORT_PAGE =
+  '"report" names this folder, and it has no report page. Run `quality report` with no --out, or correct "report".'
+
 /** A page key of one folder of the quality folder. The first character is not a dot. */
 const REPORT_KEY = /^quality\/[A-Za-z0-9][A-Za-z0-9._-]*$/
 

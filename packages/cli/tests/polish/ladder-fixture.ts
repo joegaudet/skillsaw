@@ -154,6 +154,37 @@ export const LADDERS = {
   },
 }
 
+/**
+ * Writes the report page of a round into the quality folder, as `quality report` with no `--out`
+ * does (`report=repo`), with the header that the tree reads. Returns its page key.
+ */
+export function reportPage(root: string, folder: string, date = '2026-12-02'): string {
+  const dir = join(root, 'docs/quality', folder)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(
+    join(dir, 'index.html'),
+    `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Code quality: ${folder}</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+<main class="sheet">
+  <header>
+    <div class="overline">Code quality report</div>
+    <h1>Code quality: ${folder}</h1>
+    <p class="lead">Health 71 → 74 (UP).</p>
+    <dl class="meta">
+      <div><dt>Status</dt><dd data-meta="status" data-status="up"><span class="tag">UP · 74</span></dd></div>
+      <div><dt>Owner</dt><dd data-meta="owner">Dana Okafor</dd></div>
+      <div><dt>Date</dt><dd data-meta="date">${date}</dd></div>
+    </dl>
+  </header>
+</main>
+`,
+  )
+  return `quality/${folder}`
+}
+
 /** Writes ladders into tree.json, as `polish ladder add` does, and builds the tree. */
 export async function seedLadders(root: string, artifacts: Record<string, unknown> = LADDERS) {
   const file = join(root, 'docs/tree.json')

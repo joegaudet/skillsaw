@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createRequire } from 'node:module'
@@ -98,6 +106,8 @@ describe(`the viewer of the bundle${reason}`, () => {
   let browser: Browser | undefined
   let server: Server
   let base: string
+  /** The page link of the quality report of the repo. */
+  let REPORT = ''
   const slow = new Set<string>()
 
   beforeAll(async () => {
@@ -109,7 +119,10 @@ describe(`the viewer of the bundle${reason}`, () => {
     writeFileSync(config, JSON.stringify({ ...now, tracker: { pagesUrl: PUBLIC } }))
     const tree = JSON.parse(readFileSync(join(repo, 'docs/tree.json'), 'utf8'))
     tree.published = { tree: { url: TEAM, hash: 'x' } }
-    // Two polish ladders: one on the PRD, and one with no plan (Maintenance).
+    // Three polish ladders: two on the PRD, and one with no plan (Maintenance). The rung of
+    // polish/wi-2-docs has the page key of the quality report of the repo (report=repo).
+    const report = readdirSync(join(repo, 'docs/quality')).find(f => !f.endsWith('.html'))!
+    REPORT = `quality-${report}`
     const rung = (round: number, url: string) => ({
       round,
       date: '2026-12-02',
@@ -134,6 +147,15 @@ describe(`the viewer of the bundle${reason}`, () => {
         parent: 'prd/2026-12-01-example',
         parentFrom: 'flag',
         rungs: [rung(1, 'https://claude.ai/r/1'), rung(2, 'https://claude.ai/r/2')],
+      },
+      'polish/wi-2-docs': {
+        title: 'The docs',
+        branch: 'wi-2-docs',
+        pr: 13,
+        state: 'open',
+        parent: 'prd/2026-12-01-example',
+        parentFrom: 'flag',
+        rungs: [rung(1, `quality/${report}`)],
       },
     }
     writeFileSync(join(repo, 'docs/tree.json'), JSON.stringify(tree))
@@ -293,8 +315,15 @@ describe(`the viewer of the bundle${reason}`, () => {
       )
       expect(prs).toEqual([
         { text: 'PR#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
+        { text: 'PR#13 The docs', href: `${base}/index.html#${REPORT}`, target: '' },
         { text: 'PRFix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
       ])
+      // A report page in the bundle opens in the viewer, in the same tab.
+      await page.click(`.kbv-tree a.kbv-pr[href="#${REPORT}"]`)
+      await showsPage(page, `/${REPORT.replace('-', '/')}/index.html`)
+      expect(await page.evaluate<string>('location.hash')).toBe(`#${REPORT}`)
+      await page.evaluate(`location.hash = ''`)
+      await showsPage(page, '/overview.html')
       // The pull request of the PRD is under the project of the PRD.
       expect(
         await page.evaluate<string>(

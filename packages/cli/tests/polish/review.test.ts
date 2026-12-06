@@ -520,4 +520,28 @@ describe('buildPlan: the link of a report in the quality folder (FR-4 of the Kil
     const b = body(full({ report: KEY }), { ...FACTS, report: { path: PATH, url: TEAM } })
     expect(rows(b).length).toBe(full().findings.length)
   })
+
+  it('has a line with the link of the report after the header table, and the marker first', () => {
+    const b = body(full({ report: KEY }), { ...FACTS, report: { path: PATH, url: TEAM } })
+    const parts = b.split('\n\n')
+    const table = parts.findIndex(p => p.startsWith('| Status |'))
+    expect(parts.slice(table + 1, table + 3)).toEqual([
+      `The quality report: ${TEAM}`,
+      '#### Health',
+    ])
+    expect(parts[0]).toBe(
+      '<!-- skillsaw:polish {"round":2,"report":"quality/2026-12-04-feat-row-pinning"} -->',
+    )
+    expect(b.split('The quality report:').length).toBe(2)
+  })
+
+  it('gives the path of the page in the line when there is no link', () => {
+    const b = body(full({ report: KEY }), { ...FACTS, report: { path: PATH } })
+    expect(b.split('\n\n')).toContain(`The quality report: \`${PATH}\``)
+  })
+
+  it('has no line for a report URL, a report path or no report', () => {
+    for (const report of [R2, 'docs/quality/2026-12-02-jobs-retry/index.html', undefined])
+      expect(body(full({ report })), String(report)).not.toContain('The quality report:')
+  })
 })

@@ -129,6 +129,65 @@ describe('tree core: parents', () => {
     expect(outline(pages, file()).slice(1)).toEqual(['  adr/3', '  adr/1', '  adr/2'])
   })
 
+  it('places the report page of each rung under the page of the parent of its ladder', () => {
+    const rung = (round: number, url: string) => ({
+      round,
+      date: '2026-12-02',
+      author: 'Sam (agent)',
+      url,
+      head: '3f9c2ab',
+      health: [71, 74] as [number, number],
+      open: {},
+    })
+    const ladder = (parent: string | undefined, ...urls: string[]) => ({
+      title: 'PR',
+      branch: 'b',
+      state: 'open' as const,
+      ...(parent ? { parent } : {}),
+      rungs: urls.map((u, i) => rung(i + 1, u)),
+    })
+    const pages = [
+      page('one-pager/a'),
+      page('prd/b', { cites: ['one-pager/a'], workItems: [{ id: 'WI-3', title: 'W', issue: '' }] }),
+      page('walkthrough/w'),
+      page('quality/q1', { date: '2026-12-01' }),
+      page('quality/q2', { date: '2026-12-02' }),
+      page('quality/q3'),
+      page('quality/q4'),
+      page('quality/q5'),
+    ]
+    const f = file({
+      place: { 'quality/q5': { parent: 'one-pager/a' } },
+      artifacts: {
+        'polish/b': ladder(
+          'prd/b#WI-3',
+          'quality/q1',
+          'https://claude.ai/artifact/x',
+          'quality/q2',
+        ),
+        'polish/c': ladder(undefined, 'quality/q3'),
+        'polish/d': ladder('walkthrough/w', 'quality/q4'),
+        'polish/e': ladder('prd/b', 'quality/q5', 'quality/nothing'),
+      },
+    })
+    // A ladder with no parent page, or with a parent of the same rank, does not place its reports.
+    // A manual parent wins.
+    expect(outline(pages, f)).toEqual([
+      '# Not placed',
+      '  one-pager/a',
+      '    prd/b',
+      '      quality/q1',
+      '      quality/q2',
+      '    quality/q5',
+      '  quality/q3',
+      '  quality/q4',
+      '  walkthrough/w',
+    ])
+    expect(treeErrors(pages, f)).toEqual([
+      'artifacts: the report quality/nothing of round 2 of polish/e names no page of the quality folder',
+    ])
+  })
+
   it('breaks a loop of manual parents and reports it', () => {
     const pages = [page('prd/a'), page('prd/b'), page('prd/c')]
     const f = file({ place: { 'prd/a': { parent: 'prd/b' }, 'prd/b': { parent: 'prd/a' } } })

@@ -6,11 +6,15 @@ import type { ViewerData, ViewerPr } from './data'
 /** Markdown link text: a bracket in a title must not end the link. */
 const label = (text: string) => text.replace(/([[\]\\])/g, '\\$1')
 
-/** One line for each pull request of a polish ladder. Its report is not in the bundle. */
-const prLines = (prs: ViewerPr[] | undefined, indent: string) =>
-  (prs ?? []).map(
-    pr => `${indent}- Pull request ${pr.title}: ${pr.state} · last polish report ${pr.href}`,
-  )
+/**
+ * One line for each pull request of a polish ladder, with the link of its last report: a claude.ai
+ * link, or the full link of a report page in the bundle (`report=repo`).
+ */
+const prLines = (prs: ViewerPr[] | undefined, indent: string, link: (pageLink: string) => string) =>
+  (prs ?? []).map(pr => {
+    const href = pr.href.startsWith('#') ? link(pr.href.slice(1)) : pr.href
+    return `${indent}- Pull request ${pr.title}: ${pr.state} · last polish report ${href}`
+  })
 
 /**
  * The map. `link` gives the full link of a page link (`adr-0003-slug`): the team link, the public
@@ -38,11 +42,11 @@ export function mapText(data: ViewerData, link: (pageLink: string) => string): s
         const item = d.md ? `[${name}](${d.md})` : `${name} (no Markdown: a browser draws its text)`
         lines.push(`${'  '.repeat(d.depth)}- ${item}: ${facts}`)
       }
-      lines.push(...prLines(p.prs, '  '))
+      lines.push(...prLines(p.prs, '  ', link))
     }
   }
   if (data.maintenance?.prs.length)
-    lines.push('', `## ${data.maintenance.title}`, '', ...prLines(data.maintenance.prs, ''))
+    lines.push('', `## ${data.maintenance.title}`, '', ...prLines(data.maintenance.prs, '', link))
   if (data.indexes.length) {
     lines.push('', '## Indexes', '')
     for (const i of data.indexes)

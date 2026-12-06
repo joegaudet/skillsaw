@@ -517,6 +517,51 @@ describe('publish tree: the options and the checks', () => {
     )
   })
 
+  it('opens the report page of a ladder in the bundle when the rung has its page key (report=repo)', () => {
+    const root = copy(fixture)
+    const folder = readdirSync(join(root, 'docs/quality')).find(f => !f.endsWith('.html'))!
+    const key = `quality/${folder}`
+    const tree = JSON.parse(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
+    tree.artifacts = {
+      'polish/wi-2-docs': {
+        title: 'The docs',
+        branch: 'wi-2-docs',
+        pr: 13,
+        state: 'open',
+        parent: 'prd/2026-12-01-example',
+        parentFrom: 'flag',
+        rungs: [
+          {
+            round: 1,
+            date: '2026-12-02',
+            author: 'Dana (agent)',
+            url: key,
+            head: 'abc1234',
+            health: [70, 72],
+            open: {},
+          },
+        ],
+      },
+    }
+    writeFileSync(join(root, 'docs/tree.json'), JSON.stringify(tree))
+    const plan = planBundle(root)
+    const project = plan.data.groups
+      .flatMap(g => g.projects)
+      .find(p => p.docs.some(d => d.key === 'prd/2026-12-01-example'))!
+    expect(project.prs).toEqual([
+      { key: 'polish/wi-2-docs', title: '#13 The docs', state: 'open', href: `#quality-${folder}` },
+    ])
+    // The report page is under the PRD in the tree of the viewer.
+    const prd = project.docs.find(d => d.key === 'prd/2026-12-01-example')!
+    expect(project.docs.find(d => d.key === key)!.depth).toBe(prd.depth + 1)
+    expect(plan.files.get('overview.html')).toContain(
+      `<a href="quality/${folder}/index.html" title="Round 1: health 72, up">`,
+    )
+    expect(plan.files.get('index.md')).toContain(
+      `  - Pull request #13 The docs: open · last polish report index.html#quality-${folder}`,
+    )
+  })
+
   it('warns on a srcdoc frame and on an AVIF image, and names the file', async () => {
     const root = copy(fixture)
     const prd = join(root, PRD, 'index.html')

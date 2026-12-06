@@ -112,14 +112,17 @@
     links.set(page.key, a)
     return a
   }
-  // A pull request of a polish ladder: it opens the report of its last round in a new tab.
+  // A pull request of a polish ladder: it opens the report of its last round in a new tab, or a
+  // report page of the bundle (a page link, "#quality-…") in the viewer.
   const prItems = prs =>
     (prs || []).map(pr => {
       const li = make('li', 'sk-doc')
       const a = make('a', 'kbv-pr')
       a.href = pr.href
-      a.target = '_blank'
-      a.rel = 'noopener'
+      if (!String(pr.href).startsWith('#')) {
+        a.target = '_blank'
+        a.rel = 'noopener'
+      }
       a.title = 'The quality report of the last polish round (' + pr.state + ')'
       a.append(make('b', '', 'PR'), document.createTextNode(pr.title))
       li.append(a)
