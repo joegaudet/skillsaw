@@ -118,12 +118,10 @@
       box.querySelector('[data-livery-shown]').textContent = text
       box.querySelector('[data-livery-initial]').textContent = text.charAt(0).toUpperCase()
       // Keep the command safe to paste: no character that a shell reads in double quotes.
-      box.querySelector('[data-livery-command]').textContent =
-        'npx @skillsaw/cli livery set --name "' +
-        text.replace(/["\\$`!]/g, '') +
-        '" --accent "' +
-        accent +
-        '"'
+      // The build highlights the command. Change only its two strings, so the colours stay.
+      var strings = box.querySelectorAll('[data-livery-command] .tok-str')
+      strings[0].textContent = '"' + text.replace(/["\\$`!]/g, '') + '"'
+      strings[1].textContent = '"' + accent + '"'
     }
     name.addEventListener('input', function () {
       show(picker.value)

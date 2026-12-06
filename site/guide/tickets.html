@@ -111,12 +111,12 @@
   only the relations that the change needs.
 </p>
 <div class="install" data-copy-block>
-  <pre><code>[Epic] Export jobs (5 tickets, 13 points)
-  1. Decide the job queue (decision, 1)
-    2. Add the export_jobs table (build, 3)          blocked by 1
-      3. Endpoints to start and read a job (build, 3) blocked by 2
-      4. Worker that renders the file (build, 5)     blocked by 2
-        5. Set the flag to on in production (build, 1)  blocked by 3, 4</code></pre>
+  <pre><code data-lang="tree"><span class="tok-cmd">[Epic]</span> Export jobs <span class="tok-com">(5 tickets, 13 points)</span>
+  <span class="tok-num">1.</span> Decide the job queue <span class="tok-com">(decision, 1)</span>
+    <span class="tok-num">2.</span> Add the export_jobs table <span class="tok-com">(build, 3)</span>          <span class="tok-op">blocked by</span> <span class="tok-num">1</span>
+      <span class="tok-num">3.</span> Endpoints to start and read a job <span class="tok-com">(build, 3)</span> <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
+      <span class="tok-num">4.</span> Worker that renders the file <span class="tok-com">(build, 5)</span>     <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
+        <span class="tok-num">5.</span> Set the flag to on in production <span class="tok-com">(build, 1)</span>  <span class="tok-op">blocked by</span> <span class="tok-num">3</span>, <span class="tok-num">4</span></code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the example path">Copy</button>
 </div>
 

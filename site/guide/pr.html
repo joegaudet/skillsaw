@@ -151,7 +151,7 @@
   badge. So the review does not look like you wrote it. You make the app one time:
 </p>
 <div class="install" data-copy-block>
-  <pre><code>npx @skillsaw/cli polish app</code></pre>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli polish app</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the command">Copy</button>
 </div>
 <p>
@@ -1049,24 +1049,24 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 
 <h2 id="commands">The commands</h2>
-<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>git status --short
-<span class="p" aria-hidden="true">$ </span>git branch --show-current
-<span class="p" aria-hidden="true">$ </span>git symbolic-ref --short refs/remotes/origin/HEAD
-<span class="p" aria-hidden="true">$ </span>git log origin/main..HEAD --oneline
-<span class="p" aria-hidden="true">$ </span>git diff --shortstat origin/main...HEAD
-<span class="p" aria-hidden="true">$ </span>gh --version
-<span class="p" aria-hidden="true">$ </span>git remote get-url origin
-<span class="p" aria-hidden="true">$ </span>git log --oneline -10 origin/main
-<span class="p" aria-hidden="true">$ </span>cat .github/pull_request_template.md
-<span class="p" aria-hidden="true">$ </span>pnpm format:check<span class="c">   # passed</span>
-<span class="p" aria-hidden="true">$ </span>pnpm lint<span class="c">   # passed</span>
-<span class="p" aria-hidden="true">$ </span>pnpm typecheck<span class="c">   # passed</span>
-<span class="p" aria-hidden="true">$ </span>pnpm test<span class="c">   # 332 passed, 4 failed by timeout under load</span>
-<span class="p" aria-hidden="true">$ </span>git add .prettierignore .skillsaw/config.json .skillsaw/quality-history.json docs/quality/index.html docs/quality/2026-12-02-feat-design-skill/index.html
-<span class="p" aria-hidden="true">$ </span>git commit<span class="c">   # 328b483 chore: add the skillsaw config and the quality report of the review</span>
-<span class="p" aria-hidden="true">$ </span>write .skillsaw/polish/feat-design-skill/pull-request.md<span class="c">   # step 5, case (b)</span>
-<span class="p" aria-hidden="true">$ </span>polish-loop level=medium rounds=2 base=origin/main comments=yes<span class="c">   # step 6</span>
-<span class="p" aria-hidden="true">$ </span>edit .skillsaw/polish/feat-design-skill/pull-request.md<span class="c">   # the Polish section, after step 6</span></code></pre>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> status <span class="tok-flag">--short</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> branch <span class="tok-flag">--show-current</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> symbolic-ref <span class="tok-flag">--short</span> refs/remotes/origin/HEAD
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> log origin/main..HEAD <span class="tok-flag">--oneline</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> diff <span class="tok-flag">--shortstat</span> origin/main...HEAD
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">gh</span> <span class="tok-flag">--version</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> remote get-url origin
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> log <span class="tok-flag">--oneline</span> -10 origin/main
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">cat</span> .github/pull_request_template.md
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> format:check<span class="c">   # passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> lint<span class="c">   # passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> typecheck<span class="c">   # passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> test<span class="c">   # 332 passed, 4 failed by timeout under load</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> add .prettierignore .skillsaw/config.json .skillsaw/quality-history.json docs/quality/index.html docs/quality/2026-12-02-feat-design-skill/index.html
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> commit<span class="c">   # 328b483 chore: add the skillsaw config and the quality report of the review</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> .skillsaw/polish/feat-design-skill/pull-request.md<span class="c">   # step 5, case (b)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">polish-loop</span> level=medium rounds=2 base=origin/main comments=yes<span class="c">   # step 6</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> .skillsaw/polish/feat-design-skill/pull-request.md<span class="c">   # the Polish section, after step 6</span></code></pre>
 
 <h2 id="learned">What we learned from this run</h2>
 <ul class="learned">

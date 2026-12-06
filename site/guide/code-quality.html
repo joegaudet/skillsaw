@@ -307,24 +307,24 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 
 <h2 id="commands">The commands</h2>
 <p>dependency-cruiser was missing, and the maintainer chose "lizard only". So the coupling metric shows as "not measured" in this run.</p>
-<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>skillsaw quality doctor<span class="c">   # before the install: lizard and depcruise missing</span>
-<span class="p" aria-hidden="true">$ </span>python3 -m venv &lt;S&gt;/examples/venv &amp;&amp; &lt;S&gt;/examples/venv/bin/pip install -q lizard
-<span class="p" aria-hidden="true">$ </span>export PATH=&lt;S&gt;/examples/venv/bin:$PATH
-<span class="p" aria-hidden="true">$ </span>skillsaw quality doctor<span class="c">   # lizard present, depcruise missing</span>
-<span class="p" aria-hidden="true">$ </span>git status --short &amp;&amp; git branch --show-current
-<span class="p" aria-hidden="true">$ </span>git diff --stat origin/main...HEAD
-<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --base origin/main
-<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --base origin/main --json
-<span class="p" aria-hidden="true">$ </span>skillsaw livery show<span class="c">   # exit code 1: no livery</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw livery set --name &quot;Switchyard&quot; --accent '#4f46e5' --logo docs/logo.svg
-<span class="p" aria-hidden="true">$ </span>skillsaw docs show
-<span class="p" aria-hidden="true">$ </span>skillsaw docs set --adr docs/adr --prd docs/prd --one-pager docs/one-pagers --walkthrough docs/walkthroughs --quality docs/quality
-<span class="p" aria-hidden="true">$ </span>git diff origin/main...HEAD<span class="c">   # read in full for each TypeScript source file; the tests, ui.html, player.html, the Markdown files and pnpm-lock.yaml were skimmed</span>
-<span class="p" aria-hidden="true">$ </span>node packages/cli/dist/cli.js design new|check &lt;a probe design&gt;<span class="c">   # to make sure that two findings are real; the probe folder was removed</span>
-<span class="p" aria-hidden="true">$ </span>printf ... &gt;&gt; .prettierignore<span class="c">   # the five artifact folders</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw quality report --base origin/main --findings &lt;S&gt;/examples/tmp/review-findings.json
-<span class="p" aria-hidden="true">$ </span>skillsaw quality check docs/quality/2026-12-02-feat-design-skill/index.html<span class="c">   # correct</span>
-<span class="p" aria-hidden="true">$ </span>node &lt;S&gt;/examples/tmp/shots.mjs &lt;report&gt; &lt;index&gt; &lt;out&gt;/screens review<span class="c">   # headless Chromium: no console errors, filters used</span></code></pre>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality doctor<span class="c">   # before the install: lizard and depcruise missing</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">python3</span> <span class="tok-flag">-m</span> venv <span class="tok-ph">&lt;S&gt;</span>/examples/venv <span class="tok-op">&amp;&amp;</span> <span class="tok-ph">&lt;S&gt;</span><span class="tok-cmd">/examples/venv/bin/pip</span> install <span class="tok-flag">-q</span> lizard
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">export</span> PATH=<span class="tok-ph">&lt;S&gt;</span>/examples/venv/bin:<span class="tok-var">$PATH</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality doctor<span class="c">   # lizard present, depcruise missing</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> status <span class="tok-flag">--short</span> <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> branch <span class="tok-flag">--show-current</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> diff <span class="tok-flag">--stat</span> origin/main...HEAD
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality measure <span class="tok-flag">--base</span> origin/main
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality measure <span class="tok-flag">--base</span> origin/main <span class="tok-flag">--json</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> livery show<span class="c">   # exit code 1: no livery</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> livery set <span class="tok-flag">--name</span> <span class="tok-str">"Switchyard"</span> <span class="tok-flag">--accent</span> <span class="tok-str">'#4f46e5'</span> <span class="tok-flag">--logo</span> docs/logo.svg
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> docs show
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> docs set <span class="tok-flag">--adr</span> docs/adr <span class="tok-flag">--prd</span> docs/prd <span class="tok-flag">--one-pager</span> docs/one-pagers <span class="tok-flag">--walkthrough</span> docs/walkthroughs <span class="tok-flag">--quality</span> docs/quality
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> diff origin/main...HEAD<span class="c">   # read in full for each TypeScript source file; the tests, ui.html, player.html, the Markdown files and pnpm-lock.yaml were skimmed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">node</span> packages/cli/dist/cli.js design new|check <span class="tok-ph">&lt;a probe design&gt;</span><span class="c">   # to make sure that two findings are real; the probe folder was removed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">printf</span> ... <span class="tok-op">&gt;&gt;</span> .prettierignore<span class="c">   # the five artifact folders</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality report <span class="tok-flag">--base</span> origin/main <span class="tok-flag">--findings</span> <span class="tok-ph">&lt;S&gt;</span>/examples/tmp/review-findings.json
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality check docs/quality/2026-12-02-feat-design-skill/index.html<span class="c">   # correct</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">node</span> <span class="tok-ph">&lt;S&gt;</span>/examples/tmp/shots.mjs <span class="tok-ph">&lt;report&gt;</span> <span class="tok-ph">&lt;index&gt;</span> <span class="tok-ph">&lt;out&gt;</span>/screens review<span class="c">   # headless Chromium: no console errors, filters used</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
 <h2 id="learned">What we learned from this run</h2>

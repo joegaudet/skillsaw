@@ -999,39 +999,39 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <h2 id="commands">The commands</h2>
 <p>The record of the two rounds has the tests that failed before each fix. It also has the errors of the agent that the gates found.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># round 1</span>
-<span class="p" aria-hidden="true">$ </span>git rev-parse HEAD &amp;&amp; git diff --shortstat origin/main...HEAD &amp;&amp; git status --short<span class="c">   # 328b483, clean but for .skillsaw/polish/</span>
-<span class="p" aria-hidden="true">$ </span>Skill simplify<span class="c">   # the built-in command asks for four parallel agents; the pass followed passes.md by hand</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --json --base origin/main<span class="c">   # score before: 64, 29 limits broken</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> rev-parse HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> diff <span class="tok-flag">--shortstat</span> origin/main...HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # 328b483, clean but for .skillsaw/polish/</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">Skill</span> simplify<span class="c">   # the built-in command asks for four parallel agents; the pass followed passes.md by hand</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality measure <span class="tok-flag">--json</span> <span class="tok-flag">--base</span> origin/main<span class="c">   # score before: 64, 29 limits broken</span>
 <span class="c"># the report of the review (same tree, same base) was the code-quality pass; no second report</span>
-<span class="p" aria-hidden="true">$ </span>edit packages/cli/src/design/player.ts, analyze.ts, design.ts, index.ts, packages/interop/src/orm.ts, docs-app/designs/order/design.ts
-<span class="p" aria-hidden="true">$ </span>npx vitest run tests/orm.test.ts -t &quot;refuses a table name&quot;<span class="c">   # red: 1 failed</span>
-<span class="p" aria-hidden="true">$ </span>npx vitest run tests/design.test.ts -t &quot;throws as it loads|tab or a line break&quot;<span class="c">   # red: 2 failed</span>
-<span class="p" aria-hidden="true">$ </span>edit analyze.ts (isSafeLink, loadDesign), orm.ts (identifier)
-<span class="p" aria-hidden="true">$ </span>npx vitest run (packages/interop)<span class="c">   # 33 passed</span>
-<span class="p" aria-hidden="true">$ </span>npx vitest run (packages/cli)<span class="c">   # 1 failed: a type error from my edit of the order design; fixed; then 53 passed</span>
-<span class="p" aria-hidden="true">$ </span>npx prettier --write &lt;the 8 files&gt;
-<span class="p" aria-hidden="true">$ </span>skillsaw hints &lt;5 files&gt;<span class="c">   # 17 hints</span>
-<span class="p" aria-hidden="true">$ </span>pnpm format:check &amp;&amp; pnpm lint &amp;&amp; pnpm typecheck &amp;&amp; pnpm build<span class="c">   # lint, typecheck and build failed: an unused import from my edit; fixed; then each one passed</span>
-<span class="p" aria-hidden="true">$ </span>npx vitest run --project @switchyard-ts/cli --project @switchyard-ts/interop<span class="c">   # 101 passed</span>
-<span class="p" aria-hidden="true">$ </span>node packages/cli/dist/cli.js design build docs-app/designs/order|text-editor --out &lt;tmp&gt;<span class="c">   # 35 and 45 checks pass</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --json --base origin/main<span class="c">   # score after: 69, 37 limits broken</span>
-<span class="p" aria-hidden="true">$ </span>git add &lt;8 paths by name&gt; &amp;&amp; git commit<span class="c">   # debe71e</span>
-<span class="p" aria-hidden="true">$ </span>write .skillsaw/polish/feat-design-skill/round-1.md
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> packages/cli/src/design/player.ts, analyze.ts, design.ts, index.ts, packages/interop/src/orm.ts, docs-app/designs/order/design.ts
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run tests/orm.test.ts <span class="tok-flag">-t</span> <span class="tok-str">"refuses a table name"</span><span class="c">   # red: 1 failed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run tests/design.test.ts <span class="tok-flag">-t</span> <span class="tok-str">"throws as it loads|tab or a line break"</span><span class="c">   # red: 2 failed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> analyze.ts (isSafeLink, loadDesign), orm.ts (identifier)
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run (packages/interop)<span class="c">   # 33 passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run (packages/cli)<span class="c">   # 1 failed: a type error from my edit of the order design; fixed; then 53 passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> prettier <span class="tok-flag">--write</span> <span class="tok-ph">&lt;the 8 files&gt;</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> hints <span class="tok-ph">&lt;5 files&gt;</span><span class="c">   # 17 hints</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> format:check <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> lint <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> typecheck <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> build<span class="c">   # lint, typecheck and build failed: an unused import from my edit; fixed; then each one passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run <span class="tok-flag">--project</span> @switchyard-ts/cli <span class="tok-flag">--project</span> @switchyard-ts/interop<span class="c">   # 101 passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">node</span> packages/cli/dist/cli.js design build docs-app/designs/order|text-editor <span class="tok-flag">--out</span> <span class="tok-ph">&lt;tmp&gt;</span><span class="c">   # 35 and 45 checks pass</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality measure <span class="tok-flag">--json</span> <span class="tok-flag">--base</span> origin/main<span class="c">   # score after: 69, 37 limits broken</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> add <span class="tok-ph">&lt;8 paths by name&gt;</span> <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> commit<span class="c">   # debe71e</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> .skillsaw/polish/feat-design-skill/round-1.md
 <span class="c"># round 2</span>
-<span class="p" aria-hidden="true">$ </span>git status --short<span class="c">   # clean but for .skillsaw/polish/</span>
-<span class="p" aria-hidden="true">$ </span>pnpm run designs (in docs-app)<span class="c">   # command not found: a finding</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw quality report --base origin/main --findings &lt;S&gt;/examples/tmp/round-2-findings.json<span class="c">   # 63 to 69, 25 Important, 14 Nit, 9 Good, 6 accepted</span>
-<span class="p" aria-hidden="true">$ </span>python script: move readDocs, scxml and the tours to docs.ts, scxml.ts, tours.ts; add the Model object
-<span class="p" aria-hidden="true">$ </span>edit packages/cli/src/index.ts, packages/cli/src/design/commands.ts, docs-app/package.json
-<span class="p" aria-hidden="true">$ </span>npx prettier --write &lt;the changed files&gt; &amp;&amp; npx tsc -p packages/cli --noEmit
-<span class="p" aria-hidden="true">$ </span>pnpm run designs (in docs-app)<span class="c">   # the two pages build</span>
-<span class="p" aria-hidden="true">$ </span>pnpm format:check<span class="c">   # failed on .skillsaw/polish/feat-design-skill/round-1.md; added .skillsaw/polish/ to .prettierignore; then passed</span>
-<span class="p" aria-hidden="true">$ </span>pnpm lint &amp;&amp; pnpm build &amp;&amp; pnpm typecheck &amp;&amp; pnpm test<span class="c">   # each one passed</span>
-<span class="p" aria-hidden="true">$ </span>npx vitest run<span class="c">   # 339 passed, 0 failed, 18 s</span>
-<span class="p" aria-hidden="true">$ </span>pnpm test:ember<span class="c">   # 16 passed, 0 failed</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --json --base origin/main<span class="c">   # score after: 74, 26 limits broken</span>
-<span class="p" aria-hidden="true">$ </span>git add &lt;11 paths by name&gt; &amp;&amp; git commit<span class="c">   # 38a5b0f</span>
-<span class="p" aria-hidden="true">$ </span>write .skillsaw/polish/feat-design-skill/round-2.md<span class="c">   # with the stop line of the loop</span></code></pre>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # clean but for .skillsaw/polish/</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> run designs (in docs-app)<span class="c">   # command not found: a finding</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality report <span class="tok-flag">--base</span> origin/main <span class="tok-flag">--findings</span> <span class="tok-ph">&lt;S&gt;</span>/examples/tmp/round-2-findings.json<span class="c">   # 63 to 69, 25 Important, 14 Nit, 9 Good, 6 accepted</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">python</span> script: move readDocs, scxml and the tours to docs.ts, scxml.ts, tours.ts<span class="tok-op">;</span> <span class="tok-cmd">add</span> the Model object
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> packages/cli/src/index.ts, packages/cli/src/design/commands.ts, docs-app/package.json
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> prettier <span class="tok-flag">--write</span> <span class="tok-ph">&lt;the changed files&gt;</span> <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">npx</span> tsc <span class="tok-flag">-p</span> packages/cli <span class="tok-flag">--noEmit</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> run designs (in docs-app)<span class="c">   # the two pages build</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> format:check<span class="c">   # failed on .skillsaw/polish/feat-design-skill/round-1.md; added .skillsaw/polish/ to .prettierignore; then passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> lint <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> build <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> typecheck <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> test<span class="c">   # each one passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run<span class="c">   # 339 passed, 0 failed, 18 s</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">pnpm</span> test:ember<span class="c">   # 16 passed, 0 failed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality measure <span class="tok-flag">--json</span> <span class="tok-flag">--base</span> origin/main<span class="c">   # score after: 74, 26 limits broken</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> add <span class="tok-ph">&lt;11 paths by name&gt;</span> <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> commit<span class="c">   # 38a5b0f</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> .skillsaw/polish/feat-design-skill/round-2.md<span class="c">   # with the stop line of the loop</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
 <h2 id="learned">What we learned from this run</h2>
