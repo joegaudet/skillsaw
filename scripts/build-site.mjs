@@ -80,7 +80,8 @@ const tableRows = text =>
 /**
  * The Markdown of the pull request text and the round comments, to HTML.
  * shortcut: headings, paragraphs, lists, task lists, tables, rules and the details block of a
- * review body only; add code fences when a source file uses them.
+ * review body only, with no line that is an HTML comment; add code fences when a source file
+ * uses them.
  */
 export function markdown(text) {
   const blocks = []
@@ -90,6 +91,8 @@ export function markdown(text) {
     const heading = /^(#+) (.*)$/.exec(line)
     const details = /^<details><summary>(.*)<\/summary>$/.exec(line.trim())
     if (!line.trim()) blocks.push(null)
+    // GitHub shows no HTML comment, such as the polish marker of a review body.
+    else if (/^<!--.*-->$/.test(line.trim())) continue
     else if (details)
       blocks.push({ type: 'raw', html: `<details><summary>${inline(details[1])}</summary>` }, null)
     else if (line.trim() === '</details>') blocks.push({ type: 'raw', html: '</details>' }, null)

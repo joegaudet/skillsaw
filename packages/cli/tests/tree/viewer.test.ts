@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createRequire } from 'node:module'
@@ -98,6 +107,10 @@ describe(`the viewer of the bundle${reason}`, () => {
   let browser: Browser | undefined
   let server: Server
   let base: string
+  /** The page link of the quality report of the repo. */
+  let REPORT = ''
+  /** The page link of a copy of that report: a report page of the ladder with no plan. */
+  let MAINT = ''
   const slow = new Set<string>()
 
   beforeAll(async () => {
@@ -109,7 +122,15 @@ describe(`the viewer of the bundle${reason}`, () => {
     writeFileSync(config, JSON.stringify({ ...now, tracker: { pagesUrl: PUBLIC } }))
     const tree = JSON.parse(readFileSync(join(repo, 'docs/tree.json'), 'utf8'))
     tree.published = { tree: { url: TEAM, hash: 'x' } }
-    // Two polish ladders: one on the PRD, and one with no plan (Maintenance).
+    // Three polish ladders: two on the PRD, and one with no plan (Maintenance). The rung of
+    // polish/wi-2-docs has the page key of the quality report of the repo (report=repo).
+    const report = readdirSync(join(repo, 'docs/quality')).find(f => !f.endsWith('.html'))!
+    REPORT = `quality-${report}`
+    // polish/fix-typo has a report page of the repo in round 1, so it is in Maintenance too.
+    cpSync(join(repo, 'docs/quality', report), join(repo, 'docs/quality', `${report}-02`), {
+      recursive: true,
+    })
+    MAINT = `quality-${report}-02`
     const rung = (round: number, url: string) => ({
       round,
       date: '2026-12-02',
@@ -124,7 +145,7 @@ describe(`the viewer of the bundle${reason}`, () => {
         title: 'Fix a typo',
         branch: 'fix-typo',
         state: 'merged',
-        rungs: [rung(1, 'https://claude.ai/r/3')],
+        rungs: [rung(1, `quality/${report}-02`), rung(2, 'https://claude.ai/r/3')],
       },
       'polish/wi-1-api': {
         title: 'The API',
@@ -134,6 +155,15 @@ describe(`the viewer of the bundle${reason}`, () => {
         parent: 'prd/2026-12-01-example',
         parentFrom: 'flag',
         rungs: [rung(1, 'https://claude.ai/r/1'), rung(2, 'https://claude.ai/r/2')],
+      },
+      'polish/wi-2-docs': {
+        title: 'The docs',
+        branch: 'wi-2-docs',
+        pr: 13,
+        state: 'open',
+        parent: 'prd/2026-12-01-example',
+        parentFrom: 'flag',
+        rungs: [rung(1, `quality/${report}`)],
       },
     }
     writeFileSync(join(repo, 'docs/tree.json'), JSON.stringify(tree))
@@ -265,6 +295,35 @@ describe(`the viewer of the bundle${reason}`, () => {
     await page.close()
   })
 
+  it.skipIf(!found)(
+    'puts a report page of a ladder with no plan next to its pull request, in Maintenance',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const titles = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.kbv-tree .sk-group-title')].map(t => t.textContent)`,
+      )
+      expect(titles.filter(t => t === 'Maintenance')).toHaveLength(1)
+      const items = await page.evaluate<{ text: string; href: string }[]>(
+        `[...[...document.querySelectorAll('.kbv-tree .sk-group')].find(g => g.querySelector('.sk-group-title')?.textContent === 'Maintenance').querySelectorAll('a')].map(a => ({ text: a.textContent, href: a.getAttribute('href') }))`,
+      )
+      expect(items.map(i => i.href)).toEqual([
+        '#p-maintenance',
+        'https://claude.ai/r/3',
+        `#${MAINT}`,
+      ])
+      expect(items[2]!.text.startsWith('Quality report')).toBe(true)
+      await page.click(`.kbv-tree a[href="#${MAINT}"]`)
+      await showsPage(page, `/${MAINT.replace('-', '/')}/index.html`)
+      expect(
+        await page.evaluate<string[]>(
+          `[...document.querySelectorAll('.sk-crumbs li')].map(l => l.textContent)`,
+        ),
+      ).toEqual(['Overview', 'Maintenance', items[2]!.text.slice('Quality report'.length)])
+      await page.close()
+    },
+  )
+
   it.skipIf(!found)('opens a link to another site in a new tab, and the viewer stays', async () => {
     const page = await open('#prd-2026-12-01-example')
     const prd = await showsPage(page, '/prd/2026-12-01-example/index.html')
@@ -293,8 +352,15 @@ describe(`the viewer of the bundle${reason}`, () => {
       )
       expect(prs).toEqual([
         { text: 'PR#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
+        { text: 'PR#13 The docs', href: `${base}/index.html#${REPORT}`, target: '' },
         { text: 'PRFix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
       ])
+      // A report page in the bundle opens in the viewer, in the same tab.
+      await page.click(`.kbv-tree a.kbv-pr[href="#${REPORT}"]`)
+      await showsPage(page, `/${REPORT.replace('-', '/')}/index.html`)
+      expect(await page.evaluate<string>('location.hash')).toBe(`#${REPORT}`)
+      await page.evaluate(`location.hash = ''`)
+      await showsPage(page, '/overview.html')
       // The pull request of the PRD is under the project of the PRD.
       expect(
         await page.evaluate<string>(

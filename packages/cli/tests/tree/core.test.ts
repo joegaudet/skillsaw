@@ -129,6 +129,102 @@ describe('tree core: parents', () => {
     expect(outline(pages, file()).slice(1)).toEqual(['  adr/3', '  adr/1', '  adr/2'])
   })
 
+  const rung = (round: number, url: string) => ({
+    round,
+    date: '2026-12-02',
+    author: 'Sam (agent)',
+    url,
+    head: '3f9c2ab',
+    health: [71, 74] as [number, number],
+    open: {},
+  })
+  const ladder = (parent: string | undefined, ...urls: string[]) => ({
+    title: 'PR',
+    branch: 'b',
+    state: 'open' as const,
+    ...(parent ? { parent } : {}),
+    rungs: urls.map((u, i) => rung(i + 1, u)),
+  })
+
+  it('places the report page of each rung under the page of the parent of its ladder', () => {
+    const pages = [
+      page('one-pager/a'),
+      page('prd/b', { cites: ['one-pager/a'], workItems: [{ id: 'WI-3', title: 'W', issue: '' }] }),
+      page('walkthrough/w'),
+      page('quality/q1', { date: '2026-12-01' }),
+      page('quality/q2', { date: '2026-12-02' }),
+      page('quality/q3'),
+      page('quality/q4'),
+      page('quality/q5'),
+    ]
+    const f = file({
+      place: { 'quality/q5': { parent: 'one-pager/a' } },
+      artifacts: {
+        'polish/b': ladder(
+          'prd/b#WI-3',
+          'quality/q1',
+          'https://claude.ai/artifact/x',
+          'quality/q2',
+        ),
+        'polish/c': ladder(undefined, 'quality/q3'),
+        'polish/d': ladder('walkthrough/w', 'quality/q4'),
+        'polish/e': ladder('prd/b', 'quality/q5', 'quality/nothing'),
+      },
+    })
+    // A ladder with a parent of the same rank does not place its reports. A manual parent wins.
+    // The reports of a ladder with no parent go in the Maintenance group.
+    expect(outline(pages, f)).toEqual([
+      '# Not placed',
+      '  one-pager/a',
+      '    prd/b',
+      '      quality/q1',
+      '      quality/q2',
+      '    quality/q5',
+      '  quality/q4',
+      '  walkthrough/w',
+      '# Maintenance',
+      '  quality/q3',
+    ])
+    expect(treeErrors(pages, f)).toEqual([
+      'artifacts: the report quality/nothing of round 2 of polish/e names no page of the quality folder',
+    ])
+  })
+
+  it('puts the report pages of a ladder with no parent page in the Maintenance group, last', () => {
+    const pages = [
+      page('prd/a'),
+      page('quality/q1', { date: '2026-12-01' }),
+      page('quality/q2', { date: '2026-12-02' }),
+      page('quality/q3'),
+      page('quality/q4'),
+    ]
+    const f = file({
+      groups: [{ id: 'g1', title: 'Group one' }],
+      // A manual group wins over the Maintenance group.
+      place: { 'prd/a': { group: 'g1' }, 'quality/q3': { group: 'g1' } },
+      artifacts: {
+        'polish/a': ladder(undefined, 'quality/q2', 'quality/q3'),
+        'polish/b': ladder('prd/gone', 'quality/q1'),
+      },
+    })
+    expect(outline(pages, f)).toEqual([
+      '# Group one',
+      '  prd/a',
+      '  quality/q3',
+      '# Not placed',
+      '  quality/q4',
+      '# Maintenance',
+      '  quality/q1',
+      '  quality/q2',
+    ])
+    expect(layout(pages, f).groups.at(-1)!.id).toBe('p-maintenance')
+    // With strict, only the page with no group is a problem: the Maintenance group places a report.
+    expect(treeErrors(pages, f, true)).toEqual([
+      'artifacts: the parent prd/gone of polish/b names no page',
+      'quality/q4 is not placed: give it a group',
+    ])
+  })
+
   it('breaks a loop of manual parents and reports it', () => {
     const pages = [page('prd/a'), page('prd/b'), page('prd/c')]
     const f = file({ place: { 'prd/a': { parent: 'prd/b' }, 'prd/b': { parent: 'prd/a' } } })

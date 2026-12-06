@@ -193,13 +193,14 @@ describe('writeReport', () => {
     ])
   })
 
-  it('prints a short summary', () => {
+  it('prints a short summary, with the page key of the report last (FR-3 of the Kiln links PRD)', () => {
     expect(r.summary).toEqual([
       'Health: 100 → 46 (DOWN)',
       'Findings: 3 Important, 1 Nit, 1 Good',
       'Sources: 2 from the measurement, 3 from the review (the review replaced 1 of the 3 broken limits)',
       'Not measured: nothing',
       'Report: docs/quality/2026-12-02-feature-tangle/index.html',
+      'Page key: quality/2026-12-02-feature-tangle',
     ])
   })
 

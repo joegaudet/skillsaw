@@ -63,6 +63,13 @@ describe('markdown', () => {
     assert.match(html, /<li>A note\.<\/li>\n<\/ul>\n<\/details>\n<hr>\n<p><sub>An AI agent/)
   })
 
+  it('shows no HTML comment line, as GitHub does: the polish marker stays hidden', () => {
+    const html = markdown(
+      ['<!-- skillsaw:polish {"round":1} -->', '', '### 🪚 Polish round 1'].join('\n'),
+    )
+    assert.equal(html, '<h4>🪚 Polish round 1</h4>')
+  })
+
   it('renders a heading, a paragraph, a task list and a table', () => {
     const html = markdown(
       [

@@ -7,5 +7,9 @@
   },
   "tracker": {
     "pagesUrl": "https://joegaudet.com/skillsaw"
+  },
+  "design": {
+    "system": "skillsaw page runtime",
+    "tokens": ["packages/cli/assets/runtime/base.css"]
   }
 }

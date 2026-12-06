@@ -112,19 +112,34 @@
     links.set(page.key, a)
     return a
   }
-  // A pull request of a polish ladder: it opens the report of its last round in a new tab.
+  // A pull request of a polish ladder: it opens the report of its last round in a new tab, or a
+  // report page of the bundle (a page link, "#quality-…") in the viewer.
   const prItems = prs =>
     (prs || []).map(pr => {
       const li = make('li', 'sk-doc')
       const a = make('a', 'kbv-pr')
       a.href = pr.href
-      a.target = '_blank'
-      a.rel = 'noopener'
+      if (!String(pr.href).startsWith('#')) {
+        a.target = '_blank'
+        a.rel = 'noopener'
+      }
       a.title = 'The quality report of the last polish round (' + pr.state + ')'
       a.append(make('b', '', 'PR'), document.createTextNode(pr.title))
       li.append(a)
       return li
     })
+  // The pull requests with no plan, and the group of their report pages (the id of its pane).
+  const m = data.maintenance
+  const mGroup = m && data.groups.find(g => g.id === m.pane)
+  // One page of a report of the Maintenance group, next to its pull request.
+  const docItems = p =>
+    docs
+      .filter(d => d.project === p)
+      .map(d => {
+        const di = make('li', 'sk-doc')
+        di.append(link(d, '', d.label))
+        return di
+      })
   function drawTree() {
     const fixed = make('li', 'sk-group')
     const top = make('ul', 'kbv-fixed')
@@ -138,7 +153,7 @@
     fixed.append(top)
     list.append(fixed)
     for (const g of data.groups) {
-      if (!g.projects.length) continue
+      if (!g.projects.length || g === mGroup) continue
       const gi = make('li', 'sk-group')
       gi.append(make('div', 'sk-group-title', g.title || 'Not placed'))
       const projects = make('ul')
@@ -189,16 +204,24 @@
       gi.append(projects)
       list.append(gi)
     }
-    // The pull requests with no plan: the Maintenance group, with its pane of the overview.
-    const m = data.maintenance
-    if (m && m.prs.length) {
+    // The pull requests with no plan: the Maintenance group, with its pane of the overview. Each
+    // report page of a ladder comes after its pull request.
+    const reports = mGroup ? mGroup.projects : []
+    if (m && (m.prs.length || reports.length)) {
       const gi = make('li', 'sk-group')
       gi.append(make('div', 'sk-group-title', m.title))
       const pi = make('li', 'sk-project')
       const a = make('a', 'sk-project-link', m.project)
       a.href = '#' + m.pane
       const under = make('ul')
-      under.append(...prItems(m.prs))
+      for (const pr of m.prs)
+        under.append(
+          ...prItems([pr]),
+          ...reports.filter(p => p.ladder === pr.key).flatMap(docItems),
+        )
+      under.append(
+        ...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems),
+      )
       pi.append(a, under)
       const projects = make('ul')
       projects.append(pi)

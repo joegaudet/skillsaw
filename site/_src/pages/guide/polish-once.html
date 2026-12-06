@@ -40,7 +40,7 @@ description: The polish-once skill runs one polish round on the current diff: si
   <li><strong>Security-review pass.</strong> Input paths, links, dependencies and outside requests.</li>
   <li><strong>Gates.</strong> The lint, type and test commands of your repo, with the pass and fail counts. Then a second measurement.</li>
   <li><strong>Round record.</strong> The agent writes the record of each finding, then verifies the record against the code.</li>
-  <li><strong>Quality report.</strong> <code>quality report --record --out</code> writes the report of the round to a temporary folder outside the repo. The report has a section for the round: the table of the findings, the passes, the notes and the gates. The agent publishes it as a claude.ai artifact, and the round record keeps the link. The repo gets no report page.</li>
+  <li><strong>Quality report.</strong> <code>quality report --record --out</code> writes the report of the round to a temporary folder outside the repo. The report has a section for the round: the table of the findings, the passes, the notes and the gates. The agent publishes it as a claude.ai artifact, and the round record keeps the link. With <code>report=repo</code>, the page goes to the quality folder of the branch, in the commit of the round. The round record then keeps its page key, for example <code>quality/2026-12-04-feat-row-pinning</code>.</li>
   <li><strong>Commit and review.</strong> With <code>comments=yes</code>: one commit and one pull request review, or a file when there is no pull request.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The review levels">
@@ -78,9 +78,21 @@ description: The polish-once skill runs one polish round on the current diff: si
   the remediation. The threads stay open for the people who review the pull request.
 </p>
 <p>
+  The first line of the review body is the polish marker, an HTML comment that GitHub does not
+  show: <code>&lt;!-- skillsaw:polish {"round":2,"report":"quality/2026-12-04-feat-row-pinning"} --&gt;</code>.
+  A review app reads it to find each polish round of a pull request. The marker has the page key
+  of the report only with <code>report=repo</code>. The review then links the report page in the
+  bundle of the knowledge base, or under your <code>pagesUrl</code>. With neither, it gives the
+  path of the page. In both modes, the line after the header table also links the report, for
+  example <code>The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning</code>.
+</p>
+<p>
   <code>polish ladder add</code> adds the round to the ladder of the branch in the
   <a href="tree.html">knowledge base</a>. The review and the report then show the crumbs of the
-  round: the group, the plan, the work item, the pull request and the round.
+  round: the group, the plan, the work item, the pull request and the round. With
+  <code>report=repo</code>, the rung has the page key of the report. The knowledge base then puts
+  the report page under the plan of the branch. A branch with no plan puts it in the Maintenance
+  group, next to its pull request.
 </p>
 <p>
   The example knowledge base has the ladder of the two rounds below. It is under the first
@@ -130,4 +142,4 @@ description: The polish-once skill runs one polish round on the current diff: si
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
-<!--@config polish.level polish.comments polish.gates pr.base-->
+<!--@config polish.level polish.comments polish.report polish.gates pr.base-->

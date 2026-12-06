@@ -56,7 +56,10 @@ export interface Rung {
   rounds?: number
   date: string
   author: string
-  /** The claude.ai link of the report artifact of the round. */
+  /**
+   * The claude.ai link of the report artifact of the round, or with `report=repo` the page key of
+   * its report page in the quality folder (`quality/<folder>`).
+   */
   url: string
   /** The short SHA of the head after the round. */
   head: string
@@ -155,6 +158,16 @@ export interface GroupNodes extends Group {
 export const TREE_KEY = 'tree'
 export const NOT_PLACED = 'Not placed'
 
+/**
+ * The Maintenance group: the polish ladders with no parent page, and their report pages. Its id is
+ * the id of its pane in the knowledge base page.
+ */
+export const MAINTENANCE = {
+  title: 'Maintenance',
+  pane: 'Pull requests with no plan',
+  id: 'p-maintenance',
+}
+
 /** The rank of each kind. A parent always has a lower rank than its child, except a manual parent. */
 export const RANK: Record<string, number> = {
   'one-pager': 0,
@@ -221,14 +234,56 @@ function citedParents(pages: Map<string, Page>, also: Map<string, string[]>): Ma
   return parent
 }
 
+/** The page of the parent of a ladder, or undefined: the ladder is then in the Maintenance group. */
+const ladderUp = (pages: Map<string, Page>, l: Ladder) =>
+  l.parent === undefined ? undefined : pages.get(splitParent(l.parent)[0])
+
+/** The report pages of the rungs of a ladder (`report=repo`: the `url` of a rung is a page key). */
+const reportsOf = (pages: Map<string, Page>, l: Ladder) =>
+  l.rungs.flatMap(r => {
+    const report = pages.get(r.url)
+    return report?.kind === 'quality' ? [report] : []
+  })
+
 /**
- * The parent of each page. A manual parent (`place[key].parent`) wins over the cites. A loop is
- * only possible through manual parents: the build ignores the manual parent that closes it.
+ * The parent of each report page of a polish ladder: the page of the parent of the ladder, as for
+ * the ladder itself. A rung with `report=repo` has the page key of its report in `url`. As a cited
+ * parent, it has a lower rank than the report. A ladder with no parent page places no report here:
+ * its reports go in the Maintenance group (`maintenanceReports`).
+ */
+function ladderParents(pages: Map<string, Page>, file: TreeFile): Map<string, string> {
+  const parent = new Map<string, string>()
+  for (const l of Object.values(file.artifacts ?? {})) {
+    const up = ladderUp(pages, l)
+    if (!up) continue
+    for (const report of reportsOf(pages, l))
+      if (rank(up) < rank(report)) parent.set(report.key, up.key)
+  }
+  return parent
+}
+
+/**
+ * The ladder of each report page of a ladder with no parent page: the ladders of the Maintenance
+ * group. The key is the page key of the report; the first ladder wins.
+ */
+export function maintenanceReports(list: Page[], file: TreeFile): Map<string, string> {
+  const pages = new Map(list.map(p => [p.key, p]))
+  const out = new Map<string, string>()
+  for (const [key, l] of Object.entries(file.artifacts ?? {}))
+    if (!ladderUp(pages, l))
+      for (const report of reportsOf(pages, l)) if (!out.has(report.key)) out.set(report.key, key)
+  return out
+}
+
+/**
+ * The parent of each page. A manual parent (`place[key].parent`) wins over the ladder of a report,
+ * and the ladder wins over the cites. A loop is only possible through manual parents: the build
+ * ignores the manual parent that closes it.
  */
 function parentsOf(list: Page[], file: TreeFile): Parents {
   const pages = new Map(list.map(p => [p.key, p]))
   const also = new Map<string, string[]>()
-  const cited = citedParents(pages, also)
+  const cited = new Map([...citedParents(pages, also), ...ladderParents(pages, file)])
   const parent = new Map(cited)
   const manual = new Set<string>()
   for (const [key, place] of Object.entries(file.place)) {
@@ -290,7 +345,11 @@ const orderOf = (file: TreeFile, key: string) => {
   return typeof o === 'number' && Number.isFinite(o) ? o : Infinity
 }
 
-/** The groups of the tree, in the order of tree.json, then the group "Not placed". Empty groups are left out. */
+/**
+ * The groups of the tree, in the order of tree.json, then the group "Not placed", then the
+ * Maintenance group: the report pages of the ladders with no parent page. A manual group wins over
+ * the Maintenance group. Empty groups are left out.
+ */
 export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; loops: string[][] } {
   const { parent, also, loops } = parentsOf(list, file)
   const children = new Map<string, Page[]>()
@@ -322,9 +381,11 @@ export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; lo
       const id = projectId(title)
       if (!known.has(id)) auto.set(id, { id, title })
     }
+  const maintenance = maintenanceReports(list, file)
   const groupOf = (p: Page) => {
     const g = file.place[p.key]?.group
     if (g && known.has(g)) return g
+    if (maintenance.has(p.key)) return MAINTENANCE.id
     if (!p.project) return ''
     const id = projectId(projectName(p.project))
     return known.has(id) || auto.has(id) ? id : ''
@@ -332,7 +393,11 @@ export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; lo
   const autos = [...auto.values()].sort((a, b) => a.title.localeCompare(b.title))
   const seen = new Set<string>()
   const groups: GroupNodes[] = []
-  for (const g of [...file.groups, ...autos, { id: '', title: NOT_PLACED }]) {
+  const last = [
+    { id: '', title: NOT_PLACED },
+    { id: MAINTENANCE.id, title: MAINTENANCE.title },
+  ]
+  for (const g of [...file.groups, ...autos, ...last]) {
     if (seen.has(g.id)) continue
     seen.add(g.id)
     const nodes = sort(roots.filter(p => groupOf(p) === g.id)).map(node)
@@ -386,7 +451,10 @@ export function workItemRange(items: WorkItem[]): string {
   return ids.length ? ids.join(' and ') : 'no work item'
 }
 
-/** The problems of the ladders: a parent that is not a page or a work item, a bad URL, a round two times. */
+/**
+ * The problems of the ladders: a parent that is not a page or a work item, a bad URL, a page key
+ * that names no report page, a round two times.
+ */
 function ladderErrors(list: Page[], file: TreeFile): string[] {
   const pages = new Map(list.map(p => [p.key, p]))
   const out: string[] = []
@@ -402,7 +470,12 @@ function ladderErrors(list: Page[], file: TreeFile): string[] {
     }
     const rounds = l.rungs.map(r => r.round)
     for (const r of l.rungs)
-      if (!CLAUDE_URL.test(r.url))
+      if (r.url.startsWith('quality/')) {
+        if (pages.get(r.url)?.kind !== 'quality')
+          out.push(
+            `artifacts: the report ${r.url} of round ${r.round} of ${key} names no page of the quality folder`,
+          )
+      } else if (!CLAUDE_URL.test(r.url))
         out.push(
           `artifacts: the url of round ${r.round} of ${key} must be an https://claude.ai/ URL`,
         )

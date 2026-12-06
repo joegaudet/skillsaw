@@ -85,8 +85,9 @@ describe('a report with an out folder', () => {
     expect(history.runs).toHaveLength(1)
   })
 
-  it('gives the out path in the summary', () => {
+  it('gives the out path in the summary, and no page key: the page is not in the repo', () => {
     expect(r.summary.join('\n')).toContain(join(out, 'index.html'))
+    expect(r.summary.some(l => l.startsWith('Page key:'))).toBe(false)
   })
 })
 
@@ -192,10 +193,11 @@ describe('a report on a detached HEAD', () => {
     )
   })
 
-  it('says so in the summary', () => {
-    expect(r.summary.at(-1)).toBe(
+  it('says so in the summary, and gives the page key of the folder', () => {
+    expect(r.summary.slice(-2)).toEqual([
       `Report: docs/quality/2026-12-02-${sha}/index.html (detached HEAD: the folder has the commit SHA, not a branch name)`,
-    )
+      `Page key: quality/2026-12-02-${sha}`,
+    ])
   })
 })
 

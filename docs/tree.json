@@ -58,6 +58,10 @@
       "root": "dd9f07b586f2b6a115acb5fda93422715e1259d31e45d554a401e34cd10737cc",
       "cli": "0.5.0",
       "mode": "cdn"
+    },
+    "prd/2026-12-04-kiln-links-and-polish": {
+      "url": "https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh",
+      "hash": "05cc12dc93042a4e6cbef70a3fe9682246d4237131ebf8a100a137997106910a"
     }
   },
   "up": {
