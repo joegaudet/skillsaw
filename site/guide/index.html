@@ -96,8 +96,8 @@
 <h2 id="install">Install</h2>
 <h3>Claude Code plugin</h3>
 <div class="install" data-copy-block>
-  <pre><code>claude plugin marketplace add joegaudet/skillsaw
-claude plugin install skillsaw@skillsaw</code></pre>
+  <pre><code><span class="tok-cmd">claude</span> plugin marketplace add joegaudet/skillsaw
+<span class="tok-cmd">claude</span> plugin install skillsaw@skillsaw</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the plugin commands">Copy</button>
 </div>
 <p>
@@ -107,7 +107,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
 </p>
 <h3>Any agent, with npm</h3>
 <div class="install" data-copy-block>
-  <pre><code>npx @skillsaw/cli install</code></pre>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
 </div>
 <p>This command copies the skills and the rules into your repo. Your team can then read them and change them.</p>
@@ -129,9 +129,9 @@ claude plugin install skillsaw@skillsaw</code></pre>
 </p>
 <h3>With the Claude Code plugin</h3>
 <div class="install" data-copy-block>
-  <pre><code>claude plugin marketplace add joegaudet/skillsaw
-claude plugin install skillsaw@skillsaw --scope local
-npx @skillsaw/cli local</code></pre>
+  <pre><code><span class="tok-cmd">claude</span> plugin marketplace add joegaudet/skillsaw
+<span class="tok-cmd">claude</span> plugin install skillsaw@skillsaw <span class="tok-flag">--scope</span> local
+<span class="tok-cmd">npx</span> @skillsaw/cli local</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the local plugin commands">Copy</button>
 </div>
 <p>
@@ -140,7 +140,7 @@ npx @skillsaw/cli local</code></pre>
 </p>
 <h3>With npm, for any agent</h3>
 <div class="install" data-copy-block>
-  <pre><code>npx @skillsaw/cli install --local</code></pre>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install <span class="tok-flag">--local</span></code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the local npm command">Copy</button>
 </div>
 <p>This command copies the skills as a normal install does, and hides each copied file too.</p>
@@ -178,7 +178,7 @@ npx @skillsaw/cli local</code></pre>
 </p>
 <p>You can also set the livery:</p>
 <div class="install" data-copy-block>
-  <pre><code>npx @skillsaw/cli livery set --name "Acme" --accent "#0ea5e9" --logo assets/logo.svg</code></pre>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli livery set <span class="tok-flag">--name</span> <span class="tok-str">"Acme"</span> <span class="tok-flag">--accent</span> <span class="tok-str">"#0ea5e9"</span> <span class="tok-flag">--logo</span> assets/logo.svg</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the livery command">Copy</button>
 </div>
 <p>

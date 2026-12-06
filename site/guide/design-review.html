@@ -259,15 +259,15 @@
 
 <h2 id="commands">The commands</h2>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c">(reconstructed from the notes of the run; the review is in the clone of switchyard)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw docs set …<span class="c">   (all six folders as skillsaw/&lt;kind&gt;; the config had no design-review folder)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw review new coverage-choices --title &quot;…&quot; --owner &quot;…&quot; --purpose &quot;…&quot; --from-prd skillsaw/prd/2026-12-02-coverage-command --decisions DEC-4,DEC-5 --from-one-pager skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> docs set …<span class="c">   (all six folders as skillsaw/&lt;kind&gt;; the config had no design-review folder)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> review new coverage-choices <span class="tok-flag">--title</span> <span class="tok-str">"…"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"…"</span> <span class="tok-flag">--purpose</span> <span class="tok-str">"…"</span> <span class="tok-flag">--from-prd</span> skillsaw/prd/2026-12-02-coverage-command <span class="tok-flag">--decisions</span> DEC-4,DEC-5 <span class="tok-flag">--from-one-pager</span> skillsaw/one-pagers/2026-12-02-coverage-command
 <span class="c">(edited review.json: prompts, reasons, evidence, the second mock-up; DEC-5 taken out)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw review build skillsaw/design-reviews/2026-12-02-coverage-choices
-<span class="p" aria-hidden="true">$ </span>skillsaw review check skillsaw/design-reviews/2026-12-02-coverage-choices<span class="c">   (ok)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> review build skillsaw/design-reviews/2026-12-02-coverage-choices
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> review check skillsaw/design-reviews/2026-12-02-coverage-choices<span class="c">   (ok)</span>
 <span class="c">(the owner approved the list of steps: &quot;Approve as is&quot;)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw review status skillsaw/design-reviews/2026-12-02-coverage-choices open<span class="c">   (round 1)</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> review status skillsaw/design-reviews/2026-12-02-coverage-choices open<span class="c">   (round 1)</span>
 <span class="c">(Artifact tool: published index.html and stages/ with the db, user and downloads capabilities)</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw review invite skillsaw/design-reviews/2026-12-02-coverage-choices --link &lt;artifact link&gt;</code></pre>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> review invite skillsaw/design-reviews/2026-12-02-coverage-choices <span class="tok-flag">--link</span> <span class="tok-ph">&lt;artifact link&gt;</span></code></pre>
 
 <h2 id="learned">What we learned from this run</h2>
 <p>A security review of the page ran before any reviewer saw it. It changed how the page saves answers.</p>

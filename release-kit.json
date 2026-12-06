@@ -1,0 +1,6 @@
+{
+  "repo": "joegaudet/skillsaw",
+  "npm": {
+    "packages": "packages/*"
+  }
+}

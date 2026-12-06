@@ -960,10 +960,10 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </p>
 
 <h2 id="commands">The commands</h2>
-<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span>git diff --shortstat origin/main...HEAD &amp;&amp; git status --short<span class="c">   # the scope check of polish-once, one time</span>
-<span class="p" aria-hidden="true">$ </span>skillsaw quality measure --json --base origin/main<span class="c">   # baseline: score.after 64</span>
-<span class="p" aria-hidden="true">$ </span>polish-once round 1<span class="c">   # commit debe71e, score 64 to 69</span>
-<span class="p" aria-hidden="true">$ </span>polish-once round 2<span class="c">   # commit 38a5b0f, score 69 to 74; stop: LIMIT (round 2 of 2)</span></code></pre>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> diff <span class="tok-flag">--shortstat</span> origin/main...HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # the scope check of polish-once, one time</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality measure <span class="tok-flag">--json</span> <span class="tok-flag">--base</span> origin/main<span class="c">   # baseline: score.after 64</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">polish-once</span> round 1<span class="c">   # commit debe71e, score 64 to 69</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">polish-once</span> round 2<span class="c">   # commit 38a5b0f, score 69 to 74; stop: LIMIT (round 2 of 2)</span></code></pre>
 
 <h2 id="learned">What we learned from this run</h2>
 <ul class="learned">
