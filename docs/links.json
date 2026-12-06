@@ -608,6 +608,351 @@
         "FR-12"
       ],
       "title": "The polish and tree skills use the ladder"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "NFR-4"
+      ],
+      "title": "Findings on each rung"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-10": {
+      "adrs": [],
+      "decisions": [
+        "DEC-7"
+      ],
+      "depends": [
+        "WI-9"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14",
+        "FR-15",
+        "NFR-8"
+      ],
+      "title": "The ladder strip and the stale and restacked marks"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-11": {
+      "adrs": [],
+      "decisions": [
+        "DEC-7",
+        "DEC-11"
+      ],
+      "depends": [
+        "WI-9",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-16",
+        "FR-24",
+        "NFR-8"
+      ],
+      "title": "The Polish tab"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-12": {
+      "adrs": [],
+      "decisions": [
+        "DEC-8",
+        "DEC-12"
+      ],
+      "depends": [
+        "WI-10"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-17",
+        "FR-18",
+        "NFR-8"
+      ],
+      "title": "The stack page"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-13": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-12"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-19",
+        "NFR-8"
+      ],
+      "title": "The Plan page and Plans in the bar"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-14": {
+      "adrs": [],
+      "decisions": [
+        "DEC-9"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-20",
+        "FR-21"
+      ],
+      "title": "The Workbench bar and footer"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-15": {
+      "adrs": [],
+      "decisions": [
+        "DEC-13"
+      ],
+      "depends": [
+        "WI-4",
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-23",
+        "FR-25",
+        "NFR-8"
+      ],
+      "title": "The Coder insights screen and the badge"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-16": {
+      "adrs": [],
+      "decisions": [
+        "DEC-14",
+        "DEC-15"
+      ],
+      "depends": [
+        "WI-15",
+        "WI-8"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-26",
+        "NFR-6",
+        "NFR-7"
+      ],
+      "title": "Run Coder insights on the desktop"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-17": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-11"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-27"
+      ],
+      "title": "Run a round"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-18": {
+      "adrs": [],
+      "decisions": [
+        "DEC-16"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-28",
+        "FR-29"
+      ],
+      "title": "Tracker step 1: the server on Vercel and Neon"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-19": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-18"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-28",
+        "FR-30"
+      ],
+      "title": "Tracker step 3: issues on Yjs documents"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-2": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-22"
+      ],
+      "title": "Kiln commits its polish reports"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-20": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-19"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-28"
+      ],
+      "title": "Tracker step 4: Kiln tracks its own build"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-21": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-20"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-28"
+      ],
+      "title": "Tracker step 5: Benchdog monitors Kiln"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-22": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-19"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-28"
+      ],
+      "title": "Tracker steps 6 and 7: views, projects and forecasts"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-23": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-22"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-28"
+      ],
+      "title": "Tracker step 8: teams backed by Linear"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-24": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-23"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-28"
+      ],
+      "title": "Tracker steps 9 and 10: agents and parity"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-3": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-28"
+      ],
+      "title": "links.json version 2 and the story stick (tracker step 2)"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-13"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-23"
+      ],
+      "title": "Kiln parses the insights key"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "FR-9",
+        "NFR-3"
+      ],
+      "title": "The insights section: add, sync, dismiss and the recurrence"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-6": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-5"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "NFR-1",
+        "NFR-3"
+      ],
+      "title": "insights collect"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5"
+      ],
+      "depends": [
+        "WI-4",
+        "WI-5"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-10",
+        "FR-11"
+      ],
+      "title": "The Coder insights pane, What's new and the links key"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-8": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-3",
+        "DEC-4",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-6",
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "FR-7",
+        "FR-12",
+        "NFR-2"
+      ],
+      "title": "The coder-insights skill"
+    },
+    "prd/2026-12-06-ladders-insights-tracker#WI-9": {
+      "adrs": [],
+      "decisions": [
+        "DEC-10",
+        "DEC-15"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-13",
+        "NFR-5",
+        "NFR-6"
+      ],
+      "title": "Kiln reads the ladder of each pull request"
     }
   },
   "pages": {
@@ -616,6 +961,13 @@
       "onePager": null,
       "path": "docs/one-pagers/2026-12-03-artifact-files/index.html",
       "title": "Publish each page with its Markdown, as one artifact with several files",
+      "tracker": null
+    },
+    "one-pager/2026-12-06-ladders-insights-tracker": {
+      "kind": "one-pager",
+      "onePager": null,
+      "path": "docs/one-pagers/2026-12-06-ladders-insights-tracker/index.html",
+      "title": "Polish Ladders, Coder Insights and the Kiln Tracker",
       "tracker": null
     },
     "prd/2026-12-03-artifact-files": {
@@ -651,6 +1003,13 @@
       "onePager": null,
       "path": "docs/prd/2026-12-04-polish-ladder/index.html",
       "title": "Polish Ladder in the Knowledge Base",
+      "tracker": null
+    },
+    "prd/2026-12-06-ladders-insights-tracker": {
+      "kind": "prd",
+      "onePager": "one-pager/2026-12-06-ladders-insights-tracker",
+      "path": "docs/prd/2026-12-06-ladders-insights-tracker/index.html",
+      "title": "Polish Ladders, Coder Insights and the Kiln Tracker",
       "tracker": null
     }
   },
