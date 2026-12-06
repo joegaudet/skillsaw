@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="skillsaw:tree" content="1">
+    <title>Knowledge base with Coder insights (mock-up)</title>
+    <!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iIzQ3NTU2OSIvPjwvc3ZnPg=="><style>
+:root{--accent:#475569;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#94a3b8}}
+:root[data-theme="dark"]{--accent:#94a3b8}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1240px;margin:0 auto;padding-block:var(--space-8);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - 96px);overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* top bar: the livery logo, the crumbs, the search and the light / dark toggle (base.js) */
+.sk-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--space-4);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.sk-tools{display:flex;align-items:center;gap:var(--space-3);margin-left:auto}
+.sk-tools input{width:min(220px,40vw);height:32px;padding:0 var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper,var(--surface));color:var(--ink);font:inherit;font-size:14px}
+@media (max-width:640px){.sk-tools input{display:none}}
+.brand-logo{display:inline-flex;align-items:center;flex:0 0 auto;text-decoration:none}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:36px;width:auto;display:block}
+.sk-id{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:36px}
+.sk-wordmark{font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-wordmark:hover{color:var(--accent-strong)}
+.sk-top .sk-crumbs{max-width:none;margin:0;padding:0;min-width:0;font-size:13px}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+/* the tree of pages in nav.toc (base.js) */
+.sk-tree,.sk-tree ul{list-style:none;margin:0;padding:0}
+.sk-group{margin:0 0 var(--space-4)}
+.sk-group-title{font:600 12px/1.6 var(--font-mono);color:var(--muted);padding:2px var(--space-3)}
+.toc .sk-tree a{display:block;padding:4px var(--space-3);font-size:14px;overflow-wrap:anywhere}
+.toc .sk-tree a.sk-project-link{font-weight:600}
+.sk-project>ul{margin:2px 0 var(--space-2) var(--space-3);padding-left:var(--space-2);border-left:1px solid var(--line)}
+.toc .sk-doc>a{font-size:13px;color:var(--muted)}
+.sk-doc b{font:500 11px/1.4 var(--font-mono);color:var(--accent-ink);margin-right:6px}
+.toc .sk-tree a[aria-current]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.sk-sections{margin:2px 0 var(--space-2) var(--space-3);border-left:1px solid var(--line)}
+.toc .sk-sections a{font-size:13px;padding:3px var(--space-3)}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.sk-top,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* Knowledge base styles. `skillsaw tree build` inlines this file after base.css. The frame (top
+   bar and tree) comes from base.css. Colour comes from --accent and its tints only. */
+.kb-pane{min-width:0}
+.kb-pane+.kb-pane{margin-top:var(--space-10)}
+.js-kb .kb-pane+.kb-pane{margin-top:0}
+.kb-path{font-size:13px;color:var(--muted);margin:0}
+.kb-pane h2{margin:var(--space-1) 0 var(--space-2)}
+.kb-tags{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4);font-size:13px;color:var(--muted)}
+.kb-tags a{color:var(--accent)}
+.kb-note,.kb-lead{color:var(--muted);font-size:14px}
+.kb-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--space-4);padding:var(--space-3) 0;border-top:1px solid var(--line)}
+@media (max-width:520px){.kb-row{grid-template-columns:minmax(0,1fr);gap:var(--space-1)}}
+.kb-row>h3{margin:0;font-size:14px}
+.kb-row ul{list-style:none;margin:0;padding:0}
+.kb-row li+li{margin-top:var(--space-2)}
+.kb-row li a{font-weight:600;color:var(--ink);text-decoration:none}
+.kb-row li a:hover{color:var(--accent-strong);text-decoration:underline}
+.kb-row li p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.kb-none{color:var(--muted);font-size:14px}
+.kb-row li[data-old]{opacity:.6}
+.kb-pane[hidden]{display:none}
+</style><style>
+/* Proposed: the polish ladder. Colour comes from --accent and its tints, and the status tags of base.css. */
+.kb-ladders>.kb-none{margin:var(--space-2) 0 0}
+.kb-wi+.kb-wi{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--line)}
+.kb-wi-h{margin:0 0 var(--space-1);font-size:13px;color:var(--muted)}
+.kb-row .kb-wi-h a{font-weight:700;color:var(--accent-strong);margin-right:4px}
+.kb-row .kb-rungs{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:6px 0 0;padding:0}
+.kb-row .kb-rungs li{display:flex;align-items:center;margin:0}
+.kb-row .kb-rungs li+li{margin-top:0}
+.kb-row .kb-rungs li+li::before{content:"";width:14px;border-top:2px solid var(--line-strong)}
+.kb-row .kb-rungs a{font-weight:500;font-size:12px;line-height:1.6;padding:0 9px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);color:var(--text);background:var(--surface);font-variant-numeric:tabular-nums}
+.kb-row .kb-rungs a b{font-weight:700}
+.kb-row .kb-rungs li:last-child a{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.kb-row .kb-rungs a:hover{border-color:var(--accent);text-decoration:none}
+.kb-roll{font-weight:600;color:var(--accent-ink)}
+.kb-row li p.kb-roll-line{color:var(--accent-ink);font-weight:600}
+</style><style>
+/* Proposed: the Coder insights pane. Colour comes from --accent and its tints, and the status tags of base.css. */
+.kb-ins+.kb-ins{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--line)}
+.kb-ins-h{margin:0;font-weight:600}
+.kb-ins-kind{display:inline-block;margin-right:6px;font:600 11px/1.6 var(--font-sans);text-transform:uppercase;letter-spacing:.05em;padding:0 8px;border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent-ink)}
+.kb-row .kb-ins p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.kb-row .kb-ins p.kb-ins-ev a{margin-right:6px}
+.kb-row .kb-ins p.kb-roll-line{color:var(--accent-ink);font-weight:600}
+</style><!-- /skillsaw:style -->
+  </head>
+  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here": "tree", "kb": "#", "groups": [{"title": "Notebooks", "projects": [{"title": "Notebook Export Jobs", "href": "#p-prd-2026-11-03-notebook-export-jobs", "docs": [{"key": "prd/2026-11-03-notebook-export-jobs", "label": "PRD", "title": "Notebook Export Jobs", "href": "prd/2026-11-03-notebook-export-jobs/index.html"}, {"key": "adr/0001-export-jobs-on-the-queue", "label": "ADR", "title": "Export Jobs Run on the Job Queue", "href": "adr/0001-export-jobs-on-the-queue/index.html"}, {"key": "polish/212", "label": "PR", "title": "#212 Add the ExportJob model and the worker", "href": "#"}, {"key": "polish/215", "label": "PR", "title": "#215 Endpoints to start and read a job", "href": "#"}, {"key": "polish/219", "label": "PR", "title": "#219 Export dialog with progress", "href": "#"}]}]}, {"title": "Maintenance", "projects": [{"title": "Pull requests with no plan", "href": "#p-maintenance", "docs": [{"key": "polish/226", "label": "PR", "title": "#226 Update the PDF library", "href": "#p-maintenance"}, {"key": "polish/224", "label": "PR", "title": "#224 Fix the label of the export button", "href": "#p-maintenance"}]}]}, {"title": "Coder insights", "projects": [{"title": "Findings that come back", "href": "#p-coder-insights", "docs": [{"key": "insights/console-log-in-src", "label": "Check", "title": "console.log in product code", "href": "#p-coder-insights"}, {"key": "insights/dialog-focus-return", "label": "Rule", "title": "Focus does not go back after a dialog closes", "href": "#p-coder-insights"}, {"key": "insights/state-label-cq-cc", "label": "Guide", "title": "A state label function breaks CQ-CC", "href": "#p-coder-insights"}]}]}]}</script><!-- /skillsaw:crumbs -->
+    <!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
+    <div class="shell">
+      <nav class="toc" aria-label="Pages"></nav>
+      <main class="sheet kb-main">
+        <!-- For the readers of the index: the title, the summary and the meta of the page. -->
+        <header hidden>
+          <h1>Fernbook knowledge base</h1>
+          <p class="lead">2 pages in 1 group.</p>
+          <dl class="meta">
+            <div>
+              <dt>Status</dt>
+              <dd data-meta="status" data-status="current"><span class="tag">Current</span></dd>
+            </div>
+            <div>
+              <dt>Owner</dt>
+              <dd data-meta="owner">Dana Okafor</dd>
+            </div>
+            <div>
+              <dt>Last change</dt>
+              <dd data-meta="date">2026-11-04</dd>
+            </div>
+          </dl>
+        </header>
+        <section class="kb-pane" id="p-prd-2026-11-03-notebook-export-jobs" aria-labelledby="p-prd-2026-11-03-notebook-export-jobs-h">
+<p class="kb-path">Notebooks</p>
+<h2 id="p-prd-2026-11-03-notebook-export-jobs-h">Notebook Export Jobs</h2>
+<p class="kb-tags"><span class="tag">Draft</span><span>Dana Okafor</span><span>Changed 2026-12-02</span><span class="kb-roll">3 PRs · 7 rounds · health 74–81</span></p>
+<p class="kb-lead">A PDF export of a notebook runs as a background job with a progress dialog, so a large notebook does not time out.</p>
+<div class="kb-row" data-kind="one-pager"><h3>Feature one-pagers</h3><p class="kb-none">None yet</p></div>
+<div class="kb-row" data-kind="prd"><h3>Product requirements</h3><ul><li><a href="#">Notebook Export Jobs</a> <span class="tag">Draft</span><p>2 FRs · 2 NFRs · 5 work items · 2 future-work items · changed 2026-11-03.</p><p class="kb-roll-line">Polish: 3 PRs · 7 rounds · health 74–81 · 1 open Nit.</p></li></ul></div>
+<div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><ul><li><a href="#">Export Jobs Run on the Job Queue</a> <span class="tag">Proposed</span><p>A PDF export of a notebook runs as one job on the existing job queue, not in the web request and not in a serverless function. 3 options · chose One job on the existing queue · changed 2026-11-04.</p></li></ul></div>
+<div class="kb-row" data-kind="walkthrough"><h3>Walkthroughs</h3><p class="kb-none">None yet</p></div>
+<div class="kb-row" data-kind="polish"><h3>Polish</h3><div class="kb-ladders"><div class="kb-wi"><p class="kb-wi-h"><a href="#">WI-1</a> ExportJob model and ExportWorker</p><ul><li class="kb-pr" data-status="up"><a href="#">#212 Add the ExportJob model and the worker</a> <span class="tag">Merged · 81</span><ol class="kb-rungs" aria-label="Polish rounds of #212"><li><a href="#" title="Round 1: health 64">R1 <b>64</b></a></li><li><a href="#" title="Round 2: health 77, up">R2 <b>77</b> ▲</a></li><li><a href="#" title="Round 3: health 81, up">R3 <b>81</b> ▲</a></li></ol><p>3 rounds · health 64 → 81 · 0 open · stable · merged 2026-11-12.</p></li></ul></div><div class="kb-wi"><p class="kb-wi-h"><a href="#">WI-2</a> Endpoints to start and read an export job</p><ul><li class="kb-pr" data-status="up"><a href="#">#215 Endpoints to start and read a job</a> <span class="tag">Merged · 79</span><ol class="kb-rungs" aria-label="Polish rounds of #215"><li><a href="#" title="Round 1: health 70">R1 <b>70</b></a></li><li><a href="#" title="Round 2: health 79, up">R2 <b>79</b> ▲</a></li></ol><p>2 rounds · health 70 → 79 · 0 open · stable · merged 2026-11-20.</p></li></ul></div><div class="kb-wi"><p class="kb-wi-h"><a href="#">WI-3</a> Export dialog with progress and download</p><ul><li class="kb-pr" data-status="up"><a href="#">#219 Export dialog with progress</a> <span class="tag">Open · 74</span><ol class="kb-rungs" aria-label="Polish rounds of #219"><li><a href="#" title="Round 1: health 71">R1 <b>71</b></a></li><li><a href="#" title="Round 2: health 74, up">R2 <b>74</b> ▲</a></li></ol><p>2 rounds · health 71 → 74 · 1 open Nit · round 2 of 5 · changed 2026-12-02.</p></li></ul></div><p class="kb-none">WI-4 and WI-5: no pull request yet.</p></div></div>
+</section>
+        <section class="kb-pane" id="p-maintenance" aria-labelledby="p-maintenance-h">
+<p class="kb-path">Maintenance</p>
+<h2 id="p-maintenance-h">Pull requests with no plan</h2>
+<p class="kb-tags"><span class="tag">Auto group</span><span>2 PRs · 3 rounds · health 88–92</span><span>Changed 2026-12-03</span></p>
+<p class="kb-lead">The polish reports of the branches that link no PRD, ADR or work item, newest first. To move one, give its round a parent with <code>--parent</code>.</p>
+<div class="kb-row" data-kind="polish"><h3>Polish</h3><div class="kb-ladders"><div class="kb-wi"><ul><li class="kb-pr" data-status="up"><a href="#">#226 Update the PDF library</a> <span class="tag">Open · 92</span><ol class="kb-rungs" aria-label="Polish rounds of #226"><li><a href="#" title="Round 1: health 90">R1 <b>90</b></a></li><li><a href="#" title="Round 2: health 92, up">R2 <b>92</b> ▲</a></li></ol><p>2 rounds · health 90 → 92 · 0 open · stable · changed 2026-12-03.</p></li><li class="kb-pr" data-status="up"><a href="#">#224 Fix the label of the export button</a> <span class="tag">Merged · 88</span><ol class="kb-rungs" aria-label="Polish rounds of #224"><li><a href="#" title="Round 1: health 88">R1 <b>88</b></a></li></ol><p>1 round · health 85 → 88 · 0 open · stable · merged 2026-12-01.</p></li></ul></div></div></div>
+</section>
+        <section class="kb-pane" id="p-coder-insights" aria-labelledby="p-coder-insights-h">
+<p class="kb-path">Coder insights</p>
+<h2 id="p-coder-insights-h">Findings that come back</h2>
+<p class="kb-tags"><span class="tag">Auto group</span><span>4 groups · 1 open PR · 1 measured</span><span>Changed 2026-12-05</span></p>
+<p class="kb-lead">The polish findings that come back in 3 or more pull requests from 2 or more branches in 60 days, and the change that stops each one. The <code>coder-insights</code> skill writes this pane with <code>insights add</code>.</p>
+<div class="kb-row" data-kind="insights"><h3>Coder insights</h3>
+<div class="kb-insights">
+<div class="kb-ins" data-status="up"><p class="kb-ins-h"><span class="kb-ins-kind">Check</span><a href="#">console.log in product code</a> <span class="tag">Draft PR · #241</span></p>
+<p class="kb-ins-ev">Evidence: <a href="#">#219 R1</a><a href="#">#224 R1</a><a href="#">#226 R1</a><a href="#">#231 R2</a></p>
+<p>4 PRs · 4 branches · 4 fixed · 2026-11-30 to 2026-12-04. Lint rule <code>no-console</code> for <code>src/</code>. Replay: 4 of 4 flagged, 0 new hits on main.</p></div>
+<div class="kb-ins" data-status="up"><p class="kb-ins-h"><span class="kb-ins-kind">Rule</span><a href="#">Focus does not go back to the button after a dialog closes</a> <span class="tag">Measured · 3 → 1 of 10</span></p>
+<p class="kb-ins-ev">Evidence: <a href="#">#198 R2</a><a href="#">#203 R1</a><a href="#">#207 R1</a></p>
+<p>3 PRs · 3 branches · 3 fixed. No program finds it, so a rule: <code>.claude/rules/dialog-focus.md</code> and one line in <code>CLAUDE.md</code>. Merged in <a href="#">#210</a> on 2026-11-02.</p>
+<p class="kb-roll-line">Recurrence: 3 of the 10 polished PRs before, 1 of the 10 after (−67%).</p></div>
+<div class="kb-ins"><p class="kb-ins-h"><span class="kb-ins-kind">Guide</span><a href="#">A state label function breaks CQ-CC</a> <span class="tag">Listed</span></p>
+<p class="kb-ins-ev">Evidence: <a href="#">#215 R1</a><a href="#">#219 R2</a><a href="#">#224 R1</a><a href="#">#226 R1</a></p>
+<p>4 PRs · 4 branches · 4 accepted. The team keeps these findings, so a line in <code>REVIEW.md</code> stops the noise. It waits: one PR for each run.</p></div>
+<div class="kb-ins" data-status="down"><p class="kb-ins-h"><span class="kb-ins-kind">Skill</span><a href="#">A doc comment above the wrong function</a> <span class="tag">Dismissed</span></p>
+<p>3 PRs · 2 branches. Dismissed on 2026-11-20: "Polish fixes it at level high. A skill costs more than it saves."</p></div>
+</div>
+</div>
+</section>
+        <section class="kb-pane" id="whats-new" aria-labelledby="whats-new-h">
+          <h2 id="whats-new-h">What's new</h2>
+          <p class="kb-note">The changes of the 30 days up to the newest change, newest first.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Page</th>
+                  <th>Author</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
+              <tbody>
+<tr><td>2026-12-05</td><td><a href="#">console.log in product code</a></td><td>Dana Okafor (agent)</td><td>Coder insights: draft PR #241 opened, a check. 4 PRs of evidence. Replay: 4 of 4.</td></tr>
+<tr><td>2026-12-05</td><td><a href="#">Focus does not go back to the button after a dialog closes</a></td><td>Dana Okafor (agent)</td><td>Coder insights: measured. Recurrence 3 → 1 of 10 (−67%).</td></tr>
+<tr><td>2026-12-03</td><td><a href="#">#226 Update the PDF library</a></td><td>Dana Okafor (agent)</td><td>Polish round 2 of 5: health 90 → 92. Stable.</td></tr>
+<tr><td>2026-12-02</td><td><a href="#">#219 Export dialog with progress</a></td><td>Dana Okafor (agent)</td><td>Polish round 2 of 5: health 71 → 74. 1 open Nit.</td></tr>
+<tr><td>2026-12-01</td><td><a href="#">#224 Fix the label of the export button</a></td><td>Dana Okafor (agent)</td><td>Polish round 1 of 5: health 88. Stable.</td></tr>
+<tr><td>2026-12-01</td><td><a href="#">#219 Export dialog with progress</a></td><td>Dana Okafor (agent)</td><td>Polish round 1 of 5: health 68 → 71.</td></tr>
+                <tr><td>2026-11-04</td><td><a href="#">Export Jobs Run on the Job Queue</a></td><td>Dana Okafor</td><td>Proposed.</td></tr>
+<tr><td>2026-11-03</td><td><a href="#">Notebook Export Jobs</a></td><td>Dana Okafor</td><td>First draft.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <p class="foot">Built by skillsaw from 2 pages, 9 polish reports, 4 insights and tree.json.</p>
+      </main>
+    </div>
+    <!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Fernbook\u003c/span>","name":"Fernbook"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the top bar (logo, crumbs, search, light / dark toggle), the tree or contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- the frame: one top bar and the tree of pages ----------
+  // `tree build` writes the crumbs and the tree (script.sk-nav) into each page. With them, the
+  // top bar has the logo, the crumbs, a search of the tree and the theme button, and nav.toc has
+  // the tree with the sections of this page under it. With no tree, nav.toc lists the sections.
+  const navData = (() => {
+    const el = document.querySelector('script.sk-nav');
+    try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+  })();
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  function topBar() {
+    if (document.querySelector('.sk-top')) return null;
+    const bar = make('header', 'sk-top');
+    // data.brand is built by the CLI from the livery; the logo SVG is sanitised there.
+    const brand = document.createElement('template');
+    brand.innerHTML = data.brand || '';
+    const mark = brand.content.querySelector('.brand-mark');
+    const home = (cls) => {
+      const el = make(navData ? 'a' : 'span', cls);
+      if (navData) el.href = navData.kb;
+      return el;
+    };
+    if (mark) {
+      const logo = home('brand-logo');
+      logo.append(mark);
+      if (navData) logo.setAttribute('aria-label', (data.name || 'Knowledge base') + ': knowledge base');
+      bar.append(logo);
+    }
+    // The wordmark, with the crumbs on a line under it. With no crumbs, it is centred on the mark.
+    const id = make('div', 'sk-id');
+    if (data.name) id.append(Object.assign(home('sk-wordmark'), { textContent: data.name }));
+    const crumbs = document.querySelector('nav.sk-crumbs');
+    if (crumbs && crumbs.querySelector('li')) id.append(crumbs);
+    else if (crumbs) crumbs.remove();
+    if (id.children.length) bar.append(id);
+    const tools = make('div', 'sk-tools');
+    let search = null;
+    if (navData) {
+      search = make('input');
+      search.type = 'search';
+      search.placeholder = 'Search pages';
+      search.setAttribute('aria-label', 'Search pages');
+      tools.append(search);
+    }
+    tools.append(themeButton());
+    bar.append(tools);
+    document.body.prepend(bar);
+    return search;
+  }
+
+  function sectionLinks() {
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    return heads.map((h) => { const a = make('a', '', h.textContent); a.href = '#' + h.parentElement.id; return { a, h }; });
+  }
+
+  function railSpy(pairs) {
+    if (!pairs.length || !('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = pairs.findIndex((p) => seen.has(p.h.parentElement));
+      pairs.forEach((p, i) => p.a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    pairs.forEach((p) => io.observe(p.h.parentElement));
+  }
+
+  function tree(nav, search) {
+    const onKb = navData.here === 'tree';
+    const pairs = onKb ? [] : sectionLinks();
+    const list = make('ul', 'sk-tree');
+    for (const g of navData.groups) {
+      const gi = make('li', 'sk-group');
+      const head = make('div', 'sk-group-title', g.title);
+      const projects = make('ul');
+      for (const p of g.projects) {
+        const pi = make('li', 'sk-project');
+        const pa = make('a', 'sk-project-link', p.title);
+        pa.href = p.href;
+        pi.dataset.text = p.title.toLowerCase();
+        const docs = make('ul');
+        for (const d of p.docs) {
+          const di = make('li', 'sk-doc');
+          di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
+          const da = make('a');
+          da.href = d.href;
+          da.append(make('b', '', d.label), document.createTextNode(d.title));
+          di.append(da);
+          if (d.key === navData.here) {
+            da.setAttribute('aria-current', 'page');
+            if (pairs.length) {
+              const secs = make('div', 'sk-sections');
+              pairs.forEach((x) => secs.append(x.a));
+              di.append(secs);
+            }
+          }
+          docs.append(di);
+        }
+        pi.append(pa, docs);
+        projects.append(pi);
+      }
+      gi.append(head, projects);
+      list.append(gi);
+    }
+    const more = make('li', 'sk-group');
+    const feed = make('a', 'sk-project-link', "What's new");
+    feed.href = (onKb ? '' : navData.kb) + '#whats-new';
+    more.append(feed);
+    list.append(more);
+    nav.append(list);
+    railSpy(pairs);
+    if (!search) return;
+    search.addEventListener('input', () => {
+      const t = search.value.trim().toLowerCase();
+      for (const p of nav.querySelectorAll('li.sk-project')) {
+        let any = false;
+        for (const d of p.querySelectorAll('li.sk-doc')) {
+          d.hidden = Boolean(t) && !d.dataset.text.includes(t) && !p.dataset.text.includes(t);
+          if (!d.hidden) any = true;
+        }
+        p.hidden = Boolean(t) && !any && !p.dataset.text.includes(t);
+      }
+      for (const g of nav.querySelectorAll('li.sk-group')) {
+        const ps = g.querySelectorAll('li.sk-project');
+        if (ps.length) g.hidden = ![...ps].some((p) => !p.hidden);
+      }
+    });
+  }
+
+  function contents(search) {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    if (navData) return tree(nav, search);
+    const pairs = sectionLinks();
+    if (!pairs.length) return;
+    nav.append(make('div', 'overline', 'Contents'));
+    pairs.forEach((p) => nav.append(p.a));
+    railSpy(pairs);
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { contents(topBar()); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// The knowledge base: one pane at a time by the #hash. The runtime (base.js) draws the tree and
+// the search; this script waits for it. With no script, all panes show, one after the other.
+;(() => {
+  function start() {
+    const panes = [...document.querySelectorAll('.kb-pane')]
+    if (!panes.length) return
+    document.body.classList.add('js-kb')
+    function show() {
+      const id = location.hash.slice(1)
+      const pane = panes.find(p => p.id === id) || panes[0]
+      for (const p of panes) p.hidden = p !== pane
+      for (const a of document.querySelectorAll('nav.toc a[href^="#"]')) {
+        if (a.getAttribute('href') === '#' + pane.id) a.setAttribute('aria-current', 'page')
+        else a.removeAttribute('aria-current')
+      }
+    }
+    addEventListener('hashchange', show)
+    show()
+  }
+  // base.js draws the tree on DOMContentLoaded; this listener comes after it.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start)
+  else start()
+})()
+</script><!-- /skillsaw:script -->
+  </body>
+</html>

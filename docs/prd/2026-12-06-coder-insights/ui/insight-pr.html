@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Draft pull request of a Coder insight (mock-up)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0f1216;color:#e3e7ec;font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;padding:24px 16px 48px}
+.wrap{max-width:880px;margin:0 auto}
+.cap{margin:28px 0 10px;font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#9aa4b0}
+.cap:first-child{margin-top:0}
+.event{display:flex;gap:12px;align-items:flex-start}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:#3b4250;display:grid;place-items:center;font-size:18px}
+.box{flex:1;min-width:0;border:1px solid #333a44;border-radius:8px;overflow:hidden}
+.box>header{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#161a20;border-bottom:1px solid #333a44;color:#9aa4b0;font-size:13px}
+.box>header b{color:#e3e7ec}
+.bot{border:1px solid #4a525e;border-radius:999px;padding:0 7px;font-size:11px}
+.md{padding:14px 16px}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md h3{font-size:18px;margin:0 0 6px}
+.md h4{font-size:14px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #2a3039}
+.md p{margin:0 0 12px}
+.md ul{margin:0 0 12px;padding-left:22px}
+.md li+li{margin-top:4px}
+.md a{color:#5b9bf0;text-decoration:none}
+.md code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#2b313a;padding:1px 5px;border-radius:5px}
+.md table{border-collapse:collapse;margin:0 0 12px;display:block;overflow:auto;max-width:100%}
+.md th,.md td{border:1px solid #333a44;padding:5px 10px;text-align:left;vertical-align:top}
+.md th{background:#161a20;font-weight:600}
+.md tr:nth-child(2n) td{background:#13171c}
+.md sub{font-size:12px;color:#9aa4b0}
+.md details{border:1px solid #333a44;border-radius:6px;padding:8px 12px;margin:0 0 12px}
+.md details>summary{cursor:pointer;font-weight:600}
+.md details[open]>summary{margin-bottom:6px}
+.md hr{border:0;border-top:1px solid #333a44;margin:14px 0}
+.thread{margin:12px 0 0 48px;border:1px solid #333a44;border-radius:8px;overflow:hidden}
+.thread .file{padding:6px 12px;background:#161a20;border-bottom:1px solid #333a44;font:12px ui-monospace,monospace;color:#9aa4b0}
+.thread .line{padding:3px 12px;background:#12261a;font:12px ui-monospace,monospace;border-bottom:1px solid #333a44;white-space:pre;overflow:auto}
+.thread .c{border-top:1px solid #333a44}
+.thread .c:first-of-type{border-top:0}
+.thread .who{padding:8px 14px 0;color:#9aa4b0;font-size:13px}.thread .who b{color:#e3e7ec}
+.note{border-left:3px solid #5b9bf0;padding:6px 12px;color:#b8c0ca;margin:0 0 12px;background:#141a22}
+.prh{margin:0 0 4px;font-size:24px;font-weight:400}
+.prh span{color:#9aa4b0}
+.prmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px;color:#9aa4b0;font-size:13px}
+.draft{border-radius:999px;padding:2px 10px;background:#3b4250;color:#e3e7ec;font-weight:600}
+.br{font:12px ui-monospace,monospace;background:#1d2a3b;color:#8fb8f0;padding:1px 6px;border-radius:5px}
+.diff{margin:12px 0 0 48px;border:1px solid #333a44;border-radius:8px;overflow:hidden;font:12px ui-monospace,monospace}
+.diff .file{padding:6px 12px;background:#161a20;border-bottom:1px solid #333a44;color:#9aa4b0}
+.diff .l{padding:1px 12px;white-space:pre}
+.diff .add{background:#12261a}
+</style>
+<div class="wrap">
+<p class="cap">The draft pull request of one suggestion, in the repo of the ladders</p>
+<h1 class="prh">Coder insights: turn on no-console for src/ <span>#241</span></h1>
+<p class="prmeta"><span class="draft">Draft</span><span><b>dana-okafor</b> wants to merge 1 commit into <span class="br">main</span> from <span class="br">insights/console-log-in-src</span></span></p>
+<div class="event"><div class="av" aria-hidden="true">🪚</div><div class="box"><header><b>dana-okafor</b><span>opened 2026-12-05</span></header><div class="md">
+<h3>🪚 Coder insights: a check for console.log in product code</h3>
+<table><thead><tr><th>Group</th><th>Kind</th><th>Evidence</th><th>Window</th></tr></thead>
+<tbody><tr><td>console.log in product code</td><td>Check (lint)</td><td>4 PRs · 4 branches · 4 fixed</td><td>2026-11-30 to 2026-12-04</td></tr></tbody></table>
+<h4>Why a check</h4>
+<p>ESLint finds each call with no agent. A check stops the finding before the polish round, so it comes before a review guide, a rule or a skill.</p>
+<h4>Evidence</h4>
+<table><thead><tr><th>PR</th><th>Round</th><th>Location</th><th>Finding</th><th>State</th></tr></thead><tbody>
+<tr><td><a href="#">#219</a></td><td>R1</td><td><code>src/export/dialog.ts:57</code></td><td>A <code>console.log</code> of the job state stays in the dialog.</td><td>✅ Fixed</td></tr>
+<tr><td><a href="#">#224</a></td><td>R1</td><td><code>src/export/button.ts:12</code></td><td>A <code>console.log</code> stays in the click handler.</td><td>✅ Fixed</td></tr>
+<tr><td><a href="#">#226</a></td><td>R1</td><td><code>src/pdf/render.ts:88</code></td><td>A <code>console.log</code> of each page stays in the renderer.</td><td>✅ Fixed</td></tr>
+<tr><td><a href="#">#231</a></td><td>R2</td><td><code>src/notebook/save.ts:140</code></td><td>A <code>console.log</code> of the save result stays.</td><td>✅ Fixed</td></tr>
+</tbody></table>
+<h4>Replay</h4>
+<table><thead><tr><th>Run</th><th>Result</th></tr></thead><tbody>
+<tr><td>Evidence: the head before each fix</td><td>4 of 4 flagged</td></tr>
+<tr><td><code>main</code> at <code>a1b2c3d</code></td><td>0 new hits in <code>src/</code></td></tr>
+</tbody></table>
+<h4>Gates</h4>
+<table><thead><tr><th>Command</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>pnpm lint</code></td><td>1 passed, 0 failed</td></tr><tr><td><code>pnpm test</code></td><td>214 passed, 0 failed</td></tr></tbody></table>
+<p>Other groups of this run: 1 listed, "A state label function breaks CQ-CC". It waits for the next run.</p>
+<hr>
+<p><sub>An AI agent wrote this pull request with the skillsaw <code>coder-insights</code> skill. Merge it after your review. Close it to dismiss the group. <a href="#">Knowledge base: Coder insights</a></sub></p>
+</div></div></div>
+<div class="diff"><div class="file">eslint.config.js</div>
+<div class="l">   {</div>
+<div class="l">     files: ['src/**/*.ts'],</div>
+<div class="l">     rules: {</div>
+<div class="l add">+      // Coder insights #241: 4 polish findings in 4 PRs. Use the logger of src/lib/log.ts.</div>
+<div class="l add">+      'no-console': ['error', { allow: ['warn', 'error'] }],</div>
+<div class="l">     },</div>
+<div class="l">   },</div>
+</div>
+</div>
+</html>

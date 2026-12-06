@@ -608,6 +608,89 @@
         "FR-12"
       ],
       "title": "The polish and tree skills use the ladder"
+    },
+    "prd/2026-12-06-coder-insights#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "NFR-4"
+      ],
+      "title": "Findings on each rung"
+    },
+    "prd/2026-12-06-coder-insights#WI-2": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "NFR-1",
+        "NFR-3"
+      ],
+      "title": "insights collect"
+    },
+    "prd/2026-12-06-coder-insights#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5",
+        "DEC-6"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "FR-9",
+        "NFR-3"
+      ],
+      "title": "The insights section: add, sync, dismiss and the recurrence"
+    },
+    "prd/2026-12-06-coder-insights#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-10",
+        "FR-11"
+      ],
+      "title": "The Coder insights pane, What's new and links.json"
+    },
+    "prd/2026-12-06-coder-insights#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-3",
+        "DEC-4",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-2",
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "FR-7",
+        "FR-12",
+        "NFR-2"
+      ],
+      "title": "The coder-insights skill"
     }
   },
   "pages": {
@@ -651,6 +734,13 @@
       "onePager": null,
       "path": "docs/prd/2026-12-04-polish-ladder/index.html",
       "title": "Polish Ladder in the Knowledge Base",
+      "tracker": null
+    },
+    "prd/2026-12-06-coder-insights": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-06-coder-insights/index.html",
+      "title": "Coder Insights",
       "tracker": null
     }
   },
