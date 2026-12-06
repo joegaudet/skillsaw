@@ -151,8 +151,8 @@ function polished(ladders: Record<string, Ladder>): { key: string; date: string 
 }
 
 /**
- * Of the 10 polished PRs up to `at` (a PR first polished on that day counts as before), and of
- * the first 10 after it: how many have evidence of the group.
+ * The count of the group in the 10 polished PRs up to `at`, and in the first 10 after it. A PR
+ * first polished on the day `at` counts as before.
  */
 export function recurrence(
   g: Insight,

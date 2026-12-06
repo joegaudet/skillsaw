@@ -19,11 +19,11 @@ const USAGE = `skillsaw insights <action>
                        an evidence key that is not a finding of a rung. Nothing is written then.
 
   sync [--repo OWNER/NAME]
-                       Read the state of the pull request of each open group with gh: a merge
-                       gives merged with its date, a close with no merge gives dismissed. Then
-                       count the recurrence of each merged group: of the 10 polished PRs before
-                       the merge and the 10 after, how many are in the group. With 10 after, the
-                       group is measured. With no gh, it prints a warning and changes nothing.
+                       Read the state of the pull request of each open group with gh. A merge
+                       gives merged with its date. A close with no merge gives dismissed. Then
+                       count the recurrence of each merged group. It is the count of the group in
+                       the 10 polished PRs before the merge and in the 10 after. With 10 after,
+                       the group is measured. With no gh, it prints a warning and changes nothing.
 
   dismiss ID --reason TEXT [--title TEXT] [--kind KIND]
                        Dismiss a group, with the reason. A later run does not suggest it again.
@@ -109,6 +109,7 @@ function sync(exec: Exec, args: Args, io: IO, now: () => number): number {
   for (const [id, g] of Object.entries(groups)) {
     if (g.state !== 'merged' && g.state !== 'measured') continue
     groups[id] = measure(g, tree.artifacts ?? {}, day)
+    if (!groups[id]!.recurrence!.after![1]) continue // No polished PR after the merge yet.
     io.out(`${id}: ${groups[id]!.state}, ${recurrenceText(groups[id]!)}`)
   }
   if (Object.keys(groups).length)
