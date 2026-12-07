@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Review the projects and epics of an issue tracker (Linear, GitHub Issues, Jira or other) one at a time, worst first, with a short interview for each one. Each item gets a verdict - write a PRD, write a better interim description, close as won't do, keep, merge, split or defer - and the agent applies it in the tracker after the user says yes. Makes a triage report page. Use when the user asks to triage, clean up, groom or review the backlog, the projects, the epics or the roadmap, or says that the tracker is a mess.
+description: Review the projects and epics of an issue tracker (Linear, GitHub Issues, Jira, Kiln or other) one at a time, worst first, with a short interview for each one. Each item gets a verdict - write a PRD, write a better interim description, close as won't do, keep, merge, split or defer - and the agent applies it in the tracker after the user says yes. Makes a triage report page. Use when the user asks to triage, clean up, groom or review the backlog, the projects, the epics or the roadmap, or says that the tracker is a mess.
 ---
 
 # Triage

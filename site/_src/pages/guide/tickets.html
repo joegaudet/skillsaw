@@ -10,6 +10,7 @@ description: The tickets skill cuts a work item, a one-pager or a PRD into a set
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
   <li><a href="#path">The dependency path</a></li>
+  <li><a href="#kiln">Tickets in Kiln</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -45,6 +46,19 @@ description: The tickets skill cuts a work item, a one-pager or a PRD into a set
       4. Worker that renders the file (build, 5)     blocked by 2
         5. Set the flag to on in production (build, 1)  blocked by 3, 4</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the example path">Copy</button>
+</div>
+
+<h2 id="kiln">Tickets in Kiln</h2>
+<p>
+  Kiln is the tracker of Ember Workbench. Set it one time. Then the agent files each ticket with
+  the issue tools of the Kiln MCP server. Each issue gets the three estimates of its work item:
+  the minimum, the median and the maximum. After the write, the key of each issue goes into the
+  <code>data-issue</code> of its work item, and <code>tree build</code> writes it into
+  <code>links.json</code>.
+</p>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli tracker set --kind kiln --space KLN --issue-url "https://kiln.example.com/#/issues/{id}"</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the Kiln tracker command">Copy</button>
 </div>
 
 <h2 id="config">Config keys</h2>

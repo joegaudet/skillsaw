@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*__([\\w-]*[_-])?(save|create|update|add|post)[_-].*|mcp__.*__\\w*(issue|pull_request|review|comment)\\w*_write|mcp__.*COMPOSIO_MULTI_EXECUTE_TOOL",
+        "matcher": "mcp__.*__([\\w-]*[_-])?(save|create|update|add|post)[_-].*|mcp__.*__\\w*(issue|pull_request|review|comment)\\w*_write|mcp__.*__\\w*comment_issue|mcp__.*COMPOSIO_MULTI_EXECUTE_TOOL",
         "hooks": [
           {
             "type": "command",

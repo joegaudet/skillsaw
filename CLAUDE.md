@@ -189,7 +189,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   from the optional `data-estimate-min` and `data-estimate-max` of the card, else null, and
   `state` from its optional `data-state`, else null. `prd check` checks them when the card has
   them. The story stick of Kiln reads them (Kiln Tracker PRD, FR-7). The issue ID is the first
-  part of the `data-issue` path with the form ABC-123, or `owner/name#123` for GitHub. The decisions of an item are the cards that share a
+  part of the `data-issue` path or hash route with the form ABC-123 (a Kiln link is
+  `#/issues/KLN-14`), or `owner/name#123` for GitHub. The decisions of an item are the cards that share a
   requirement with it, and its ADRs are their `p.adr` links. The keys are sorted and the file
   has no time, so the build writes it only when the plan changes.
 - The `artifacts` section of `tree.json` has the polish ladders: one for each branch

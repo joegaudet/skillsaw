@@ -120,6 +120,7 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
     expect(issueId('https://github.com/joegaudet/kiln/issues/12')).toBe('joegaudet/kiln#12')
     expect(issueId('https://github.com/joegaudet/kiln/pull/31')).toBe('joegaudet/kiln#31')
     expect(issueId('LAT-42')).toBe('LAT-42')
+    expect(issueId('https://kiln.example.com/#/issues/KLN-14')).toBe('KLN-14')
     expect(issueId('https://tickets.example.com/view?id=77')).toBe(
       'https://tickets.example.com/view?id=77',
     )
@@ -291,6 +292,30 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
       kind: 'linear',
       space: 'LAT',
       issueUrl: 'https://linear.app/workbench/issue/{id}',
+    })
+  })
+
+  it('accepts the tracker kind kiln, with a Kiln issue URL (FR-17 of the Kiln Tracker PRD)', async () => {
+    const root = await lattice()
+    const set = await run(
+      root,
+      'tracker',
+      'set',
+      '--kind',
+      'kiln',
+      '--space',
+      'KLN',
+      '--issue-url',
+      'https://kiln.example.com/#/issues/{id}',
+    )
+    expect(set.code, set.err).toBe(0)
+
+    await run(root, 'tree', 'build')
+
+    expect(links(root).tracker).toEqual({
+      kind: 'kiln',
+      space: 'KLN',
+      issueUrl: 'https://kiln.example.com/#/issues/{id}',
     })
   })
 

@@ -266,6 +266,7 @@ describe(`embed mode of a page in a browser${reason}`, () => {
       expect(await shown(frame, '#skillsaw-markdown')).toBe(true)
       expect(await shown(frame, '[data-act="save"]')).toBe(true)
       await frame.click('[data-act="save"]')
+      await page.waitForFunction(`window.__got.some((m) => m.type === 'save')`)
       const save = (await last(page, 'save'))!
       expect(save.filename).toBe('2026-11-03-hold.md')
       expect(save.data).toBe(
