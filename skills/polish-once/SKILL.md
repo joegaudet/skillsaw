@@ -1,7 +1,7 @@
 ---
 name: polish-once
-description: Run one polish round on the current diff (simplify, code quality, code review, security review), fix each actionable finding, and optionally post one review on the pull request, with each finding inline and a reply with its remediation, or write it to a file. Use for one quick pass before or after a pull request; use polish-loop to repeat until the diff is stable.
-argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo]"
+description: Run one polish round on the current diff (simplify, code quality, code review, security review), fix each actionable finding, and optionally post one review on the pull request or write it to a file. Use for one quick pass; use polish-loop to repeat until the diff is stable.
+argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo] [reviewer=self|auto|LAB/MODEL]"
 ---
 
 # Polish once
@@ -36,8 +36,9 @@ phase, stacks and the review account.
 | `base`     | A git ref               | The pull request base, else `pr.base`, else the default branch |
 | `pr`       | A pull request number   | The pull request of the branch, in case (a)                     |
 | `report`   | `artifact`, `repo`      | `polish.report`, else `artifact`                                |
+| `reviewer` | `self`, `auto`, `<lab>[/<model>]` | `polish.reviewer`, else `self`                  |
 
-The agent reads the keys from `.skillsaw/config.json`; the CLI does not. `polish.rounds` is
+The agent reads the keys from `.skillsaw/config.json`. `polish.rounds` is
 the round limit of `polish-loop`. `polish.gates` is a list of gate commands. `report=repo`
 commits the report page into the quality folder (step 8). With no `tree.json`, use `artifact`
 and say so in `notes`.
@@ -112,6 +113,8 @@ To keep the code of an `Important` or `Nit` finding, accept it as "Accepted find
 ### 6. Security-review pass
 
 The command is `/security-review`. Fix each actionable finding that the level includes.
+
+With `reviewer` not `self`, do steps 5 and 6 as `cross-lab-review.md` says.
 
 For steps 3 to 6: a fix that changes behaviour gets a test first, and the test must fail
 before the fix. A refactor needs no new test; the current tests must pass.

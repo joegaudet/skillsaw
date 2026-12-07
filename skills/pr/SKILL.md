@@ -1,7 +1,7 @@
 ---
 name: pr
 description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists.
-argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no]"
+argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no] [reviewer=self|auto|LAB/MODEL]"
 ---
 
 # Pull request
@@ -32,6 +32,7 @@ The safety rules of `polish-once` apply, with these changes:
 | `rounds`   | A number, 1 or more          | `polish.rounds`, else 5             |
 | `base`     | A git ref                    | `pr.base`, else the default branch  |
 | `draft`    | `yes`, `no`                  | `pr.draft`, else `yes`              |
+| `reviewer` | `self`, `auto`, `<lab>[/<model>]` | As in `polish-once`        |
 
 A team puts its rules under `pr` in `.skillsaw/config.json`. This skill has no rules for
 branch names, issue trackers or media. The `polish` keys are in `polish-once`.
@@ -115,8 +116,8 @@ The polish skills ask no questions when this skill calls them.
 | `polish` | `order=pr-first`                                                   | `order=polish-first`                                            |
 | -------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `none`   | Do nothing.                                                        | Do nothing.                                                     |
-| `once`   | Run `polish-once` with `level`, `base` and `comments`.             | Run `polish-once` with `level`, `base` and `comments=no`.       |
-| `loop`   | Run `polish-loop` with `level`, `rounds`, `base` and `comments`.   | Run `polish-loop` with `level`, `rounds`, `base` and `comments=no`. |
+| `once`   | Run `polish-once` with `level`, `reviewer`, `base` and `comments`.             | Run `polish-once` with `level`, `reviewer`, `base` and `comments=no`.       |
+| `loop`   | Run `polish-loop` with `level`, `reviewer`, `rounds`, `base` and `comments`.   | Run `polish-loop` with `level`, `reviewer`, `rounds`, `base` and `comments=no`. |
 
 - `pr-first` with `comments=yes`: each round makes one commit, pushes it and posts or writes
   one review (`polish-once/reference/round-comment.md`).

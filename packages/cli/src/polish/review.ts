@@ -400,7 +400,12 @@ function body(r: RoundRecord, l: Links, inline: Set<number>, facts: ReviewFacts)
  * review app finds the polish rounds of a pull request with it, and GitHub does not show it. Each
  * `<` and `>` of the JSON is an escape, so the comment cannot close early.
  */
-export function polishMarker(data: { round: number; report?: string }): string {
+export function polishMarker(data: {
+  round: number
+  report?: string
+  reviewer?: string
+  authors?: string[]
+}): string {
   const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
   return `<!-- skillsaw:polish ${json} -->`
 }
@@ -420,10 +425,15 @@ function commentHead(f: RoundFinding, n: number, r: RoundRecord): string {
   ].join(' · ')
 }
 
-/** The marker of a round: the page key of its report, when `report` is one. */
+/** The marker of a round: the page key of its report, when `report` is one, and its reviewer and author labs. */
 function marker(r: RoundRecord): string {
   const key = reportKey(r)
-  return polishMarker({ round: r.round, ...(key ? { report: key } : {}) })
+  return polishMarker({
+    round: r.round,
+    ...(key ? { report: key } : {}),
+    ...(r.reviewer ? { reviewer: r.reviewer } : {}),
+    ...(r.authors?.length ? { authors: r.authors } : {}),
+  })
 }
 
 /** The review of a round: its body, its inline comments and the reply to each one. */

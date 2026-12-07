@@ -1,7 +1,7 @@
 ---
 name: polish-loop
 description: Repeat polish-once on the current diff until a round changes nothing, the quality score does not increase, or the loop is at the round limit of the interview. Use when you want to polish a change until it is stable.
-argument-hint: "[rounds=N] [level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo]"
+argument-hint: "[rounds=N] [level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo] [reviewer=self|auto|LAB/MODEL]"
 ---
 
 # Polish loop
@@ -15,7 +15,7 @@ round.
 | Argument                                    | Values              | Default                 |
 | ------------------------------------------- | ------------------- | ----------------------- |
 | `rounds`                                    | A number, 1 or more | `polish.rounds`, else 5 |
-| `level`, `comments`, `base`, `pr`, `report` | As in `polish-once` | As in `polish-once`     |
+| `level`, `comments`, `base`, `pr`, `report`, `reviewer` | As in `polish-once` | As in `polish-once`     |
 
 ## Steps
 
@@ -44,7 +44,7 @@ npx @skillsaw/cli quality measure --json --base <base>
 
 For each round, from 1 to `rounds`:
 
-1. Run `polish-once` with `level`, `comments`, `base`, `pr`, `report`, the round number and the
+1. Run `polish-once` with `level`, `comments`, `base`, `pr`, `report`, `reviewer`, the round number and the
    round limit. It asks no questions.
 2. Read `changed` and the score after the round. The score before a round is the score after
    the round before it, or the baseline.

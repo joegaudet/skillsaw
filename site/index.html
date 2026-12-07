@@ -472,6 +472,7 @@
         <li>Each round adds a rung to the ladder of its plan in the knowledge base. <a href="#ladder">See the ladder.</a></li>
         <li>The <code>skillsaw-review</code> GitHub App posts the review with its own name and a bot badge.</li>
         <li><code>polish review</code> refuses a round whose text is not STE, so each comment is clear to each reader.</li>
+        <li>With <code>reviewer</code>, a model from a different AI lab does the code and security review. The review names the lab that wrote the code and the lab that reviewed it. <a href="guide/polish-once.html#reviewer">Read about the reviewer.</a></li>
       </ul>
       <p class="review-actions">
         <a class="button" href="guide/pr.html#artifact">Read the two reviews</a>
@@ -731,7 +732,7 @@
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">The rules that ship</p>
-      <h2 id="rules-title">Five rules that the skills obey</h2>
+      <h2 id="rules-title">Six rules that the skills obey</h2>
       <p>
         A rule is a Markdown file in your repo. The agent reads it when it plans, writes and
         reviews code. You can change each rule. <a href="guide/rules.html">Read about the rules.</a>
@@ -772,6 +773,14 @@
         <p>
           A PRD criterion, a Q/A check or a walkthrough step names the Gherkin scenario that
           proves it. The page shows the scenario, its step definitions and the last result.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Cross-lab review</h3>
+        <p>
+          A model has the same blind spots in its review as in its code. With
+          <code>reviewer=auto</code>, a model from a different AI lab does the code and security
+          review: OpenAI, Google, Anthropic, xAI, Mistral, DeepSeek and more.
         </p>
       </li>
     </ul>

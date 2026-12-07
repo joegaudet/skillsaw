@@ -11,6 +11,7 @@ description: The polish-once skill runs one polish round on the current diff: si
   <li><a href="#when">When and how</a></li>
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#reviewer">A reviewer from a different lab</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#learned">What we learned</a></li>
   <li><a href="#config">Config keys</a></li>
@@ -109,6 +110,35 @@ description: The polish-once skill runs one polish round on the current diff: si
 </p>
 <!--@polish-->
 
+<h2 id="reviewer">A reviewer from a different lab</h2>
+<p>
+  A model that reviews its own code has the same blind spots as the model that wrote it. With
+  <code>reviewer</code>, the code-review pass and the security-review pass run on the CLI of a
+  different AI lab. Your agent then checks each claim of that reviewer before it fixes the code.
+  The simplify pass and the code-quality pass stay with your agent.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The values of reviewer">
+  <table>
+    <thead><tr><th>Value</th><th>Who does the two review passes</th></tr></thead>
+    <tbody>
+      <tr><td><code>self</code></td><td>Your agent. This is the default.</td></tr>
+      <tr><td><code>auto</code></td><td>The first lab with an installed CLI that did not write the code. The agent finds the author labs from the <code>Co-Authored-By</code> trailers of the branch.</td></tr>
+      <tr><td><code>openai</code>, <code>google/gemini-3-pro</code></td><td>That lab, with its default model or with that model.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  For example, <code>polish-once level=medium reviewer=openai</code>, or
+  <code>pr reviewer=auto</code>.
+</p>
+<p>
+  The diff goes to the service of that lab, so the agent never selects a lab itself. You give
+  the value as an argument or in <code>polish.reviewer</code>. Each reviewer CLI runs read-only.
+  If a file changes in the run, the round stops. The round record, the review and the commit
+  name the reviewer. So a review app such as Kiln can show who wrote the code and who reviewed
+  it. <a href="rules.html#cross-lab">The rule</a> lists the command for each lab.
+</p>
+
 <h2 id="commands">The commands</h2>
 <p>The record of the two rounds has the tests that failed before each fix. It also has the errors of the agent that the gates found.</p>
 <!--@commands polish-once-->
@@ -142,4 +172,4 @@ description: The polish-once skill runs one polish round on the current diff: si
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
-<!--@config polish.level polish.comments polish.report polish.gates pr.base-->
+<!--@config polish.level polish.comments polish.report polish.reviewer polish.gates pr.base-->

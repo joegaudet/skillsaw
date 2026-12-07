@@ -70,6 +70,10 @@ export interface RoundRecord {
   /** The review guides (`REVIEW.md`) that the code review read: paths in the repo. */
   guides?: string[]
   verify?: Verify
+  /** The lab of the code review and the security review, `<lab>` or `<lab>/<model>`, when it is not the agent of the round. */
+  reviewer?: string
+  /** The labs that wrote the code (`rules/cross-lab-review.md`). */
+  authors?: string[]
   findings: RoundFinding[]
 }
 
@@ -82,6 +86,13 @@ const count = (v: unknown, min: number) => !(Number.isInteger(v) && (v as number
 const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
 const lines = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(text))
 const inRepo = (v: unknown) => text(v) && !isAbsolute(v) && !normalize(v).startsWith('..')
+
+const LAB = /^[a-z0-9][a-z0-9-]*$/
+const goodReviewer = (v: unknown) => {
+  if (!text(v)) return false
+  const [lab, ...model] = v.split('/')
+  return LAB.test(lab!) && model.every(m => /^\S+$/.test(m))
+}
 
 const goodAnchor = (a: unknown) =>
   isObject(a) &&
@@ -119,6 +130,16 @@ const RECORD_CHECKS: Check[] = [
   [
     r => r.passes !== undefined && !goodPasses(r.passes),
     `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASSES.join(', ')}, "checked" a text`,
+  ],
+  [
+    r => r.reviewer !== undefined && !goodReviewer(r.reviewer),
+    '"reviewer" must be <lab> or <lab>/<model>, for example openai/gpt-5.5',
+  ],
+  [
+    r =>
+      r.authors !== undefined &&
+      !(Array.isArray(r.authors) && r.authors.every(a => typeof a === 'string' && LAB.test(a))),
+    '"authors" must be a list of labs, for example ["anthropic"]',
   ],
   [
     r => r.verify !== undefined && !goodVerify(r.verify),
@@ -206,6 +227,8 @@ export function readRecord(path: string): RoundRecord {
       ? {}
       : { guides: (raw.guides as string[]).map(g => posix.normalize(g)) }),
     ...(raw.verify === undefined ? {} : { verify: raw.verify as Verify }),
+    ...(raw.reviewer === undefined ? {} : { reviewer: raw.reviewer as string }),
+    ...(raw.authors === undefined ? {} : { authors: raw.authors as string[] }),
     findings,
   }
 }

@@ -239,7 +239,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - The first line of the review body is the polish marker,
   `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`: the round, and the page key
   of a report in the quality folder. A review app finds the polish rounds of a pull request with
-  it. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
+  it. With `reviewer` and `authors` in the round record, the marker also has them
+  (`rules/cross-lab-review.md`), so a review app shows who wrote and who reviewed the code. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
 - With `report=repo` (`polish.report`), a polish round commits its report page into the quality
   folder, and `report` of the round record holds its page key (`reportKey`). `polish review`
   refuses a page key with no report page in its folder. It links the page with the team link of

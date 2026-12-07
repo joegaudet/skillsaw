@@ -116,6 +116,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `prd.audiences` | `[]` | The customer groups. With a list, `#customers` needs `data-customers`. | CLI: `src/prd/check-base.ts` |
 | `prd.regimes` | `[]` | The compliance regimes of the repo, for example `["HIPAA", "GDPR"]`: one row each in `#compliance`. With no regime, a PRD has no compliance section. | CLI: `src/prd/check-base.ts`, `src/prd/new.ts` |
 | `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `pr` |
+| `polish.reviewer` | `self` | The lab of the code review and the security review: `self`, `auto`, `<lab>` or `<lab>/<model>` (`cross-lab-review.md`). | Agent: `polish-once`, `polish-loop`, `pr` |
 | `polish.rounds` | `5` | The default round limit of `polish-loop`. | Agent: `polish-loop`, `pr` |
 | `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. | Agent: `polish-once`, `polish-loop`, `pr` |
 | `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `pr` |

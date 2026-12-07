@@ -486,6 +486,13 @@ describe('buildPlan: the polish marker (FR-5 of the Kiln links PRD)', () => {
       expect(text).not.toContain('skillsaw:polish')
   })
 
+  it('puts the reviewer lab and the author labs of the round in the marker', () => {
+    const plan = buildPlan(rec({ reviewer: 'openai/gpt-5.5', authors: ['anthropic'] }), { lines })
+    expect(plan.review.body).toMatch(
+      /^<!-- skillsaw:polish \{"round":2,"reviewer":"openai\/gpt-5.5","authors":\["anthropic"\]\} -->/,
+    )
+  })
+
   it('writes each < and > of its JSON as an escape, so the comment cannot close early', () => {
     const line = polishMarker({ round: 3, report: 'quality/a--><b>' })
     expect(line).toBe(
