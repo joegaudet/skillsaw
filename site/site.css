@@ -28,23 +28,24 @@
   --button: #475569;
   --button-hover: #334155;
 
-  /* The hero band and the code blocks are dark in the two schemes. */
+  /* The hero band is dark in the two schemes. */
   --band: #0b0b14;
   --band-ink: #f8fafc;
   --band-text: #cbd5e1;
   --band-accent: #94a3b8;
   --band-line: rgb(255 255 255 / 0.12);
-  --code-bg: #14121b;
 
-  /* The tokens of the code blocks (scripts/highlight.mjs). The code blocks are dark in the two
-     schemes, so one value serves the two. Each one is 8.7:1 or more on --code-bg. */
-  --tok-cmd: #7dd3fc;
-  --tok-flag: #c4b5fd;
-  --tok-str: #86efac;
-  --tok-com: #a8b3c4;
-  --tok-op: #f9a8d4;
-  --tok-var: #fcd34d;
-  --tok-ph: #fdba74;
+  /* The code blocks follow the theme. The colours are the GitHub high-contrast pair,
+     github-light-high-contrast and github-dark-high-contrast (BRAND.md section 11). */
+  --code-bg: light-dark(#ffffff, #0a0c10);
+  --code-fg: light-dark(#0e1116, #f0f3f6);
+  --code-line: light-dark(#d1d9e0, #3d444d);
+  --tok-key: light-dark(#a0111f, #ff9492); /* keywords, operators */
+  --tok-fn: light-dark(#622cbc, #dbb7ff); /* functions, commands */
+  --tok-str: light-dark(#032563, #addcff); /* strings */
+  --tok-num: light-dark(#023b95, #91cbff); /* numbers, constants, variables */
+  --tok-com: light-dark(#66707b, #bdc4cc); /* comments */
+  --tok-tag: light-dark(#024c1a, #72f088); /* tags, inserted lines */
 
   --font-sans:
     Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -444,20 +445,25 @@ code {
   max-width: 36rem;
 }
 
-/* A command with a copy button. Dark in the two schemes, as an editor. */
+/* A command with a copy button. It follows the theme. */
 .install {
   position: relative;
   min-width: 0;
-  border: 1px solid var(--band-line);
+  border: 1px solid var(--code-line);
   border-radius: 0.7rem;
   background: var(--code-bg);
-  color: #e2e8f0;
+  color: var(--code-fg);
+}
+
+/* Only a code block in the dark hero band stays dark in the two schemes. */
+.hero-band .install {
+  color-scheme: dark;
 }
 
 .install-label {
   margin: 0;
   padding: 0.55rem 0.9rem 0;
-  color: #a8b3c4;
+  color: var(--tok-com);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -485,20 +491,16 @@ code {
   top: 0.5rem;
   right: 0.5rem;
   padding: 0.3rem 0.65rem;
-  border: 1px solid var(--band-line);
+  border: 1px solid var(--code-line);
   border-radius: 0.45rem;
-  background: rgb(255 255 255 / 0.08);
-  color: #f1f5f9;
+  background: color-mix(in srgb, var(--code-fg) 6%, var(--code-bg));
+  color: var(--code-fg);
   font: 600 0.75rem/1.2 var(--font-sans);
   cursor: pointer;
 }
 
 .copy:hover {
-  background: rgb(255 255 255 / 0.18);
-}
-
-.copy:focus-visible {
-  outline-color: var(--band-accent);
+  background: color-mix(in srgb, var(--code-fg) 14%, var(--code-bg));
 }
 
 /* The hero art: the result of one real interview, as a card. */
@@ -603,7 +605,7 @@ code {
 .hero-q li.on::before {
   border-color: var(--band-accent);
   background: var(--band-accent);
-  box-shadow: inset 0 0 0 2px var(--code-bg);
+  box-shadow: inset 0 0 0 2px #14121b; /* the colour of the card */
 }
 
 .hero-q small {
@@ -1550,9 +1552,10 @@ tr:last-child td {
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;
   overflow-x: auto;
+  border: 1px solid var(--code-line);
   border-radius: 0.7rem;
   background: var(--code-bg);
-  color: #e2e8f0;
+  color: var(--code-fg);
   font-size: 0.82rem;
   line-height: 1.75;
 }
@@ -1566,7 +1569,7 @@ tr:last-child td {
 }
 
 .term .p {
-  color: var(--band-accent);
+  color: var(--tok-com);
   user-select: none;
 }
 
@@ -1574,14 +1577,15 @@ tr:last-child td {
   color: var(--tok-com);
 }
 
-/* The tokens of a code block. The build writes them, so the page needs no script for them. */
+/* The tokens of a code block. The build writes them, so the page needs no script for them.
+   A shell has no keywords, so the operators get --tok-key and a <placeholder> gets --tok-tag. */
 pre .tok-cmd {
-  color: var(--tok-cmd);
+  color: var(--tok-fn);
   font-weight: 600;
 }
 
 pre .tok-flag {
-  color: var(--tok-flag);
+  color: var(--tok-num);
 }
 
 pre .tok-str {
@@ -1594,16 +1598,16 @@ pre .tok-com {
 
 pre .tok-op,
 pre .tok-cont {
-  color: var(--tok-op);
+  color: var(--tok-key);
 }
 
 pre .tok-var,
 pre .tok-num {
-  color: var(--tok-var);
+  color: var(--tok-num);
 }
 
 pre .tok-ph {
-  color: var(--tok-ph);
+  color: var(--tok-tag);
 }
 
 /* ---------- footer ---------- */
