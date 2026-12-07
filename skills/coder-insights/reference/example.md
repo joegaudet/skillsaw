@@ -6,8 +6,8 @@ Fernbook is an invented notebook product. Its repo has five polish ladders: #212
 
 ## Collect
 
-`insights collect --days 60 --json` gives 11 findings in 9 rungs, and 0 unread. These are the
-findings that matter:
+`insights collect --days 60 --json` gives the findings of the 10 rungs, and 0 unread. This table
+shows the findings that matter:
 
 | Ladder | PR | Round | Index | Location | Finding | State |
 | ------ | -- | ----- | ----- | -------- | ------- | ----- |

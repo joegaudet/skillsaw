@@ -43,7 +43,8 @@ proof of a check, `body.md` the pull request body and `example.md` one run.
 When a caller gives each argument, for example `days=60 prs=3 branches=2 open=3` from Kiln,
 ask nothing. Else do the interview of `skillsaw-interviews.md` with `reference/interview.md`.
 
-Find the default branch with `git symbolic-ref refs/remotes/origin/HEAD`. Then run:
+Find the default branch with `git symbolic-ref refs/remotes/origin/HEAD`. If that fails, use
+`git ls-remote --symref origin HEAD`. Then run:
 
 ```bash
 git fetch origin
@@ -120,7 +121,7 @@ each failure. Record the pass and fail counts.
 Commit the change, push and open the draft:
 
 ```bash
-git push -u origin insights/<id>
+git push origin insights/<id>
 gh pr create --draft --title "Coder insights: <what the change does>" --body-file <file>
 ```
 
@@ -138,10 +139,11 @@ npx @skillsaw/cli insights add --record <file>
 | ----------------------------- | -------- | ----------------------- |
 | The group of the pull request | `open`   | The new pull request    |
 | Each other group that passes  | `listed` | None                    |
-| A known group with new evidence | Its record state | None          |
+| A known group with new evidence | `listed`: the CLI keeps a higher state | None |
 
 The record format is in `example.md`. `insights add` also builds the knowledge base. On the
-insights branch, commit `tree.json` and the rebuilt docs as "Record the insight", then push.
+insights branch, commit `tree.json` and the rebuilt docs as "Record the insight". Then run
+`git push origin insights/<id>`.
 
 When the run opens no pull request, nothing lasts. Restore each changed file with
 `git restore`, and give the listed groups only in the result.
