@@ -1754,6 +1754,11 @@ pre .tok-ph {
   font-size: 1.15rem;
 }
 
+/* A code block of a guide page keeps a gap to the text under it, as a run block does. */
+.doc .install {
+  margin-bottom: 1.25rem;
+}
+
 /* Each h2 and h3 is a link to itself (scripts/build-site.mjs), and clears the bar. */
 .doc :is(h2, h3) {
   scroll-margin-top: 4.5rem;
