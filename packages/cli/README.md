@@ -1,6 +1,6 @@
 # @skillsaw/cli
 
-The CLI of [skillsaw](https://joegaudet.com/skillsaw/): skills for AI coding agents, each with
+The CLI of [skillsaw](https://ember-workbench.dev/skillsaw/): skills for AI coding agents, each with
 an adaptive interview and an HTML artifact in the livery of your repo.
 
 ```sh
@@ -60,5 +60,5 @@ Each page records its interview in one table: question, answer and source.
 (`pipx install piper-tts`, then `walkthrough voice install <voice>`), the system voice, or a cloud
 engine with its key in `OPENAI_API_KEY` or `ELEVENLABS_API_KEY` and consent in the repo.
 
-Read the [guide](https://joegaudet.com/skillsaw/guide/) and the
+Read the [guide](https://ember-workbench.dev/skillsaw/guide/) and the
 [repo](https://github.com/joegaudet/skillsaw) for the full documentation.

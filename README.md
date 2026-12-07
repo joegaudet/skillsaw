@@ -5,11 +5,11 @@
 Skills for AI coding agents. Each skill starts with an interview that adapts to your repo, and
 most skills make an interactive HTML page in the livery of your repo: your name, logo and colour.
 
-skillsaw is part of [Ember Workbench](https://joegaudet.com/ember-workbench/), but it works in
+skillsaw is part of [Ember Workbench](https://ember-workbench.dev/), but it works in
 any repo and with any agent that can read a `SKILL.md` file.
 
-- **Site and guide:** https://joegaudet.com/skillsaw/
-- **Guide, with a real interview and a real artifact for each skill:** https://joegaudet.com/skillsaw/guide/
+- **Site and guide:** https://ember-workbench.dev/skillsaw/
+- **Guide, with a real interview and a real artifact for each skill:** https://ember-workbench.dev/skillsaw/guide/
 
 ## Why
 

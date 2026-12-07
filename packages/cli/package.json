@@ -17,7 +17,7 @@
     "url": "git+https://github.com/joegaudet/skillsaw.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://joegaudet.com/skillsaw/",
+  "homepage": "https://ember-workbench.dev/skillsaw/",
   "bugs": "https://github.com/joegaudet/skillsaw/issues",
   "type": "module",
   "types": "./dist/index.d.ts",
