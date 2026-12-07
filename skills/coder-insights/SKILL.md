@@ -48,8 +48,12 @@ Find the default branch with `git symbolic-ref refs/remotes/origin/HEAD`. If tha
 
 ```bash
 git fetch origin
+git switch --detach origin/<default branch>
 npx @skillsaw/cli insights sync
 ```
+
+The detached HEAD makes sure that `collect` reads the current `tree.json`, also when the run
+starts on a feature branch or on an old local default branch.
 
 `sync` writes the state of each insight pull request into `tree.json`. Keep this change in the
 working tree: step 8 takes it to the insights branch.
@@ -129,7 +133,7 @@ Write the body with `reference/body.md`. Its first line is the marker.
 
 ### 10. Record
 
-Write one record file for each group of the run, then add it:
+Write one record file for each group of the run, then add it. Do not write a record for a dismissed group or for a Watching group.
 
 ```bash
 npx @skillsaw/cli insights add --record <file>
@@ -139,14 +143,15 @@ npx @skillsaw/cli insights add --record <file>
 | ----------------------------- | -------- | ----------------------- |
 | The group of the pull request | `open`   | The new pull request    |
 | Each other group that passes  | `listed` | None                    |
-| A known group with new evidence | `listed`: the CLI keeps a higher state | None |
+| A known group that is not dismissed | `listed`: the CLI keeps a higher state | None |
 
 The record format is in `example.md`. `insights add` also builds the knowledge base. On the
 insights branch, commit `tree.json` and the rebuilt docs as "Record the insight". Then run
 `git push origin insights/<id>`.
 
 When the run opens no pull request, nothing lasts. Restore each changed file with
-`git restore`, and give the listed groups only in the result.
+`git restore`, then run `git switch -` to go back to the first branch. Give the listed groups
+only in the result.
 
 ## Result
 

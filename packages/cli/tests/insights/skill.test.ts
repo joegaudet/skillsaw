@@ -143,6 +143,35 @@ describe('the coder-insights skill', () => {
     expect(JSON.parse(marker[1]!)).toEqual({ group: 'console-log-in-src' })
   })
 
+  it('reads tree.json at origin/<default> before sync, so step 8 has no conflict', () => {
+    const s = skill()
+    inOrder(s, ['git fetch origin', 'git switch --detach origin/<default branch>', 'insights sync'])
+  })
+
+  it('replays at the real repo path, in the range from before to head (FR-5)', () => {
+    const r = ref('replay.md')
+    expect(r).not.toContain('<temp folder>/<file name>')
+    expect(r).toContain('--stdin-filename <file>')
+    expect(r).toContain('git worktree add --detach')
+    expect(r).toContain('git log --format=%H <before>..<head> -- <file>')
+    expect(r).toMatch(/not replayable/)
+  })
+
+  it('records no dismissed group and no Watching group (FR-8)', () => {
+    const s = skill()
+    const record = s.slice(s.indexOf('### 10. Record'), s.indexOf('## Result'))
+    expect(record).toContain('Do not write a record for a dismissed group or for a Watching group.')
+    expect(record).toContain('A known group that is not dismissed')
+    expect(record).not.toContain('A known group with new evidence')
+  })
+
+  it('escapes the finding text in the body, and has no dead escape line (NFR-2)', () => {
+    const b = ref('body.md')
+    expect(b).not.toMatch(/Write each `<` and `>` in the JSON/)
+    expect(b).toContain('`&lt;`')
+    expect(b).toContain('`&gt;`')
+  })
+
   it('names no author in the body or the example (NFR-3)', () => {
     for (const text of [ref('body.md'), ref('example.md')])
       for (const name of ['Dana Okafor', 'dana-okafor', '"author"'])
