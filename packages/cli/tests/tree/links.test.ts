@@ -92,7 +92,7 @@ function plan(root: string) {
       )
       .replace(
         '</section>\n\n<section id="future-work">',
-        `  <article class="work" id="WI-3" data-depends="WI-2 WI-1" data-reqs="NFR-2" data-estimate="1" data-team="web" data-issue="https://acme.atlassian.net/browse/SHOP-7">
+        `  <article class="work" id="WI-3" data-depends="WI-2 WI-1" data-reqs="NFR-2" data-estimate="2" data-estimate-min="1" data-estimate-max="5" data-state="started" data-team="web" data-issue="https://acme.atlassian.net/browse/SHOP-7">
     <h3><span class="work-id">WI-3</span>Jira item</h3>
     <p>Scope.</p>
   </article>
@@ -112,7 +112,7 @@ function plan(root: string) {
 const PRD_KEY = 'prd/2026-12-01-lattice-plan'
 const ADR_KEY = 'adr/0001-port-tests-first'
 
-describe('links.json of tree build (FR-1 of the Kiln links PRD)', () => {
+describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln Tracker PRD)', () => {
   it('reads the issue ID with the rules of Linear, Jira and GitHub', () => {
     expect(issueId('https://linear.app/workbench/issue/LAT-42/port-tests')).toBe('LAT-42')
     expect(issueId('https://linear.app/workbench/issue/LAT-42')).toBe('LAT-42')
@@ -125,7 +125,7 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD)', () => {
     )
   })
 
-  it('maps each issue to its work items, with the requirements, decisions and ADRs of each', async () => {
+  it('maps each issue to its work items, with the requirements, decisions, ADRs, estimates, team and state of each', async () => {
     const root = await lattice()
     plan(root)
 
@@ -135,16 +135,23 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD)', () => {
       'docs/index.html: 4 pages in 1 group',
       'docs/links.json: 4 issues, 5 work items',
     ])
+    // Version 2 (Kiln Tracker FR-7): the three estimates, the team and the state of each item.
+    // A card with no range has no minimum and no maximum, and a card with no state has none.
     const item = (fields: Record<string, unknown>) => ({
       issue: null,
       reqs: [],
       decisions: [],
       adrs: [],
       depends: [],
+      min: null,
+      median: 1,
+      max: null,
+      team: 'web',
+      state: null,
       ...fields,
     })
     expect(links(root)).toEqual({
-      version: 1,
+      version: 2,
       tracker: null,
       issues: {
         'LAT-42': [`${PRD_KEY}#WI-1`, `${PRD_KEY}#WI-4`],
@@ -159,6 +166,8 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD)', () => {
           reqs: ['FR-1', 'NFR-1'],
           decisions: ['DEC-2'],
           adrs: [ADR_KEY],
+          median: 3,
+          team: '{{Backend}}',
         }),
         [`${PRD_KEY}#WI-2`]: item({
           title: 'Cards view',
@@ -167,12 +176,18 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD)', () => {
           decisions: ['DEC-2'],
           adrs: [ADR_KEY],
           depends: ['WI-1'],
+          median: 2,
+          team: '{{Frontend}}',
         }),
         [`${PRD_KEY}#WI-3`]: item({
           title: 'Jira item',
           issue: 'https://acme.atlassian.net/browse/SHOP-7',
           reqs: ['NFR-2'],
           depends: ['WI-2', 'WI-1'],
+          min: 1,
+          median: 2,
+          max: 5,
+          state: 'started',
         }),
         [`${PRD_KEY}#WI-4`]: item({
           title: 'Second item of LAT-42',

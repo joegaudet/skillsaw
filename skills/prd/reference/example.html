@@ -388,7 +388,7 @@
   <h2>Work items</h2>
   <p>Proposed issues for the tracker. One item or more covers each requirement.</p>
   <figure class="work-graph" id="fig-work-items" data-title="Work item dependencies"></figure>
-  <article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="5" data-team="Backend" data-issue="">
+  <article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="5" data-state="done" data-team="Backend" data-issue="">
     <h3><span class="work-id">WI-1</span>ExportJob model and ExportWorker</h3>
     <p>The migration, the state machine and the worker. Tests cover each transition and the 200-page fixture.</p>
   </article>
@@ -396,7 +396,7 @@
     <h3><span class="work-id">WI-2</span>Endpoints to start and read an export job</h3>
     <p>POST and GET, with permission tests for a member, a different member and a user with no access.</p>
   </article>
-  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-2" data-estimate="5" data-team="Frontend" data-issue="">
+  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-2" data-estimate="5" data-estimate-min="3" data-estimate-max="8" data-team="Frontend" data-issue="">
     <h3><span class="work-id">WI-3</span>Export dialog with progress and download</h3>
     <p>The dialog behind the flag <code>export_jobs</code>, with the states waiting, rendering, ready and failed.</p>
   </article>
