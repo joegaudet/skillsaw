@@ -30,10 +30,14 @@ is on the desktop app, or on the Kiln server for a cloud session.
 - Use the issue tools of the Kiln MCP server: `kiln_create_issue` files an issue,
   `kiln_comment_issue` adds a comment, and `kiln_issue` and `kiln_ready_issues` read issues.
   If the agent does not have the tools, give the text to paste.
+- `kiln_create_issue` takes the parent, the project, the three estimates and the blockers. A
+  blocker is the key of an issue that you filed before. So file the tickets in the order of the
+  path.
+- The tools cannot set a status, move an issue or change a blocker later. Give each of these
+  writes to the user as a step to do by hand.
 - Give each ticket the three estimates. The size of the ticket is the median. For a PRD work
   item, the minimum and the maximum come from `data-estimate-min` and `data-estimate-max` of
   its card. When the card has no value, ask the user, or leave the field empty.
-- Kiln does not let an agent set *Done*, merge or approve. When a triage verdict needs *Done*
-  or *Canceled*, give the user the step to do by hand.
+- Kiln does not let an agent set *Done*, merge or approve.
 - After the write, put the issue URL into `data-issue` of the work item card. `tree build` then
   writes the key of the issue into `links.json`.

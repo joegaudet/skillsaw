@@ -83,6 +83,7 @@
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
   <li><a href="#path">The dependency path</a></li>
+  <li><a href="#kiln">Tickets in Kiln</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -120,12 +121,25 @@
   <button type="button" class="copy" data-copy aria-label="Copy the example path">Copy</button>
 </div>
 
+<h2 id="kiln">Tickets in Kiln</h2>
+<p>
+  Kiln is the tracker of Ember Workbench. Set it one time. Then the agent files each ticket with
+  the issue tools of the Kiln MCP server. Each issue gets the three estimates of its work item:
+  the minimum, the median and the maximum. After the write, the key of each issue goes into the
+  <code>data-issue</code> of its work item, and <code>tree build</code> writes it into
+  <code>links.json</code>.
+</p>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli tracker set <span class="tok-flag">--kind</span> kiln <span class="tok-flag">--space</span> KLN <span class="tok-flag">--issue-url</span> <span class="tok-str">"https://kiln.example.com/#/issues/{id}"</span></code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the Kiln tracker command">Copy</button>
+</div>
+
 <h2 id="config">Config keys</h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
-<tr><td><code>tracker.kind</code></td><td>empty</td><td>The issue tracker: <code>linear</code>, <code>github</code>, <code>jira</code> or <code>other</code>.</td><td>CLI: <code>src/commands/tracker.ts</code>. Write with <code>tracker set --kind</code>.</td></tr>
+<tr><td><code>tracker.kind</code></td><td>empty</td><td>The issue tracker: <code>linear</code>, <code>github</code>, <code>jira</code>, <code>kiln</code> or <code>other</code>.</td><td>CLI: <code>src/commands/tracker.ts</code>. Write with <code>tracker set --kind</code>.</td></tr>
 <tr><td><code>tracker.space</code></td><td>empty</td><td>The team key, the repo (<code>owner/name</code>) or the project key where tickets go.</td><td>Agent: <code>ticket</code>, <code>tickets</code>. <code>tracker set --space</code>.</td></tr>
 <tr><td><code>tracker.pagesUrl</code></td><td>empty</td><td>The https URL where the pages are served. <code>tracker url</code> links a page under it; with no value, it gives the file on the GitHub remote.</td><td>CLI: <code>src/core/tracker.ts</code>. <code>tracker set --pages-url</code>.</td></tr>
 <tr><td><code>tracker.issueUrl</code></td><td>empty</td><td>The https URL of an issue, with <code>{id}</code> for the issue ID. <code>tree build</code> copies it into <code>links.json</code>, so a reader makes the link of an issue.</td><td>CLI: <code>src/tree/links.ts</code>. <code>tracker set --issue-url</code>.</td></tr>
