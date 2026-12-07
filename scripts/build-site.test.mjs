@@ -463,7 +463,9 @@ describe('build', () => {
       const blocks = [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(m => m[1])
       for (const block of blocks) assert.match(block, /<span class="tok-cmd">/, `${name}: ${block}`)
       const scripts = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]*)"/g)].map(m => m[1])
-      assert.deepEqual(scripts, [`${name.includes('/') ? '../' : ''}site.js`], name)
+      const up = name.includes('/') ? '../' : ''
+      // site.js and the Scribe palette of the header: no highlighter.
+      assert.deepEqual(scripts, [`${up}site.js`, `${up}vendor/scribe-palette/palette.js`], name)
     }
   })
 
