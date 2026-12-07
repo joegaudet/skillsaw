@@ -2064,29 +2064,42 @@ pre .tok-ph {
   }
 }
 
-/* On the marketing page the bar is dark in the two themes, so it is one piece with the hero. */
-.home .site-nav {
+/* On each page the bar is dark in the two themes, so it is one piece with the hero. */
+body .site-nav {
   background: var(--band);
   border-bottom-color: var(--band-line);
 }
 
-.home .site-nav a {
+body .site-nav a {
   color: var(--band-text);
 }
 
-.home .site-nav a:hover,
-.home .site-nav .brand-link {
+body .site-nav a:hover,
+body .site-nav .brand-link {
   color: var(--band-ink);
 }
 
-.home .site-nav .theme-toggle {
+body .site-nav .theme-toggle {
   border-color: var(--band-line);
   background: rgb(255 255 255 / 0.08);
   color: var(--band-ink);
 }
 
-.home .site-nav :focus-visible {
+body .site-nav :focus-visible {
   outline-color: var(--band-accent);
+}
+
+/* The search box is in a shadow root that has light tokens. A rule on the host wins over :host,
+   so these dark tokens keep the box readable on the dark bar in both themes. */
+body .site-nav [data-scribe-palette] {
+  --background: oklch(14.5% 0 0);
+  --foreground: oklch(98.5% 0 0);
+  --muted: oklch(26.9% 0 0);
+  --muted-foreground: oklch(70.8% 0 0);
+  --border: oklch(100% 0 0 / 0.1);
+  --input: oklch(100% 0 0 / 0.15);
+  --ring: oklch(55.6% 0 0);
+  color-scheme: dark;
 }
 
 /* A key or a command in the first column stays on one line; the table scrolls in its box. */
