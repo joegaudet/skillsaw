@@ -319,6 +319,24 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
     })
   })
 
+  it('writes the key of a Kiln issue link into links.json (FR-17 of the Kiln Tracker PRD)', async () => {
+    const root = await lattice()
+    const url = 'https://kiln.example.com/#/issues/KLN-14'
+    edit(root, PRD, text =>
+      text.replace(
+        '<article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="3" data-team="{{Backend}}" data-issue="">',
+        `<article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="3" data-team="{{Backend}}" data-issue="${url}">`,
+      ),
+    )
+
+    const check = await run(root, 'prd', 'check', PRD)
+    expect(check.out + check.err).not.toMatch(/WI-1 data-issue/)
+    const built = await run(root, 'tree', 'build')
+    expect(built.code, built.err).toBe(0)
+
+    expect((links(root).issues as Record<string, string[]>)['KLN-14']).toEqual([`${PRD_KEY}#WI-1`])
+  })
+
   it('refuses an issue URL with no {id}', async () => {
     const root = makeRepo()
 

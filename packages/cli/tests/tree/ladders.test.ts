@@ -203,6 +203,21 @@ describe('the parent from the pull request', () => {
     })
   })
 
+  it('takes the Kiln issue of the body by its hash route, and not the first Kiln issue', () => {
+    const kiln = (key: string) => `https://kiln.example.com/#/issues/${key}`
+    const items = [1, 2].map(i => ({ id: `WI-${i}`, title: `Item ${i}`, issue: kiln(`KLN-1${i}`) }))
+    const findKiln = (body: string) =>
+      findParent({
+        body,
+        branch: 'chore',
+        pages: [{ key: PRD, path: `docs/${PRD}/index.html`, workItems: items }],
+        published: {},
+        repo: 'fernbook/notebooks',
+      })
+    expect(findKiln(`Closes ${kiln('KLN-12')}`)).toEqual({ parent: `${PRD}#WI-2`, from: 'ticket' })
+    expect(findKiln('See https://kiln.example.com/ for the board.')).toBeUndefined()
+  })
+
   it('finds no parent with no match', () => {
     expect(find('Bump the PDF library. https://example.com/changelog', 'bump-pdf')).toBeUndefined()
   })

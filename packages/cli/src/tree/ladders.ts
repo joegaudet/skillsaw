@@ -158,9 +158,11 @@ function linksOf(text: string): string[] {
 }
 
 /** A URL with no fragment, no query and no `/` at the end, for a compare. */
+// A hash route (#/issues/KLN-14, as Kiln uses) names the issue, so it stays.
 const plainUrl = (url: string) =>
   url
-    .replace(/[#?].*$/, '')
+    .replace(/\?[^#]*/, '')
+    .replace(/#(?!\/).*$/, '')
     .replace(/\/+$/, '')
     .toLowerCase()
 
@@ -192,8 +194,13 @@ function parentOfTicket(input: ParentInput): string | undefined {
   const urls = linksOf(input.body ?? '')
     .filter(u => /^https?:\/\//.test(u))
     .map(plainUrl)
+  // A slug can follow the key (/NB-104/export-dialog). A hash route must be the same.
   const sameTicket = (issue: string) =>
-    urls.some(u => u === issue || issue.startsWith(`${u}/`) || u.startsWith(`${issue}/`))
+    urls.some(
+      u =>
+        u === issue ||
+        (!issue.includes('#') && (issue.startsWith(`${u}/`) || u.startsWith(`${issue}/`))),
+    )
   const byUrl = items.find(i => sameTicket(plainUrl(i.w.issue)))
   if (byUrl) return `${byUrl.key}#${byUrl.w.id}`
   const keys = input.branch.match(/[a-z][a-z0-9]*-\d+/gi) ?? []
