@@ -440,6 +440,7 @@ describe('build', () => {
       'guide/polish-once.html',
       'guide/polish-loop.html',
       'guide/pr.html',
+      'guide/coder-insights.html',
       'guide/rules.html',
       'guide/switchyard.html',
       'sitemap.xml',

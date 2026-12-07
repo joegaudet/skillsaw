@@ -28,7 +28,7 @@ const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
   ['Plan', ['feature-one-pager', 'design-review', 'prd', 'adr']],
   ['Track', ['ticket', 'tickets', 'triage']],
-  ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
+  ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr', 'coder-insights']],
   ['Prove', ['walkthrough']],
   ['More', ['rules', 'switchyard']],
 ]

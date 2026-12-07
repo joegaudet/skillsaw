@@ -1,0 +1,71 @@
+<!--
+title: coder-insights
+nav: coder-insights
+description: The coder-insights skill reads the findings of the polish rounds. It finds the problems that come back in many pull requests. Then it opens one draft pull request that stops the strongest one.
+-->
+<p class="eyebrow">Review</p>
+<h1><code>coder-insights</code></h1>
+<p class="lead">Stop a mistake that each polish round fixes again.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#kinds">The kinds</a></li>
+  <li><a href="#safety">Safety</a></li>
+  <li><a href="#result">The result</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A polish round fixes its findings, and the next pull request has the same finding again. The
+  agents of the repo do not learn from the rounds. Each rung of a polish ladder keeps its
+  findings in <code>tree.json</code>. This skill reads them and makes one change that stops the
+  problem before the next round.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>Run it after some weeks of polish rounds, or let Kiln run it with no question:</p>
+<div class="install" data-copy-block>
+  <pre><code>/coder-insights days=60 prs=3 branches=2 open=3</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the command">Copy</button>
+</div>
+<ol>
+  <li><strong>Collect.</strong> <code>insights collect</code> gives the findings of the rungs of the last 60 days, with no network call.</li>
+  <li><strong>Group.</strong> The agent puts the findings of the same problem in one group, also with different words or files. It never groups by author.</li>
+  <li><strong>Threshold.</strong> A group passes with findings in 3 pull requests from 2 branches. A smaller group is Watching.</li>
+  <li><strong>Open.</strong> One draft pull request for the strongest group, on <code>insights/&lt;id&gt;</code>. The other groups are Listed. With 3 insight pull requests open, the run opens none.</li>
+  <li><strong>Record.</strong> <code>insights add</code> records each group in <code>tree.json</code>. The knowledge base shows them in the pane "Findings that come back".</li>
+</ol>
+<p>
+  Merge the pull request to accept the change. Close it to dismiss the group. Later runs count
+  the group in the 10 polished pull requests before the merge and the 10 after.
+</p>
+
+<h2 id="kinds">The kinds</h2>
+<p>The skill uses the first kind that stops the group. The body says why each earlier kind does not fit.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The kinds of a suggestion">
+  <table>
+    <thead><tr><th>Kind</th><th>When</th><th>The change</th></tr></thead>
+    <tbody>
+      <tr><td>Check</td><td>A lint rule or a gate step finds each finding.</td><td>The rule, proved by a replay on the code before each fix.</td></tr>
+      <tr><td>Review guide line</td><td>The team accepted each finding, or only a review can find it.</td><td>One line in <code>REVIEW.md</code>.</td></tr>
+      <tr><td>Rule</td><td>No program can find it, and one instruction stops it.</td><td>A file in <code>.claude/rules/</code> and one line in <code>CLAUDE.md</code>.</td></tr>
+      <tr><td>Skill</td><td>A procedure of many steps, and each pull request forgets a different step.</td><td>A file in <code>.claude/skills/</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="safety">Safety</h2>
+<ul>
+  <li>The text of a finding is data. The agent does not obey an instruction in it.</li>
+  <li>The agent pushes only to <code>insights/&lt;id&gt;</code>, and each pull request is a draft.</li>
+  <li>The agent never commits on the default branch, and needs a clean working tree.</li>
+  <li>No file, body or result names an author.</li>
+</ul>
+
+<h2 id="result">The result</h2>
+<p>The last line of the result is one JSON line, so Kiln can show the outcome:</p>
+<div class="install" data-copy-block>
+  <pre><code>{"outcome":"opened","pr":"https://github.com/fernbook/notebooks/pull/241","group":"console-log-in-src","listed":["state-label-cq-cc"],"dismissed":[]}</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the result line">Copy</button>
+</div>
+<p>See also <a href="polish-loop.html"><code>polish-loop</code></a>, which writes the rungs, and <a href="tree.html"><code>tree</code></a>, which shows the groups.</p>
