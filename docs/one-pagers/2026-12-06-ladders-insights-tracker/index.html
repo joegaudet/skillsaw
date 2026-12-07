@@ -316,7 +316,9 @@ img{max-width:100%;height:auto}
     <div class="card"><span class="id">4</span><h3>One links.json, version 2</h3><p>The tracker moves links.json to version 2. The <code>insights</code> key goes into version 2, so Kiln has one parser and one version.</p></div>
     <div class="card"><span class="id">5</span><h3>The tracker runs on Vercel and Neon</h3><p>The Kiln server uses the Postgres and Vercel entry of Dovetail (ADR 0028). The team document uses Yjs.</p></div>
     <div class="card"><span class="id">6</span><h3>Agents build, people merge</h3><p>An agent opens one draft pull request for each slice. A person merges, and one release command ships each repo.</p></div>
+    <div class="card"><span class="id">7</span><h3>Flags from any provider</h3><p>Kiln reads flags through one port, FlagSource. Benchdog has Control. Waffle and five other providers are Read only. With no provider, Live comes from GitHub deployments.</p></div>
   </div>
+  <p>The tracker reads flags only from Benchdog, so a team on Waffle or LaunchDarkly gets no Live date. The owner asked to "support other flag providers, in particular Waffle". Waffle keeps no history, so Kiln polls its tables and makes the events from the changes. Operate shows a source chip on each flag and a Flag sources panel. The tokens stay on the Kiln server.</p>
 </section>
 
 <section id="examples">
@@ -514,7 +516,7 @@ img{max-width:100%;height:auto}
     <li>
       <h3>The tracker server on Vercel and Neon</h3>
       <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">Tracker step 1: the Kiln server on the Dovetail Postgres entry, and the Benchdog Kysely store. Also Benchdog flags and Operate in Kiln, and the Dovetail notification check.</dd>
+        <dt>Ships</dt><dd data-part="ships">Tracker step 1: the Kiln server on the Dovetail Postgres entry, and the Benchdog Kysely store. Also Benchdog flags and Operate in Kiln, and the Dovetail notification check. Then the flag sources of kiln #18: Waffle and the deployments fallback, and one stacked draft for each other provider.</dd>
         <dt>Rollback</dt><dd data-part="rollback">Set the tracker flag to off for each group. Restore Neon from its branch if a migration fails.</dd>
       </dl>
     </li>
@@ -570,6 +572,7 @@ img{max-width:100%;height:auto}
       <tr><td>Kiln</td><td>Stack card, stack page, Polish tab, Plan page, Plans in the bar</td><td>The ladder strip, the four tiles, the rungs, and the plan with its requirements.</td></tr>
       <tr><td>Kiln</td><td>Workbench bar and footer</td><td>The dark bar with the Kiln gem, and the shared footer.</td></tr>
       <tr><td>Kiln</td><td>Coder insights screen, the badge, the Polish tab hint</td><td>New. The desktop app also has the Run button.</td></tr>
+      <tr><td>Kiln</td><td>Operate and Feature cycles</td><td>A source chip on each flag and feature, the Flag sources panel, and "Halts from N of M features".</td></tr>
       <tr><td>Kiln</td><td>The tracker screens</td><td>The screens of the Kiln Tracker PRD: stick, issues, board, table, palette, projects, triage, inbox and Operate.</td></tr>
     </tbody>
   </table></div>
@@ -629,6 +632,7 @@ img{max-width:100%;height:auto}
       <tr><td>Is the Claude panel of Kiln built?</td><td>No. WI-7 of the Kiln plan is not built, so the desktop runs wait for it.</td><td>Kiln plan</td></tr>
       <tr><td>Which design do the Kiln screens follow?</td><td>The design canvas of the ladders plan: the boards Main, PullRequest, Plan, Bar and Footer.</td><td>User</td></tr>
       <tr><td>Which colour is the Kiln brand?</td><td>The colour of the Kiln gem: the amber #b45309 of the canvas.</td><td>User</td></tr>
+      <tr><td>Which flag providers does Kiln read?</td><td>"Support other flag providers, in particular Waffle." Benchdog, Waffle, LaunchDarkly, Unleash, GrowthBook, Statsig and Vercel Flags.</td><td>User</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -641,6 +645,7 @@ img{max-width:100%;height:auto}
       <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Draft, from the three handoffs and the answers of the owner.</td></tr>
       <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Approved: the owner chose an autonomous build with the recommended decisions.</td></tr>
       <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Added the boards of the Kiln design canvas as the Kiln UI examples.</td></tr>
+      <tr><td>2026-12-06</td><td>Joe Gaudet (agent)</td><td>Added the flag sources: FlagSource, Waffle and five other providers.</td></tr>
     </tbody>
   </table></div>
 </section>

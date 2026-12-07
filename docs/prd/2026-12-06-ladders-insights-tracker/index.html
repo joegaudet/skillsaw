@@ -431,7 +431,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>Three plans of 2026-12-06 touch the same data: the rungs of tree.json, the keys of links.json and the Polish tab of Kiln. This PRD joins them in one order. A rung keeps a short copy of its findings. The coder-insights skill groups the findings that come back. It opens one draft pull request with a check, a guide line, a rule or a skill. Kiln reads the ladder of each pull request at its head commit. It shows the ladder on the stack, on a Polish tab, on a stack page and on a Plan page. Kiln also gets the Workbench brand, a Coder insights screen and the 34 work items of the Kiln Tracker PRD. The tracker server runs on Vercel and Neon through Dovetail, with Yjs documents. The PRD has 30 functional and 10 non-functional requirements and 24 work items. The most risk is in step 14, the first write of Kiln to Linear, which has no rollback.</p>
+  <p>Three plans of 2026-12-06 touch the same data: the rungs of tree.json, the keys of links.json and the Polish tab of Kiln. This PRD joins them in one order. A rung keeps a short copy of its findings. The coder-insights skill groups the findings that come back. It opens one draft pull request with a check, a guide line, a rule or a skill. Kiln reads the ladder of each pull request at its head commit. It shows the ladder on the stack, on a Polish tab, on a stack page and on a Plan page. Kiln also gets the Workbench brand, a Coder insights screen and the 34 work items of the Kiln Tracker PRD. The tracker server runs on Vercel and Neon through Dovetail, with Yjs documents. Kiln reads feature flags through one port, FlagSource, from Benchdog, Waffle and five other providers. The PRD has 35 functional and 11 non-functional requirements and 31 work items. The most risk is in step 14, the first write of Kiln to Linear, which has no rollback.</p>
 </section>
 
 <section id="glossary">
@@ -452,6 +452,9 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Replay</dt><dd>A run of a new check on the code of each evidence finding before its fix, and on the default branch.</dd></div>
     <div><dt>Recurrence</dt><dd>The count of pull requests with a finding of the group, of the 10 polished pull requests before or after the merge of its suggestion.</dd></div>
     <div><dt>Tracker step</dt><dd>One of the 10 steps of the Kiln Tracker PRD, each with its own work items and feature flag.</dd></div>
+    <div><dt>Flag source</dt><dd>One feature flag provider that Kiln reads through the FlagSource port of <code>@kiln/flags</code>, at one of three levels.</dd></div>
+    <div><dt>Flag level</dt><dd>What Kiln can do with a flag source: No flag provider, Read only, or Control.</dd></div>
+    <div><dt>Live</dt><dd>The time when a feature is on for all users. The flag level sets how Kiln finds it.</dd></div>
     <div><dt>Team document</dt><dd>The Yjs document of the Kiln tracker that holds the fields of each issue of one team.</dd></div>
   </dl>
 </section>
@@ -462,6 +465,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <p>Kiln, the review app of Ember Workbench, does not show a ladder. It reads tree.json only at the head of the default branch, so it never sees the ladder of an open branch. No polish round ran on the Kiln repo, and Kiln has no <code>polish</code> key in its config, so its rounds would not commit a report. The Polish tab of the Kiln plan (FR-19 there) has no code: Kiln has four tabs. Kiln also has no Workbench bar and no Workbench footer.</p>
   <p>The Kiln tracker plan has 34 work items over five repos. 9 are done, 3 are in a pull request, and 3 are partly built. Its first deploy waited for two choices of the owner: the host of the server (FW-1) and the CRDT engine (FW-4). The owner chose both on 2026-12-06.</p>
   <p>The three plans touch the same files. The tracker moves links.json to version 2 (skillsaw PR #32), and Coder Insights adds an <code>insights</code> key to it. The ladders plan builds the Polish tab, and Coder Insights adds a hint to it. One order removes the conflicts.</p>
+  <p>The tracker reads feature flags only from Benchdog (tracker WI-6). A team with Waffle, LaunchDarkly or a different provider gets no Live date and no feature cycle. On 2026-12-06 the owner asked to "support other flag providers, in particular Waffle". Waffle keeps no history of its changes.</p>
 </section>
 
 <section id="goals">
@@ -474,6 +478,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <li>A repo has 3 or fewer insight pull requests open at one time.</li>
     <li>The 34 work items of the Kiln Tracker PRD ship in its 10 steps, each behind its flag.</li>
     <li>Each work item of this PRD lands as one draft pull request with green gates, and no agent merges or releases.</li>
+    <li>Kiln reads the flags of 7 providers through one port, and shows Live for each feature with any provider or with none.</li>
   </ul>
   <h3 id="goals-out">Non-goals</h3>
   <ul>
@@ -482,7 +487,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <li>No schedule for the skill. A person or Kiln starts it (FW-3).</li>
     <li>No merge and no release by an agent. A person merges, and one release command ships each repo.</li>
     <li>No change to the passes, the score or the report of a polish round.</li>
-    <li>No new tracker requirement. The Kiln Tracker PRD stays the source of its behaviour; this PRD fixes its host and its order.</li>
+    <li>No new tracker requirement, except the flag sources. The Kiln Tracker PRD stays the source of its behaviour; this PRD fixes its host and its order.</li>
+    <li>No flag writes to a Read only provider. Kiln changes a flag only in Benchdog.</li>
   </ul>
 </section>
 
@@ -627,6 +633,34 @@ ul.assumptions li::marker{color:var(--accent-strong)}
        "CI": {"title": "Coder insights screen", "summary": "New route.", "body": "The groups of links.json, and the open groups of the insights branches.", "reqs": ["FR-23"]},
        "SRV": {"title": "Kiln server", "summary": "New. Tracker step 1.", "body": "Hono on Vercel, with the Postgres entry of Dovetail.", "reqs": ["FR-28", "FR-29"]},
        "NE": {"title": "Neon", "summary": "New. The tracker data.", "body": "Postgres for the sessions, the rooms, the key ledger and the documents.", "reqs": ["FR-29"]}}
+    </script>
+  </figure>
+  <p>Kiln reads flags through one port, FlagSource, in the package <code>@kiln/flags</code> (kiln draft PR #18). A source has one of three levels. With No flag provider, Live is the first good production deployment after the merge, from GitHub deployments. Read only sources are Waffle, LaunchDarkly, Unleash, GrowthBook, Statsig and Vercel Flags. Kiln shows their flags and adds Live after 24 hours at 100%. Control is Benchdog: steps, halts and start again. Waffle keeps no history, so Kiln polls its tables and makes the events from the changes.</p>
+  <figure class="uml" id="fig-flag-levels" data-title="Flag sources and their levels">
+    <script type="text/x-mermaid">
+      flowchart LR
+        GD[(GitHub deployments)] --> NP[No flag provider]
+        WF[(Waffle tables)] --> SN[Snapshot poller] --> RO[Read only]
+        LD[(LaunchDarkly, Unleash, GrowthBook, Statsig, Vercel Flags)] --> RO
+        BD[(Benchdog)] --> CT[Control]
+        NP --> FS[FlagSource port]
+        RO --> FS
+        CT --> FS
+        FS --> OP[Operate]
+        FS --> FC[Feature cycles]
+    </script>
+    <script type="application/json" class="uml-details">
+      {"GD": {"title": "GitHub deployments", "summary": "The fallback.", "body": "The first good production deployment after the merge is Live.", "reqs": ["FR-33"]},
+       "WF": {"title": "Waffle tables", "summary": "waffle_flag, waffle_switch and waffle_sample.", "body": "Read with a read-only SQL role, or a JSON view with a bearer token.", "reqs": ["FR-32", "NFR-11"]},
+       "SN": {"title": "Snapshot poller", "summary": "Makes events from changes.", "body": "Compares each poll with the poll before it. fromStart is false.", "reqs": ["FR-32"]},
+       "NP": {"title": "No flag provider", "summary": "Level 1.", "body": "Live from deployments. No halts.", "reqs": ["FR-31", "FR-33"]},
+       "RO": {"title": "Read only", "summary": "Level 2.", "body": "Kiln shows the flags with a link to the provider. Live after 24 hours at 100%.", "reqs": ["FR-31"]},
+       "LD": {"title": "Providers with history", "summary": "Five adapters.", "body": "Each adapter reads the audit log or the change history of its provider.", "reqs": ["FR-31"]},
+       "BD": {"title": "Benchdog", "summary": "Level 3.", "body": "Steps, halts and start again.", "reqs": ["FR-31"]},
+       "CT": {"title": "Control", "summary": "Level 3.", "body": "Kiln can change the flag.", "reqs": ["FR-31"]},
+       "FS": {"title": "FlagSource port", "summary": "@kiln/flags.", "body": "One interface for each level. Kiln draft PR #18.", "reqs": ["FR-31"]},
+       "OP": {"title": "Operate", "summary": "The source chip and the Flag sources panel.", "body": "Tracker WI-6 wires it on the server.", "reqs": ["FR-34"]},
+       "FC": {"title": "Feature cycles", "summary": "The chip and the halt coverage.", "body": "Tracker WI-32 wires it on the server.", "reqs": ["FR-35"]}}
     </script>
   </figure>
   <figure class="uml" id="fig-insight-states" data-title="States of a finding group">
@@ -993,6 +1027,47 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       <li><b>Given</b> two people who edit one issue at the same time<br><b>When</b> both edits sync<br><b>Then</b> each person sees both edits, and the presence of the other<br></li>
     </ul>
   </article>
+  <article class="req" id="FR-31">
+    <h3><span class="req-id">FR-31</span>Kiln reads flags through one port, at three levels</h3>
+    <p>Each flag source implements FlagSource of <code>@kiln/flags</code>. Its level is No flag provider, Read only or Control. The screens read only the level.</p>
+    <ul class="ac">
+      <li><b>Given</b> a repo with LaunchDarkly as its source<br><b>When</b> Kiln reads its flags<br><b>Then</b> each flag has the level Read only<br><b>And</b> Kiln shows no step, halt or start again control<br></li>
+      <li><b>Given</b> a repo with Benchdog as its source<br><b>When</b> Kiln reads its flags<br><b>Then</b> each flag has the level Control<br><b>And</b> the steps, halts and start again work as in tracker WI-6<br></li>
+      <li><b>Given</b> a Read only flag at 100% since 09:00 on 2026-12-01<br><b>When</b> 24 hours go by with no change<br><b>Then</b> Kiln records Live at 09:00 on 2026-12-02<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-32">
+    <h3><span class="req-id">FR-32</span>Kiln polls Waffle and makes its events</h3>
+    <p>Waffle keeps no history. Kiln polls <code>waffle_flag</code>, <code>waffle_switch</code> and <code>waffle_sample</code>, and compares each poll with the poll before it. The read uses SQL with a read-only role, or a JSON view in the Django app with a bearer token.</p>
+    <ul class="ac">
+      <li><b>Given</b> a Waffle flag at 10% in one poll<br><b>When</b> the next poll reads it at 50%<br><b>Then</b> Kiln records one change event from 10% to 50%, at the time of the second poll<br></li>
+      <li><b>Given</b> a Waffle source with its first poll today<br><b>When</b> Kiln shows a feature cycle that started before the first poll<br><b>Then</b> the cycle has fromStart false<br><b>And</b> Kiln shows "Started before Kiln read Waffle"<br></li>
+      <li><b>Given</b> a JSON view that answers 401<br><b>When</b> the poll runs<br><b>Then</b> Kiln records no event, and the Flag sources panel shows the error<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-33">
+    <h3><span class="req-id">FR-33</span>With no flag provider, Live comes from GitHub deployments</h3>
+    <p>A repo with no flag source gets the level No flag provider. Live is the first good production deployment after the merge. This level has no halts.</p>
+    <ul class="ac">
+      <li><b>Given</b> a pull request merged at 10:00, and production deployments that failed at 10:20 and passed at 10:40<br><b>When</b> Kiln reads the GitHub deployments<br><b>Then</b> Live is 10:40<br></li>
+      <li><b>Given</b> a repo with no production deployment after the merge<br><b>When</b> Kiln shows the feature<br><b>Then</b> the feature has no Live date and no halt<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-34">
+    <h3><span class="req-id">FR-34</span>Operate shows the source chip and the Flag sources panel</h3>
+    <p>Each flag in Operate has a chip with the name of its source. A Read only flag links to its page at the provider. The Flag sources panel lists each source, its level and its last read.</p>
+    <ul class="ac">
+      <li><b>Given</b> a Waffle flag <code>new_checkout</code><br><b>When</b> the user opens Operate<br><b>Then</b> the flag shows the chip "Waffle"<br><b>And</b> the flag is read only, with "Open in Waffle"<br></li>
+      <li><b>Given</b> Benchdog and Waffle as sources of one repo<br><b>When</b> the user opens the Flag sources panel<br><b>Then</b> it shows two rows, each with its level and the time of its last read<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-35">
+    <h3><span class="req-id">FR-35</span>Feature cycles show the source and the halt coverage</h3>
+    <p>Only Control sources can halt. The halt rate tells how many features it covers, so a reader does not compare it with a full rate.</p>
+    <ul class="ac">
+      <li><b>Given</b> 10 features, 4 on Benchdog and 6 on Waffle<br><b>When</b> the user opens Insights, Feature cycles<br><b>Then</b> each feature shows the chip of its source<br><b>And</b> the halt rate shows "Halts from 4 of 10 features"<br></li>
+    </ul>
+  </article>
   <article class="req" id="NFR-1">
     <h3><span class="req-id">NFR-1</span>collect is fast and local</h3>
     <p>Measured on the fixture of 100 ladders and 400 rungs, each with findings.</p>
@@ -1061,6 +1136,14 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p>The new screens keep the scripts of the PWA within the gzip budget of the Kiln perf check.</p>
     <ul class="ac">
       <li><b>Given</b> the build of the PWA with each Kiln work item of this PRD<br><b>When</b> the perf check runs<br><b>Then</b> the gzip size of the scripts is within its budget<br></li>
+    </ul>
+  </article>
+  <article class="req" id="NFR-11">
+    <h3><span class="req-id">NFR-11</span>The flag secrets stay on the Kiln server</h3>
+    <p>The provider tokens, the bearer token of the Waffle view and the read-only database URL stay on the Kiln server. The app never gets them.</p>
+    <ul class="ac">
+      <li><b>Given</b> a repo with Waffle over SQL and LaunchDarkly<br><b>When</b> a test reads each response of the server to the app<br><b>Then</b> no response has a token or a database URL<br><b>And</b> the PWA bundle has no provider key<br></li>
+      <li><b>Given</b> the read-only role of the Waffle database<br><b>When</b> the poller runs an INSERT<br><b>Then</b> the database refuses it<br></li>
     </ul>
   </article>
 </section>
@@ -1255,6 +1338,15 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
   group: "console-log-in-src", listed: [], dismissed: [] }</code></pre></div>
       </div>
     </details>
+    <details class="endpoint" id="api-flag-source" data-change="added" data-kind="function" data-reqs="FR-31 FR-32 FR-33">
+      <summary><code class="signature">FlagSource.events(since: Date): Promise&lt;FlagEvents&gt;</code><span class="purpose">The flag changes of one source</span></summary>
+      <div class="semantics"><p>Server only. Each adapter of <code>@kiln/flags</code> gives the changes of its flags. A source with no history sets fromStart to false.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>await waffle.events(new Date('2026-12-01'))</code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>{ level: "read-only", fromStart: false,
+  events: [{ flag: "new_checkout", from: 10, to: 50, at: "2026-12-02T09:00:00Z" }] }</code></pre></div>
+      </div>
+    </details>
     <figure class="uml" id="fig-backend" data-layer="backend" data-title="CLI modules" data-default="proposed">
       <script type="text/x-mermaid" data-state="current">
         classDiagram
@@ -1424,6 +1516,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
   <p>The insights section and links.json hold file paths and the first 160 characters of findings. The reports of the knowledge base show the same data today, so no new party gets it. No field names an author (NFR-3).</p>
   <p>Kiln reads tree.json with the GitHub token of the user, so a user sees only the ladders of the repos that the user can read. The insights run profile (NFR-7) is the one Claude run that can push, and only to insights/ branches. Kiln still gives no token to claude.</p>
   <p>The tracker server holds the first user data of Kiln. It checks the session token of the Kiln GitHub App on each request, and each room checks the team of the user. Neon has the data at rest; the server keeps its secrets in Vercel environment variables only.</p>
+  <p>The flag provider tokens, the Waffle bearer token and the read-only database URL stay on the Kiln server. The app never gets them (NFR-11). The Waffle role can only read the three Waffle tables.</p>
 </section>
 
 <section id="observability">
@@ -1443,6 +1536,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
   <h2>Rollout and migration</h2>
   <p>The order follows the 15 release steps of the one-pager. Steps 1 to 9 need no server. A sibling release comes before the Kiln work that uses it. Skillsaw comes before the Kiln parser and screens, and ember-lattice before the story stick. Dovetail and Benchdog come before the tracker server. Each work item is one draft pull request from <code>origin/main</code> of its repo. A person merges it, and <code>release.sh --merge</code> of oss-release ships each npm repo; <code>ship-kiln-0.1.sh</code> ships the Kiln app.</p>
   <p>Each tracker step ships behind its flag, for the group owners first. tree.json and links.json get optional keys only, and an older reader ignores them. The Kiln server migration runs on PGlite in CI before Neon. To go back, revert the pull request, or set the flag of the tracker step to off. Step 14 writes to Linear and has no rollback.</p>
+  <p>The flag sources ship with step 10, after Benchdog flags and Operate. Each provider adapter is its own draft pull request, stacked on kiln #18. To go back, remove the source from the repo settings, and Kiln uses No flag provider.</p>
 </section>
 
 <section id="work-items">
@@ -1545,6 +1639,34 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
     <h3><span class="work-id">WI-24</span>Tracker steps 9 and 10: agents and parity</h3>
     <p>Tracker WI-25 and WI-26.</p>
   </article>
+  <article class="work" id="WI-25" data-depends="" data-reqs="FR-31 FR-32 FR-33 NFR-11" data-estimate="8" data-team="Kiln" data-issue="">
+    <h3><span class="work-id">WI-25</span>Flags-1: the FlagSource port, Benchdog, Waffle and GitHub deployments</h3>
+    <p>kiln draft PR #18: <code>@kiln/flags</code> with the port, the three levels, the Benchdog adapter, the Waffle poller and the deployments fallback. Estimate: 5 / 8 / 13 points (min / median / max). The server wiring stays in tracker WI-6 (in WI-18) and tracker WI-32 (in WI-21).</p>
+  </article>
+  <article class="work" id="WI-26" data-depends="WI-25" data-reqs="FR-31 NFR-11" data-estimate="3" data-team="Kiln" data-issue="">
+    <h3><span class="work-id">WI-26</span>Flags-2: LaunchDarkly</h3>
+    <p>The Read only adapter from the audit log, as a draft pull request stacked on kiln #18. Estimate: 2 / 3 / 5 points (min / median / max).</p>
+  </article>
+  <article class="work" id="WI-27" data-depends="WI-26" data-reqs="FR-31 NFR-11" data-estimate="3" data-team="Kiln" data-issue="">
+    <h3><span class="work-id">WI-27</span>Flags-3: Unleash</h3>
+    <p>The Read only adapter from the event log, stacked on Flags-2. Estimate: 2 / 3 / 5 points (min / median / max).</p>
+  </article>
+  <article class="work" id="WI-28" data-depends="WI-27" data-reqs="FR-31 NFR-11" data-estimate="3" data-team="Kiln" data-issue="">
+    <h3><span class="work-id">WI-28</span>Flags-4: GrowthBook</h3>
+    <p>The Read only adapter from the feature revisions, stacked on Flags-3. Estimate: 2 / 3 / 5 points (min / median / max).</p>
+  </article>
+  <article class="work" id="WI-29" data-depends="WI-28" data-reqs="FR-31 NFR-11" data-estimate="3" data-team="Kiln" data-issue="">
+    <h3><span class="work-id">WI-29</span>Flags-5: Statsig</h3>
+    <p>The Read only adapter from the audit logs of the gates, stacked on Flags-4. Estimate: 2 / 3 / 5 points (min / median / max).</p>
+  </article>
+  <article class="work" id="WI-30" data-depends="WI-29" data-reqs="FR-31 NFR-11" data-estimate="3" data-team="Kiln" data-issue="">
+    <h3><span class="work-id">WI-30</span>Flags-6: Vercel Flags</h3>
+    <p>The Read only adapter from the flag versions, stacked on Flags-5. Estimate: 2 / 3 / 5 points (min / median / max).</p>
+  </article>
+  <article class="work" id="WI-31" data-depends="WI-25 WI-26 WI-27 WI-28 WI-29 WI-30" data-reqs="FR-34 FR-35" data-estimate="5" data-team="Kiln" data-issue="">
+    <h3><span class="work-id">WI-31</span>Flags-7: the guide, the demo screens, the site and the ADR</h3>
+    <p>The guide page of the flag sources, the demo data of Operate and Feature cycles, the site section, and the ADR of DEC-17. Estimate: 3 / 5 / 8 points (min / median / max).</p>
+  </article>
 </section>
 
 <section id="future-work">
@@ -1577,7 +1699,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
 
 <section id="alternatives">
   <h2>Alternatives considered</h2>
-  <p>Sixteen decisions had real alternatives. Product decisions come first.</p>
+  <p>Seventeen decisions had real alternatives. Product decisions come first.</p>
   <h3>Product decisions</h3>
   <article class="decision" id="DEC-2" data-kind="product" data-reqs="FR-4">
     <h3><span class="decision-id">DEC-2</span>Which kind of suggestion comes first?</h3>
@@ -1785,6 +1907,19 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
     </table></div>
     <p class="revisit"><b>Revisit if:</b> FW-5 finds a sync lag over 1 second, or a cost over the limit of the owner.</p>
   </article>
+  <article class="decision" id="DEC-17" data-kind="technical" data-reqs="FR-31 FR-32 FR-33">
+    <h3><span class="decision-id">DEC-17</span>How does Kiln read the flags of other providers?</h3>
+    <p>The owner asked to support other flag providers, in particular Waffle. Kiln needs the value of a flag and also its rollout history.</p>
+    <div class="table-wrap"><table class="options">
+      <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>Three levels, with snapshots for providers with no history</td><td>One adapter for each provider, and a poller for Waffle</td><td>Each team gets Live, and Benchdog keeps its control. <a href="#FR-31">FR-31</a></td></tr>
+        <tr><td>Benchdog only</td><td>None</td><td>A team on Waffle or LaunchDarkly gets no Live date and no feature cycle.</td></tr>
+        <tr><td>OpenFeature</td><td>One adapter for all providers</td><td>OpenFeature is a standard for flag values. It gives no rollout history, so Kiln cannot find Live.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="revisit"><b>Revisit if:</b> OpenFeature adds a standard for change events, or Waffle adds a history table.</p>
+  </article>
 </section>
 
 <section id="risks">
@@ -1800,6 +1935,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
       <tr><td>The compare call refuses a short head</td><td>Medium</td><td>Low</td><td>FW-4 answers it before WI-10. The card shows the strip with no stale mark.</td></tr>
       <tr><td>The first user data on the server is lost</td><td>Low</td><td>High</td><td>The restore check of tracker NFR-7 passes before the flag goes past the owners.</td></tr>
       <tr><td>Agents change the same file in two work items</td><td>Medium</td><td>Medium</td><td>Each work item has one repo and its own branch. Dependent items start after the earlier pull request is merged.</td></tr>
+      <tr><td>A Waffle flag changes and changes back between two polls</td><td>Medium</td><td>Low</td><td>Kiln does not see the change. A poll each minute keeps the gap small, and the Flag sources panel shows the poll time.</td></tr>
       <tr><td>The first write to Linear has no rollback</td><td>Low</td><td>High</td><td>WI-23 runs on a scratch Linear workspace first.</td></tr>
     </tbody>
   </table></div>
@@ -1853,6 +1989,9 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
       <tr><td>Does the review marker hold the findings?</td><td>No. It holds the round and the report. The Kiln Links and Polish Reports PRD decided this.</td><td>Kiln Links and Polish Reports</td></tr>
       <tr><td>Does the knowledge base have a word for these groups already?</td><td>No. The Kiln Tracker PRD has an Insights screen for delivery metrics, so this PRD uses "Coder insights".</td><td>Kiln Tracker PRD</td></tr>
       <tr><td>What is the name of the skill?</td><td><code>coder-insights</code>, from the name of the feature.</td><td>Assumption</td></tr>
+      <tr><td>Which flag providers does Kiln read?</td><td>"Support other flag providers, in particular Waffle." Benchdog, Waffle, LaunchDarkly, Unleash, GrowthBook, Statsig and Vercel Flags, through FlagSource.</td><td>User</td></tr>
+      <tr><td>Does Waffle keep a history of its flags?</td><td>No. Kiln polls the three Waffle tables and makes the events from the changes.</td><td>Code</td></tr>
+      <tr><td>Where does the server wiring of the flags go?</td><td>Tracker WI-6 for Operate and tracker WI-32 for the feature cycles.</td><td>Kiln tracker plan</td></tr>
       <tr><td>Which compliance regime applies?</td><td>None: <code>prd.regimes</code> is not in the config, and the feature keeps no author data.</td><td>Code</td></tr>
     </tbody>
   </table></div>
@@ -1866,6 +2005,7 @@ docs/links.json: 12 issues, 18 items, 6 pages<ins>, 4 insights</ins></code></pre
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>First draft: the Coder Insights PRD, the Kiln polish ladders handoff and the Kiln tracker plan in one PRD.</td></tr>
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Approved: the owner chose the host, the CRDT, the recommended decisions and an autonomous build.</td></tr>
       <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The Kiln screens follow the design canvas, with its boards as figures. Added NFR-9 and NFR-10 from the Kiln ladders PRD.</td></tr>
+      <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Added the flag sources: FR-31 to FR-35, NFR-11, WI-25 to WI-31 and DEC-17.</td></tr>
     </tbody>
   </table></div>
 </section>
