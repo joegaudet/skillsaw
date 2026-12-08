@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 import { highlight, highlightBlocks } from './highlight.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
-const ORIGIN = 'https://joegaudet.com/skillsaw/'
+const ORIGIN = 'https://ember-workbench.dev/skillsaw/'
 const GITHUB = 'https://github.com/joegaudet/skillsaw'
 const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 
@@ -354,7 +354,7 @@ function historyView(history) {
 }
 
 // The site address of the example pages. A review links its quality report with it.
-const SITE = 'https://joegaudet.com/skillsaw/'
+const SITE = 'https://ember-workbench.dev/skillsaw/'
 
 /** Inline comment `i` of a review plan, with its reply, as one item of a list of threads. */
 export function reviewThread(plan, i) {
@@ -456,6 +456,7 @@ function head(page, up) {
   return `<!doctype html>
 <html lang="en">
 <head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>

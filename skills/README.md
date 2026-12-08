@@ -73,6 +73,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
 | `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
 | `docs.triage` | `docs/triage` | The folder of the triage runs. | CLI |
+| `docs.note` | `docs/notes` | The folder of the notes: pages that a person writes, with `note new`. | CLI |
 | `docs.tree` | The common parent of the kind folders, else `docs` | The folder of the knowledge base page and `tree.json`. It is not a kind. | CLI. `docs set --tree`. |
 | `design.system` | empty | The name of the design system of the app. The mock-ups use it. | CLI: `src/commands/design.ts`. Write with `design set --system`. |
 | `design.tokens` | empty | The CSS files with the tokens of the app. `design mockup` puts them in each mock-up. | CLI. `design set --tokens`. |

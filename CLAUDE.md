@@ -64,15 +64,16 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   file with the screenshots in it. `index.html` stays the source, `check` does not read the
   copy, and the copy is not for a commit (`.gitignore`).
 - `skillsaw <kind> new …` copies `assets/<kind>/template.html`. `one-pager new` and
-  `walkthrough new` build the page. `prd new` and `adr new` leave the runtime blocks empty, so
-  the first file that the agent edits is small; `build` fills them.
+  `walkthrough new` build the page. `prd new`, `adr new` and `note new` leave the runtime blocks
+  empty, so the first file that the agent edits is small; `build` fills them.
 - `prd build` and `adr build` write the Mermaid asset when it is missing or is of a different
   Mermaid version. `check` fails when it is missing. The index page does not list `_assets`.
 - `skillsaw <kind> build <file>` fills the two runtime blocks, `<!-- skillsaw:style -->` and
   `<!-- skillsaw:script -->`, with the livery, the base assets and the assets of the kind
   (`buildText` in `src/core/runtime.ts`).
 - `skillsaw <kind> check <file>` validates the markup contract of the kind. The check of each kind
-  also runs the prose check (`src/prose/`) on the text of the page or the record. A design
+  also runs the prose check (`src/prose/`) on the text of the page or the record. A person writes
+  a note, so `note check` prints each prose problem as a warning on stderr, and the note passes. A design
   review, a triage run and a quality report check their text fields. `polish review` also refuses
   a round record whose `guides` leaves out a `REVIEW.md` of the diff (`src/polish/guides.ts`). It skips code, quotes, Mermaid, the interview record and `[data-ste="off"]`. Each kind prints
   the same form (`printCheck` in `src/core/check.ts`): `<path>: ok`, or `<path>: N problems`
@@ -154,13 +155,20 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `--accent` and its tints only, so the livery of the host repo themes the page.
 - Folders: `docs/adr/NNNN-slug`, `docs/prd/YYYY-MM-DD-slug`, `docs/one-pagers/YYYY-MM-DD-slug`,
   `docs/walkthroughs/YYYY-MM-DD-slug`, `docs/quality/YYYY-MM-DD-branch-slug`,
-  `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`. `docs show` prints
-  the seven folders and `docs set` writes them into `.skillsaw/config.json`. When `docs/` of the
+  `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`,
+  `docs/notes/YYYY-MM-DD-slug`. `docs show` prints the eight folders and `docs set` writes them
+  into `.skillsaw/config.json`. When `docs/` of the
   host repo has a different use, the skills use `skillsaw/<kind>` at the repo root. A kind with
   no key in a `docs` section goes into the common parent folder of the other kinds. It does not go into
   `docs/`; `docs show` tells the source of each folder on stderr.
 - `adr new --prd <dir> --decision DEC-n` also writes the ADR link (`p.adr`) on that decision
   card of the PRD.
+- A note (`src/note/`) is the one kind with no skill: a person writes it, for example in a
+  knowledge base app. `note new <title>` makes the slug from the title. The header has the status
+  (draft, in-review, current or superseded), the owner, `dd[data-meta="date"]` and an optional
+  `dd[data-meta="related"]`: a page link that puts the note under that page in the tree (the rank
+  of a note is the rank of a walkthrough). The body is free: any `section[id]` with an `h2`, in
+  any order, and `#changelog`. `build` keeps `<meta name="note:source">`, the id of the source.
 - An ADR or a one-pager can have the optional header cell
   `dd[data-meta="tracker"][data-tracker]` (`epic` or `project`) with one http(s) link.
   `adr new` and `one-pager new` write it with `--epic <url>` or `--project <url>`. `check`
