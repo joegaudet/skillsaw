@@ -26,7 +26,7 @@ const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
-  ['Plan', ['feature-one-pager', 'design-review', 'prd', 'adr']],
+  ['Plan', ['idea', 'prd', 'adr', 'design-review', 'one-pager']],
   ['Track', ['ticket', 'tickets', 'triage']],
   ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],

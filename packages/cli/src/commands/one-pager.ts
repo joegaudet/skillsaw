@@ -3,7 +3,14 @@ import { flag, parseArgs, type Args } from '../core/args'
 import { UsageError, type Command, type IO } from '../core/command'
 import { updateIndex } from '../core/index-page'
 import { newFromPrd } from '../one-pager/from-prd'
-import { buildOnePager, checkFile, newOnePager, newUi, onePagerWarnings, pageFile } from '../one-pager/one-pager'
+import {
+  buildOnePager,
+  checkFile,
+  newOnePager,
+  newUi,
+  onePagerWarnings,
+  pageFile,
+} from '../one-pager/one-pager'
 import { readFileSync } from 'node:fs'
 import { printCheck } from '../core/check'
 import { trackerTarget } from '../core/tracker'

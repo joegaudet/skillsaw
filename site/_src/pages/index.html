@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <div class="wood" aria-hidden="true"></div>
@@ -51,7 +51,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
     </div>
 
     <div class="hero-card" role="img" aria-label="The interview of a real run of the feature-one-pager skill: the agent found <!--@count feature-one-pager found--> answers in the repo, skipped <!--@count feature-one-pager skipped--> questions and asked <!--@count feature-one-pager asked-->.">
-      <p>/skillsaw:feature-one-pager · a real run, 2026-12-02</p>
+      <p>/skillsaw:one-pager, earlier version · a real run, 2026-12-02</p>
       <ul class="tally">
         <li><b><!--@count feature-one-pager found--></b>answers found in the repo</li>
         <li><b><!--@count feature-one-pager skipped--></b>questions skipped by a rule</li>
@@ -84,7 +84,12 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li>
         <h3>The plan that people agree on</h3>
         <p class="was">Without it, the agent builds its first idea, and the team sees the design in the diff.</p>
-        <p><a href="guide/feature-one-pager.html"><code>feature-one-pager</code></a>, <a href="guide/design-review.html"><code>design-review</code></a> then <a href="guide/prd.html"><code>prd</code></a></p>
+        <p><a href="guide/idea.html"><code>idea</code></a>, <a href="guide/prd.html"><code>prd</code></a> and <a href="guide/adr.html"><code>adr</code></a>, then <a href="guide/one-pager.html"><code>one-pager</code></a></p>
+      </li>
+      <li>
+        <h3>Plans that sound like your team</h3>
+        <p class="was">Without it, each plan sounds like the agent, and people stop to read it.</p>
+        <p>You write each section in your words. The agent proposes a polish and marks each fact that it adds, with its source. You accept it, edit it, or keep your text.</p>
       </li>
       <li>
         <h3>A tracker that tells the truth</h3>
@@ -169,10 +174,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h3>Plan</h3>
         <p>Agree on the feature before the build starts.</p>
         <ol>
-          <li><a class="node" href="guide/feature-one-pager.html"><b><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg>feature-one-pager</b>The high-level plan, with clickable mock-ups, release steps and rollback.</a></li>
-          <li><a class="node" href="guide/design-review.html"><b><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>design-review</b>Collect input from the team on the options and the mock-ups, on one page.</a></li>
+          <li><a class="node" href="guide/idea.html"><b><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg>idea</b>The idea in your words, with the blast radius and rough mock-ups.</a></li>
           <li><a class="node" href="guide/prd.html"><b><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>prd</b>The requirements, the acceptance criteria, the diagrams and the work items.</a></li>
           <li><a class="node" href="guide/adr.html"><b><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg>adr</b>One architecture decision: the options, the choice and the reason.</a></li>
+          <li><a class="node" href="guide/design-review.html"><b><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>design-review</b>Collect input from the team on the options and the mock-ups, on one page.</a></li>
+          <li><a class="node" href="guide/one-pager.html"><b><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg>one-pager</b>The release plan in your words, from a finished PRD: steps, rollback, risks.</a></li>
           <li><a class="node" href="guide/tickets.html"><b><svg class="ico" aria-hidden="true"><use href="#i-ticket"/></svg>ticket / tickets</b>One ticket, or a set from a PRD, in one epic or project, in dependency order.</a></li>
           <li><a class="node" href="guide/triage.html"><b><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg>triage</b>Review each project and epic, worst first: PRD, new description, merge, split, defer or close.</a></li>
         </ol>
@@ -234,7 +240,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         open-source library switchyard, and the maintainer answered. Look at question 2: the
         answer is free text, and it changed the questions of a later skill.
       </p>
-      <p><a class="button ghost" href="guide/feature-one-pager.html#interview">See the full record</a></p>
+      <p><a class="button ghost" href="guide/one-pager.html#interview">See the full record</a></p>
     </div>
     <!--@chat feature-one-pager-->
   </div>
@@ -557,8 +563,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li>
         <a class="shot" href="examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html">
           <img src="images/one-pager-light.png" alt="The one-pager for the switchyard coverage command, with its summary and its status In review" width="1280" height="800" loading="lazy">
-          <b>Feature one-pager</b>
-          <span>The plan, with four clickable mock-ups. Its status is In review.</span>
+          <b>One-pager</b>
+          <span>The plan of an earlier version, with four clickable mock-ups. Its status is In review.</span>
         </a>
       </li>
       <li>

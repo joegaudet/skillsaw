@@ -19,7 +19,7 @@ in it ("Show the prior art").
 | `data-reqs` | The requirements that the screen shows. `check` verifies each id. |
 | `.screen-state[data-state]` | Standard: `current` (Before) and `proposed` (After); a new screen has `data-new` on the figure and only `proposed`. Greenfield: `proposed` only. |
 | `img` | Alt text is necessary. A relative `src` is a file in the repo (for example `screens/before.png`), or a `data:image/…` URI. |
-| `iframe` | A `title` is necessary. The `src` is a relative link to a page in the repo, with no scheme. `data-shape="phone"` gives a phone-size frame. A `#key=value` hash (`&` between keys) opens a state of the mock-up: the `data-set` and `data-when` states (`ui.md` of the `feature-one-pager` skill). |
+| `iframe` | A `title` is necessary. The `src` is a relative link to a page in the repo, with no scheme. `data-shape="phone"` gives a phone-size frame. A `#key=value` hash (`&` between keys) opens a state of the mock-up: the `data-set` and `data-when` states (`ui.md` of the `one-pager` skill). |
 | `ol.pins` | One item for each change on the screen: what and why |
 
 Show the most important state: the error, the empty state, no permission. Use the real text of

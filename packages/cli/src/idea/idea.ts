@@ -46,10 +46,17 @@ export function buildIdeaText(text: string, root: string): string {
 /** Makes a new draft idea from the template. Returns the path of its `index.html`. */
 export function newIdea(
   root: string,
-  { slug, title, owner, date = today() }: { slug: string; title: string; owner: string; date?: string },
+  {
+    slug,
+    title,
+    owner,
+    date = today(),
+  }: { slug: string; title: string; owner: string; date?: string },
 ): string {
   if (!SLUG.test(slug))
-    throw new UsageError(`the slug "${slug}" must be lower case words with hyphens, such as bulk-tags`)
+    throw new UsageError(
+      `the slug "${slug}" must be lower case words with hyphens, such as bulk-tags`,
+    )
   if (!DATE.test(date)) throw new UsageError(`--date "${date}" must be YYYY-MM-DD`)
   const dir = join(root, docsDir(loadConfig(root), 'idea'), `${date}-${slug}`)
   const file = join(dir, 'index.html')
@@ -83,13 +90,21 @@ function headerErrors(doc: Node): string[] {
   const out: string[] = []
   const meta = (name: string) => doc.findAll('dd').find(n => n.attrs['data-meta'] === name)
   if (!text0(doc.findAll('h1')[0])) out.push('the header has no h1')
-  if (!text0(doc.findAll('p', 'lead')[0])) out.push('the header has no p.lead with the idea in one sentence')
+  if (!text0(doc.findAll('p', 'lead')[0]))
+    out.push('the header has no p.lead with the idea in one sentence')
   const status = meta('status')
-  if (!status || !STATUSES.includes(status.attrs['data-status'] ?? '') || !text0(status.findAll('span', 'tag')[0])) {
-    out.push(`dd[data-meta="status"] must have a span.tag and a data-status from: ${STATUSES.join(', ')}`)
+  if (
+    !status ||
+    !STATUSES.includes(status.attrs['data-status'] ?? '') ||
+    !text0(status.findAll('span', 'tag')[0])
+  ) {
+    out.push(
+      `dd[data-meta="status"] must have a span.tag and a data-status from: ${STATUSES.join(', ')}`,
+    )
   }
   if (!text0(meta('owner'))) out.push('dd[data-meta="owner"] is missing or empty')
-  if (!text0(meta('prd'))) out.push('dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the idea')
+  if (!text0(meta('prd')))
+    out.push('dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the idea')
   return out
 }
 
@@ -120,27 +135,37 @@ function mockupErrors(doc: Node, dir: string | undefined): string[] {
     return articles.length ? ['section#mockups has data-ui="none", but it has article.mockup'] : []
   }
   if (!articles.length)
-    return ['section#mockups has no article.mockup; write one for each screen, or put data-ui="none" on the section']
+    return [
+      'section#mockups has no article.mockup; write one for each screen, or put data-ui="none" on the section',
+    ]
   return articles.flatMap(a => {
     const name = a.attrs['data-mockup'] || 'mockup'
     const out: string[] = []
     if (!text0(a.findAll(undefined, 'viewer-say')[0]))
       out.push(`the mock-up "${name}" has no .viewer-say that says what the screen shows`)
-    const links = a.findAll('a').map(l => l.attrs.href ?? '').filter(h => h.startsWith('ui/'))
+    const links = a
+      .findAll('a')
+      .map(l => l.attrs.href ?? '')
+      .filter(h => h.startsWith('ui/'))
     if (!links.length && !a.findAll('img', 'shot').length && !a.findAll('iframe').length)
       out.push(`the mock-up "${name}" has no picture and no link to a page in ui/`)
     for (const href of links)
-      if (dir && !existsSync(join(dir, href))) out.push(`the mock-up "${name}" links ${href}, but that file is missing`)
+      if (dir && !existsSync(join(dir, href)))
+        out.push(`the mock-up "${name}" links ${href}, but that file is missing`)
     return out
   })
 }
 
 function tableErrors(doc: Node): string[] {
   const rows = (id: string) =>
-    (doc.byId(id)?.findAll('tr') ?? []).filter(tr => tr.findAll('td').filter(td => flat(td.text())).length >= 3)
+    (doc.byId(id)?.findAll('tr') ?? []).filter(
+      tr => tr.findAll('td').filter(td => flat(td.text())).length >= 3,
+    )
   const out: string[] = []
-  if (!rows('interview').length) out.push('section#interview needs one row or more of question, answer and source')
-  if (!rows('changelog').length) out.push('section#changelog needs one row or more of date, author and change')
+  if (!rows('interview').length)
+    out.push('section#interview needs one row or more of question, answer and source')
+  if (!rows('changelog').length)
+    out.push('section#changelog needs one row or more of date, author and change')
   return out
 }
 
@@ -152,7 +177,9 @@ export function checkIdea(text: string, dir?: string): string[] {
       .filter(m => !text.includes(m))
       .map(m => `the runtime marker ${m} is missing`),
     ...headerErrors(doc),
-    ...doc.findAll(undefined, 'todo').map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
+    ...doc
+      .findAll(undefined, 'todo')
+      .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
     ...sectionErrors(doc),
     ...authoredErrors(doc, AUTHORED, true),
     ...mockupErrors(doc, dir),
@@ -169,7 +196,10 @@ export function checkFile(root: string, path: string): string[] {
     .findAll('dd')
     .filter(dd => dd.attrs['data-meta'] === 'prd')
     .flatMap(dd => dd.findAll('a').map(a => a.attrs.href ?? ''))
-  return [...checkIdea(text, dirname(file)), ...linkErrors(root, { path: file, hrefs }, IDEA_END, PRD_IDEA_END)]
+  return [
+    ...checkIdea(text, dirname(file)),
+    ...linkErrors(root, { path: file, hrefs }, IDEA_END, PRD_IDEA_END),
+  ]
 }
 
 /** The notice for a PRD whose idea is not accepted, or undefined. */

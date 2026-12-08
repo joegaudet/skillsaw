@@ -309,7 +309,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 
 - The `design` section of the config gives the design system of the host app: `tokens`,
   `components`, `rules`, `fontsUrl`, `chrome` and `claude`. The mock-ups of
-  `feature-one-pager`, `design-review` and `prd` use it; the livery is only the brand of the
+  `idea`, `one-pager`, `design-review` and `prd` use it; the livery is only the brand of the
   skillsaw pages.
 - `design mockup` writes a screen from the chrome (one `<!-- skillsaw:content -->` slot), with
   the tokens in a `<!-- skillsaw:design -->` block. The agent writes only between the content

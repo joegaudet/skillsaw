@@ -22,7 +22,8 @@ const USAGE = `skillsaw idea <action>
 
   The PRD comes next: skillsaw prd new <slug> --idea <dir>.`
 
-const HINT = 'use `idea new`, `ui`, `build` or `check`; run `skillsaw idea --help` for the arguments'
+const HINT =
+  'use `idea new`, `ui`, `build` or `check`; run `skillsaw idea --help` for the arguments'
 
 function need(args: Args, name: string): string {
   const value = flag(args, name)
@@ -50,7 +51,8 @@ function run(args: Args, io: IO): number {
     return 0
   }
   if (action === 'build' && rest.length) {
-    for (const path of rest) for (const file of buildIdea(io.cwd, path)) io.out(`built ${rel(io, file)}`)
+    for (const path of rest)
+      for (const file of buildIdea(io.cwd, path)) io.out(`built ${rel(io, file)}`)
     updateIndex(io.cwd, 'idea')
     return 0
   }
@@ -65,7 +67,8 @@ function run(args: Args, io: IO): number {
 export const command: Command = {
   name: 'idea',
   usage: USAGE,
-  summary: 'Idea one-pager: idea new <slug> --title T --owner O | ui <dir> <name> --title T | build <file>… | check <file>…',
+  summary:
+    'Idea one-pager: idea new <slug> --title T --owner O | ui <dir> <name> --title T | build <file>… | check <file>…',
   run(argv, io) {
     let args: Args
     try {

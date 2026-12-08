@@ -168,7 +168,9 @@ export function authoredErrors(doc: Node, ids: string[], required: boolean): str
       if (!AUTHORS.includes(block.attrs['data-author'] ?? ''))
         out.push(`section#${id}: div.authored needs data-author="human" or "agent"`)
       if (!text0(block))
-        out.push(`section#${id}: the free-text block is empty; if the section does not apply, write "none" and the reason`)
+        out.push(
+          `section#${id}: the free-text block is empty; if the section does not apply, write "none" and the reason`,
+        )
     }
   }
   return out

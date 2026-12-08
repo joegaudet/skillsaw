@@ -112,7 +112,15 @@ describe('the template', () => {
 
   it('gives each section an h2 as the first child, the words of the user, then a one-line summary', async () => {
     const { doc } = await page()
-    const written = ['change', 'codebase', 'release', 'interface', 'risks', 'migrations', 'infrastructure']
+    const written = [
+      'change',
+      'codebase',
+      'release',
+      'interface',
+      'risks',
+      'migrations',
+      'infrastructure',
+    ]
     for (const sec of doc.findAll('section')) {
       const [h2, ...rest] = sec.elements()
       expect(h2!.tag, sec.attrs.id).toBe('h2')
@@ -127,7 +135,12 @@ describe('the template', () => {
 
   it('uses the headings of the release template, in lower case', async () => {
     const { doc } = await page()
-    expect(doc.findAll('h2').map(h => h.text()).slice(0, 8)).toEqual([
+    expect(
+      doc
+        .findAll('h2')
+        .map(h => h.text())
+        .slice(0, 8),
+    ).toEqual([
       'the overall change + purpose',
       'How it works',
       'which parts of the codebase are involved',
@@ -264,13 +277,23 @@ describe('the free text of a one-pager', () => {
       ),
     )
     const r = await run(['check', 'docs/one-pagers/2026-03-01-hold-queue'], cwd)
-    expect(r.err.join('\n')).toMatch(/warning: .*the free text has 7\d\d words; keep it at 500 words or fewer/)
+    expect(r.err.join('\n')).toMatch(
+      /warning: .*the free text has 7\d\d words; keep it at 500 words or fewer/,
+    )
   })
 
   it('refuses an empty free-text block or one with no author', () => {
-    const empty = example.replace('<section id="risks">', '<section id="risks"><div class="authored" data-author="human"></div>')
-    expect(checkOnePager(empty).some(e => e.includes('section#risks') && e.includes('empty'))).toBe(true)
-    const noAuthor = example.replace('<section id="risks">', '<section id="risks"><div class="authored"><p>x</p></div>')
+    const empty = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"></div>',
+    )
+    expect(checkOnePager(empty).some(e => e.includes('section#risks') && e.includes('empty'))).toBe(
+      true,
+    )
+    const noAuthor = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored"><p>x</p></div>',
+    )
     expect(checkOnePager(noAuthor).some(e => e.includes('data-author'))).toBe(true)
   })
 })

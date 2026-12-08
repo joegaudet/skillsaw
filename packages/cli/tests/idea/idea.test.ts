@@ -40,7 +40,9 @@ describe('idea new', () => {
     expect(r.out.join('\n')).toContain(PAGE)
     const html = readFileSync(join(r.cwd, PAGE), 'utf8')
     expect(html).toContain('<h1>Bulk tags</h1>')
-    expect(html).toMatch(/<dd data-meta="status" data-status="draft"><span class="tag">Draft<\/span><\/dd>/)
+    expect(html).toMatch(
+      /<dd data-meta="status" data-status="draft"><span class="tag">Draft<\/span><\/dd>/,
+    )
     expect(html).toContain('<dd data-meta="prd">None</dd>')
     expect(html).toContain('--accent:')
     expect(readFileSync(join(r.cwd, 'docs/ideas/index.html'), 'utf8')).toContain(
@@ -51,9 +53,19 @@ describe('idea new', () => {
   it('gives each written section a free-text block for the words of the user', async () => {
     const r = await run([...NEW, ...DATE])
     const html = readFileSync(join(r.cwd, PAGE), 'utf8')
-    for (const id of ['idea', 'problem', 'blast-radius', 'worst-case', 'success', 'scope', 'open-questions']) {
+    for (const id of [
+      'idea',
+      'problem',
+      'blast-radius',
+      'worst-case',
+      'success',
+      'scope',
+      'open-questions',
+    ]) {
       expect(html).toMatch(
-        new RegExp(`<section id="${id}">[\\s\\S]*?class="authored todo" data-author="human" data-ste="off"`),
+        new RegExp(
+          `<section id="${id}">[\\s\\S]*?class="authored todo" data-author="human" data-ste="off"`,
+        ),
       )
     }
   })
@@ -116,7 +128,9 @@ describe('checkIdea', () => {
   it('wants the words of the user, marked with data-author, in each written section', () => {
     const errors = problems(swap('data-author="human" data-ste="off"', 'data-ste="off"'))
     expect(errors.some(e => e.includes('section#idea') && e.includes('data-author'))).toBe(true)
-    const bad = problems(swap('data-author="human" data-ste="off"', 'data-author="bot" data-ste="off"'))
+    const bad = problems(
+      swap('data-author="human" data-ste="off"', 'data-author="bot" data-ste="off"'),
+    )
     expect(bad.some(e => e.includes('data-author="human" or "agent"'))).toBe(true)
   })
 
@@ -125,7 +139,9 @@ describe('checkIdea', () => {
       /(<section id="success">[\s\S]*?<div class="authored" data-author="human" data-ste="off">)[\s\S]*?(<\/div>)/,
       '$1$2',
     )
-    expect(problems(empty).some(e => e.includes('section#success') && e.includes('empty'))).toBe(true)
+    expect(problems(empty).some(e => e.includes('section#success') && e.includes('empty'))).toBe(
+      true,
+    )
   })
 
   it('wants a mock-up for each screen, or data-ui="none" on the mock-up section', () => {
@@ -153,12 +169,26 @@ describe('the links: idea, then PRD, then one-pager', () => {
   it('prd new --idea links the two pages in the two directions', async () => {
     const { cwd, idea } = await repo()
     const r = await run(
-      ['prd', 'new', 'bulk-tags', '--title', 'Bulk tags', '--owner', 'Sam', '--date', '2026-03-02', '--idea', 'docs/ideas/2026-03-01-bulk-tags'],
+      [
+        'prd',
+        'new',
+        'bulk-tags',
+        '--title',
+        'Bulk tags',
+        '--owner',
+        'Sam',
+        '--date',
+        '2026-03-02',
+        '--idea',
+        'docs/ideas/2026-03-01-bulk-tags',
+      ],
       cwd,
     )
     expect(r.code).toBe(0)
     const prd = readFileSync(join(cwd, 'docs/prd/2026-03-02-bulk-tags/index.html'), 'utf8')
-    expect(prd).toContain('<dd data-meta="idea"><a href="../../ideas/2026-03-01-bulk-tags/index.html">Bulk tags</a></dd>')
+    expect(prd).toContain(
+      '<dd data-meta="idea"><a href="../../ideas/2026-03-01-bulk-tags/index.html">Bulk tags</a></dd>',
+    )
     expect(readFileSync(idea, 'utf8')).toContain(
       '<dd data-meta="prd"><a href="../../prd/2026-03-02-bulk-tags/index.html">Bulk tags</a></dd>',
     )
@@ -170,9 +200,22 @@ describe('the links: idea, then PRD, then one-pager', () => {
 
   it('one-pager new --prd refuses a PRD that is not approved', async () => {
     const { cwd } = await repo()
-    await run(['prd', 'new', 'bulk-tags', '--title', 'Bulk tags', '--owner', 'Sam', '--date', '2026-03-02'], cwd)
+    await run(
+      ['prd', 'new', 'bulk-tags', '--title', 'Bulk tags', '--owner', 'Sam', '--date', '2026-03-02'],
+      cwd,
+    )
     const r = await run(
-      ['one-pager', 'new', 'bulk-tags', '--title', 'Bulk tags', '--owner', 'Sam', '--prd', 'docs/prd/2026-03-02-bulk-tags'],
+      [
+        'one-pager',
+        'new',
+        'bulk-tags',
+        '--title',
+        'Bulk tags',
+        '--owner',
+        'Sam',
+        '--prd',
+        'docs/prd/2026-03-02-bulk-tags',
+      ],
       cwd,
     )
     expect(r.code).toBe(2)
@@ -181,7 +224,10 @@ describe('the links: idea, then PRD, then one-pager', () => {
 
   it('one-pager new --prd refuses a PRD with a proposed ADR, and links an approved PRD', async () => {
     const { cwd } = await repo()
-    await run(['prd', 'new', 'bulk-tags', '--title', 'Bulk tags', '--owner', 'Sam', '--date', '2026-03-02'], cwd)
+    await run(
+      ['prd', 'new', 'bulk-tags', '--title', 'Bulk tags', '--owner', 'Sam', '--date', '2026-03-02'],
+      cwd,
+    )
     const prdFile = join(cwd, 'docs/prd/2026-03-02-bulk-tags/index.html')
     writeFileSync(
       prdFile,
@@ -190,18 +236,51 @@ describe('the links: idea, then PRD, then one-pager', () => {
         '<dd data-meta="status" data-status="approved"><span class="tag">Approved</span></dd>',
       ),
     )
-    const adr = await run(['adr', 'new', 'ask-first', '--title', 'Ask first', '--owner', 'Sam', '--prd', 'docs/prd/2026-03-02-bulk-tags'], cwd)
+    const adr = await run(
+      [
+        'adr',
+        'new',
+        'ask-first',
+        '--title',
+        'Ask first',
+        '--owner',
+        'Sam',
+        '--prd',
+        'docs/prd/2026-03-02-bulk-tags',
+      ],
+      cwd,
+    )
     expect(adr.code).toBe(0)
-    const argv = ['one-pager', 'new', 'bulk-tags', '--title', 'Bulk tags', '--owner', 'Sam', '--date', '2026-03-03', '--prd', 'docs/prd/2026-03-02-bulk-tags']
+    const argv = [
+      'one-pager',
+      'new',
+      'bulk-tags',
+      '--title',
+      'Bulk tags',
+      '--owner',
+      'Sam',
+      '--date',
+      '2026-03-03',
+      '--prd',
+      'docs/prd/2026-03-02-bulk-tags',
+    ]
     const refused = await run(argv, cwd)
     expect(refused.code).toBe(2)
     expect(refused.err.join('\n')).toContain('is proposed')
     const adrFile = join(cwd, adr.out[0]!)
-    writeFileSync(adrFile, readFileSync(adrFile, 'utf8').replace(/data-status="proposed"><span class="tag">Proposed/, 'data-status="accepted"><span class="tag">Accepted'))
+    writeFileSync(
+      adrFile,
+      readFileSync(adrFile, 'utf8').replace(
+        /data-status="proposed"><span class="tag">Proposed/,
+        'data-status="accepted"><span class="tag">Accepted',
+      ),
+    )
     const ok = await run(argv, cwd)
     expect(ok.code).toBe(0)
     const page = readFileSync(join(cwd, 'docs/one-pagers/2026-03-03-bulk-tags/index.html'), 'utf8')
-    expect(page).toContain('<dd data-meta="prd"><a href="../../prd/2026-03-02-bulk-tags/index.html">Bulk tags</a></dd>')
+    expect(page).toContain(
+      '<dd data-meta="prd"><a href="../../prd/2026-03-02-bulk-tags/index.html">Bulk tags</a></dd>',
+    )
     expect(readFileSync(prdFile, 'utf8')).toContain(
       '<dd data-meta="one-pager"><a href="../../one-pagers/2026-03-03-bulk-tags/index.html">Bulk tags</a></dd>',
     )

@@ -141,7 +141,8 @@ function onePagerErrors(onePager: Node | undefined, path: string, root: string):
 function ideaErrors(idea: Node | undefined, path: string, root: string): string[] {
   if (!idea) return []
   const links = idea.findAll('a').map(a => a.attrs.href ?? '')
-  if (!links.length && idea.text().trim() !== 'None') return ['idea must link the index.html of the idea or say None']
+  if (!links.length && idea.text().trim() !== 'None')
+    return ['idea must link the index.html of the idea or say None']
   return linkErrors(root, { path, hrefs: links }, PRD_IDEA_END, IDEA_END)
 }
 

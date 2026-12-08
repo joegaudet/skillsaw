@@ -8,8 +8,9 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | Skill | What it does | Artifact | CLI commands |
 |-------|--------------|----------|--------------|
 | `configure` | Configures skillsaw for a repo one time after the install: the livery, the folders, the issue tracker and the design system of the mock-ups. | `.skillsaw/config.json` | `livery set`, `docs set`, `tracker set`, `design set` |
-| `feature-one-pager` | Plans one feature at a high level, with UI mock-ups, release steps and rollback. It comes first. | `docs/one-pagers/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `one-pager new`, `ui`, `build`, `check` |
-| `prd` | Writes the low-level specification of the feature from the approved one-pager. | `docs/prd/YYYY-MM-DD-slug/index.html`, and Mermaid in `docs/prd/_assets/` | `prd new`, `build` (`--inline`), `check` |
+| `idea` | Catches a feature idea in the words of the user, with the blast radius and rough mock-ups. It comes first. | `docs/ideas/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `idea new`, `ui`, `build`, `check` |
+| `one-pager` | The release one-pager, from a finished PRD, in the words of the user: the change, the codebase, release steps and rollback, risks, migrations. It comes last. | `docs/one-pagers/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `one-pager new --prd`, `ui`, `build`, `check` |
+| `prd` | Writes the low-level specification of the feature from the accepted idea, with a free-text interview. | `docs/prd/YYYY-MM-DD-slug/index.html`, and Mermaid in `docs/prd/_assets/` | `prd new`, `build` (`--inline`), `check` |
 | `adr` | Records one architecture decision, with its options. It can link one PRD and one of its decision cards. | `docs/adr/NNNN-slug/index.html`, and Mermaid in `docs/adr/_assets/` | `adr new`, `build` (`--inline`), `check` |
 | `design-review` | Collects the verdicts and notes of several reviewers on the alternatives of a plan (PRD decision cards, one-pager mock-ups). The page works on claude.ai and from a file. The owner decides each split; the results go into the PRD and are evidence for an ADR. | `docs/design-reviews/YYYY-MM-DD-slug/` with `review.json` (the source), `index.html`, `stages/`, `responses/*.json` and `responses.json` | `review new`, `build`, `check`, `status`, `close`, `round`, `merge`, `summary`, `invite` |
 | `walkthrough` | Proposes a feature script from the work and stops until the user approves it. Then it makes a test script, a help guide or the two for each feature, from real screenshots of its flow. As an option, each feature also gets a narrated video. It reads the branch, the PRD or the one-pager. | One `docs/walkthroughs/YYYY-MM-DD-slug/` for each feature, with `index.html`, `steps.json` and `shots/`, and `video/` for a video | `walkthrough profile`, `new`, `capture`, `build`, `check`, `voice`, `video`, `doctor` |
@@ -69,7 +70,9 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `livery.fontsUrl` | empty | An https stylesheet URL for web fonts. | CLI. `livery set --fonts-url`. |
 | `docs.adr` | `docs/adr` | The folder of the ADR pages. | CLI: `src/core/config.ts`. Write the folders with `docs set`. |
 | `docs.prd` | `docs/prd` | The folder of the PRD pages. | CLI |
-| `docs.one-pager` | `docs/one-pagers` | The folder of the one-pagers. | CLI |
+| `docs.idea` | `docs/ideas` | The folder of the idea one-pagers. | CLI |
+| `docs.one-pager` | `docs/one-pagers` | The folder of the release one-pagers. | CLI |
+| `onePager.questions` | The questions of the release template | The words of the free-text questions of the release one-pager, in their order, for example to name the apps of the team. | `one-pager` skill |
 | `docs.walkthrough` | `docs/walkthroughs` | The folder of the walkthroughs. | CLI |
 | `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
 | `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
