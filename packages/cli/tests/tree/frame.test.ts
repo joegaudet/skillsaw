@@ -88,6 +88,54 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   afterAll(() => browser?.close(), 60_000)
 
   it.skipIf(!found)(
+    'shows the sections of the page on the right, with one link for each section h2',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
+      const heads = await page.evaluate(
+        `[...document.querySelectorAll('main.sheet section[id] > h2')].map((h) => '#' + h.parentElement.id)`,
+      )
+      const links = await page.evaluate(
+        `[...document.querySelectorAll('.shell > nav.sk-onpage a')].map((a) => a.getAttribute('href'))`,
+      )
+      expect(links).toEqual(heads)
+      expect(
+        await page.evaluate(`document.querySelector('.shell > nav.sk-onpage').dataset.md`),
+      ).toBe('skip')
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows a toolbar with each document of the feature and its status, and it stays collapsed',
+    { timeout: 60_000 },
+    async () => {
+      const prd = pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href
+      await page.goto(prd)
+      const bar = `document.querySelector('main.sheet > header .sk-feature')`
+      expect(
+        await page.evaluate(
+          `[...${bar}.querySelectorAll('a')].map((a) => [a.querySelector('.sk-feature-kind').textContent, a.title])`,
+        ),
+      ).toEqual([
+        ['One-pager', 'Hold'],
+        ['PRD', 'Hold PRD'],
+      ])
+      expect(
+        await page.evaluate(
+          `${bar}.querySelector('[aria-current="page"] .sk-feature-kind').textContent`,
+        ),
+      ).toBe('PRD')
+      expect(await page.evaluate(`!!${bar}.querySelector('a .tag')`)).toBe(true)
+      await page.evaluate(`${bar}.querySelector('button.sk-feature-toggle').click()`)
+      expect(await page.evaluate(`${bar}.dataset.collapsed`)).toBe('true')
+      await page.goto(prd)
+      expect(await page.evaluate(`${bar}.dataset.collapsed`)).toBe('true')
+      await page.evaluate(`${bar}.querySelector('button.sk-feature-toggle').click()`)
+      expect(await page.evaluate(`${bar}.dataset.collapsed`)).toBe('false')
+    },
+  )
+
+  it.skipIf(!found)(
     'puts the logo, the crumbs and the theme button in one top bar, and the tree with the Plans subhead and no section outline at the side',
     { timeout: 60_000 },
     async () => {

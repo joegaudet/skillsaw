@@ -394,7 +394,14 @@ interface Nav {
     projects: {
       title: string
       href: string
-      docs: { key: string; label: string; title: string; href: string }[]
+      docs: {
+        key: string
+        label: string
+        title: string
+        href: string
+        status?: string
+        state?: string
+      }[]
     }[]
   }[]
 }
@@ -465,6 +472,9 @@ function navData(
     title: d.page.title,
     // The own entry links to the page itself, so its publish does not change it again.
     href: d.key === key ? '#' : href(d.key),
+    // The feature toolbar of base.js shows the status of each document of a project. A quality
+    // report is not a document of a feature, so it gets none.
+    ...(d.page.kind === 'quality' ? {} : { status: d.page.status, state: d.page.state }),
   })
   // The Maintenance group: each ladder with no parent, then its report pages.
   const reports = maintenanceDocs(groups).filter(listed)

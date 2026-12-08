@@ -56,10 +56,6 @@
 @media print{.viewer iframe{display:none}}
 
 /* ===== 2026-12: the one-pager is the living summary and the hub ===== */
-/* TL;DR: one sentence beside one picture */
-.tldr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-6);align-items:center;max-width:var(--wide)!important;margin:var(--space-6) 0 0}
-.tldr p{font-size:calc(var(--fs) + 3px);line-height:1.5;color:var(--ink);margin:0}
-@media (max-width:760px){.tldr{grid-template-columns:minmax(0,1fr)}}
 /* the hub: a row of chips to the other documents of the feature */
 .hub{display:flex;flex-wrap:wrap;gap:8px;margin:var(--space-6) 0 0;padding:0;list-style:none;max-width:var(--wide)!important}
 .hub li{margin:0}

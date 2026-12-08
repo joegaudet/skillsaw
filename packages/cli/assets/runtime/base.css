@@ -254,7 +254,7 @@ body{background:var(--paper)}
 #security{--tile-emoji:"\1F512"}#compliance{--tile-emoji:"\1F4DC"}#observability{--tile-emoji:"\1F4C8"}#work-items{--tile-emoji:"\1F9F1"}
 #future-work{--tile-emoji:"\1F52D"}#alternatives,#options{--tile-emoji:"\1F500"}#open-questions{--tile-emoji:"\2753"}
 #drivers{--tile-emoji:"\1F9F2"}#decision{--tile-emoji:"\2696\FE0F"}#consequences{--tile-emoji:"\1F30A"}#confirmation{--tile-emoji:"\2714\FE0F"}
-#before{--tile-emoji:"\1F9F0"}#steps,#tour{--tile-emoji:"\1F3AC"}#checks{--tile-emoji:"\2705"}#coverage{--tile-emoji:"\1F5FA\FE0F"}#results{--tile-emoji:"\1F4CA"}
+#before{--tile-emoji:"\1F9F0"}#run{--tile-emoji:"\1F3A5"}#place-hold{--tile-emoji:"\1F4D5"}#check-in{--tile-emoji:"\1F4E5"}#expiry{--tile-emoji:"\23F0"}#safety{--tile-emoji:"\1F6E1\FE0F"}#steps,#tour{--tile-emoji:"\1F3AC"}#checks{--tile-emoji:"\2705"}#coverage{--tile-emoji:"\1F5FA\FE0F"}#results{--tile-emoji:"\1F4CA"}
 
 /* the shared top: the kind, the title, the TL;DR, then status, owner and date in one quiet row */
 .sheet>header .meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-6);border-top:0;padding:0;margin:var(--space-4) 0 0}
@@ -306,6 +306,42 @@ body{background:var(--paper)}
 .toc .sk-subhead{font:500 12px/1.4 var(--font-sans);color:var(--muted);padding:10px var(--space-3) 4px}
 .toc .sk-tree a{border-radius:6px}
 .toc .sk-tree a[aria-current]{background:var(--tile);color:var(--ink)}
+
+/* "On this page": a column on the right on a wide screen (base.js) */
+.shell:has(>.sk-onpage){grid-template-columns:272px minmax(0,1fr) 240px}
+.sk-onpage{position:sticky;top:57px;align-self:start;max-height:calc(100vh - 57px);overflow-y:auto;padding:calc(56px*var(--sp)) var(--space-4) var(--space-6) 0;display:flex;flex-direction:column;gap:2px}
+.sk-onpage-title{font:600 12.5px/1.4 var(--font-sans);color:var(--muted);margin:0 0 var(--space-2);padding:0 var(--space-2)}
+.sk-onpage a{display:flex;gap:8px;align-items:baseline;font:400 13.5px/1.4 var(--font-sans);color:var(--text);text-decoration:none;padding:5px var(--space-2);border-radius:6px;transition:background var(--motion)}
+.sk-onpage a:hover{background:var(--surface-2);color:var(--ink)}
+.sk-onpage a.on{background:var(--tile);color:var(--ink);font-weight:500}
+.sk-onpage-emoji{flex:0 0 auto;font-size:13px}
+@media (max-width:1279px){.sk-onpage{display:none}.shell:has(>.sk-onpage){grid-template-columns:272px minmax(0,1fr)}}
+@media (max-width:900px){.shell:has(>.sk-onpage){grid-template-columns:minmax(0,1fr)}}
+[data-sk-embed] .sk-onpage{display:none}
+[data-sk-embed] .shell:has(>.sk-onpage){grid-template-columns:minmax(0,1fr)}
+@media print{.sk-onpage{display:none}}
+
+/* the TL;DR of the shared top: one sentence beside one picture, on each kind that has a picture */
+.tldr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-6);align-items:center;max-width:var(--wide)!important;margin:var(--space-6) 0 0}
+.tldr p{font-size:calc(var(--fs) + 3px);line-height:1.5;color:var(--ink);margin:0}
+@media (max-width:760px){.tldr{grid-template-columns:minmax(0,1fr)}}
+/* a small mono chip: a requirement id, a work item id */
+.chip{display:inline-block;font:500 12px/1.6 var(--font-mono);padding:0 6px;border-radius:var(--radius-sm);background:var(--tile);color:var(--ink);text-decoration:none;white-space:nowrap}
+a.chip:hover{background:var(--line-strong)}
+
+/* the feature toolbar: the documents of this feature, under the shared top (base.js) */
+.sk-feature{display:flex;align-items:center;gap:8px;margin:var(--space-6) 0 0;max-width:var(--wide)}
+.sk-feature-list{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.sk-feature[data-collapsed="true"] .sk-feature-list{display:none}
+.sk-feature a{display:inline-flex;align-items:center;gap:6px;font:500 14px/1 var(--font-sans);padding:7px 11px;border-radius:99px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color var(--motion),background var(--motion)}
+.sk-feature a:hover{border-color:var(--accent);background:var(--surface-2)}
+.sk-feature a[aria-current="page"]{background:var(--tile);border-color:var(--tile)}
+.sk-feature a .tag{font-size:11.5px;padding:1px 7px 1px 5px}
+.sk-feature .sk-kind{font-size:14px}
+.sk-feature-toggle{flex:0 0 auto;font:500 13px/1 var(--font-sans);border:0;background:none;color:var(--muted);padding:7px 8px;border-radius:6px;cursor:pointer}
+.sk-feature-toggle:hover{background:var(--surface-2);color:var(--ink)}
+.sk-feature[data-collapsed="true"] .sk-feature-toggle{border:1px solid var(--line-strong);border-radius:99px;color:var(--ink);padding:7px 11px}
+@media print{.sk-feature{display:none}}
 
 /* the density switch, in the shared top of each page (base.js) */
 .sk-density{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:var(--surface-2);margin-top:var(--space-4)}

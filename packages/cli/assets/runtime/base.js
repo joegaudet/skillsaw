@@ -291,6 +291,74 @@
   const KIND_EMOJI = { 'One-pager': '\u{1F4C4}', PRD: '\u{1F4CB}', ADR: '⚖️', Walkthrough: '\u{1F3AC}',
     'Q/A steps': '✅', Note: '\u{1F5D2}️', 'Design review': '\u{1F5F3}️', 'Quality report': '\u{1F9EA}', Triage: '\u{1F9F9}' };
 
+  // "On this page": the sections of the page in a column on the right, with the section in view marked.
+  function onPage() {
+    const shell = document.querySelector('.shell');
+    const pairs = sectionLinks();
+    if (!shell || pairs.length < 3) return;
+    const nav = make('nav', 'sk-onpage');
+    nav.setAttribute('aria-label', 'On this page');
+    nav.dataset.md = 'skip';
+    nav.append(make('p', 'sk-onpage-title', 'On this page'));
+    for (const { a, h } of pairs) {
+      const tile = getComputedStyle(h, '::before').content;
+      const emoji = tile && tile !== 'none' && tile !== 'normal' ? tile.replace(/^"|"$/g, '') : '';
+      if (emoji) a.prepend(make('span', 'sk-onpage-emoji', emoji));
+      nav.append(a);
+    }
+    shell.append(nav);
+    railSpy(pairs);
+  }
+
+  // The documents of the feature of this page, as a row of chips that a reader can collapse.
+  function featureBar() {
+    const top = document.querySelector('main.sheet > header');
+    if (!top || !navData || !navData.groups) return;
+    let project = null;
+    for (const g of navData.groups)
+      for (const p of g.projects) if (p.docs.some((d) => d.key === navData.here)) project = p;
+    if (!project || project.docs.length < 2) return;
+    const key = 'skillsaw-feature-bar';
+    const bar = make('nav', 'sk-feature');
+    bar.setAttribute('aria-label', 'The documents of this feature');
+    bar.dataset.md = 'skip';
+    const list = make('div', 'sk-feature-list');
+    list.id = 'sk-feature-list';
+    for (const d of project.docs) {
+      const a = make('a');
+      a.href = d.href;
+      const kind = make('span', 'sk-kind', KIND_EMOJI[d.label] || '\u{1F4C4}');
+      kind.setAttribute('role', 'img');
+      kind.setAttribute('aria-label', d.label);
+      // The chip names the kind; the title of the document is its tooltip.
+      a.title = d.title;
+      a.append(kind, make('span', 'sk-feature-kind', d.label));
+      if (d.status) {
+        const s = make('span');
+        s.dataset.status = d.state || '';
+        s.append(make('span', 'tag', d.status));
+        a.append(s);
+      }
+      if (d.key === navData.here) a.setAttribute('aria-current', 'page');
+      list.append(a);
+    }
+    const toggle = make('button', 'sk-feature-toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', list.id);
+    const set = (collapsed, save) => {
+      bar.dataset.collapsed = String(collapsed);
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.textContent = collapsed ? '\u{1F4DA} ' + project.docs.length + ' documents' : 'Hide';
+      if (save) try { localStorage.setItem(key, collapsed ? '1' : '0'); } catch { /* no storage */ }
+    };
+    toggle.addEventListener('click', () => set(bar.dataset.collapsed !== 'true', true));
+    bar.append(list, toggle);
+    top.append(bar);
+    let collapsed = false;
+    try { collapsed = localStorage.getItem(key) === '1'; } catch { /* open */ }
+    set(collapsed, false);
+  }
+
   // Airy (default) or Compact. Compact opens the folds; back to Airy closes only the folds that it opened.
   function density() {
     const top = document.querySelector('main.sheet > header');
@@ -550,6 +618,8 @@
     if (embed) embedMode();
     else contents(search);
     tabs();
+    featureBar();
+    onPage();
     density();
     showcase();
   };
