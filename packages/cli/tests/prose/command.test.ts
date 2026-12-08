@@ -110,12 +110,17 @@ describe('writtenTexts', () => {
       'mcp__atlassian__create_jira_issue',
       'mcp__github__pull_request_review_write',
       'mcp__github__issue_write',
+      'mcp__kiln__kiln_create_issue',
+      'mcp__kiln__kiln_comment_issue',
     ])
       expect(WRITE_TOOL.test(name), name).toBe(true)
     for (const name of [
       'mcp__Linear__list_issues',
       'mcp__Linear__get_issue',
       'mcp__claude-artifacts__db_write',
+      'mcp__kiln__kiln_ready_issues',
+      'mcp__kiln__kiln_issue',
+      'mcp__kiln__kiln_take_issue',
       'Bash',
       'Edit',
     ])

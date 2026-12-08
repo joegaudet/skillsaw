@@ -120,6 +120,7 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
     expect(issueId('https://github.com/joegaudet/kiln/issues/12')).toBe('joegaudet/kiln#12')
     expect(issueId('https://github.com/joegaudet/kiln/pull/31')).toBe('joegaudet/kiln#31')
     expect(issueId('LAT-42')).toBe('LAT-42')
+    expect(issueId('https://kiln.example.com/#/issues/KLN-14')).toBe('KLN-14')
     expect(issueId('https://tickets.example.com/view?id=77')).toBe(
       'https://tickets.example.com/view?id=77',
     )
@@ -292,6 +293,48 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
       space: 'LAT',
       issueUrl: 'https://linear.app/workbench/issue/{id}',
     })
+  })
+
+  it('accepts the tracker kind kiln, with a Kiln issue URL (FR-17 of the Kiln Tracker PRD)', async () => {
+    const root = await lattice()
+    const set = await run(
+      root,
+      'tracker',
+      'set',
+      '--kind',
+      'kiln',
+      '--space',
+      'KLN',
+      '--issue-url',
+      'https://kiln.example.com/#/issues/{id}',
+    )
+    expect(set.code, set.err).toBe(0)
+
+    await run(root, 'tree', 'build')
+
+    expect(links(root).tracker).toEqual({
+      kind: 'kiln',
+      space: 'KLN',
+      issueUrl: 'https://kiln.example.com/#/issues/{id}',
+    })
+  })
+
+  it('writes the key of a Kiln issue link into links.json (FR-17 of the Kiln Tracker PRD)', async () => {
+    const root = await lattice()
+    const url = 'https://kiln.example.com/#/issues/KLN-14'
+    edit(root, PRD, text =>
+      text.replace(
+        '<article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="3" data-team="{{Backend}}" data-issue="">',
+        `<article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="3" data-team="{{Backend}}" data-issue="${url}">`,
+      ),
+    )
+
+    const check = await run(root, 'prd', 'check', PRD)
+    expect(check.out + check.err).not.toMatch(/WI-1 data-issue/)
+    const built = await run(root, 'tree', 'build')
+    expect(built.code, built.err).toBe(0)
+
+    expect((links(root).issues as Record<string, string[]>)['KLN-14']).toEqual([`${PRD_KEY}#WI-1`])
   })
 
   it('refuses an issue URL with no {id}', async () => {

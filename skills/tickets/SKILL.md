@@ -1,6 +1,6 @@
 ---
 name: tickets
-description: Cut a feature, a work item, an approved one-pager or a PRD into a set of tickets in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - sliced by the type of work, in dependency order, sized in points, under one epic or project, with the blocked-by relations of the path in the epic or project and between epics or projects, and with links back to the pages. Use when the user asks to plan a project or an epic, to "turn this into tickets", to "slice this", to file the work items of a PRD, or to change the dependency path of an epic or a project. For the body of one ticket, the `ticket` skill gives the rules.
+description: Cut a feature, a work item, an approved one-pager or a PRD into a set of tickets in the issue tracker of the team (Linear, GitHub Issues, Jira, Kiln or other) - sliced by the type of work, in dependency order, sized in points, under one epic or project, with the blocked-by relations of the path in the epic or project and between epics or projects, and with links back to the pages. Use when the user asks to plan a project or an epic, to "turn this into tickets", to "slice this", to file the work items of a PRD, or to change the dependency path of an epic or a project. For the body of one ticket, the `ticket` skill gives the rules.
 ---
 
 # Tickets

@@ -7,10 +7,10 @@ import { formatProblem, lintText } from './prose'
 
 export { ghTexts } from './gh'
 
-// The tools that write text for people: save_issue, create_comment, notion-update-page, and the
-// GitHub tools that end in _write (issue_write, pull_request_review_write).
+// The tools that write text for people: save_issue, create_comment, notion-update-page, the
+// GitHub tools that end in _write (issue_write, pull_request_review_write), and comment_issue of Kiln.
 export const WRITE_TOOL =
-  /^mcp__.+__(?:(?:[\w-]*[_-])?(?:save|create|update|add|post)[_-]|\w*(?:issue|pull_request|review|comment)\w*_write$)/i
+  /^mcp__.+__(?:(?:[\w-]*[_-])?(?:save|create|update|add|post)[_-]|\w*(?:issue|pull_request|review|comment)\w*_write$|\w*comment_issue$)/i
 // Mail, chat and calendar tools send messages. They are not in scope.
 const MESSAGE_TOOL = /mail|outlook|slack|teams|discord|chat|calendar/i
 // A Composio call runs other tools. Only the writes to a tracker or a document tool are in scope.

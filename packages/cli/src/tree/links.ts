@@ -71,8 +71,8 @@ export interface PlanSource {
 }
 
 /**
- * The issue ID of a data-issue value: the first part of its path with the form ABC-123, as
- * Linear and Jira use, or owner/name#123 for a GitHub issue or pull request. Any other value is
+ * The issue ID of a data-issue value: the first part of its path or its hash route with the form
+ * ABC-123, as Linear, Jira and Kiln use, or owner/name#123 for a GitHub issue or pull request. Any other value is
  * its own ID.
  */
 export function issueId(value: string): string {
@@ -86,7 +86,9 @@ export function issueId(value: string): string {
     /^\d+$/.test(parts[3] ?? '')
   )
     return `${parts[0]}/${parts[1]}#${parts[3]}`
-  return parts.find(part => ISSUE_ID.test(part)) ?? value
+  // Kiln links an issue with a hash route, such as #/issues/KLN-14.
+  const hash = url.hash.split('/').filter(Boolean)
+  return [...parts, ...hash].find(part => ISSUE_ID.test(part)) ?? value
 }
 
 const flat = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')

@@ -67,6 +67,9 @@ describe('the skills and rules of this repo', () => {
       'mcp__github__pull_request_review_write',
       'mcp__claude-artifacts__db_write',
       'mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL',
+      'mcp__kiln__kiln_create_issue',
+      'mcp__kiln__kiln_comment_issue',
+      'mcp__kiln__kiln_take_issue',
       'mcp__Linear__list_issues',
       'Bash',
     ])

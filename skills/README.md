@@ -72,6 +72,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
 | `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
 | `docs.triage` | `docs/triage` | The folder of the triage runs. | CLI |
+| `docs.note` | `docs/notes` | The folder of the notes: pages that a person writes, with `note new`. | CLI |
 | `docs.tree` | The common parent of the kind folders, else `docs` | The folder of the knowledge base page and `tree.json`. It is not a kind. | CLI. `docs set --tree`. |
 | `design.system` | empty | The name of the design system of the app. The mock-ups use it. | CLI: `src/commands/design.ts`. Write with `design set --system`. |
 | `design.tokens` | empty | The CSS files with the tokens of the app. `design mockup` puts them in each mock-up. | CLI. `design set --tokens`. |
@@ -80,7 +81,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `design.fontsUrl` | empty | An https stylesheet URL for the fonts of the app. | CLI. `design set --fonts-url`. |
 | `design.chrome` | empty | An HTML file with the frame of the app and one `<!-- skillsaw:content -->` slot. Each mock-up starts from it. | CLI. `design set --chrome`. |
 | `design.claude` | empty | A claude.ai design system. An agent with the Artifact tool reads it before each mock-up. | Agent. `design set --claude`. |
-| `tracker.kind` | empty | The issue tracker: `linear`, `github`, `jira` or `other`. | CLI: `src/commands/tracker.ts`. Write with `tracker set --kind`. |
+| `tracker.kind` | empty | The issue tracker: `linear`, `github`, `jira`, `kiln` or `other`. | CLI: `src/commands/tracker.ts`. Write with `tracker set --kind`. |
 | `tracker.space` | empty | The team key, the repo (`owner/name`) or the project key where tickets go. | Agent: `ticket`, `tickets`. `tracker set --space`. |
 | `tracker.pagesUrl` | empty | The https URL where the pages are served. `tracker url` links a page under it; with no value, it gives the file on the GitHub remote. | CLI: `src/core/tracker.ts`. `tracker set --pages-url`. |
 | `tracker.issueUrl` | empty | The https URL of an issue, with `{id}` for the issue ID. `tree build` copies it into `links.json`, so a reader makes the link of an issue. | CLI: `src/tree/links.ts`. `tracker set --issue-url`. |
