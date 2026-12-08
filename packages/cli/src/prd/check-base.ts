@@ -32,6 +32,16 @@ export const SECTIONS_BY_KIND: Record<string, string[]> = {
   standard: SECTIONS,
   greenfield: SECTIONS.map(s => (s === 'current-state' ? 'landscape' : s)),
 }
+/** A PRD can leave out these sections. A section that is there keeps its rules. */
+export const OPTIONAL_SECTIONS = [
+  'glossary',
+  'customers',
+  'stakeholders',
+  'current-state',
+  'observability',
+  'future-work',
+  'alternatives',
+]
 export const STATUSES = ['approved', 'building', 'draft', 'in-review', 'shipped', 'superseded']
 /** No regime applies unless `.skillsaw/config.json` names it: a repo with no personal data gets no compliance table. */
 export const DEFAULT_REGIMES: string[] = []

@@ -55,6 +55,33 @@ describe('prd check', () => {
     expect(has(check(moved), 'order')).toBe(true)
   })
 
+  it('permits each optional section to be absent, and keeps its rules when it is there', () => {
+    const optional = [
+      'glossary',
+      'customers',
+      'stakeholders',
+      'current-state',
+      'observability',
+      'future-work',
+      'alternatives',
+    ]
+    for (const id of optional) {
+      const without = base.replace(new RegExp(`<section id="${id}">.*?</section>`, 's'), '')
+      expect(without).not.toEqual(base)
+      expect(check(without), id).toEqual([])
+    }
+    const all = optional.reduce(
+      (text, id) => text.replace(new RegExp(`<section id="${id}">.*?</section>`, 's'), ''),
+      base,
+    )
+    expect(check(all)).toEqual([])
+    const emptyCards = base.replace(/<article class="decision".*?<\/article>/gs, '')
+    expect(has(check(emptyCards), 'decision', '#alternatives')).toBe(true)
+    expect(has(check(base.replace(/<section id="problem">.*?<\/section>/s, '')), '#problem')).toBe(
+      true,
+    )
+  })
+
   it('needs Given, When and Then in each criterion, in that order', () => {
     expect(has(check(base.replace('<b>Then</b> filled', '')), 'FR-1', 'Then')).toBe(true)
     const swapped = base.replace(
@@ -263,9 +290,6 @@ describe('prd check', () => {
         base.replace('<ul class="customers">', '<ul class="customers" data-customers="any words">'),
       ),
     ).toEqual([])
-    expect(
-      has(check(base.replace(/<section id="customers">.*?<\/section>/s, '')), '#customers'),
-    ).toBe(true)
     const empty = base.replace(
       /(<section id="customers">\s*<h2>.*?<\/h2>).*?(<\/section>)/s,
       '$1$2',
@@ -287,9 +311,6 @@ describe('prd check', () => {
   })
 
   it('needs a glossary with a definition for each term', () => {
-    expect(
-      has(check(base.replace(/<section id="glossary">.*?<\/section>/s, '')), '#glossary'),
-    ).toBe(true)
     const noTerms = base.replace(/<dl class="glossary">.*?<\/dl>/s, '<p>None</p>')
     expect(has(check(noTerms), '#glossary', 'term')).toBe(true)
     const blank = base.replace(/(<dl class="glossary">.*?<dd>).*?(<\/dd>)/s, '$1$2')
@@ -718,9 +739,6 @@ describe('prd check', () => {
   })
 
   it('checks the future work items', () => {
-    expect(
-      has(check(base.replace(/<section id="future-work">.*?<\/section>/s, '')), '#future-work'),
-    ).toBe(true)
     expect(
       has(
         check(base.replace('data-kind="spike"', 'data-kind="someday"')),

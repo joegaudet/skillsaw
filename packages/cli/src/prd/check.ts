@@ -8,7 +8,15 @@ import { buildPage, SCRIPT_BLOCK, STYLE_BLOCK, vendorErrors, type PageKind } fro
 import { checkDiagrams } from './diagrams'
 import { linkErrors, ONE_PAGER_END, PRD_END } from './links'
 import { proseErrors } from '../prose/prose'
-import { prdConfig, sectionBody, sectionOf, SECTIONS_BY_KIND, STATUSES, words } from './check-base'
+import {
+  OPTIONAL_SECTIONS,
+  prdConfig,
+  sectionBody,
+  sectionOf,
+  SECTIONS_BY_KIND,
+  STATUSES,
+  words,
+} from './check-base'
 import { checkUi } from './check-ui'
 import { checkCompliance, checkFuture } from './check-future'
 import { checkDataApi } from './check-data'
@@ -131,7 +139,7 @@ function sectionListErrors(sections: Node[], order: string[], hasRegimes: boolea
   const errors: string[] = []
   const ids = sections.map(n => n.attrs.id!)
   for (const sid of order) {
-    if (sid === 'compliance' && !hasRegimes) continue
+    if ((sid === 'compliance' && !hasRegimes) || OPTIONAL_SECTIONS.includes(sid)) continue
     if (!ids.includes(sid)) errors.push(`missing required section #${sid}`)
   }
   const present = ids.filter(i => order.includes(i))

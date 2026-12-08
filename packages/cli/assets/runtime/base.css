@@ -229,6 +229,7 @@ body{background:var(--paper)}
 .toc{top:57px;height:calc(100vh - 57px);max-height:none;background:var(--rail);border-right:1px solid var(--line);padding:var(--space-6) var(--space-3)}
 .sk-top{background:var(--paper)}
 .sheet{background:none;border:0;border-radius:0;box-shadow:none;padding:calc(56px*var(--sp)) clamp(16px,5vw,72px) 96px;max-width:calc(var(--wide) + 144px)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
 @media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
 .sheet section>*{max-width:var(--measure)}
 .sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel,.sheet section>.stage{max-width:var(--wide)}
@@ -236,6 +237,7 @@ body{background:var(--paper)}
 /* type: Inter for headings and controls, the serif for reading */
 .sheet{font-size:var(--fs);line-height:var(--lh)}
 .sheet p,.sheet li,.sheet dd,.sheet .lead{font-family:var(--font-serif)}
+.sheet svg p,.sheet svg li,.sheet .mermaid p{font-family:var(--font-sans);margin:0;line-height:1.3}
 .sheet p,.sheet li{margin-bottom:calc(var(--space-4)*var(--sp))}
 .overline{text-transform:none;letter-spacing:0;font-size:14px}
 .sheet h1{font-size:calc(38px - 4px*(1 - var(--sp)));letter-spacing:-.02em;margin:var(--space-2) 0 var(--space-3)}
