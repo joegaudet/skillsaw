@@ -1,4 +1,8 @@
-/** The artifact types that skillsaw builds. Each type has one folder of pages and one index. */
+/**
+ * The artifact types that skillsaw builds. Each type has one folder of pages and one index.
+ * `skill` is the skill that writes the pages of the type. A type with no skill has pages that a
+ * person writes: its command makes and builds them.
+ */
 export const KINDS = {
   adr: { label: 'ADR', title: 'Architecture decision records', dir: 'docs/adr', skill: 'adr' },
   prd: { label: 'PRD', title: 'Product requirements', dir: 'docs/prd', skill: 'prd' },
@@ -27,6 +31,7 @@ export const KINDS = {
     skill: 'design-review',
   },
   triage: { label: 'Triage', title: 'Triage runs', dir: 'docs/triage', skill: 'triage' },
+  note: { label: 'Note', title: 'Notes', dir: 'docs/notes' },
 } as const
 
 export type Kind = keyof typeof KINDS

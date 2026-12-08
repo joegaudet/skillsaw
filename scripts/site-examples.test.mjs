@@ -317,7 +317,7 @@ describe('rebuildExamples', () => {
     assert.deepEqual(
       data.groups.flatMap(g => g.projects).flatMap(p => (p.prs ?? []).map(pr => pr.href)),
       [
-        'https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html',
+        'https://ember-workbench.dev/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html',
       ],
     )
     assert.match(readFileSync(join(dest, 'skillsaw/index.html'), 'utf8'), /data-kind="polish"/)
