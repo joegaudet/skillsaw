@@ -10,18 +10,20 @@
 <main class="sheet">
 
 <header>
-  <div class="overline">Architecture decision record · ADR-{{NUMBER}}</div>
+  <div class="overline">Architecture decision · ADR-{{NUMBER}}</div>
   <h1>{{TITLE}}</h1>
   <p class="lead">{{One sentence: the decision, in the active voice ("Export jobs run on the job queue, one job for each file").}}</p>
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="proposed"><span class="tag">Proposed</span></dd></div>
-    <div><dt>Deciders</dt><dd data-meta="owner">{{OWNER}}</dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">{{OWNER}}</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>{{DATE}}</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>{{DATE}}</time></dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">{{PRD}}</dd></div>
     <div><dt>Related</dt><dd data-meta="related">None</dd></div>
   </dl>
 </header>
+
+<div class="callout ok"><p class="chosen" data-option="OPT-1">{{We chose OPT-n, because of the drivers that it is best on.}}</p></div>
 
 <section id="context">
   <h2>Context</h2>
@@ -61,7 +63,7 @@
 
 <section id="decision">
   <h2>Decision</h2>
-  <p class="chosen" data-option="OPT-1">{{Chosen: OPT-n, because of the drivers that it is best on. Say what the decision gives away.}}</p>
+  <p>{{The decision is at the top of the page. Say what the decision gives away.}}</p>
 </section>
 
 <section id="consequences">

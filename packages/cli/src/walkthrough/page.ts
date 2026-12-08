@@ -208,12 +208,89 @@ const BAR = [
   `</span></div>`,
 ].join('\n')
 
-/** The block between the step markers: the test script, the help guide, or the two as tabs. */
+/** The source of a screenshot: the file path, or a data URI with `inline`. */
+const shotSrc = (c: StepCtx, path: string) =>
+  c.inline ? `data:image/png;base64,${readFileSync(join(c.dir, path)).toString('base64')}` : path
+
+/** One step of a tour: its place in the flow, the text of each audience, and a large screenshot. */
+function tourStep(c: StepCtx, step: Step, i: number, n: number, of: number): string {
+  const id = escapeHtml(step.id)
+  const shot = shotPath(i, step.id)
+  const say = (aud: string, label: string, text: string) =>
+    `<div class="wt-say" data-aud="${aud}">${label ? `<p class="wt-aud">${label}</p>` : ''}${paragraphs(text)}</div>`
+  const both = c.file.audience === 'both'
+  return [
+    `<li class="wt-tstep" id="${id}" data-step="${id}">`,
+    `<p class="wt-pos">Step ${n} of ${of}</p>`,
+    `<h4 class="wt-title">${escapeHtml(step.title)}</h4>`,
+    // STE: the warning comes before the instruction that it applies to.
+    step.warning
+      ? `<div class="callout warn"><p><strong>Warning:</strong> ${escapeHtml(step.warning)}</p></div>`
+      : '',
+    c.file.audience !== 'users' ? say('review', both ? 'Reviewers' : '', step.expected) : '',
+    c.file.audience !== 'qa' ? say('users', both ? 'End users' : '', step.help) : '',
+    step.tip
+      ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>`
+      : '',
+    existsSync(join(c.dir, shot))
+      ? `<img class="shot" src="${shotSrc(c, shot)}" alt="Screenshot of step ${n}: ${escapeHtml(step.title)}" loading="lazy">`
+      : `<p class="wt-missing">No screenshot. Run ${code(`${CLI} capture`)}, then the build.</p>`,
+    `</li>`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+const AUDIENCE_SWITCH = [
+  `<div class="wt-audience" role="group" aria-label="Audience"><span>For</span>`,
+  `<button type="button" data-aud="review" aria-pressed="true">Reviewers</button>`,
+  `<button type="button" data-aud="users" aria-pressed="false">End users</button>`,
+  `</div>`,
+].join('')
+
+/** A tour: a tab for each flow, and one step at a time in a flow, with Back and Next. */
+function renderTour(c: StepCtx): string {
+  const { file } = c
+  const index = new Map(file.steps.map((s, i) => [s, i]))
+  const panel = (f: StepsFile['flows'][number]) => {
+    const steps = file.steps.filter(s => s.flow === f.id)
+    return [
+      `<div class="tab-panel wt-flow" data-group="flow" data-tab="${escapeHtml(f.id)}">`,
+      `<h3 class="wt-flow-title">${escapeHtml(f.title)}</h3>`,
+      f.text ? `<p class="wt-flow-say">${escapeHtml(f.text)}</p>` : '',
+      `<div class="wt-stage" tabindex="0" aria-label="${escapeHtml(f.title)}: use the arrow keys to move between the steps">`,
+      `<ol class="wt-tsteps">`,
+      ...steps.map((s, n) => tourStep(c, s, index.get(s)!, n + 1, steps.length)),
+      `</ol>`,
+      `<div class="wt-nav" data-md="skip"><button type="button" data-wt="back">Back</button><button type="button" data-wt="next">Next</button></div>`,
+      `</div>`,
+      `</div>`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }
+  return [
+    `<!-- walkthrough:steps -->`,
+    `<div class="wt wt-tour wide" data-walkthrough="${escapeHtml(basename(c.dir))}" data-aud="${file.audience === 'users' ? 'users' : 'review'}">`,
+    `<div class="wt-switches">`,
+    `<div class="tabs" data-group="flow">${file.flows.map(f => `\n<button data-tab="${escapeHtml(f.id)}" type="button">${escapeHtml(f.title)}</button>`).join('')}\n</div>`,
+    file.audience === 'both' ? AUDIENCE_SWITCH : '',
+    `</div>`,
+    ...file.flows.map(panel),
+    `</div>`,
+    `<!-- /walkthrough:steps -->`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+/** The block between the step markers: a tour, or the test script, the help guide, or the two as tabs. */
 export function renderSteps(
   file: StepsFile,
   { dir, inline = false, baseUrl = '' }: RenderOptions,
 ): string {
   const c: StepCtx = { file, dir, inline, baseUrl }
+  if (file.flows.length) return renderTour(c)
   const tabs = [
     file.audience !== 'users' && {
       name: 'test',

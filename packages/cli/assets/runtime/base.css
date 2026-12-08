@@ -254,7 +254,7 @@ body{background:var(--paper)}
 #security{--tile-emoji:"\1F512"}#compliance{--tile-emoji:"\1F4DC"}#observability{--tile-emoji:"\1F4C8"}#work-items{--tile-emoji:"\1F9F1"}
 #future-work{--tile-emoji:"\1F52D"}#alternatives,#options{--tile-emoji:"\1F500"}#open-questions{--tile-emoji:"\2753"}
 #drivers{--tile-emoji:"\1F9F2"}#decision{--tile-emoji:"\2696\FE0F"}#consequences{--tile-emoji:"\1F30A"}#confirmation{--tile-emoji:"\2714\FE0F"}
-#before{--tile-emoji:"\1F9F0"}#run{--tile-emoji:"\1F3A5"}#place-hold{--tile-emoji:"\1F4D5"}#check-in{--tile-emoji:"\1F4E5"}#expiry{--tile-emoji:"\23F0"}#safety{--tile-emoji:"\1F6E1\FE0F"}#steps,#tour{--tile-emoji:"\1F3AC"}#checks{--tile-emoji:"\2705"}#coverage{--tile-emoji:"\1F5FA\FE0F"}#results{--tile-emoji:"\1F4CA"}
+#before{--tile-emoji:"\1F9F0"}#not-in-video{--tile-emoji:"\270B"}#run{--tile-emoji:"\1F3A5"}#place-hold{--tile-emoji:"\1F4D5"}#check-in{--tile-emoji:"\1F4E5"}#expiry{--tile-emoji:"\23F0"}#safety{--tile-emoji:"\1F6E1\FE0F"}#steps,#tour{--tile-emoji:"\1F3AC"}#checks{--tile-emoji:"\2705"}#coverage{--tile-emoji:"\1F5FA\FE0F"}#results{--tile-emoji:"\1F4CA"}
 
 /* the shared top: the kind, the title, the TL;DR, then status, owner and date in one quiet row */
 .sheet>header .meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-6);border-top:0;padding:0;margin:var(--space-4) 0 0}
@@ -320,6 +320,9 @@ body{background:var(--paper)}
 [data-sk-embed] .sk-onpage{display:none}
 [data-sk-embed] .shell:has(>.sk-onpage){grid-template-columns:minmax(0,1fr)}
 @media print{.sk-onpage{display:none}}
+
+/* a callout right under the shared top (the ADR decision, Before you start) */
+.sheet>.callout{max-width:var(--wide);margin:var(--space-8) 0 0}
 
 /* the TL;DR of the shared top: one sentence beside one picture, on each kind that has a picture */
 .tldr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-6);align-items:center;max-width:var(--wide)!important;margin:var(--space-6) 0 0}

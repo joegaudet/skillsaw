@@ -93,9 +93,22 @@ export interface NewNote {
   related?: string
 }
 
-/** Returns a note with its two runtime blocks filled: the livery, the base assets and note.css. */
-export function buildNote(text: string, root: string): string {
-  return buildText(text, { root, css: [asset('note.css')] })
+/** The index that a page at `path` goes in: `qa-steps` in the Q/A steps folder, else `note`. */
+export const noteKind = (root: string, path?: string): 'note' | 'qa-steps' =>
+  path && pageKind(root, path) === 'qa-steps' ? 'qa-steps' : 'note'
+
+/**
+ * Returns a note with its two runtime blocks filled: the livery, the base assets and note.css.
+ * A page in the Q/A steps folder also gets qa-steps.css and qa-steps.js.
+ */
+export function buildNote(text: string, root: string, path?: string): string {
+  if (noteKind(root, path) === 'note') return buildText(text, { root, css: [asset('note.css')] })
+  const qa = (name: string) => readFileSync(assetDir('qa-steps', name), 'utf8')
+  return buildText(text, {
+    root,
+    css: [asset('note.css'), qa('qa-steps.css')],
+    js: [qa('qa-steps.js')],
+  })
 }
 
 /**
@@ -139,10 +152,10 @@ export interface NoteCheck {
   warnings: string[]
 }
 
-function runtimeErrors(text: string, root: string): string[] {
+function runtimeErrors(text: string, root: string, path: string): string[] {
   if (!STYLE_BLOCK.test(text) || !SCRIPT_BLOCK.test(text))
     return ['missing runtime markers; start from the template of `skillsaw note new`']
-  return buildNote(text, root) !== text
+  return buildNote(text, root, path) !== text
     ? ['runtime is missing or not current; run `skillsaw note build` on this file']
     : []
 }
@@ -247,7 +260,7 @@ function changelogErrors(changelog: Node | undefined): string[] {
  * Relative links start at `path`; `root` is the repo.
  */
 export function checkNote(text: string, root: string, path: string): NoteCheck {
-  const errors = runtimeErrors(text, root)
+  const errors = runtimeErrors(text, root, path)
   const authored = text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, '')
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
