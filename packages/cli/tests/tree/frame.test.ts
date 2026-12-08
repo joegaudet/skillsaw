@@ -433,6 +433,9 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
         await page.evaluate(`document.querySelector('nav.q-ladder [aria-current] span').title`),
       ).toBe('Round 2: health 74, up')
       expect(await axeViolations(page)).toEqual([])
+      // A narrow screen makes the tables scroll: a keyboard must reach each one.
+      await page.setViewportSize({ width: 375, height: 800 })
+      expect(await axeViolations(page)).toEqual([])
     },
   )
 })

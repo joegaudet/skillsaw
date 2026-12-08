@@ -715,6 +715,11 @@
     Promise.race([fonts || Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() => setTimeout(send, 0));
   }
 
+  // A table can scroll on a narrow screen, so a keyboard must reach its wrap (WCAG 2.1.1).
+  const scrollRegions = () => {
+    for (const w of document.querySelectorAll('.table-wrap:not([tabindex])')) w.tabIndex = 0;
+  };
+
   // In embed mode the top bar is there but hidden: the viewer uses its Markdown view.
   const start = () => {
     const search = topBar();
@@ -726,6 +731,7 @@
     folds();
     modes();
     showcase();
+    scrollRegions();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
