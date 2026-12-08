@@ -604,6 +604,77 @@ describe(`the viewer of the bundle${reason}`, () => {
   })
 
   it.skipIf(!found)(
+    'hides the tree on a wide screen with the sidebar button, and remembers it',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const shown = () =>
+        page.evaluate<boolean>(`document.querySelector('.kbv-tree').offsetWidth > 0`)
+      const expanded = () =>
+        page.evaluate<string>(`document.querySelector('.kbv-pages').getAttribute('aria-expanded')`)
+      expect(await shown()).toBe(true)
+      expect(await expanded()).toBe('true')
+      // The standard sidebar icon, first in the top bar, with a name for a screen reader.
+      expect(
+        await page.evaluate<boolean>(
+          `(() => { const b = document.querySelector('.kbv-pages'); return !!b.querySelector('svg') && b.getAttribute('aria-label') === 'Hide the pages' && document.querySelector('.sk-top').firstElementChild === b })()`,
+        ),
+      ).toBe(true)
+      await page.click('.kbv-pages')
+      expect(await shown()).toBe(false)
+      expect(await expanded()).toBe('false')
+      expect(
+        await page.evaluate<boolean>(
+          `document.querySelector('.kbv-stage').offsetWidth === document.documentElement.clientWidth`,
+        ),
+      ).toBe(true)
+      await page.goto(`${base}/index.html`)
+      await showsPage(page, '/overview.html')
+      expect(await shown()).toBe(false)
+      await page.click('.kbv-pages')
+      expect(await shown()).toBe(true)
+      expect(
+        await page.evaluate<string>(
+          `document.querySelector('.kbv-pages').getAttribute('aria-label')`,
+        ),
+      ).toBe('Hide the pages')
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'folds a group and a plan of the tree, remembers the folds, and opens one for its page',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const adr = `document.querySelector('.kbv-tree a[href="#adr-0001-example"]')`
+      const pr = `document.querySelector('.kbv-tree a[href="https://claude.ai/r/2"]')`
+      const gone = (a: string) => page.evaluate<boolean>(`${a}.offsetParent === null`)
+      // A group: its title is a button that folds its plans.
+      const groupBtn = `${adr}.closest('.sk-group').querySelector('button.sk-group-title')`
+      expect(await page.evaluate<string>(`${groupBtn}.getAttribute('aria-expanded')`)).toBe('true')
+      await page.evaluate(`${groupBtn}.click()`)
+      expect(await gone(adr)).toBe(true)
+      await page.evaluate(`${groupBtn}.click()`)
+      expect(await gone(adr)).toBe(false)
+      // A plan: a button before its link folds the pages under it.
+      const twist = `${pr}.closest('.sk-project').querySelector(':scope > button.kbv-twist')`
+      expect(await page.evaluate<string>(`${twist}.getAttribute('aria-expanded')`)).toBe('true')
+      await page.evaluate(`${twist}.click()`)
+      expect(await gone(pr)).toBe(true)
+      expect(await gone(adr)).toBe(false)
+      // The fold stays after a reload.
+      await page.goto(`${base}/index.html`)
+      await showsPage(page, '/overview.html')
+      expect(await gone(pr)).toBe(true)
+      // A page in a closed fold opens the fold.
+      await page.evaluate(`location.hash = '#${REPORT}'`)
+      await page.waitForFunction(`${pr}.offsetParent !== null`)
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
     'passes an axe audit on the overview, on a PRD and with the Share panel open',
     async () => {
       const page = await open()

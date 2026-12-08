@@ -42,12 +42,25 @@ body.kbv{display:flex;flex-direction:column;overflow:hidden}
 .kbv .sk-crumbs a{color:var(--accent-strong);text-decoration:none}
 .kbv .sk-crumbs a:hover{text-decoration:underline}
 .kbv .sk-crumbs ol:empty{display:none}
-.kbv-pages{display:none}
-@media (prefers-reduced-motion:reduce){.kbv-kind>button::before{transition:none}.kbv-bar::after{animation:none;left:0;width:100%}}
+/* The sidebar button: it hides the tree on a wide screen, and opens it as a drawer on a narrow one. */
+.kbv-pages{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;flex:none;margin-right:var(--space-2);border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted);cursor:pointer}
+.kbv-pages:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.kbv-pages:focus-visible{box-shadow:var(--focus-ring);outline:0}
+.kbv-nopages .kbv-view{grid-template-columns:minmax(0,1fr)}
+.kbv-nopages .kbv-tree.toc{display:none}
+/* A group title and a plan fold their rows. */
+.kbv-tree button.sk-group-title{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;font:600 12px/1.6 var(--font-sans);color:var(--muted);padding:2px var(--space-3);cursor:pointer;border-radius:var(--radius-sm)}
+.kbv-tree .sk-project{position:relative}
+.kbv-twist{all:unset;position:absolute;left:-3px;top:5px;width:14px;height:20px;display:grid;place-items:center;color:var(--muted);cursor:pointer;border-radius:var(--radius-sm)}
+.kbv-tree button.sk-group-title:hover,.kbv-twist:hover{color:var(--accent-strong)}
+.kbv-tree button.sk-group-title:focus-visible,.kbv-twist:focus-visible{box-shadow:var(--focus-ring)}
+.kbv-tree button.sk-group-title::before,.kbv-twist::before{content:"";flex:none;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.kbv-tree button.sk-group-title[aria-expanded="true"]::before,.kbv-twist[aria-expanded="true"]::before{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){.kbv-kind>button::before,.kbv-tree button.sk-group-title::before,.kbv-twist::before{transition:none}.kbv-bar::after{animation:none;left:0;width:100%}}
 /* A narrow screen: the tree is a drawer. */
 @media (max-width:760px){
   .kbv-view{grid-template-columns:minmax(0,1fr)}
-  .kbv-pages{display:inline-block}
+  .kbv-nopages .kbv-tree.toc{display:block}
   .kbv-tree.toc{display:block;position:fixed;z-index:30;left:0;bottom:0;width:min(340px,88vw);top:var(--top,64px);box-shadow:var(--shadow-pop);transform:translateX(-105%);transition:transform .2s;visibility:hidden}
   .kbv-tree.toc.open{transform:none;visibility:visible}
 }

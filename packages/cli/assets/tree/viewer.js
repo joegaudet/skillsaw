@@ -96,7 +96,7 @@
   const crumbs = document.querySelector('.sk-crumbs ol')
   const h1 = document.querySelector('.kbv-h1')
   const mdBtn = document.querySelector('.kbv-md')
-  const themeBtn = document.querySelector('.theme-toggle:not(.kbv-pages)')
+  const themeBtn = document.querySelector('.theme-toggle')
   const pagesBtn = document.querySelector('.kbv-pages')
 
   // ---------- the tree ----------
@@ -104,6 +104,37 @@
   const list = nav.querySelector('.sk-tree')
   const links = new Map() // key -> <a>
   const folds = []
+  // What the reader closed: the tree, a group or a plan. It stays in this browser for this
+  // knowledge base, and the viewer works when it cannot read localStorage.
+  const STORE = 'skillsaw-kb:' + location.pathname
+  let shut = {}
+  try {
+    shut = JSON.parse(localStorage.getItem(STORE) || '{}')
+  } catch (e) {}
+  const keep = () => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(shut))
+    } catch (e) {}
+  }
+  // A button that shows and hides a list. A fold with an id remembers that the reader closed it.
+  function fold(btn, ul, id) {
+    btn.type = 'button'
+    const set = open => {
+      ul.hidden = !open
+      btn.setAttribute('aria-expanded', String(open))
+    }
+    set(!(id && shut[id]))
+    btn.addEventListener('click', () => {
+      const open = ul.hidden
+      set(open)
+      if (id) {
+        if (open) delete shut[id]
+        else shut[id] = 1
+        keep()
+      }
+    })
+    folds.push({ btn, ul })
+  }
   const link = (page, cls, label) => {
     const a = make('a', cls)
     a.href = hashOf(page, '') || '#'
@@ -155,7 +186,8 @@
     for (const g of data.groups) {
       if (!g.projects.length || g === mGroup) continue
       const gi = make('li', 'sk-group')
-      gi.append(make('div', 'sk-group-title', g.title || 'Not placed'))
+      const title = make('button', 'sk-group-title', g.title || 'Not placed')
+      gi.append(title)
       const projects = make('ul')
       for (const p of g.projects) {
         const first = docs.find(d => d.key === p.docs[0].key)
@@ -175,33 +207,35 @@
             continue
           }
           if (!byKind[d.label]) {
-            const fold = make('li', 'kbv-kind')
+            const li = make('li', 'kbv-kind')
             const btn = make('button')
-            btn.type = 'button'
-            btn.setAttribute('aria-expanded', 'false')
             btn.append(
               document.createTextNode(d.label + 's'),
               make('span', '', String(count[d.label])),
             )
             const ul = make('ul')
+            // A kind fold starts closed each time: it holds many pages.
+            fold(btn, ul)
             ul.hidden = true
-            btn.addEventListener('click', () => {
-              const open = ul.hidden
-              ul.hidden = !open
-              btn.setAttribute('aria-expanded', String(open))
-            })
-            fold.append(btn, ul)
-            under.append(fold)
-            byKind[d.label] = { btn, ul }
-            folds.push(byKind[d.label])
+            btn.setAttribute('aria-expanded', 'false')
+            li.append(btn, ul)
+            under.append(li)
+            byKind[d.label] = { ul }
           }
           byKind[d.label].ul.append(di)
         }
         under.append(...prItems(p.prs))
-        if (under.children.length) pi.append(under)
+        if (under.children.length) {
+          const twist = make('button', 'kbv-twist')
+          twist.setAttribute('aria-label', 'Pages of ' + first.title)
+          pi.prepend(twist)
+          pi.append(under)
+          fold(twist, under, 'p:' + p.docs[0].key)
+        }
         projects.append(pi)
       }
       gi.append(projects)
+      fold(title, projects, 'g:' + (g.id || g.title))
       list.append(gi)
     }
     // The pull requests with no plan: the Maintenance group, with its pane of the overview. Each
@@ -248,8 +282,7 @@
     for (const [, x] of links)
       x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')
     if (!a) return
-    const fold = folds.find(f => f.ul.contains(a))
-    if (fold && fold.ul.hidden) fold.btn.click()
+    for (const f of folds) if (f.ul.hidden && f.ul.contains(a)) f.btn.click()
     if (seen !== null) nav.scrollTop += a.getBoundingClientRect().top - seen
     const box = nav.getBoundingClientRect()
     const at = a.getBoundingClientRect()
@@ -483,15 +516,33 @@
   function close(focus) {
     if (!nav.classList.contains('open')) return
     nav.classList.remove('open')
-    pagesBtn.setAttribute('aria-expanded', 'false')
+    sidebar()
     if (focus) pagesBtn.focus()
   }
-  pagesBtn.addEventListener('click', () => {
-    const open = !nav.classList.contains('open')
-    nav.classList.toggle('open', open)
+  const narrow = matchMedia('(max-width:760px)')
+  // The name and the state of the button follow the tree that the reader sees.
+  function sidebar() {
+    const open = narrow.matches ? nav.classList.contains('open') : !shut.tree
+    document.body.classList.toggle('kbv-nopages', !!shut.tree)
     pagesBtn.setAttribute('aria-expanded', String(open))
-    if (open) setTimeout(() => search.focus(), 0)
+    const name = open ? 'Hide the pages' : 'Show the pages'
+    pagesBtn.setAttribute('aria-label', name)
+    pagesBtn.title = name
+  }
+  narrow.addEventListener('change', sidebar)
+  pagesBtn.addEventListener('click', () => {
+    if (narrow.matches) {
+      const open = !nav.classList.contains('open')
+      nav.classList.toggle('open', open)
+      if (open) setTimeout(() => search.focus(), 0)
+    } else {
+      if (shut.tree) delete shut.tree
+      else shut.tree = 1
+      keep()
+    }
+    sidebar()
   })
+  sidebar()
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('open')) close(true)
   })
