@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
+import { parse } from '../../src/core/html'
 import { checkOnePager, STATUSES } from '../../src/one-pager/one-pager'
 
 const EXAMPLE = join(
@@ -89,6 +90,81 @@ describe('one-pager new', () => {
     expect(c.out.slice(1).every(l => l.startsWith('  - '))).toBe(true)
     expect(c.out.join('\n')).toContain('placeholder')
     expect(c.err).toEqual([])
+  })
+})
+
+describe('the template', () => {
+  const page = async () => {
+    const r = await run(NEW)
+    return {
+      html: readFileSync(join(r.cwd, PAGE), 'utf8'),
+      doc: parse(readFileSync(join(r.cwd, PAGE), 'utf8')),
+    }
+  }
+
+  it('has the TL;DR: one sentence beside one picture', async () => {
+    const { doc } = await page()
+    const tldr = doc.findAll('header')[0]!.findAll('div', 'tldr')[0]!
+    expect(tldr.elements().map(e => e.tag)).toEqual(['p', 'img'])
+    expect(tldr.findAll('p', 'lead')).toHaveLength(1)
+    expect(tldr.findAll('img', 'shot')).toHaveLength(1)
+  })
+
+  it('gives each section an h2 as the first child, then a one-line summary', async () => {
+    const { doc } = await page()
+    for (const sec of doc.findAll('section')) {
+      const [h2, summary] = sec.elements()
+      expect(h2!.tag, sec.attrs.id).toBe('h2')
+      expect(summary!.tag, sec.attrs.id).toBe('p')
+    }
+  })
+
+  it('teaches the stacked slices of How it works, with the link to the mock-up', async () => {
+    const { html, doc } = await page()
+    const slices = doc.byId('examples')!.findAll('article', 'slice')
+    expect(slices.length).toBeGreaterThanOrEqual(1)
+    for (const slice of slices) {
+      expect(slice.attrs['data-slice']).toMatch(/^[a-z0-9-]+$/)
+      expect(slice.findAll(undefined, 'viewer-say')).toHaveLength(1)
+      expect(slice.findAll('img', 'shot').length + slice.findAll('iframe').length).toBeGreaterThan(
+        0,
+      )
+    }
+    // The link is in a comment until `one-pager ui` makes the file: a link to no file fails the check.
+    expect(html).toMatch(
+      /<!-- After `one-pager ui`, add the links: <p class="slice-links"><a href="ui\/slice-one\.html">/,
+    )
+  })
+
+  it('shows the release as a stepper with a state on each step', async () => {
+    const { doc } = await page()
+    const release = doc.byId('release')!
+    const steps = release.findAll('ol', 'stepper')[0]!.elements()
+    expect(steps.length).toBeGreaterThanOrEqual(2)
+    for (const li of steps) {
+      expect(['shipped', 'building', 'planned']).toContain(li.attrs['data-state'])
+      expect(li.findAll('div', 'node')[0]!.findAll('span', 'dot')).toHaveLength(1)
+      expect(li.findAll('dl', 'parts')).toHaveLength(1)
+    }
+    expect(release.findAll('div', 'step-detail')).toHaveLength(1)
+  })
+
+  it('puts the detail in folds: scope, the other risks and the interview record', async () => {
+    const { doc } = await page()
+    for (const id of ['change', 'risks', 'interview']) {
+      const fold = doc.byId(id)!.findAll('details', 'more')[0]
+      expect(fold, id).toBeDefined()
+      expect(fold!.attrs.open, id).toBeUndefined()
+      expect(fold!.findAll('summary')[0]!.text(), id).toMatch(/^Show /)
+    }
+    expect(
+      doc.byId('interview')!.findAll('details', 'more')[0]!.findAll('table', 'interview'),
+    ).toHaveLength(1)
+  })
+
+  it('has no open decision: those go to the PRD and the ADRs', async () => {
+    const { html } = await page()
+    expect(html.slice(html.indexOf('<main'), html.indexOf('</main>'))).not.toMatch(/decision/i)
   })
 })
 

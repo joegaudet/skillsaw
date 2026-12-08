@@ -81,6 +81,15 @@ function finish(cwd: string) {
       '<tr><td>Who reads it?</td><td>QA and users</td><td>Interview</td></tr>',
     )
     .replace(/<ul data-todo>[\s\S]*?<\/ul>/, '<ul><li>An account with the role Member.</li></ul>')
+    .replace(
+      /<p data-todo><strong>Before you start:<\/strong>[^<]*/,
+      '<p><strong>Before you start:</strong> Use the test app.',
+    )
+    .replace(
+      /<p data-todo>Write one sentence with the number[^<]*/,
+      '<p>1 question made this walkthrough.',
+    )
+    .replace(/<summary data-todo>[^<]*/, '<summary>Show the 1 question')
   expect(text).not.toContain('data-todo')
   writeFileSync(join(cwd, DIR, 'index.html'), text)
 }

@@ -19,7 +19,9 @@
   function loom() {
     const box = $('#qa-loom-player'), link = $('#qa-loom-link'), bad = $('#qa-loom-error');
     if (!box || !link || !bad) return;
-    const text = (state.loom || '').trim(), m = LOOM.exec(text);
+    // The tester's link wins; else the page shows the video that the page links (a.loom).
+    const page = document.querySelector('main.sheet a.loom');
+    const text = (state.loom || (page ? page.getAttribute('href') : '') || '').trim(), m = LOOM.exec(text);
     box.textContent = ''; link.textContent = '';
     box.hidden = link.hidden = !m;
     bad.hidden = !text || !!m;

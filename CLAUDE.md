@@ -64,7 +64,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   file with the screenshots in it. `index.html` stays the source, `check` does not read the
   copy, and the copy is not for a commit (`.gitignore`).
 - `skillsaw <kind> new …` copies `assets/<kind>/template.html`. `one-pager new` and
-  `walkthrough new` build the page. `prd new`, `adr new` and `note new` leave the runtime blocks
+  `walkthrough new` build the page. `prd new`, `adr new`, `note new` and `qa-steps new` leave the runtime blocks
   empty, so the first file that the agent edits is small; `build` fills them.
 - `prd build` and `adr build` write the Mermaid asset when it is missing or is of a different
   Mermaid version. `check` fails when it is missing. The index page does not list `_assets`.
@@ -156,7 +156,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - Folders: `docs/adr/NNNN-slug`, `docs/prd/YYYY-MM-DD-slug`, `docs/one-pagers/YYYY-MM-DD-slug`,
   `docs/walkthroughs/YYYY-MM-DD-slug`, `docs/quality/YYYY-MM-DD-branch-slug`,
   `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`,
-  `docs/notes/YYYY-MM-DD-slug`. `docs show` prints the eight folders and `docs set` writes them
+  `docs/notes/YYYY-MM-DD-slug`, `docs/qa-steps/YYYY-MM-DD-slug`. `docs show` prints the nine folders and `docs set` writes them
   into `.skillsaw/config.json`. When `docs/` of the
   host repo has a different use, the skills use `skillsaw/<kind>` at the repo root. A kind with
   no key in a `docs` section goes into the common parent folder of the other kinds. It does not go into
@@ -169,6 +169,14 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `dd[data-meta="related"]`: a page link that puts the note under that page in the tree (the rank
   of a note is the rank of a walkthrough). The body is free: any `section[id]` with an `h2`, in
   any order, and `#changelog`. `build` keeps `<meta name="note:source">`, the id of the source.
+- A Q/A steps page (`src/qa-steps/`) has the header and the runtime of a note, with
+  `qa-steps.css` and `qa-steps.js`, so `note build` and `qa-steps build` give the same page.
+  The `qa-steps` skill writes it from the one-pager and the PRD. `qa-steps check` validates the
+  sections `#run`, `#results`, `#coverage`, `#interview` (in a closed fold) and `#changelog`,
+  each `article.check` (`QA-n`, Do, Expect, the three result buttons, and `data-ready="no"` with
+  disabled controls for a check that waits), each requirement chip (a requirement id of a PRD
+  page) and the optional `a.loom` link. A Q/A steps page that `note new` made still passes
+  `note check`.
 - An ADR or a one-pager can have the optional header cell
   `dd[data-meta="tracker"][data-tracker]` (`epic` or `project`) with one http(s) link.
   `adr new` and `one-pager new` write it with `--epic <url>` or `--project <url>`. `check`

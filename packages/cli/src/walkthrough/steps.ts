@@ -409,8 +409,9 @@ function readFlows(bad: Bad, v: unknown, steps: Step[], raw: unknown[]): Flow[] 
     } else if (!given) bad(at, 'is not there; the file has `flows`, so each step needs one')
     else if (!seen.has(s.flow!)) bad(at, `"${s.flow}" is not in \`flows\``)
   })
+  // A file with no steps (as after `new`) can have empty flows; `check` reports "no steps".
   flows.forEach((f, i) => {
-    if (seen.has(f.id) && !steps.some(s => s.flow === f.id))
+    if (steps.length && seen.has(f.id) && !steps.some(s => s.flow === f.id))
       bad(`flows[${i}]`, `"${f.id}" has no steps`)
   })
   return flows

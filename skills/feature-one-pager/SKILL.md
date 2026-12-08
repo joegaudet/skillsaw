@@ -10,6 +10,18 @@ A one-pager is the high-level plan of one feature: one HTML page,
 before the PRD, which the `prd` skill writes from it. The user must approve it before the
 build starts.
 
+After the approval, the one-pager is the hub and the living summary of the feature. Keep it
+current while the build goes on: the status, the state of each release step, and the links.
+
+**No open decision.** The one-pager has no open decision. Put an open decision into the open
+questions of the PRD, or into an ADR (the `adr` skill). The one-pager states only what the team
+decided.
+
+**Progressive disclosure.** Show a small amount first, and let the reader open the detail. Each
+section has its `h2`, then one summary sentence, then a fold (`details.more`) that holds the
+detail. The summary of the fold names what is inside, for example "Show 3 more risks". The page
+prints on 2 Letter pages or fewer, so keep the visible text short.
+
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 **Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
@@ -69,49 +81,58 @@ build and check:
 <div><dt>Project</dt><dd data-meta="tracker" data-tracker="project"><a href="https://…">https://…</a></dd></div>
 ```
 
-[reference/page.md](reference/page.md) gives the markup of each section, and
-[reference/example/](reference/example/) is one complete page.
+[reference/page.md](reference/page.md) gives the markup of each section. The skeleton that
+`new` writes has the current markup: follow it.
 
 ### 4. Write the sections
 
 Replace each placeholder and remove each `todo` class. Do not remove or move a section.
 
-| Section           | Contents                                                                                     |
-| ----------------- | -------------------------------------------------------------------------------------------- |
-| Header            | Title, summary (`p.lead`), status, owner, date, PRD link, draft PR link.                     |
-| `#change`         | What changes, for whom and why. Then 2 to 6 numbered concept tiles.                          |
-| `#examples`       | Optional. One tab for each visible slice, in delivery order: a mock-up and "under the hood". |
-| `#codebase`       | Each area with its real paths in `<code>`.                                                   |
-| `#release`        | The ordered steps, each with what ships and its rollback. Then the point of no rollback.     |
-| `#interface`      | Each screen, component, endpoint or command that changes.                                    |
-| `#risks`          | Each risk, its effect and its mitigation.                                                    |
-| `#migrations`     | Each schema or data migration, in order, and if it can go back.                              |
-| `#infrastructure` | Services, jobs, flags, variables, permissions and cost.                                      |
-| `#interview`      | Question, answer and source (User, Code, a document name, or Assumption).                    |
-| `#changelog`      | Date, author, change. An agent row has the owner name with "(agent)" (`skillsaw-interviews.md`, section 5). |
+| Section | Contents |
+|---|---|
+| Header | Title, the TL;DR (`p.lead`: one sentence, in `.tldr` beside one `img.shot`), status, owner, updated date, PRD link, draft PR link. |
+| `#change` | Summary: two or three sentences, 2 to 6 key ideas (`ul.concepts-list`), and a fold with what is not in scope. |
+| `#examples` | Optional. How it works: one `article.slice` for each slice that changes a screen, stacked in delivery order. |
+| `#codebase` | One sentence with the main folder in `<code>`, and a link to the paths in the PRD. |
+| `#release` | The release steps as a horizontal stepper, each with its state, what ships and its rollback. Then the point of no rollback. |
+| `#interface` | One sentence: the screens, components, endpoints or commands that change. |
+| `#risks` | The top three risks and what decreases each, then a fold with the others. |
+| `#migrations` | One sentence: the migrations, and the one that cannot go back. |
+| `#infrastructure` | One sentence: jobs, flags, alarms, services and cost. |
+| `#interview` | One sentence ("N questions made this plan."), then the table in a closed fold. |
+| `#changelog` | Date, author, change. An agent row has the owner name with "(agent)" (`skillsaw-interviews.md`, section 5). |
+
+Before the PRD exists, a thin section can hold its detail in a fold. When the PRD exists,
+replace the fold with a link to the section of the PRD.
 
 A section that does not apply stays, with one explicit sentence, for example "This feature
 has no migration."
 
 The release steps are the work items of the build, in order. Make each step a slice that can
-ship alone.
+ship alone. Give each step `data-state`: `planned` (⏳), `building` (🛠️) or `shipped` (✅), with
+the same emoji in its `.dot`. Change the state when the step changes.
 
-### 5. Write the UI examples
+### 5. Write How it works
 
 Do this step when the feature changes an interface. [reference/ui.md](reference/ui.md) gives
-the method. For each delivery slice, run this and add one tab and panel to `#examples`, in
-delivery order:
+the method. For each slice that changes a screen, make the mock-up:
 
 ```sh
 npx @skillsaw/cli one-pager ui docs/one-pagers/<date>-<slug> <name> --title "<what the page shows>"
 ```
 
-- A slice with no screen gets no tab. Show its result (a terminal, a folder, a file) in the
-  tab of the slice that uses it. If no user sees it, describe it in `#release` only.
-- One tab can cover two steps: `<span class="pr">Steps 1 and 2</span>` in the tab button.
-- For two to four designs of one screen, put one `iframe` with a `title` for each in the
-  panel. Then offer a design review in the interview (`design-review --from-one-pager`). Do
-  not start one with no yes.
+Then add one `article.slice[data-slice="<name>"]` to `#examples`, in delivery order:
+
+- A `p.caption.viewer-say` with the name of the slice and a pill with its release step.
+- A screen picture (`img.shot`) with numbered pins, and an `ol` with one step for each pin.
+  An `iframe` with `src="ui/<name>.html"` can replace the picture.
+- A `p.slice-links` with the link to `ui/<name>.html`, and chips to the requirements of the PRD.
+- Optional: a fold with a worked example.
+
+A slice with no screen gets no article. Say in the summary sentence of the section which steps
+have no screen. For two to four designs of one screen, use the tab form of `reference/ui.md`.
+Then offer a design review in the interview (`design-review --from-one-pager`). Do not start
+one with no yes.
 
 If no interface changes, the page has no `#examples`. Put `data-ui="none"` on
 `section#interface` with a sentence that says so.
@@ -126,8 +147,9 @@ npx @skillsaw/cli one-pager check docs/one-pagers/<date>-<slug>
 Correct each problem that `check` prints, and run the two commands again until `check` exits
 with 0.
 
-If the agent has a browser tool, open the page. Make sure that each tab shows its mock-up and
-that each control works. Scroll to each `iframe` before a screenshot: it loads only in view.
+If the agent has a browser tool, open the page. Make sure that each slice shows its picture or
+mock-up, that each `ui/` link opens, and that each step of the stepper shows its detail. Print
+the page to PDF: it must be 2 Letter pages or fewer. Scroll to each `iframe` before a screenshot: it loads only in view.
 With no browser tool, tell the user that nobody opened the page.
 
 ### 7. Review and approval

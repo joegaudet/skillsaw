@@ -260,6 +260,9 @@ function renderTour(c: StepCtx): string {
       f.text ? `<p class="wt-flow-say">${escapeHtml(f.text)}</p>` : '',
       `<div class="wt-stage" tabindex="0" aria-label="${escapeHtml(f.title)}: use the arrow keys to move between the steps">`,
       `<ol class="wt-tsteps">`,
+      steps.length
+        ? ''
+        : `<li class="wt-missing">No steps. Write the steps of this flow in steps.json, run ${code(`${CLI} capture`)}, then the build.</li>`,
       ...steps.map((s, n) => tourStep(c, s, index.get(s)!, n + 1, steps.length)),
       `</ol>`,
       `<div class="wt-nav" data-md="skip"><button type="button" data-wt="back">Back</button><button type="button" data-wt="next">Next</button></div>`,
@@ -277,6 +280,7 @@ function renderTour(c: StepCtx): string {
     file.audience === 'both' ? AUDIENCE_SWITCH : '',
     `</div>`,
     ...file.flows.map(panel),
+    file.video ? `<div class="wt-video">\n<h3>Video</h3>\n${videoPanel(c.dir)}\n</div>` : '',
     `</div>`,
     `<!-- /walkthrough:steps -->`,
   ]
@@ -364,7 +368,17 @@ export interface NewOptions {
   audience: Audience
 }
 
-/** Makes `<docs folder>/<date>-<slug>/` with the page and an empty steps file. Returns the folder. */
+/** The flow that `new` writes into `steps.json`. `check` refuses it until the agent writes the real flow. */
+export const TODO_FLOW = {
+  id: 'main',
+  title: 'Write the name of the flow',
+  text: 'Write one or two sentences: what the reader does in this flow, and the result.',
+}
+
+/** The sentence of the tour section about the Reviewers / End users switch, for `--audience both`. */
+const SWITCH = ' The switch shows the text for reviewers or for end users.'
+
+/** Makes `<docs folder>/<date>-<slug>/` with the page and a steps file with one flow. Returns the folder. */
 export function newPage(root: string, o: NewOptions): string {
   if (!SLUG.test(o.slug))
     throw new UsageError(
@@ -381,13 +395,19 @@ export function newPage(root: string, o: NewOptions): string {
     .replaceAll('__TITLE__', () => escapeHtml(o.title))
     .replaceAll('__OWNER__', () => escapeHtml(o.owner))
     .replaceAll('__DATE__', o.date)
-  writeFileSync(join(dir, 'index.html'), text)
+  writeFileSync(
+    join(dir, 'index.html'),
+    text.replace('__SWITCH__', o.audience === 'both' ? SWITCH : ''),
+  )
   if (!existsSync(join(dir, 'steps.json'))) {
-    writeFileSync(
-      join(dir, 'steps.json'),
-      JSON.stringify({ audience: o.audience, phone: false, allowOrigins: [], steps: [] }, null, 2) +
-        '\n',
-    )
+    const steps = {
+      audience: o.audience,
+      phone: false,
+      allowOrigins: [],
+      flows: [TODO_FLOW],
+      steps: [],
+    }
+    writeFileSync(join(dir, 'steps.json'), JSON.stringify(steps, null, 2) + '\n')
   }
   buildPage(root, dir)
   return dir
@@ -449,6 +469,12 @@ function bodyProblems(doc: Node, text: string): string[] {
 function stepProblems(file: StepsFile, dir: string): string[] {
   const problems: string[] = []
   if (!file.steps.length) problems.push('steps.json has no steps')
+  file.flows.forEach((f, i) => {
+    if (f.title === TODO_FLOW.title || f.text === TODO_FLOW.text)
+      problems.push(
+        `steps.json flows[${i}] has the placeholder text of \`new\`: write the real flow`,
+      )
+  })
   for (const [i, step] of file.steps.entries()) {
     const at = `step "${step.id}"`
     if (file.audience !== 'users' && !step.expected.trim())

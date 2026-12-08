@@ -65,6 +65,7 @@ export const KINDS = {
     emoji: '✅',
     title: 'Q/A steps',
     dir: 'docs/qa-steps',
+    skill: 'qa-steps',
   },
 } as const
 

@@ -1,7 +1,7 @@
 {
   "name": "@skillsaw/cli",
   "version": "0.6.0",
-  "description": "Installs the skillsaw skills and builds their HTML artifacts: ADR, PRD, feature one-pager, design review, triage run, quality report, walkthrough and note.",
+  "description": "Installs the skillsaw skills and builds their HTML artifacts: ADR, PRD, feature one-pager, design review, triage run, quality report, walkthrough, Q/A steps and note.",
   "keywords": [
     "agent",
     "skill",

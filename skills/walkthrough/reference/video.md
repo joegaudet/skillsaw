@@ -2,7 +2,8 @@
 
 `walkthrough capture --video` records the flow while it takes the same screenshots, and a voice
 speaks each step. The result is one MP4 file (H.264 and AAC, 1920×1080, 30 frames each second),
-with captions, chapters and a transcript in the **Video** tab.
+with captions, chapters and a transcript. A tour shows the video under its tabs; a page with no
+`flows` shows it in a **Video** tab.
 
 ## What the video has
 

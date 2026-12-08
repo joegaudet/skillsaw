@@ -63,7 +63,7 @@ export function gitOwner(root: string): string {
 }
 
 /** The kind of the page at `file`: an `index.html` in a page folder of a kind, else undefined. */
-function pageKind(root: string, file: string): Kind | undefined {
+export function pageKind(root: string, file: string): Kind | undefined {
   if (basename(file) !== 'index.html') return undefined
   const config = loadConfig(root)
   const folder = dirname(dirname(resolve(file)))
@@ -103,6 +103,11 @@ export const noteKind = (root: string, path?: string): 'note' | 'qa-steps' =>
  */
 export function buildNote(text: string, root: string, path?: string): string {
   if (noteKind(root, path) === 'note') return buildText(text, { root, css: [asset('note.css')] })
+  return buildQaText(text, root)
+}
+
+/** Returns a Q/A steps page with its runtime blocks filled: note.css, qa-steps.css and qa-steps.js. */
+export function buildQaText(text: string, root: string): string {
   const qa = (name: string) => readFileSync(assetDir('qa-steps', name), 'utf8')
   return buildText(text, {
     root,
@@ -168,7 +173,7 @@ const cellLinks = (cell: Node, path: string, root: string) =>
   })
 
 /** True when the file is the `index.html` of a page of the repo, other than the note itself. */
-const isPage = (file: string | undefined, path: string, root: string) =>
+export const isPage = (file: string | undefined, path: string, root: string) =>
   !!file && resolve(file) !== resolve(path) && !!pageKind(root, file)
 
 function statusErrors(status: Node | undefined, path: string, root: string): string[] {
@@ -198,7 +203,7 @@ function relatedErrors(related: Node | undefined, path: string, root: string): s
 }
 
 /** The header contract: the h1, the summary and the cells that the index and the tree read. */
-function headerErrors(doc: Node, path: string, root: string): string[] {
+export function headerErrors(doc: Node, path: string, root: string): string[] {
   const out: string[] = []
   const cells = doc.findAll('dd').filter(dd => dd.attrs['data-meta'])
   const meta = (name: string) => cells.find(dd => dd.attrs['data-meta'] === name)
@@ -234,7 +239,7 @@ function sectionErrors(sections: Node[]): string[] {
 }
 
 /** Each row of the changelog has a date, an author and a change. */
-function changelogErrors(changelog: Node | undefined): string[] {
+export function changelogErrors(changelog: Node | undefined): string[] {
   if (!changelog)
     return ['section#changelog is missing: it needs one row or more of date, author and change']
   const rows = changelog

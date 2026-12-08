@@ -204,4 +204,10 @@ describe('parseSteps', () => {
     expect(problems(file([step({ flow: 'hold' })]))).toMatch(/steps\[0\]\.flow: .*no `flows`/)
     expect(problems(file([step()], { flows: 'hold' }))).toMatch(/flows: must be a list/)
   })
+
+  it('accepts a flow with no steps when the file has no steps yet, as after `new`', () => {
+    const f = parseSteps(file([], { flows: [{ id: 'main', title: 'Main' }] }))
+    expect(f.flows).toEqual([{ id: 'main', title: 'Main', text: '' }])
+    expect(f.steps).toEqual([])
+  })
 })
