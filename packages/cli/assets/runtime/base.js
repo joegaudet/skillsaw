@@ -402,6 +402,29 @@
   }
 
   // Airy (default) or Compact. Compact opens the folds; back to Airy closes only the folds that it opened.
+  // Each fold has one control. "Show …" reads "Hide …" while the fold is open ("Show more" reads
+  // "Show less"), and a row (an article with an h3 and a fold) also opens from its title. The
+  // listeners are on the document, so a fold that a kind script adds later works the same way.
+  function folds() {
+    const label = (d) => {
+      const s = d.querySelector(':scope > summary');
+      if (!s || s.children.length) return;
+      if (!s.dataset.closed) s.dataset.closed = s.textContent;
+      const shut = s.dataset.closed;
+      s.textContent = !d.open ? shut : shut === 'Show more' ? 'Show less' : shut.replace(/^Show\b/, 'Hide');
+    };
+    document.addEventListener('toggle', (e) => {
+      if (e.target.matches && e.target.matches('main.sheet details.more')) label(e.target);
+    }, true);
+    document.addEventListener('click', (e) => {
+      const h = e.target.closest && e.target.closest('main.sheet article > h3');
+      if (!h || e.target.closest('a, button, summary')) return;
+      const d = h.parentElement.querySelector(':scope > h3 + details.more');
+      if (d) d.open = !d.open;
+    });
+    for (const d of document.querySelectorAll('main.sheet details.more[open]')) label(d);
+  }
+
   // The layout modes of the page: one group of icon buttons in the top bar. Each choice is on the
   // root and in localStorage, so the next page (and each frame of the viewer) opens the same way.
   const svg = (d) => '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -698,6 +721,7 @@
     tabs();
     featureBar();
     onPage();
+    folds();
     modes();
     showcase();
   };

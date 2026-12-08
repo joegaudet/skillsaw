@@ -121,6 +121,57 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
+    'gives each fold the same control: Show becomes Hide, one chevron, and a row opens from its title',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
+      await page.evaluate(`(() => {
+        const s = document.createElement('section')
+        s.id = 'folds'
+        s.innerHTML = '<h2>Folds</h2><p>One line.</p>' +
+          '<details class="more" id="f1"><summary>Show the questions</summary><div class="more-body"><p>Q</p></div></details>' +
+          '<article class="req" id="FR-99"><h3><span class="req-id">FR-99</span>A row</h3>' +
+          '<details class="more"><summary>Show more</summary><div class="more-body"><p>Body</p></div></details></article>' +
+          '<details class="endpoint"><summary><code>GET /x</code></summary><p>E</p></details>'
+        document.querySelector('main.sheet').append(s)
+      })()`)
+      const label = (sel: string) =>
+        page.evaluate(`document.querySelector('${sel} > summary').textContent`)
+      const open = (sel: string) => page.evaluate(`document.querySelector('${sel}').open`)
+      const tick = () => page.evaluate(`new Promise((r) => setTimeout(r, 50))`)
+      await page.click('#f1 > summary')
+      await tick()
+      expect(await label('#f1')).toBe('Hide the questions')
+      await page.click('#f1 > summary')
+      await tick()
+      expect(await label('#f1')).toBe('Show the questions')
+      // A row: the title opens it, and the label says Show less while it is open.
+      await page.click('#FR-99 > h3')
+      await tick()
+      expect(await open('#FR-99 > details')).toBe(true)
+      expect(await label('#FR-99 > details')).toBe('Show less')
+      await page.click('#FR-99 > h3')
+      await tick()
+      expect(await open('#FR-99 > details')).toBe(false)
+      // One chevron for every fold.
+      const chevron = (sel: string) =>
+        page.evaluate(
+          `getComputedStyle(document.querySelector('${sel} > summary'), '::after').maskImage`,
+        )
+      const one = await chevron('#f1')
+      expect(one).toContain('svg')
+      expect(await chevron('#FR-99 > details')).toBe(one)
+      // An endpoint has its change label at the end, so its chevron is at the start.
+      expect(
+        await page.evaluate(
+          `getComputedStyle(document.querySelector('#folds > details.endpoint > summary'), '::before').maskImage`,
+        ),
+      ).toBe(one)
+      await page.evaluate(`document.getElementById('folds').remove()`)
+    },
+  )
+
+  it.skipIf(!found)(
     'shows how much of the page the reader read, and marks the sections above the one in view as read',
     { timeout: 60_000 },
     async () => {

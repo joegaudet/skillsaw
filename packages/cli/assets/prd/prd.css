@@ -146,8 +146,6 @@ table.options tr.do-nothing td{color:var(--muted)}
 details.endpoint{border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:0 0 var(--space-2);scroll-margin-top:var(--space-6)}
 details.endpoint>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);cursor:pointer;list-style:none}
 details.endpoint>summary::-webkit-details-marker{display:none}
-details.endpoint>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
-details.endpoint[open]>summary::before{transform:rotate(90deg)}
 details.endpoint>summary:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-md)}
 details.endpoint .method{font:600 12px/1.5 var(--font-mono);padding:1px 8px;border-radius:var(--radius-sm);background:var(--line);color:var(--text)}
 details.endpoint[data-change="added"] .method{background:var(--ok-bg);color:var(--ok)}
@@ -197,7 +195,7 @@ table.options tr.chosen td:first-child{box-shadow:none}
 table.options tr.chosen td:first-child::after{background:var(--tile);color:var(--ink)}
 .req:target,.work:target,.future:target,.decision:target{border-color:var(--line-strong);box-shadow:none;background:var(--surface-2)}
 /* requirements, work items, future work and decisions: one row each, with a "Show more" fold */
-.sheet article.req,.sheet article.work,.sheet article.future,.sheet article.decision{position:relative;margin:0;padding:10px 104px 10px 0;border:0;border-top:1px solid var(--line);border-radius:0;max-width:var(--wide)}
+.sheet article.req,.sheet article.work,.sheet article.future,.sheet article.decision{position:relative;margin:0;padding:10px 44px 10px 0;border:0;border-top:1px solid var(--line);border-radius:0;max-width:var(--wide)}
 
 .sheet article.req>h3,.sheet article.work>h3,.sheet article.future>h3,.sheet article.decision>h3,.later-rows li{display:flex;align-items:baseline;gap:0;margin:0;font:500 16px/1.5 var(--font-sans);color:var(--ink)}
 .sheet article.req>h3::before,.later-rows li::before{content:"\1F7E2";flex:0 0 auto;width:28px;font-size:13px}
@@ -206,7 +204,7 @@ table.options tr.chosen td:first-child::after{background:var(--tile);color:var(-
 .later-rows li{padding:8px 0;border-top:1px solid var(--line)}
 .later-rows small{margin-left:auto;padding-left:12px;color:var(--muted);font-size:13px;white-space:nowrap}
 .sheet article:is(.req,.work,.future,.decision)>details.more{margin:0}
-.sheet article:is(.req,.work,.future,.decision)>details.more>summary{position:absolute;right:0;top:10px;font-size:14px}
+.sheet article:is(.req,.work,.future,.decision)>details.more>summary{position:absolute;right:0;top:7px}
 .sheet article:is(.req,.work,.future,.decision)>details.more>.more-body{padding:var(--space-2) 0 var(--space-2) 28px}
 .sheet article.work>h3 [data-status],.sheet article.work>h3 .pts{margin-left:12px;font-weight:400}
 .sheet article.work>h3 .pts{color:var(--muted);font-size:13px}
