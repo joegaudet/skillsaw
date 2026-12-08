@@ -8,7 +8,7 @@ import { parse, type Node } from '../core/html'
 import { DATE } from '../core/repo'
 import { buildPage, SCRIPT_BLOCK, STYLE_BLOCK, vendorErrors, type PageKind } from './build'
 import { checkDiagrams } from './diagrams'
-import { linkErrors, ONE_PAGER_END, PRD_END } from './links'
+import { IDEA_END, linkErrors, ONE_PAGER_END, PRD_END, PRD_IDEA_END } from './links'
 import { proseErrors } from '../prose/prose'
 import {
   OPTIONAL_SECTIONS,
@@ -137,6 +137,15 @@ function onePagerErrors(onePager: Node | undefined, path: string, root: string):
   return [...errors, ...linkErrors(root, { path, hrefs: links }, PRD_END, ONE_PAGER_END)]
 }
 
+/** The idea cell is optional: an older PRD has none. When it is there, the links go both ways. */
+function ideaErrors(idea: Node | undefined, path: string, root: string): string[] {
+  if (!idea) return []
+  const links = idea.findAll('a').map(a => a.attrs.href ?? '')
+  if (!links.length && idea.text().trim() !== 'None')
+    return ['idea must link the index.html of the idea or say None']
+  return linkErrors(root, { path, hrefs: links }, PRD_IDEA_END, IDEA_END)
+}
+
 /** The errors of the list of sections: each one is there, in order, with an h2. */
 function sectionListErrors(sections: Node[], order: string[], hasRegimes: boolean): string[] {
   const errors: string[] = []
@@ -218,6 +227,7 @@ export function checkText(text: string, root: string, path: string): string[] {
 
   const header = checkHeader(doc, STATUSES)
   errors.push(...header.errors, ...onePagerErrors(header.meta.get('one-pager'), path, root))
+  errors.push(...ideaErrors(header.meta.get('idea'), path, root))
   errors.push(...structureErrors(doc, SECTIONS_BY_KIND[kind]!, config))
 
   const { errors: reqErrors, reqIds } = checkRequirements(doc)

@@ -80,7 +80,7 @@ A fact that you found is not an assumption: give its real source.
 
 ## 6. Livery: one time for each repo
 
-`feature-one-pager`, `prd`, `adr`, `walkthrough`, `qa-steps` and `design-review` do this before they make a
+`idea`, `one-pager`, `prd`, `adr`, `walkthrough`, `qa-steps` and `design-review` do this before they make a
 page; `code-quality` does it before a report.
 
 1. Run `npx @skillsaw/cli livery show`. Exit code 0: stop, ask nothing.
@@ -149,7 +149,7 @@ at the repo root.
 
 The tracker config tells the skills where tickets go, and which URL opens a page from a ticket.
 The skills `configure`, `ticket`, `tickets` and `triage` do this procedure. The skills `adr` and
-`feature-one-pager` do it only when the user gives an epic or a project.
+`one-pager` do it only when the user gives an epic or a project.
 
 1. Run `npx @skillsaw/cli tracker show`. With exit code 0, the repo has a tracker config: stop
    here and ask nothing.
@@ -239,7 +239,7 @@ the link of the bundle with the page link in its hash, for example
 
 ## 10. Design system: before each mock-up
 
-`feature-one-pager`, `design-review` and `prd` do this before they draw a screen. A mock-up
+`idea`, `one-pager`, `design-review` and `prd` do this before they draw a screen. A mock-up
 uses the design system and the application chrome of the host app. The livery is the brand
 of the skillsaw page: do not use it in a mock-up.
 
@@ -263,3 +263,37 @@ of the skillsaw page: do not use it in a mock-up.
    variables of the tokens. Obey each rule file.
 6. Run `npx @skillsaw/cli design check <file>…`. After a change of the design system, run
    `npx @skillsaw/cli design refresh <file>…` on the old mock-ups.
+
+## 11. Free-text interview: the idea, the PRD and the release one-pager
+
+The `idea`, `prd` and `one-pager` skills start with a free-text interview. The user writes each
+section in their own words, so that the page sounds like the team and not like the agent.
+
+**Ask.** Ask each question of the skill in plain text. Each answer is necessary:
+
+- Give no options and no recommended answer. Do not write a draft answer for the user.
+- If a section does not apply, the user writes "none" and the reason. "none" with no reason is
+  not an answer: ask again.
+- With a form tool (for example a widget with text areas), put each question in one text area.
+  With a question tool, ask one question in each call, with free text as the answer. With no
+  tool, write the numbered questions in one message, then stop and wait.
+- Ask the questions before you read the code in detail. The answers tell you where to read.
+
+**Propose a polish.** After the interview, propose a polished text for each section:
+
+1. Keep the words, the order and the voice of the user. Correct the spelling and the grammar.
+   Do not add adjectives, sales words or a summary line.
+2. Add only facts that you can show: a path, a model, a migration, an ADR, a requirement of the
+   PRD, or a fact of the idea. Mark each fact that you add:
+   `<span class="added" data-source="Code: path/to/file.py">…</span>`. The source is
+   "Code: path", "Idea", "PRD: FR-n" or "ADR-n".
+3. Show the user each section three times: the words of the user, your polish, and the list of
+   facts that you added with their sources.
+4. For each section, the user chooses one: **Accept** (your polish), **Edit** (the user changes
+   your polish), or **Keep my text** (the words of the user with no change).
+5. Put the result in the `div.authored` of the section with `data-author="human"` and
+   `data-ste="off"`. The prose check does not read it, because a person wrote it. If the user
+   asks you to write a section, use `data-author="agent"`, and remove `data-ste="off"`.
+
+**Record.** Each question is a row of the interview record, with the source "User". A fact that
+you added is also a row, with its source.

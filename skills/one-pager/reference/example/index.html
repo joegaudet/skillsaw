@@ -13,7 +13,7 @@
 
 <header>
   <div class="overline">Feature one-pager</div>
-  <h1>Hold queue: reserve a book that is on loan</h1>
+  <h1>📚 hold queue: reserve a book that is on loan</h1>
   <p class="lead">A reader can place a hold on a title when all its copies are on loan. When a copy comes back, the next reader in the queue gets a notice and has 5 days to collect the copy. Today a reader must ask at the desk, and staff write a note on the copy.</p>
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="approved"><span class="tag">Approved</span></dd></div>
@@ -25,7 +25,8 @@
 </header>
 
 <section id="change">
-  <h2>The change and its purpose</h2>
+  <h2>the overall change + purpose</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Readers can put a hold on a book when every copy is out. When one comes back, the next person in line gets told and has 5 days to pick it up. No more sticky notes on the returns cart.</p></div>
   <p>Shelfmark is the lending system of a public library with 6 branches. Readers ask for a popular book 40 times each day at the desk, and staff keep the queue as notes on copies. Notes get lost, and a reader does not know the position in the queue.</p>
   <p>This feature gives each title one queue that the system keeps. Readers place and cancel holds without help. Staff see at check-in which reader gets the copy. Start with the <a href="#examples">UI examples</a>: they come in the order they ship.</p>
   <div class="grid concepts">
@@ -98,7 +99,8 @@
 </section>
 
 <section id="codebase">
-  <h2>Parts of the codebase</h2>
+  <h2>which parts of the codebase are involved</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Mostly the loans app: a new holds queue next to loans, the return flow that checks the queue, and the notices job. The catalogue page gets a button.</p></div>
   <p>No draft PR exists. The paths come from the <code>main</code> branch on 2026-03-01.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Area</th><th>Paths</th><th>What changes</th></tr></thead>
@@ -114,7 +116,8 @@
 </section>
 
 <section id="release">
-  <h2>Release logistics</h2>
+  <h2>release logistics</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Yes, three steps behind a flag. The queue ships dark first, then staff see it, then readers. We can turn the flag off at any point until notices go out.</p></div>
   <p>Four steps, one pull request for each. Each step ships alone. The flag <code>hold_queue</code> is off for all branches until step 2.</p>
   <ol class="steps">
     <li>
@@ -150,7 +153,8 @@
 </section>
 
 <section id="interface">
-  <h2>Interface components</h2>
+  <h2>interface components being changed</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Readers get a new Place hold button where Borrow used to be greyed out. Staff get a holds column on the returns screen, which is the bit that will feel strange.</p></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Component</th><th>For</th><th>Change</th></tr></thead>
     <tbody>
@@ -165,7 +169,8 @@
 </section>
 
 <section id="risks">
-  <h2>Key risks</h2>
+  <h2>key risks</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>The worst one is two readers told the same copy is theirs. After that, readers annoyed that the queue is long, and staff skipping the queue at the desk.</p></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Risk</th><th>Effect</th><th>Mitigation</th></tr></thead>
     <tbody>
@@ -178,7 +183,8 @@
 </section>
 
 <section id="migrations">
-  <h2>Migrations</h2>
+  <h2>migrations</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>One new table for holds in the loans app. No data migration, nothing changes in old rows, and the search index does not change.</p></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Step</th><th>Migration</th><th>Goes back</th></tr></thead>
     <tbody>
@@ -191,7 +197,8 @@
 </section>
 
 <section id="infrastructure">
-  <h2>Infrastructure changes</h2>
+  <h2>infrastructure changes</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>None really. The notices job already runs every hour; it just has one more kind of notice to send.</p></div>
   <ul>
     <li>One new scheduled job, <code>expire-holds</code>, each hour, on the job runner that exists.</li>
     <li>One new feature flag, <code>hold_queue</code>, by branch. Step 4 removes it.</li>

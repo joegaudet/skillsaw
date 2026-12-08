@@ -7,6 +7,7 @@ import { command as adr } from './commands/adr'
 import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
 import { command as hints } from './commands/hints'
+import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
 import { command as install } from './commands/install'
 import { command as local } from './commands/local'
@@ -34,6 +35,7 @@ export const COMMANDS: Command[] = [
   design,
   tracker,
   index,
+  idea,
   adr,
   prd,
   onePager,

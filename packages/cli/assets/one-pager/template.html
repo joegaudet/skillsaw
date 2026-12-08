@@ -12,7 +12,7 @@
 <main class="sheet">
 
 <header>
-  <div class="overline">Feature one-pager</div>
+  <div class="overline">Release one-pager</div>
   <h1>__TITLE__</h1>
   <div class="tldr"><p class="lead todo">The TL;DR: one sentence that says what changes for the user. It shows in the index.</p>
   <img class="shot todo" src="screens/result.png" alt="The screen after the change, in one sentence" width="1600" height="700"></div>
@@ -25,8 +25,12 @@
   </dl>
 </header>
 
+<!-- Each div.authored holds the words of the user from the interview, after the user accepts
+     the polish: keep all of them at 500 words or fewer. A fact that the agent added goes in
+     <span class="added" data-source="Code: path">…</span>. -->
 <section id="change">
-  <h2>Summary</h2>
+  <h2>the overall change + purpose</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>The overall change and its purpose, in 1 to 3 sentences.</p></div>
   <p class="todo">Who uses the feature, the problem of today, and what the change gives them, in two or three sentences.</p>
   <ul class="concepts-list todo"><li><b>The key idea.</b> One sentence about it. Write 2 to 6 items.</li></ul>
   <details class="more"><summary>Show what is not in scope</summary><div class="more-body"><ul><li class="todo">A thing that this feature does not do.</li></ul></div></details>
@@ -42,12 +46,14 @@
 </section>
 
 <section id="codebase">
-  <h2>Parts of the codebase</h2>
+  <h2>which parts of the codebase are involved</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>The parts of the codebase, listed by app or package.</p></div>
   <p class="todo">One sentence with the main folder in <code>path/to/folder/</code>. The PRD lists each path.</p>
 </section>
 
 <section id="release">
-  <h2>Release</h2>
+  <h2>release logistics</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Does it have to release in stages?</p></div>
   <p class="todo">One sentence: the count of steps, and the flag. Each step ships alone. Select a step to see what ships and how to roll it back.</p>
   <ol class="steps stepper">
     <li data-state="building"><div class="node"><span class="dot" aria-hidden="true">🛠️</span><b class="todo">Short step title</b><small>PR</small></div><dl class="parts"><dt>Ships</dt><dd data-part="ships">What ships, and behind which flag.</dd><dt>Rollback</dt><dd data-part="rollback">How to roll back this step.</dd></dl></li>
@@ -58,12 +64,14 @@
 </section>
 
 <section id="interface">
-  <h2>Interface components</h2>
+  <h2>interface components being changed</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>What will feel unfamiliar to longtime users? What is totally new?</p></div>
   <p class="todo">One sentence: the count of screens, components, endpoints or commands that change. If none changes, put data-ui="none" on this section and write "Nothing changes for end users."</p>
 </section>
 
 <section id="risks">
-  <h2>Risks</h2>
+  <h2>key risks</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>What could go wrong, from security risks to angry users?</p></div>
   <p class="todo">One sentence: the risk that can hurt the release most. Show the top three, and put the others in the fold.</p>
   <div class="table-wrap"><table><thead><tr><th>Risk</th><th>What decreases it</th></tr></thead><tbody>
     <tr class="todo"><td>The risk.</td><td>How the plan decreases it.</td></tr>
@@ -74,12 +82,14 @@
 </section>
 
 <section id="migrations">
-  <h2>Migrations</h2>
+  <h2>migrations</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Which apps have migrations? Data migrations? Other schema changes? An impact on search indices?</p></div>
   <p class="todo">One sentence: the count of migrations and the one that cannot go back. Or "This feature has no migration."</p>
 </section>
 
 <section id="infrastructure">
-  <h2>Infrastructure changes</h2>
+  <h2>infrastructure changes</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Does any infrastructure change? Does it go first, and can it ship apart?</p></div>
   <p class="todo">One sentence: new jobs, flags, alarms, services or costs. Or "This feature changes no infrastructure."</p>
 </section>
 
@@ -105,7 +115,7 @@
   </table></div>
 </section>
 
-<p class="foot">The <code>feature-one-pager</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli one-pager build</code> and <code>one-pager check</code> on it.</p>
+<p class="foot">The <code>one-pager</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli one-pager build</code> and <code>one-pager check</code> on it.</p>
 </main>
 </div>
 <!-- skillsaw:script --><!-- /skillsaw:script -->

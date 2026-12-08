@@ -49,7 +49,7 @@ remove the `img` and the `div.tldr`, and keep the `p.lead`.
 
 ```html
 <header>
-  <div class="overline">Feature one-pager</div>
+  <div class="overline">Release one-pager</div>
   <h1>Hold queue: reserve a book that is on loan</h1>
   <div class="tldr"><p class="lead">A reader can place a hold on a book that is on loan.</p>
   <img class="shot" src="screens/hold-placed.png" alt="The title page after a hold" width="1600" height="700"></div>

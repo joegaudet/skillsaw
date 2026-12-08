@@ -5,6 +5,13 @@
  * them.
  */
 export const KINDS = {
+  idea: {
+    label: 'Idea',
+    emoji: '\u{1F4A1}',
+    title: 'Ideas',
+    dir: 'docs/ideas',
+    skill: 'idea',
+  },
   adr: {
     label: 'ADR',
     emoji: '⚖️',
@@ -22,9 +29,9 @@ export const KINDS = {
   'one-pager': {
     label: 'One-pager',
     emoji: '\u{1F4C4}',
-    title: 'Feature one-pagers',
+    title: 'Release one-pagers',
     dir: 'docs/one-pagers',
-    skill: 'feature-one-pager',
+    skill: 'one-pager',
   },
   walkthrough: {
     label: 'Walkthrough',

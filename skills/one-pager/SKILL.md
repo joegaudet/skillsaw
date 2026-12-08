@@ -1,21 +1,27 @@
 ---
-name: feature-one-pager
-description: Plan one feature as an interactive HTML one-pager in the livery of the repo, with clickable UI mock-ups, release steps and rollback; it comes before the PRD. Use before the build of a feature starts, when the user asks for a plan, a one-pager, a feature brief or UI examples for a feature.
+name: one-pager
+description: Write the release one-pager of a feature from its finished PRD, in the words of the user, with a free-text interview for each section of the release template (the change and its purpose, the parts of the codebase, release logistics, interface changes, key risks, migrations, infrastructure). The agent proposes a polish and adds technical facts from the PRD, the ADRs and the code, each with its source. Use when a PRD is approved, when the user asks for a release one-pager or a release plan, or runs /skillsaw:one-pager.
 ---
 
-# Feature one-pager
+# Release one-pager
 
-A one-pager is the high-level plan of one feature: one HTML page,
-`docs/one-pagers/<date>-<slug>/index.html`, with interactive mock-ups in `ui/`. It comes
-before the PRD, which the `prd` skill writes from it. The user must approve it before the
-build starts.
+A release one-pager tells the team what will ship and how: one HTML page,
+`docs/one-pagers/<date>-<slug>/index.html`, with interactive mock-ups in `ui/`. It comes last:
 
-After the approval, the one-pager is the hub and the living summary of the feature. Keep it
+1. The idea one-pager (`idea` skill).
+2. One PRD or more (`prd` skill), each with its ADRs (`adr` skill).
+3. The release one-pager (this skill), from a finished PRD.
+
+A finished PRD has the status `approved`, `building` or `shipped`, and each ADR of the PRD is
+accepted or rejected. `one-pager new --prd` refuses a PRD that is not finished.
+
+**The words of the user.** The user writes each section in the interview. The agent proposes a
+polish and adds facts, each with its source (`skillsaw-interviews.md`, section 11). The title is
+in lower case and starts with one emoji for the work. Keep the free text at 500 words or fewer:
+`check` gives a warning over that.
+
+After the approval, the one-pager is the hub and the living summary of the release. Keep it
 current while the build goes on: the status, the state of each release step, and the links.
-
-**No open decision.** The one-pager has no open decision. Put an open decision into the open
-questions of the PRD, or into an ADR (the `adr` skill). The one-pager states only what the team
-decided.
 
 **Progressive disclosure.** Show a small amount first, and let the reader open the detail. Each
 section has its `h2`, then one summary sentence, then a fold (`details.more`) that holds the
@@ -30,40 +36,35 @@ prints on 2 Letter pages or fewer, so keep the visible text short.
 
 ## Rules of this skill
 
-This skill is a planning mode.
-
-1. Read the code. Do not change it. Write only `index.html`, the pages in `ui/` and the index
-   of the CLI. The livery procedure and the folder check can also write
-   `.skillsaw/config.json` and the ignore file of the formatter.
-2. Write no product code, no migration and no test until the status is `approved`.
-3. If the agent has a plan mode, work in it. If the plan mode stops the CLI, give the plan as
-   text first, and write the page when the mode ends.
-4. Use only facts from the code, the linked documents and the user. Record each assumption in
-   the interview record.
+1. Read the code. Do not change it. Write only `index.html`, the pages in `ui/` and the index.
+2. Use only facts from the code, the linked pages and the user. Record each assumption in the
+   interview record.
 
 ## Procedure
 
-### 1. Read
+### 1. Find the finished PRD
 
-1. Read the request, and the issue or draft PR that it links.
-2. Read the code that the feature touches: models, routes, screens and tests.
-3. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
-4. If `docs/one-pagers/` has a one-pager of the same feature, change it. Do not make a second.
+1. The user gives the PRD (`/skillsaw:one-pager <prd>`), or find it in `docs/prd/`.
+2. Read all of it, with its ADRs and its idea. They are the sources of the facts that you add.
+3. If the PRD is not approved, or an ADR is still proposed, tell the user and stop.
+4. If `docs/one-pagers/` has a one-pager of the same release, change it. Do not make a second.
+5. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
 
 ### 2. Interview
 
-Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. The answers
-decide the optional parts: UI examples and the count of slices, a feature flag and the
-rollback of each step, migrations and infrastructure changes.
+Do the free-text interview of `skillsaw-interviews.md` (section 11) with
+`reference/interview.md`: the title, then one question for each section of the release
+template. Then ask the gaps of the choice questions of `reference/interview.md` (the tracker,
+the flag, the slices), as section 4 of `skillsaw-interviews.md` says.
 
 ### 3. Make the page
 
 ```sh
-npx @skillsaw/cli one-pager new <slug> --title "<title>" --owner "<owner>" [--epic <url> | --project <url>]
+npx @skillsaw/cli one-pager new <slug> --title "<title>" --owner "<owner>" --prd docs/prd/<dir> [--epic <url> | --project <url>]
 ```
 
-The page starts with status `draft`. The key `docs.one-pager` of `.skillsaw/config.json` can
-change the folder.
+The command links the two pages: `dd[data-meta="prd"]` in the one-pager, and a link in the
+`dd[data-meta="one-pager"]` cell of the PRD. Do not edit those cells by hand.
 
 For an epic or a project of the issue tracker:
 
@@ -74,26 +75,22 @@ For an epic or a project of the issue tracker:
    tracker tool. Get the link with `npx @skillsaw/cli tracker url docs/one-pagers/<date>-<slug>`.
    With no tool, give the user the link to paste.
 
-To add a target to a one-pager that exists, add this cell after the _Draft PR_ cell, then
-build and check:
-
-```html
-<div><dt>Project</dt><dd data-meta="tracker" data-tracker="project"><a href="https://…">https://…</a></dd></div>
-```
-
 [reference/page.md](reference/page.md) gives the markup of each section. The skeleton that
 `new` writes has the current markup: follow it.
 
 ### 4. Write the sections
 
-Replace each placeholder and remove each `todo` class. Do not remove or move a section.
+Propose the polish of each section (section 11 of `skillsaw-interviews.md`). Put the result
+that the user chooses into the `div.authored` of the section, then write the parts of the
+agent under it. Replace each placeholder and remove each `todo` class. Do not remove or move a
+section.
 
 | Section | Contents |
 |---|---|
-| Header | Title, the TL;DR (`p.lead`: one sentence, in `.tldr` beside one `img.shot`), status, owner, updated date, PRD link, draft PR link. |
-| `#change` | Summary: two or three sentences, 2 to 6 key ideas (`ul.concepts-list`), and a fold with what is not in scope. |
+| Header | Title (lower case, one emoji first), the TL;DR (`p.lead`: one sentence, in `.tldr` beside one `img.shot`), status, owner, updated date, PRD link, draft PR link. |
+| `#change` | The overall change and its purpose, in 1 to 3 sentences of the user. Then 2 to 6 key ideas (`ul.concepts-list`), and a fold with what is not in scope. |
 | `#examples` | Optional. How it works: one `article.slice` for each slice that changes a screen, stacked in delivery order. |
-| `#codebase` | One sentence with the main folder in `<code>`, and a link to the paths in the PRD. |
+| `#codebase` | The parts of the codebase, by app or package, in the words of the user. Add the paths of the PRD. |
 | `#release` | The release steps as a horizontal stepper, each with its state, what ships and its rollback. Then the point of no rollback. |
 | `#interface` | One sentence: the screens, components, endpoints or commands that change. |
 | `#risks` | The top three risks and what decreases each, then a fold with the others. |
@@ -102,11 +99,7 @@ Replace each placeholder and remove each `todo` class. Do not remove or move a s
 | `#interview` | One sentence ("N questions made this plan."), then the table in a closed fold. |
 | `#changelog` | Date, author, change. An agent row has the owner name with "(agent)" (`skillsaw-interviews.md`, section 5). |
 
-Before the PRD exists, a thin section can hold its detail in a fold. When the PRD exists,
-replace the fold with a link to the section of the PRD.
-
-A section that does not apply stays, with one explicit sentence, for example "This feature
-has no migration."
+A section that does not apply stays, with "none" and the reason of the user.
 
 The release steps are the work items of the build, in order. Make each step a slice that can
 ship alone. Give each step `data-state`: `planned` (⏳), `building` (🛠️) or `shipped` (✅), with
@@ -177,20 +170,3 @@ The tag text is the status in words, for example "In review".
 | `building`   | One release step or more is in work.                          |
 | `shipped`    | The last step is in production.                               |
 | `superseded` | A newer one-pager replaces this page. Link it in the summary. |
-
-## The PRD
-
-The `prd` skill makes the PRD from the approved one-pager:
-
-```sh
-npx @skillsaw/cli prd new <slug> --title "<title>" --owner "<owner>" --one-pager docs/one-pagers/<date>-<slug>
-```
-
-- The command links the two pages: `dd[data-meta="one-pager"]` in the PRD, and a relative
-  link in the PRD cell (`dd[data-meta="prd"]`, "None" before) of the one-pager. Do not edit
-  that cell by hand.
-- If the one-pager is not approved, `prd new` prints a notice, and the PRD stays Draft until
-  the user approves the one-pager.
-- `one-pager check` fails when the two links do not match.
-
-Put low-level requirements into the PRD only.

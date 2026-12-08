@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>prd · skillsaw guide</title>
-<meta name="description" content="The prd skill writes the low-level requirements of a feature from the approved one-pager. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.">
+<meta name="description" content="The prd skill writes the low-level requirements of a feature from the accepted idea. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/prd.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="prd · skillsaw guide">
-<meta property="og:description" content="The prd skill writes the low-level requirements of a feature from the approved one-pager. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.">
+<meta property="og:description" content="The prd skill writes the low-level requirements of a feature from the accepted idea. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/prd.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -51,10 +51,11 @@
 <li><a href="tree.html">tree</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
-<li><a href="feature-one-pager.html">feature-one-pager</a></li>
-<li><a href="design-review.html">design-review</a></li>
+<li><a href="idea.html">idea</a></li>
 <li><a href="prd.html" aria-current="page">prd</a></li>
 <li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+<li><a href="one-pager.html">one-pager</a></li>
 </ul></li>
 <li><p>Track</p><ul>
 <li><a href="ticket.html">ticket</a></li>
@@ -104,15 +105,15 @@
 
 <h2 id="when">When to use it</h2>
 <p>
-  Use it after you approve the one-pager, or when you ask for a product spec or a requirements
+  Use it after the team accepts the <a href="idea.html">idea</a>, or when you ask for a product spec or a requirements
   document. It has two variants. Standard is for a change to a thing that exists. Greenfield is
   for a new product with no code to describe.
 </p>
 <ol>
-  <li><strong>Find the one-pager.</strong> An approved one-pager is the first source. If it is not approved, the agent tells you and recommends that you wait.</li>
+  <li><strong>Find the idea.</strong> An accepted idea is the first source. If it is not accepted, the agent tells you and recommends that you wait.</li>
   <li><strong>Read.</strong> The code that the feature touches, the config, and prior art from other products.</li>
-  <li><strong>Interview.</strong> With an approved one-pager, few questions remain. With no one-pager, a PRD is a large task: 11 to 20 questions.</li>
-  <li><strong>Make the page.</strong> <code>prd new</code> writes a small page and links it with the one-pager, in the two directions.</li>
+  <li><strong>Interview.</strong> First, six free-text questions in your words. They ask for the problem, the users, what must be true, the scope, what it must never do, and the open decisions. Each open decision becomes an ADR. Then the choice questions that remain.</li>
+  <li><strong>Make the page.</strong> <code>prd new --idea</code> writes a small page and links it with the idea, in the two directions.</li>
   <li><strong>Write the page.</strong> The current state and the proposed state. FR and NFR requirements with Given / When / Then criteria, decisions, diagrams and work items. Each mock-up uses the <a href="configure.html#design">design system</a> of your app.</li>
   <li><strong>Build and check.</strong> <code>check</code> finds a placeholder and a diagram element with no explanation. It also finds a cited path that is not in the repo.</li>
   <li><strong>Offer a design review.</strong> When a decision card has two or more real options, the agent offers a <a href="design-review.html">design review</a>. It starts one only with your yes. The card then shows "In review" and a link.</li>
@@ -123,7 +124,7 @@
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
-  The one-pager answered most questions, so the agent found 16 answers and asked 2. The
+  This run came before the idea page and the free-text questions: a one-pager came first. The one-pager answered most questions, so the agent found 16 answers and asked 2. The
   one-pager was In review and not approved. The task told the agent to continue, so the PRD
   stays a Draft.
 </p>
@@ -325,7 +326,7 @@
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="design-review.html" rel="prev"><span>Before</span>design-review</a>
+<a class="pager-prev" href="idea.html" rel="prev"><span>Before</span>idea</a>
 <a class="pager-next" href="adr.html" rel="next"><span>Next</span>adr</a>
 </nav>
 </main>

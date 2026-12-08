@@ -29,7 +29,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
 </div>
 <p>
   The plugin gives the skills, the optional subagents and the structure hints hook. A skill is
-  then <code>/skillsaw:&lt;name&gt;</code>, for example <code>/skillsaw:feature-one-pager</code>.
+  then <code>/skillsaw:&lt;name&gt;</code>, for example <code>/skillsaw:idea</code>.
   After the install, run <code>/skillsaw:configure</code> one time.
 </p>
 <h3>Any agent, with npm</h3>
@@ -86,9 +86,9 @@ npx @skillsaw/cli local</code></pre>
 <h2 id="first">The first run</h2>
 <ol>
   <li>Open your agent in a repo.</li>
-  <li>Ask for a plan: "Plan the export feature", or use <code>/skillsaw:feature-one-pager</code>.</li>
+  <li>Write down an idea: use <code>/skillsaw:idea</code>, and answer each question in your own words.</li>
   <li>Read the answers that the agent found in the repo. Correct an answer that is wrong.</li>
-  <li>Answer the questions. You can select an option or write your own answer.</li>
+  <li>Read the polish that the agent proposes. Accept it, edit it, or keep your text.</li>
   <li>Open the page that the agent made. Ask for changes, or approve it.</li>
 </ol>
 <p class="callout">
@@ -183,10 +183,11 @@ npx @skillsaw/cli local</code></pre>
   <table>
     <thead><tr><th>Phase</th><th>Skill</th><th>Result</th></tr></thead>
     <tbody>
-      <tr><td>Plan</td><td><a href="feature-one-pager.html"><code>feature-one-pager</code></a></td><td>The high-level plan, with mock-ups, release steps and rollback. You approve it.</td></tr>
-      <tr><td>Plan</td><td><a href="design-review.html"><code>design-review</code></a></td><td>The verdicts and notes of the team on the options of a plan. The owner decides each split.</td></tr>
-      <tr><td>Plan</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements, from the approved one-pager.</td></tr>
+      <tr><td>Plan</td><td><a href="idea.html"><code>idea</code></a></td><td>The idea, in your words, with the blast radius and rough mock-ups. It comes first.</td></tr>
+      <tr><td>Plan</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements, from the accepted idea.</td></tr>
       <tr><td>Plan</td><td><a href="adr.html"><code>adr</code></a></td><td>One architecture decision. It can link one decision card of the PRD.</td></tr>
+      <tr><td>Plan</td><td><a href="design-review.html"><code>design-review</code></a></td><td>The verdicts and notes of the team on the options of a plan. The owner decides each split.</td></tr>
+      <tr><td>Plan</td><td><a href="one-pager.html"><code>one-pager</code></a></td><td>The release plan, in your words, from a finished PRD: release steps, rollback, risks and migrations.</td></tr>
       <tr><td>Track</td><td><a href="ticket.html"><code>ticket</code></a>, <a href="tickets.html"><code>tickets</code></a></td><td>One ticket, or a set of tickets from a work item or a PRD, in one epic or project. The result has the dependency path and links back to the pages.</td></tr>
       <tr><td>Build</td><td><a href="rules.html">The rules</a>, <a href="code-quality.html#hints"><code>hints</code></a></td><td>Rules for state machines, enums and text. Hints after each edit.</td></tr>
       <tr><td>Review</td><td><a href="code-quality.html"><code>code-quality</code></a></td><td>A quality report of the change.</td></tr>
@@ -200,7 +201,8 @@ npx @skillsaw/cli local</code></pre>
 </div>
 <p>The CLI writes the links between the pages, in the two directions:</p>
 <ul>
-  <li><code>prd new --one-pager &lt;dir&gt;</code> links the PRD and the one-pager.</li>
+  <li><code>prd new --idea &lt;dir&gt;</code> links the PRD and the idea.</li>
+  <li><code>one-pager new --prd &lt;dir&gt;</code> links the release one-pager and the PRD. It refuses a PRD that is not approved, or that has a proposed ADR.</li>
   <li><code>adr new --prd &lt;dir&gt;</code> links the ADR and the PRD. With <code>--decision DEC-n</code>, it also writes the link on that decision card.</li>
   <li><code>review new --from-prd &lt;dir&gt; --decisions DEC-n</code> writes "In review" on each decision card. <code>--from-one-pager &lt;dir&gt;</code> links the review in the header of the one-pager. The PRD stays a Draft until the owner applies the results of the review.</li>
   <li>An ADR cites a closed review in its Related cell. The agent writes this link by hand.</li>
