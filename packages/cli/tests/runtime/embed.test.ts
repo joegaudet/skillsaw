@@ -127,6 +127,22 @@ describe(`embed mode of a page in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
+    'shows On this page and the read bar in a frame with &onpage=1, and hides them with ?kb=1 alone',
+    { timeout: 60_000 },
+    async () => {
+      const alone = await framed(prdUrl())
+      expect(await shown(alone.frame, 'nav.sk-onpage')).toBe(false)
+      expect(await shown(alone.frame, '.sk-readbar')).toBe(false)
+      await alone.page.close()
+      const { page, frame } = await framed(prdUrl('?kb=1&onpage=1'))
+      expect(await shown(frame, 'nav.sk-onpage')).toBe(true)
+      expect(await shown(frame, '.sk-readbar')).toBe(true)
+      expect(await shown(frame, '.sk-top')).toBe(false)
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
     'stays a page alone with no frame, or in a frame with no ?kb=1',
     { timeout: 60_000 },
     async () => {

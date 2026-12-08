@@ -219,9 +219,7 @@
           ...prItems([pr]),
           ...reports.filter(p => p.ladder === pr.key).flatMap(docItems),
         )
-      under.append(
-        ...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems),
-      )
+      under.append(...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems))
       pi.append(a, under)
       const projects = make('ul')
       projects.append(pi)
@@ -358,7 +356,10 @@
     f.setAttribute('allow', 'clipboard-write')
     const t = theme()
     f.src =
-      page.path + '?kb=1' + (t ? '&theme=' + t : '') + (part ? '#' + encodeURIComponent(part) : '')
+      page.path +
+      '?kb=1&onpage=1' +
+      (t ? '&theme=' + t : '') +
+      (part ? '#' + encodeURIComponent(part) : '')
     stage.append(f)
     pending = f
     pendingPage = page

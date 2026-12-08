@@ -287,6 +287,12 @@ describe(`the viewer of the bundle${reason}`, () => {
           `new URL(document.querySelector('.kbv-stage iframe.on').src).pathname`,
         ),
       ).toBe('/prd/2026-12-01-example/index.html')
+      // The viewer asks the page for its On this page column; Lumberyard does not.
+      expect(
+        await page.evaluate<string>(
+          `new URL(document.querySelector('.kbv-stage iframe.on').src).searchParams.get('onpage')`,
+        ),
+      ).toBe('1')
       await showsPage(page, '/adr/0001-example/index.html')
       expect(await page.evaluate<boolean>(`document.querySelector('.kbv-bar').hidden`)).toBe(true)
     } finally {

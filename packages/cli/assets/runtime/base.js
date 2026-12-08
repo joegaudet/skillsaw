@@ -20,6 +20,8 @@
   const embed = query.get('kb') === '1' && window.parent !== window;
   if (embed) {
     root.setAttribute('data-sk-embed', '');
+    // The skillsaw viewer asks for On this page; a host with its own margin (Lumberyard) does not.
+    if (query.get('onpage') === '1') root.setAttribute('data-sk-onpage', '');
     setTheme(query.get('theme'));
   } else {
     try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
@@ -326,7 +328,7 @@
   function readProgress(pairs, el) {
     const bar = make('span', 'sk-readbar');
     bar.setAttribute('aria-hidden', 'true');
-    document.querySelector('.sk-top')?.append(bar);
+    (embed ? document.body : document.querySelector('.sk-top'))?.append(bar);
     const sheet = document.querySelector('main.sheet');
     let words = 0;
     const count = () => { words = (sheet.innerText.match(/\S+/g) || []).length; };
