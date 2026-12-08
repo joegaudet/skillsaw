@@ -234,11 +234,8 @@ body{background:var(--paper)}
 .sheet{margin-inline:auto;width:100%}
 :root[data-align="left"] .sheet{margin-left:0}
 :root[data-align="right"] .sheet{margin-right:0}
-:root[data-width="full"] .sk-align{display:none}
 :root[data-width="full"]{--wide:100%}
 :root[data-width="full"] .sheet{max-width:none}
-.sk-density+.sk-density{margin-left:var(--space-2)}
-@media (max-width:900px){.sk-width,.sk-align{display:none}}
 .sheet section>*{max-width:var(--measure)}
 .sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel,.sheet section>.stage{max-width:var(--wide)}
 
@@ -373,6 +370,16 @@ a.chip:hover{background:var(--line-strong)}
 @media print{.sk-feature{display:none}}
 
 /* the density switch, in the shared top of each page (base.js) */
+.sk-modes{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.sk-mode{display:inline-flex;gap:1px}
+.sk-mode+.sk-mode{margin-left:3px;padding-left:4px;border-left:1px solid var(--line)}
+.sk-modes button{display:inline-grid;place-items:center;width:30px;height:26px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer;transition:background var(--motion),color var(--motion)}
+.sk-modes button:hover{color:var(--ink);background:var(--surface-2)}
+.sk-modes button[aria-pressed="true"]{background:var(--tile);color:var(--ink)}
+.sk-modes button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+:root[data-width="full"] .sk-mode[data-attr="align"]{opacity:.45;pointer-events:none}
+@media (max-width:900px){.sk-mode[data-attr="align"],.sk-mode[data-attr="width"]{display:none}}
+[data-sk-embed][data-sk-onpage] main.sheet>header .sk-share{display:none}
 .sk-density{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:var(--surface-2);margin-top:var(--space-4)}
 .sk-density button{font:500 13px/1 var(--font-sans);border:0;background:none;color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;transition:background var(--motion)}
 .sk-density button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-subtle)}
@@ -388,7 +395,7 @@ a.chip:hover{background:var(--line-strong)}
 .sk-showcase button{position:absolute;top:8px;right:8px;font:600 13px/1 var(--font-sans);padding:8px 10px;border-radius:8px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 
 @media print{
-  .toc,.sk-density,.sk-top,.sk-readbar{display:none!important}
+  .toc,.sk-modes,.sk-top,.sk-readbar{display:none!important}
   .shell{display:block}
   .sheet{padding:0;max-width:none}
   :root{--fs:11.5px;--lh:1.45;--sp:.5}

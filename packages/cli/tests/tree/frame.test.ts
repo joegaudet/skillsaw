@@ -164,8 +164,27 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
           const r = document.querySelector('nav.sk-onpage').getBoundingClientRect()
           return [Math.round(s.left - l.right), Math.round(r.left - s.right)]
         })()`)) as number[]
+      // The switches are one group of icon buttons in the top bar, not in the header.
+      expect(
+        await page2.evaluate(`!!document.querySelector('main.sheet > header .sk-modes')`),
+      ).toBe(false)
+      expect(
+        await page2.evaluate(
+          `[...document.querySelectorAll('body > .sk-top .sk-modes button')].map((b) => b.dataset.v + ':' + !!b.querySelector('svg') + ':' + !!b.getAttribute('aria-label'))`,
+        ),
+      ).toEqual([
+        'airy:true:true',
+        'compact:true:true',
+        'left:true:true',
+        'center:true:true',
+        'right:true:true',
+        'fixed:true:true',
+        'full:true:true',
+      ])
       const click = (cls: string, v: string) =>
-        page2.evaluate(`document.querySelector('.${cls} button[data-v="${v}"]').click()`)
+        page2.evaluate(
+          `document.querySelector('.sk-top .sk-modes [data-attr="${cls.replace('sk-', '')}"] button[data-v="${v}"]').click()`,
+        )
       // Center is the default.
       const [left, right] = await gaps()
       expect(left).toBeGreaterThan(40)

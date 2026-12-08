@@ -402,43 +402,69 @@
   }
 
   // Airy (default) or Compact. Compact opens the folds; back to Airy closes only the folds that it opened.
-  // A row of buttons that sets one mode of the page on the root, and keeps it in localStorage.
-  function modeSwitch(top, cls, label, key, attr, options, apply) {
-    const bar = make('div', 'sk-density ' + cls);
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', label);
-    bar.dataset.md = 'skip';
-    const set = (v, save) => {
-      document.documentElement.dataset[attr] = v;
-      for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.v === v));
-      if (apply) apply(v);
-      if (save) try { localStorage.setItem(key, v); } catch { /* a viewer with no storage */ }
-    };
-    for (const [v, text] of options) {
-      const b = make('button', '', text);
-      b.type = 'button';
-      b.dataset.v = v;
-      b.addEventListener('click', () => set(v, true));
-      bar.append(b);
-    }
-    top.append(bar);
-    let v = options[0][0];
-    try { const got = localStorage.getItem(key); if (options.some((o) => o[0] === got)) v = got; } catch { /* the default */ }
-    set(v, false);
-  }
-
-  function density() {
-    const top = document.querySelector('main.sheet > header');
-    if (!top) return;
-    modeSwitch(top, 'sk-dens', 'Density', 'skillsaw-density', 'density', [['airy', 'Airy'], ['compact', 'Compact']], (d) => {
+  // The layout modes of the page: one group of icon buttons in the top bar. Each choice is on the
+  // root and in localStorage, so the next page (and each frame of the viewer) opens the same way.
+  const svg = (d) => '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const MODES = [
+    { attr: 'density', key: 'skillsaw-density', label: 'Density', opts: [
+      ['airy', 'Airy', svg('<path d="M3 3.5h10M3 8h10M3 12.5h10"/>')],
+      ['compact', 'Compact', svg('<path d="M3 3h10M3 6.3h10M3 9.7h10M3 13h10"/>')]] },
+    { attr: 'align', key: 'skillsaw-align', label: 'Align', def: 'center', opts: [
+      ['left', 'Align left', svg('<path d="M2 3h12M2 6.5h7M2 10h12M2 13.5h7"/>')],
+      ['center', 'Align center', svg('<path d="M2 3h12M4.5 6.5h7M2 10h12M4.5 13.5h7"/>')],
+      ['right', 'Align right', svg('<path d="M2 3h12M7 6.5h7M2 10h12M7 13.5h7"/>')]] },
+    { attr: 'width', key: 'skillsaw-width', label: 'Width', opts: [
+      ['fixed', 'Fixed width', svg('<rect x="4" y="2.5" width="8" height="11" rx="1"/><path d="M1.5 2v12M14.5 2v12"/>')],
+      ['full', 'Full bleed', svg('<path d="M1.5 2v12M14.5 2v12M4 8h8M6 5.8 3.8 8 6 10.2M10 5.8 12.2 8 10 10.2"/>')]] },
+  ];
+  const modeOf = (attr) => MODES.find((m) => m.attr === attr);
+  const storedMode = (m) => {
+    try { const v = localStorage.getItem(m.key); if (m.opts.some((o) => o[0] === v)) return v; } catch { /* the default */ }
+    return m.def || m.opts[0][0];
+  };
+  function applyMode(attr, v) {
+    const m = modeOf(attr);
+    if (!m || !m.opts.some((o) => o[0] === v)) return;
+    root.dataset[attr] = v;
+    for (const b of document.querySelectorAll('.sk-modes [data-attr="' + attr + '"] button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+    if (attr === 'density') {
       for (const f of document.querySelectorAll('main.sheet details.more')) {
-        if (d === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
-        if (d === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
+        if (v === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
+        if (v === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
       }
-    });
-    // The place of the page in the middle column, and Full bleed, which fills the column.
-    modeSwitch(top, 'sk-align', 'Align', 'skillsaw-align', 'align', [['center', 'Center'], ['left', 'Left'], ['right', 'Right']]);
-    modeSwitch(top, 'sk-width', 'Width', 'skillsaw-width', 'width', [['fixed', 'Fixed'], ['full', 'Full bleed']]);
+    }
+  }
+  function modes() {
+    for (const m of MODES) applyMode(m.attr, storedMode(m));
+    const tools = !embed && document.querySelector('body > .sk-top .sk-tools');
+    if (!tools) return;
+    const group = make('div', 'sk-modes');
+    group.setAttribute('role', 'toolbar');
+    group.setAttribute('aria-label', 'Page layout');
+    for (const m of MODES) {
+      const seg = make('div', 'sk-mode');
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', m.label);
+      seg.dataset.attr = m.attr;
+      for (const [v, label, icon] of m.opts) {
+        const b = make('button');
+        b.type = 'button';
+        b.dataset.v = v;
+        b.title = label;
+        b.setAttribute('aria-label', label);
+        b.innerHTML = icon;
+        b.addEventListener('click', () => {
+          applyMode(m.attr, v);
+          try { localStorage.setItem(m.key, v); } catch { /* a viewer with no storage */ }
+          // The viewer of the knowledge base passes the choice to the page in its frame.
+          document.dispatchEvent(new CustomEvent('skillsaw:mode', { detail: { attr: m.attr, v } }));
+        });
+        seg.append(b);
+      }
+      group.append(seg);
+    }
+    tools.prepend(group);
+    for (const m of MODES) applyMode(m.attr, root.dataset[m.attr]);
   }
 
   // A screen picture (img.shot) opens large in a dialog. Escape closes it; the focus goes back.
@@ -615,6 +641,7 @@
       setTheme(d.theme);
       document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: isDark() ? 'dark' : 'light' }));
     }
+    if (d.mode && typeof d.mode === 'object' && typeof d.mode.attr === 'string') applyMode(d.mode.attr, d.mode.v);
     if (typeof d.go === 'string') goTo(d.go);
     if (d.share && typeof d.share === 'object' && window.SkillsawShare) window.SkillsawShare.render(d.share);
     if (d.markdown === true && mdView) {
@@ -671,7 +698,7 @@
     tabs();
     featureBar();
     onPage();
-    density();
+    modes();
     showcase();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
