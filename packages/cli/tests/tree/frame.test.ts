@@ -361,13 +361,16 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
-    'shows one pane of the knowledge base, and the tree links its projects',
+    'shows each pane of the knowledge base with no hash, one pane for a hash, and the tree links its projects',
     { timeout: 60_000 },
     async () => {
       await page.goto(pathToFileURL(join(root, 'docs/index.html')).href)
+      // The overview shows each group and plan, not only the first one.
       expect(
-        await page.evaluate(`document.querySelectorAll('.kb-pane:not([hidden])').length`),
-      ).toBe(1)
+        await page.evaluate(
+          `document.querySelectorAll('.kb-pane').length > 1 && document.querySelectorAll('.kb-pane[hidden]').length === 0`,
+        ),
+      ).toBe(true)
       // No crumbs on the knowledge base: the wordmark stands alone.
       expect(await page.evaluate(`!!document.querySelector('.sk-top .sk-crumbs')`)).toBe(false)
       expect(
@@ -379,7 +382,7 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
         await page.evaluate(`new Promise(done => {
           const t0 = Date.now()
           const look = () =>
-            !document.querySelector('#whats-new').hidden || Date.now() - t0 > 5000
+            document.querySelectorAll('.kb-pane:not([hidden])').length === 1 || Date.now() - t0 > 5000
               ? done(document.querySelector('#whats-new').hidden)
               : setTimeout(look, 20)
           look()
