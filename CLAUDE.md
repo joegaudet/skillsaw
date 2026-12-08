@@ -42,6 +42,11 @@ Write the test first, see it fail, then write the code.
 - Each skill has an interview. `rules/skillsaw-interviews.md` gives the method. The question
   bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
   Question, Options, Skip when, Changes.
+- `rules/skillsaw-tests.md` gives the tests of a Q/A check or a walkthrough step: the ref
+  (`data-test`, or `test` in `steps.json`), the suggested test, and `build --run`. The code is in
+  `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
+  Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
+  build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
   each rule and each source page of the site (`site/_src/pages`).
@@ -64,7 +69,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   file with the screenshots in it. `index.html` stays the source, `check` does not read the
   copy, and the copy is not for a commit (`.gitignore`).
 - `skillsaw <kind> new …` copies `assets/<kind>/template.html`. `one-pager new` and
-  `walkthrough new` build the page. `prd new`, `adr new` and `note new` leave the runtime blocks
+  `walkthrough new` build the page. `prd new`, `adr new`, `note new` and `qa-steps new` leave the runtime blocks
   empty, so the first file that the agent edits is small; `build` fills them.
 - `prd build` and `adr build` write the Mermaid asset when it is missing or is of a different
   Mermaid version. `check` fails when it is missing. The index page does not list `_assets`.
@@ -133,8 +138,12 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   hash: it shows the page in a frame and swaps two frames when the next page is ready, so a
   click shows no blank frame. A frame runs the page in embed mode (`?kb=1`): base.js hides its
   top bar and talks to the viewer with `postMessage` (`skillsawKb: 1`). The page sends `ready`,
-  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown` and
-  `said`. Each side checks `e.source`, and the origin when it is not opaque.
+  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown`,
+  `said` and `mode` (`{ attr, v }`: a density, align or width choice of the top bar, also sent
+  to each new frame). Each side checks `e.source`, and the origin when it is not opaque. The
+  skillsaw viewer adds `&onpage=1`, so the page shows "On this page" and the read bar on its
+  right; a host with its own margin sends `?kb=1` alone, and the page has one column. The
+  skillsaw viewer does not use `at` or the sections of `ready`; another host can.
 - `tree publish-record tree` reads the bundle folder and records `published.tree`: the link, the
   digest of each page (`pages`), the asset names, the digest of the root files, the CLI version
   and the mode. `publish tree --json` then marks each changed file and lists `remove`; with no
@@ -156,7 +165,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - Folders: `docs/adr/NNNN-slug`, `docs/prd/YYYY-MM-DD-slug`, `docs/one-pagers/YYYY-MM-DD-slug`,
   `docs/walkthroughs/YYYY-MM-DD-slug`, `docs/quality/YYYY-MM-DD-branch-slug`,
   `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`,
-  `docs/notes/YYYY-MM-DD-slug`. `docs show` prints the eight folders and `docs set` writes them
+  `docs/notes/YYYY-MM-DD-slug`, `docs/qa-steps/YYYY-MM-DD-slug`. `docs show` prints the nine folders and `docs set` writes them
   into `.skillsaw/config.json`. When `docs/` of the
   host repo has a different use, the skills use `skillsaw/<kind>` at the repo root. A kind with
   no key in a `docs` section goes into the common parent folder of the other kinds. It does not go into
@@ -169,6 +178,14 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `dd[data-meta="related"]`: a page link that puts the note under that page in the tree (the rank
   of a note is the rank of a walkthrough). The body is free: any `section[id]` with an `h2`, in
   any order, and `#changelog`. `build` keeps `<meta name="note:source">`, the id of the source.
+- A Q/A steps page (`src/qa-steps/`) has the header and the runtime of a note, with
+  `qa-steps.css` and `qa-steps.js`, so `note build` and `qa-steps build` give the same page.
+  The `qa-steps` skill writes it from the one-pager and the PRD. `qa-steps check` validates the
+  sections `#run`, `#results`, `#coverage`, `#interview` (in a closed fold) and `#changelog`,
+  each `article.check` (`QA-n`, Do, Expect, the three result buttons, and `data-ready="no"` with
+  disabled controls for a check that waits), each requirement chip (a requirement id of a PRD
+  page) and the optional `a.loom` link. A Q/A steps page that `note new` made still passes
+  `note check`.
 - An ADR or a one-pager can have the optional header cell
   `dd[data-meta="tracker"][data-tracker]` (`epic` or `project`) with one http(s) link.
   `adr new` and `one-pager new` write it with `--epic <url>` or `--project <url>`. `check`

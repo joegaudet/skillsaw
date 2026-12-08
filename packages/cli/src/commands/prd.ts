@@ -11,9 +11,11 @@ const USAGE = `skillsaw prd <action>
   new <slug> --title T --owner O [--one-pager DIR] [--greenfield] [--date YYYY-MM-DD]
                     Make docs/prd/<date>-<slug>/index.html and print its path. The runtime blocks
                     are empty until the build, so the page is small to edit.
-  build <file>… [--inline]
-                    Fill the runtime blocks of each page, write Mermaid to docs/prd/_assets/ and write
-                    the PRD index again. --inline also writes index.inline.html: one portable file.
+  build <file>… [--inline] [--run]
+                    Fill the runtime blocks and the tests of each page, write Mermaid to
+                    docs/prd/_assets/ and write the PRD index again. --inline also writes
+                    index.inline.html: one portable file. --run first runs the tests of the
+                    criteria with the "tests" command of the config.
   check <file>…     Print one line for each problem. Exit code 1: a page has a problem.
 
   <slug>        Lower case words with hyphens, for example notebook-export.
@@ -28,7 +30,7 @@ export const command: Command = {
   name: 'prd',
   usage: USAGE,
   summary:
-    'Make, build or check a PRD page: prd new <slug> --title T --owner O [--one-pager DIR] [--greenfield] [--date D] | prd build <file> [--inline] | prd check <file>',
+    'Make, build or check a PRD page: prd new <slug> --title T --owner O [--one-pager DIR] [--greenfield] [--date D] | prd build <file> [--inline] [--run] | prd check <file>',
   run(argv, io) {
     return runPages('prd', argv, io, {
       create: args => {

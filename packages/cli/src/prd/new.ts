@@ -90,6 +90,7 @@ export function newPrd(
     assetDir('prd', opts.greenfield ? 'template-greenfield.html' : 'template.html'),
     'utf8',
   )
+  const onePagerLink = opts.onePager && pageLink(root, opts.onePager, path, 'one-pager')
   const text = (
     regimes.length
       ? template
@@ -99,8 +100,11 @@ export function newPrd(
     .replaceAll('{{OWNER}}', () => escapeHtml(opts.owner))
     .replaceAll('{{DATE}}', opts.date)
     .replace('{{REGIMES}}', () => regimes.map(REGIME_ROW).join('\n'))
-    .replace('{{ONE_PAGER}}', () =>
-      opts.onePager ? pageLink(root, opts.onePager, path, 'one-pager') : 'None',
+    .replace('{{ONE_PAGER}}', () => onePagerLink || 'None')
+    .replace('{{ONE_PAGER_CHIP}}', () =>
+      onePagerLink
+        ? ' ' + onePagerLink.replace('<a ', '<a class="chip" ').replace('">', '">One-pager: ')
+        : '',
     )
   buildPage(text, root) // before mkdir: an error leaves no folder that stops a second try
   const linkBack = opts.onePager

@@ -55,6 +55,33 @@ describe('prd check', () => {
     expect(has(check(moved), 'order')).toBe(true)
   })
 
+  it('permits each optional section to be absent, and keeps its rules when it is there', () => {
+    const optional = [
+      'glossary',
+      'customers',
+      'stakeholders',
+      'current-state',
+      'observability',
+      'future-work',
+      'alternatives',
+    ]
+    for (const id of optional) {
+      const without = base.replace(new RegExp(`<section id="${id}">.*?</section>`, 's'), '')
+      expect(without).not.toEqual(base)
+      expect(check(without), id).toEqual([])
+    }
+    const all = optional.reduce(
+      (text, id) => text.replace(new RegExp(`<section id="${id}">.*?</section>`, 's'), ''),
+      base,
+    )
+    expect(check(all)).toEqual([])
+    const emptyCards = base.replace(/<article class="decision".*?<\/article>/gs, '')
+    expect(has(check(emptyCards), 'decision', '#alternatives')).toBe(true)
+    expect(has(check(base.replace(/<section id="problem">.*?<\/section>/s, '')), '#problem')).toBe(
+      true,
+    )
+  })
+
   it('needs Given, When and Then in each criterion, in that order', () => {
     expect(has(check(base.replace('<b>Then</b> filled', '')), 'FR-1', 'Then')).toBe(true)
     const swapped = base.replace(
@@ -113,7 +140,8 @@ describe('prd check', () => {
   it('needs a backend class diagram for an API change and a frontend one for a UI change', () => {
     const noBackend = base.replace(/<figure class="uml" id="fig-backend".*?<\/figure>/s, '')
     expect(has(check(noBackend), 'backend', 'class diagram')).toBe(true)
-    const noFrontend = base.replace(/<div class="frontend">.*?<\/div>\n<\/section>/s, '</section>')
+    const noFrontend = base.replace(/<div class="frontend">.*?<\/figure>\n  <\/div>/s, '')
+    expect(noFrontend).not.toEqual(base)
     expect(has(check(noFrontend), 'frontend', 'class diagram')).toBe(true)
   })
 
@@ -263,9 +291,6 @@ describe('prd check', () => {
         base.replace('<ul class="customers">', '<ul class="customers" data-customers="any words">'),
       ),
     ).toEqual([])
-    expect(
-      has(check(base.replace(/<section id="customers">.*?<\/section>/s, '')), '#customers'),
-    ).toBe(true)
     const empty = base.replace(
       /(<section id="customers">\s*<h2>.*?<\/h2>).*?(<\/section>)/s,
       '$1$2',
@@ -287,9 +312,6 @@ describe('prd check', () => {
   })
 
   it('needs a glossary with a definition for each term', () => {
-    expect(
-      has(check(base.replace(/<section id="glossary">.*?<\/section>/s, '')), '#glossary'),
-    ).toBe(true)
     const noTerms = base.replace(/<dl class="glossary">.*?<\/dl>/s, '<p>None</p>')
     expect(has(check(noTerms), '#glossary', 'term')).toBe(true)
     const blank = base.replace(/(<dl class="glossary">.*?<dd>).*?(<\/dd>)/s, '$1$2')
@@ -443,6 +465,14 @@ describe('prd check', () => {
         'cycle',
       ),
     ).toBe(true)
+  })
+
+  it('checks that the points of a work row match its data-estimate', () => {
+    expect(base).toContain('<span class="pts">3 points</span>')
+    expect(
+      check(base.replace('<span class="pts">3 points</span>', '<span class="pts">5 points</span>')),
+    ).toContain('WI-1 shows 5 points, but its data-estimate is 3')
+    expect(check(base.replace('<span class="pts">3 points</span>', ''))).toEqual([])
   })
 
   it('checks the range and the state of a work item when it has them (Kiln Tracker FR-5)', () => {
@@ -718,9 +748,6 @@ describe('prd check', () => {
   })
 
   it('checks the future work items', () => {
-    expect(
-      has(check(base.replace(/<section id="future-work">.*?<\/section>/s, '')), '#future-work'),
-    ).toBe(true)
     expect(
       has(
         check(base.replace('data-kind="spike"', 'data-kind="someday"')),

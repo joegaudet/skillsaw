@@ -175,6 +175,7 @@ export const RANK: Record<string, number> = {
   'design-review': 2,
   adr: 2,
   walkthrough: 3,
+  'qa-steps': 3,
   quality: 3,
   triage: 3,
   note: 3,
@@ -189,6 +190,7 @@ const NOUNS: Record<string, [string, string]> = {
   quality: ['quality report', 'quality reports'],
   triage: ['triage run', 'triage runs'],
   note: ['note', 'notes'],
+  'qa-steps': ['Q/A steps page', 'Q/A steps pages'],
 }
 
 /** The statuses of a page that another page replaced or that the team does not use. */

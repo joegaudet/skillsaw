@@ -7,8 +7,10 @@ change with no screen replaces the figures and the walkthrough link with one lin
 
 ## Markup
 
-Copy `figure.screen` from example.html: `span.screen-title`, `div.screen-states` with one
-`div.screen-state` for each state, and `ol.pins`.
+Copy `figure.screen` from the page of `prd new`: `span.screen-title`, `div.screen-states` with
+one `div.screen-state` for each state, and `ol.pins`. The screens and the walkthrough link are in
+the fold of the section ("Show the screens and the prior art"). The prior art is in a second fold
+in it ("Show the prior art").
 
 | Piece | Rule |
 |-------|------|

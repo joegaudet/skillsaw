@@ -75,6 +75,7 @@ describe('skillsaw', () => {
       'design-review': 'docs/design-reviews',
       triage: 'docs/triage',
       note: 'docs/notes',
+      'qa-steps': 'docs/qa-steps',
       tree: 'docs',
     })
     expect(shown.err.join('\n')).toContain('adr: decisions (config)')

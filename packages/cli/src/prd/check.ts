@@ -1,6 +1,8 @@
 // The markup contract of a PRD page. `skills/prd/reference/sections.md` and `diagrams.md` give the same
 // rules for an author. `checkCommon`, `checkHeader` and `checkInterview` are for ADR pages too, and
 // a note uses `placeholderErrors` and `duplicateIdErrors`.
+import { withoutTests } from '../tests/markup'
+import { prdTestErrors } from './tests'
 import { readFileSync } from 'node:fs'
 import { parse, type Node } from '../core/html'
 import { DATE } from '../core/repo'
@@ -8,7 +10,15 @@ import { buildPage, SCRIPT_BLOCK, STYLE_BLOCK, vendorErrors, type PageKind } fro
 import { checkDiagrams } from './diagrams'
 import { linkErrors, ONE_PAGER_END, PRD_END } from './links'
 import { proseErrors } from '../prose/prose'
-import { prdConfig, sectionBody, sectionOf, SECTIONS_BY_KIND, STATUSES, words } from './check-base'
+import {
+  OPTIONAL_SECTIONS,
+  prdConfig,
+  sectionBody,
+  sectionOf,
+  SECTIONS_BY_KIND,
+  STATUSES,
+  words,
+} from './check-base'
 import { checkUi } from './check-ui'
 import { checkCompliance, checkFuture } from './check-future'
 import { checkDataApi } from './check-data'
@@ -21,6 +31,7 @@ function runtimeErrors(text: string, root: string, kind: PageKind): string[] {
   if (!STYLE_BLOCK.test(text) || !SCRIPT_BLOCK.test(text)) {
     return [`missing runtime markers; start from the template of \`skillsaw ${kind} new\``]
   }
+  // No folder: the test blocks change only on `build`, as on a Q/A steps page.
   return buildPage(text, root, kind) !== text
     ? [`runtime is missing or not current; run \`skillsaw ${kind} build\` on this file`]
     : []
@@ -52,7 +63,7 @@ export function checkCommon(
   kind: PageKind,
 ): { errors: string[]; doc: Node } {
   const errors = runtimeErrors(text, root, kind)
-  const authored = text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, '')
+  const authored = withoutTests(text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, ''))
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
   errors.push(...duplicateIdErrors(doc), ...proseErrors(doc))
@@ -131,7 +142,7 @@ function sectionListErrors(sections: Node[], order: string[], hasRegimes: boolea
   const errors: string[] = []
   const ids = sections.map(n => n.attrs.id!)
   for (const sid of order) {
-    if (sid === 'compliance' && !hasRegimes) continue
+    if ((sid === 'compliance' && !hasRegimes) || OPTIONAL_SECTIONS.includes(sid)) continue
     if (!ids.includes(sid)) errors.push(`missing required section #${sid}`)
   }
   const present = ids.filter(i => order.includes(i))
@@ -199,7 +210,7 @@ function structureErrors(
  */
 export function checkText(text: string, root: string, path: string): string[] {
   const { errors, doc } = checkCommon(text, root, 'prd')
-  errors.push(...vendorErrors(path, 'prd'))
+  errors.push(...vendorErrors(path, 'prd'), ...prdTestErrors(text, root))
   const config = prdConfig(root)
   const { kind, errors: kindErrors } = resolveKind(doc)
   errors.push(...kindErrors)

@@ -1896,13 +1896,23 @@ pre .tok-ph {
   font-size: 0.82rem;
 }
 
+/* A light and dark pair of one part of a page, with no phone picture. */
+.shots.pair {
+  grid-template-columns: 1fr 1fr;
+}
+
 @media (max-width: 640px) {
-  .shots {
+  .shots,
+  .shots.pair {
     grid-template-columns: 1fr;
   }
 
   .shots figure:last-child {
     max-width: 14rem;
+  }
+
+  .shots.pair figure:last-child {
+    max-width: none;
   }
 }
 

@@ -210,12 +210,26 @@ describe(`the viewer of the bundle${reason}`, () => {
       expect(await page.evaluate<string>('document.title')).toContain(
         'Export Jobs Run on the Job Queue',
       )
-      // The tree lists the sections of the open page.
+      // The page lists its own sections on its right, so the tree does not list them.
       expect(
-        await page.evaluate<string[]>(
-          `[...document.querySelectorAll('.kbv-sections a')].map(a => a.getAttribute('href'))`,
+        await page.evaluate<number>(`document.querySelectorAll('.kbv-sections a').length`),
+      ).toBe(0)
+      // The layout switches are in the top bar of the viewer, and a click changes the page.
+      expect(await adr.evaluate<string>(`document.documentElement.dataset.align`)).toBe('center')
+      await page.evaluate(
+        `document.querySelector('.sk-top .sk-modes [data-attr="align"] button[data-v="left"]').click()`,
+      )
+      await adr.waitForFunction(`document.documentElement.dataset.align === 'left'`)
+      await page.evaluate(
+        `document.querySelector('.sk-top .sk-modes [data-attr="align"] button[data-v="center"]').click()`,
+      )
+      // One Share button: the one of the viewer.
+      expect(await adr.evaluate<boolean>(`!!document.querySelector('.sk-modes')`)).toBe(false)
+      expect(
+        await adr.evaluate<string>(
+          `(() => { const s = document.querySelector('main.sheet > header .sk-share'); return s ? getComputedStyle(s).display : 'none' })()`,
         ),
-      ).toContain('#adr-0001-example--decision')
+      ).toBe('none')
 
       await page.evaluate(`location.hash = '#prd'`)
       await showsPage(page, '/prd/index.html')
@@ -287,6 +301,12 @@ describe(`the viewer of the bundle${reason}`, () => {
           `new URL(document.querySelector('.kbv-stage iframe.on').src).pathname`,
         ),
       ).toBe('/prd/2026-12-01-example/index.html')
+      // The viewer asks the page for its On this page column; a host with its own margin does not.
+      expect(
+        await page.evaluate<string>(
+          `new URL(document.querySelector('.kbv-stage iframe.on').src).searchParams.get('onpage')`,
+        ),
+      ).toBe('1')
       await showsPage(page, '/adr/0001-example/index.html')
       expect(await page.evaluate<boolean>(`document.querySelector('.kbv-bar').hidden`)).toBe(true)
     } finally {
@@ -485,18 +505,36 @@ describe(`the viewer of the bundle${reason}`, () => {
         `${PUBLIC}/docs/index.html#prd-2026-12-01-example`,
       ])
       await page.keyboard.press('Escape')
-      // The Share panel of the page.
-      await prd.click('.sk-share-btn')
-      const inPage = await prd.evaluate<string[]>(
-        `[...document.querySelectorAll('.sk-share-panel input[id^="sk-share-"]')].map(i => i.value)`,
-      )
-      expect(inPage[0]).toBe(`${TEAM}#prd-2026-12-01-example`)
+      // The page in the frame shows no Share button of its own: the top bar has the one Share.
+      expect(
+        await prd.evaluate<string>(
+          `getComputedStyle(document.querySelector('main.sheet > header .sk-share')).display`,
+        ),
+      ).toBe('none')
       // The # button of a work item.
       await prd.click('#WI-1 > h3 .sk-part-link')
       await page.waitForFunction(`location.hash === '#prd-2026-12-01-example--WI-1'`)
       expect(await page.evaluate<string>('navigator.clipboard.readText()')).toBe(
         `${TEAM}#prd-2026-12-01-example--WI-1`,
       )
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'gives the next page the layout of the viewer, also when the page cannot read localStorage',
+    async () => {
+      const page = await browser!.newPage({ viewport: { width: 1280, height: 800 } })
+      // A sandbox with no storage: each read gives nothing, in the viewer and in each frame.
+      await page.addInitScript('Storage.prototype.getItem = () => null')
+      await page.goto(`${base}/index.html#prd-2026-12-01-example`)
+      await showsPage(page, '/prd/2026-12-01-example/index.html')
+      await page.evaluate(
+        `document.querySelector('.sk-top .sk-modes [data-attr="align"] button[data-v="left"]').click()`,
+      )
+      await page.evaluate(`location.hash = '#adr-0001-example'`)
+      const adr = await showsPage(page, '/adr/0001-example/index.html')
+      await adr.waitForFunction(`document.documentElement.dataset.align === 'left'`)
       await page.close()
     },
   )

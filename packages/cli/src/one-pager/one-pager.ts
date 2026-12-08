@@ -247,7 +247,25 @@ function panelErrors(name: string, panel: Node | undefined, dir: string | undefi
   return out
 }
 
+/** One slice of the stacked form: a screen picture or a mock-up, what it shows, and its mock-up links. */
+function sliceErrors(slice: Node, dir: string | undefined): string[] {
+  const name = slice.attrs['data-slice'] || 'slice'
+  const out: string[] = []
+  const shown = slice.findAll('iframe').length || slice.findAll('img', 'shot').length
+  if (!shown) out.push(`the UI example "${name}" has no iframe and no img.shot`)
+  if (!text0(slice.findAll(undefined, 'viewer-say')[0]))
+    out.push(`the UI example "${name}" has no .viewer-say that says what the page shows`)
+  for (const a of slice.findAll('a')) {
+    const href = a.attrs.href ?? ''
+    if (dir && href.startsWith('ui/') && !existsSync(join(dir, href)))
+      out.push(`the UI example "${name}" links ${href}, but that file is missing`)
+  }
+  return out
+}
+
 function exampleErrors(examples: Node, dir: string | undefined): string[] {
+  const slices = examples.findAll('article', 'slice')
+  if (slices.length) return slices.flatMap(s => sliceErrors(s, dir))
   const out: string[] = []
   const tabs = examples
     .findAll('div', 'tabs')

@@ -26,9 +26,9 @@ recommend is first. Do not ask about paths, models or endpoints: read them in th
 | What is the result for the user, in one sentence? | Free text. Offer the sentence that you found in the request. | The request or the issue gives it. | The title, the summary and section 1. |
 | Is this feature for an epic or a project of the issue tracker? | **The epic or the project that you found** (recommended): the parent of the issue that the request links. **A different one**. The user gives the URL. **None**: the page has no tracker cell. | The request gives the target, or the repo has no tracker (`tracker show` has exit code 1, and the request names none). | The `--epic` or `--project` argument of `one-pager new`, the link on the epic or the project, and the target of the `tickets` offer after approval. |
 | Who uses the feature? | End users / Internal staff / Other systems (API) / More than one of these | The request names the user. | Section 1, and which screens the UI examples show. |
-| What is not in scope? | Free text. Offer 2 or 3 limits that you found. | The issue has a scope list. | Section 1, as a "Not in scope" list. |
+| What is not in scope? | Free text. Offer 2 or 3 limits that you found. | The issue has a scope list. | The fold "Show what is not in scope" of the summary. |
 | Does the feature change something that a user sees or calls? | Yes, screens / Yes, an API or a command only / No, internal only | The diff or the request shows it. | "Yes, screens": the page has UI examples. "API only": no UI examples, section 4 lists the endpoints. "No": no UI examples, `data-ui="none"` on section 4. |
-| In how many slices does the feature ship? | One slice for each user-visible part (name them) / One slice / Let the agent propose | The draft PR or the issue gives the slices. | The count of release steps, and the count of UI tabs. |
+| In how many slices does the feature ship? | One slice for each user-visible part (name them) / One slice / Let the agent propose | The draft PR or the issue gives the slices. | The count of release steps, and the count of slices in How it works. |
 | Which screen is most important to see first? | The screens that you found, 2 to 4 | The feature has one screen, or no UI. | Which mock-up page comes first, and how much detail it has. |
 | How detailed must the UI examples be? | Clickable main flow (recommended): one path through each screen / Main flow and edge states: empty, error, no permission / Static layout only | The feature has no UI. | The states of each mock-up page. |
 | A screen has two or more designs: (name it). Do you want a design review of it, with the votes and notes of the team? | **Yes** (recommended when the team must agree on the design): the `design-review` skill makes it. **No**: the user chooses one design now. | No screen has two or more mock-ups, or the user said no review. | The `review new --from-one-pager` call and `dd[data-meta="review"]`. |
@@ -43,7 +43,8 @@ recommend is first. Do not ask about paths, models or endpoints: read them in th
 
 ## Record
 
-Put each question, its answer and its source into the table of `#interview` of the page.
+Put each question, its answer and its source into the table of `#interview` of the page. The
+table is in a closed fold, under one sentence such as "9 questions made this plan."
 Record each question by its text. The source is "User", "Code" (with the path),
 the name of a document, or "Assumption" (`skillsaw-interviews.md`, section 5). A question that
 you did not ask because it does not apply is also a row, with the reason.

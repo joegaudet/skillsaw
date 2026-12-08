@@ -63,7 +63,7 @@ export function gitOwner(root: string): string {
 }
 
 /** The kind of the page at `file`: an `index.html` in a page folder of a kind, else undefined. */
-function pageKind(root: string, file: string): Kind | undefined {
+export function pageKind(root: string, file: string): Kind | undefined {
   if (basename(file) !== 'index.html') return undefined
   const config = loadConfig(root)
   const folder = dirname(dirname(resolve(file)))
@@ -93,9 +93,27 @@ export interface NewNote {
   related?: string
 }
 
-/** Returns a note with its two runtime blocks filled: the livery, the base assets and note.css. */
-export function buildNote(text: string, root: string): string {
-  return buildText(text, { root, css: [asset('note.css')] })
+/** The index that a page at `path` goes in: `qa-steps` in the Q/A steps folder, else `note`. */
+export const noteKind = (root: string, path?: string): 'note' | 'qa-steps' =>
+  path && pageKind(root, path) === 'qa-steps' ? 'qa-steps' : 'note'
+
+/**
+ * Returns a note with its two runtime blocks filled: the livery, the base assets and note.css.
+ * A page in the Q/A steps folder also gets qa-steps.css and qa-steps.js.
+ */
+export function buildNote(text: string, root: string, path?: string): string {
+  if (noteKind(root, path) === 'note') return buildText(text, { root, css: [asset('note.css')] })
+  return buildQaText(text, root)
+}
+
+/** Returns a Q/A steps page with its runtime blocks filled: note.css, qa-steps.css and qa-steps.js. */
+export function buildQaText(text: string, root: string): string {
+  const qa = (name: string) => readFileSync(assetDir('qa-steps', name), 'utf8')
+  return buildText(text, {
+    root,
+    css: [asset('note.css'), qa('qa-steps.css')],
+    js: [qa('qa-steps.js')],
+  })
 }
 
 /**
@@ -139,10 +157,10 @@ export interface NoteCheck {
   warnings: string[]
 }
 
-function runtimeErrors(text: string, root: string): string[] {
+function runtimeErrors(text: string, root: string, path: string): string[] {
   if (!STYLE_BLOCK.test(text) || !SCRIPT_BLOCK.test(text))
     return ['missing runtime markers; start from the template of `skillsaw note new`']
-  return buildNote(text, root) !== text
+  return buildNote(text, root, path) !== text
     ? ['runtime is missing or not current; run `skillsaw note build` on this file']
     : []
 }
@@ -155,7 +173,7 @@ const cellLinks = (cell: Node, path: string, root: string) =>
   })
 
 /** True when the file is the `index.html` of a page of the repo, other than the note itself. */
-const isPage = (file: string | undefined, path: string, root: string) =>
+export const isPage = (file: string | undefined, path: string, root: string) =>
   !!file && resolve(file) !== resolve(path) && !!pageKind(root, file)
 
 function statusErrors(status: Node | undefined, path: string, root: string): string[] {
@@ -185,7 +203,7 @@ function relatedErrors(related: Node | undefined, path: string, root: string): s
 }
 
 /** The header contract: the h1, the summary and the cells that the index and the tree read. */
-function headerErrors(doc: Node, path: string, root: string): string[] {
+export function headerErrors(doc: Node, path: string, root: string): string[] {
   const out: string[] = []
   const cells = doc.findAll('dd').filter(dd => dd.attrs['data-meta'])
   const meta = (name: string) => cells.find(dd => dd.attrs['data-meta'] === name)
@@ -221,7 +239,7 @@ function sectionErrors(sections: Node[]): string[] {
 }
 
 /** Each row of the changelog has a date, an author and a change. */
-function changelogErrors(changelog: Node | undefined): string[] {
+export function changelogErrors(changelog: Node | undefined): string[] {
   if (!changelog)
     return ['section#changelog is missing: it needs one row or more of date, author and change']
   const rows = changelog
@@ -247,7 +265,7 @@ function changelogErrors(changelog: Node | undefined): string[] {
  * Relative links start at `path`; `root` is the repo.
  */
 export function checkNote(text: string, root: string, path: string): NoteCheck {
-  const errors = runtimeErrors(text, root)
+  const errors = runtimeErrors(text, root, path)
   const authored = text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, '')
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)

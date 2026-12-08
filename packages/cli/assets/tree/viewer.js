@@ -219,9 +219,7 @@
           ...prItems([pr]),
           ...reports.filter(p => p.ladder === pr.key).flatMap(docItems),
         )
-      under.append(
-        ...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems),
-      )
+      under.append(...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems))
       pi.append(a, under)
       const projects = make('ul')
       projects.append(pi)
@@ -242,26 +240,13 @@
     }
   }
 
-  // The tree marks the page and lists its sections. The row of the page stays where it was on the
-  // screen, so the tree does not jump when the sections of the last page close above it.
-  function highlight(page, sections) {
+  // The tree marks the page; the page lists its own sections on its right. The row of the page
+  // stays where it was on the screen, so the tree does not jump.
+  function highlight(page) {
     const a = links.get(page.key)
     const seen = a && a.offsetParent ? a.getBoundingClientRect().top : null
     for (const [, x] of links)
       x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')
-    if (sections) {
-      for (const old of nav.querySelectorAll('.sk-sections')) old.remove()
-      if (a && sections.length && !page.overview) {
-        const box = make('div', 'sk-sections kbv-sections')
-        for (const s of sections) {
-          const sa = make('a', '', s.text)
-          sa.href = hashOf(page, s.id)
-          sa.dataset.section = s.id
-          box.append(sa)
-        }
-        a.after(box)
-      }
-    }
     if (!a) return
     const fold = folds.find(f => f.ul.contains(a))
     if (fold && fold.ul.hidden) fold.btn.click()
@@ -332,6 +317,11 @@
         f.contentWindow.postMessage(Object.assign({ skillsawKb: 1 }, msg), target)
     } catch (e) {}
   }
+  // base.js puts the layout switches in the top bar of the viewer; the page in the frame applies them.
+  document.addEventListener('skillsaw:mode', e => {
+    tell(current, { mode: e.detail })
+    tell(pending, { mode: e.detail })
+  })
   const theme = () =>
     root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : ''
 
@@ -358,7 +348,10 @@
     f.setAttribute('allow', 'clipboard-write')
     const t = theme()
     f.src =
-      page.path + '?kb=1' + (t ? '&theme=' + t : '') + (part ? '#' + encodeURIComponent(part) : '')
+      page.path +
+      '?kb=1&onpage=1' +
+      (t ? '&theme=' + t : '') +
+      (part ? '#' + encodeURIComponent(part) : '')
     stage.append(f)
     pending = f
     pendingPage = page
@@ -384,14 +377,14 @@
     current = f
     pending = null
     shownPage = pendingPage
-    highlight(
-      shownPage,
-      ready && Array.isArray(ready.sections) ? ready.sections : shownPage.sections || [],
-    )
+    highlight(shownPage)
     crumb(shownPage)
     mdBtn.setAttribute('aria-expanded', 'false')
     const share = shareOf(shownPage)
     tell(current, { share })
+    // The layout of the viewer goes to each new page, also when the page cannot read localStorage.
+    for (const attr of ['density', 'align', 'width'])
+      if (root.dataset[attr]) tell(current, { mode: { attr, v: root.dataset[attr] } })
     if (window.SkillsawShare) window.SkillsawShare.render(share)
   }
 
@@ -418,9 +411,6 @@
         return
       }
       location.hash = next
-    } else if (d.type === 'at' && typeof d.id === 'string') {
-      for (const a of nav.querySelectorAll('.kbv-sections a'))
-        a.classList.toggle('on', a.dataset.section === d.id)
     } else if (d.type === 'md') {
       mdBtn.setAttribute('aria-expanded', String(d.open === true))
     } else if (d.type === 'open' && typeof d.href === 'string' && /^https?:\/\//.test(d.href)) {

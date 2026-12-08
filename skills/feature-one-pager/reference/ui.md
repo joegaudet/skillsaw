@@ -64,8 +64,8 @@ into the URL hash, as `key=value`, with `&` between two keys:
 
 The hash wins over `data-start` for the keys that it names. `data-reset` goes back to that
 state. A PRD uses this to show the state that is important, for example the error state. In
-the `iframe` of a one-pager tab (`#examples`), use the path with no hash: `one-pager check`
-needs `src="ui/<name>.html"` there.
+an `iframe` of `#examples`, use the path with no hash: `one-pager check` needs
+`src="ui/<name>.html"` there.
 
 For behaviour that the primitives cannot give (a drag, a timer, a computed value), write a small
 `<script>` after the `<!-- skillsaw:script -->` block. It can call
@@ -104,29 +104,27 @@ The classes of `base.css` work too: `.callout`, `.table-wrap`, `.grid`, `.card`,
 
 ## Put the page into the one-pager
 
-Add one tab button and one panel to `#examples`, in delivery order:
+Add the link to the page in the `article.slice` of its slice, in `#examples`
+([page.md](page.md), "How it works"):
 
 ```html
-<button data-tab="place-hold"><span class="id">1</span>Place a hold<span class="pr">Step 2</span></button>
-…
-<div class="tab-panel" data-group="ui" data-tab="place-hold">
-  <div class="viewer">
-    <div class="viewer-bar">
-      <p class="viewer-say">The title page for a reader. Place a hold, then cancel it.</p>
-      <a href="ui/place-hold.html" target="_blank" rel="noopener">Open full page</a>
-    </div>
-    <iframe src="ui/place-hold.html" title="Place a hold" loading="lazy"></iframe>
-  </div>
-  <div class="hood">… the models and how the slice works …</div>
-</div>
+<p class="slice-links"><a href="ui/place-hold.html">Open the mock-up</a></p>
+```
+
+The slice shows a screen picture with numbered pins. To show the live mock-up in place of the
+picture, put an `iframe` in the slice:
+
+```html
+<iframe src="ui/place-hold.html" title="Place a hold" loading="lazy"></iframe>
 ```
 
 The embedded page tells the one-pager its height, and takes the light or dark theme from it.
 
 ### Two to four mock-ups of one screen
 
-When a screen has two to four designs, put all of them in the panel of that screen: one
-`.viewer` for each design. `review new --from-one-pager` of the `design-review` skill reads this
+When a screen has two to four designs, use the tab form for `#examples`: one `.tabs` bar with
+`data-group="ui"`, one `button[data-tab]` and one `.tab-panel[data-tab]` for each screen, and
+no `article.slice`. Put all designs in the panel of that screen: one `.viewer` for each design. `review new --from-one-pager` of the `design-review` skill reads this
 form. It makes one step for each panel with two `iframe` elements or more.
 
 - Each `.viewer` has one `iframe`, one `p.viewer-say` and one "Open full page" link to its own
@@ -151,7 +149,6 @@ form. It makes one step for each panel with two `iframe` elements or more.
     </div>
     <iframe src="ui/coverage-page-list.html" title="List first" loading="lazy"></iframe>
   </div>
-  <div class="hood">… the models and how the slice works …</div>
 </div>
 ```
 

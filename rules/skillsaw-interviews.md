@@ -80,7 +80,7 @@ A fact that you found is not an assumption: give its real source.
 
 ## 6. Livery: one time for each repo
 
-`feature-one-pager`, `prd`, `adr`, `walkthrough` and `design-review` do this before they make a
+`feature-one-pager`, `prd`, `adr`, `walkthrough`, `qa-steps` and `design-review` do this before they make a
 page; `code-quality` does it before a report.
 
 1. Run `npx @skillsaw/cli livery show`. Exit code 0: stop, ask nothing.

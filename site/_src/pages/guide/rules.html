@@ -1,7 +1,7 @@
 <!--
 title: The rules
 nav: The rules
-description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses.
+description: Five rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario.
 -->
 <p class="eyebrow">More</p>
 <h1>The rules</h1>
@@ -16,6 +16,7 @@ description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical Engl
   <li><a href="#state-machines">State machines</a></li>
   <li><a href="#enums">Enum comparisons</a></li>
   <li><a href="#interviews">Interviews</a></li>
+  <li><a href="#tests">Tests</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -118,6 +119,24 @@ description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical Engl
   <li><strong>The folders.</strong> Look at <code>docs/</code> before the first page. If it has a different use, ask where the pages go.</li>
 </ul>
 <p>The first real runs changed this rule more than each other file. Each skill page of this guide says what changed.</p>
+
+<h2 id="tests">Tests</h2>
+<p><code>skillsaw-tests.md</code></p>
+<p>
+  This rule connects a PRD criterion, a Q/A check or a walkthrough step to the automated test that
+  proves it. The test is a Gherkin scenario (Given, When, Then) in a feature file. The
+  <a href="e2e-tests.html"><code>e2e-tests</code></a>, <a href="qa-steps.html"><code>qa-steps</code></a>
+  and <a href="walkthrough.html"><code>walkthrough</code></a> skills use it.
+</p>
+<ul>
+  <li><strong>Two questions.</strong> Does the agent write the tests that are not in the repo? Does the agent run the tests and put the results on the page?</li>
+  <li><strong>The ref.</strong> The path of the feature file and the name of the scenario, for example <code>e2e/features/holds.feature#Place a hold on a title</code>. A plain test with its title is permitted too, and <code>manual</code> marks a check that a test cannot do.</li>
+  <li><strong>Where the ref goes.</strong> <code>data-test</code> on the <code>li</code> of a PRD criterion or on a Q/A <code>article.check</code>, and <code>"test"</code> on a walkthrough step.</li>
+  <li><strong>A missing test.</strong> With yes, the agent does the procedure of <code>e2e-tests</code>. With no, the page shows the scenario that the agent suggests, with a dashed border.</li>
+  <li><strong>A planned test.</strong> A scenario with the tag <code>@planned</code> shows as Planned. Its code is not there yet, and the runner skips it.</li>
+  <li><strong>The run.</strong> <code>build --run</code> runs the command of the <code>tests</code> config, and writes <code>run.json</code> and a GIF of each Q/A check.</li>
+  <li><strong>The check.</strong> An error for a ref that is not in the repo. A warning for a check, a step or an FR criterion with no test.</li>
+</ul>
 
 <h2 id="config">Config keys</h2>
 <p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>
