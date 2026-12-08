@@ -1,15 +1,32 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 import { flag, parseArgs, required, type Args } from '../core/args'
 import { UsageError, type Command, type IO } from '../core/command'
+import { loadConfig } from '../core/config'
 import { today } from '../core/repo'
 import { realExec, type Exec } from '../polish/exec'
 import { resolveRepo } from '../polish/post'
-import { INSIGHT_KINDS, type Insight, type InsightKind } from '../tree/core'
-import { insightRecord, measure, putInsight, recurrenceText, withState } from '../tree/insights'
-import { ladderContext, writeTreeSection } from '../tree/tree'
+import { INSIGHT_KINDS, type Insight, type InsightKind, type RungFinding } from '../tree/core'
+import {
+  collectFindings,
+  insightRecord,
+  isFinding,
+  measure,
+  pageFindings,
+  putInsight,
+  recurrenceText,
+  withState,
+} from '../tree/insights'
+import { TREE_FILE, ladderContext, writeTreeSection } from '../tree/tree'
 
 const USAGE = `skillsaw insights <action>
+
+  collect [--days 60] [--json]
+                       Give the findings of the polish rungs of the last N days, with no network
+                       call. A rung with no findings list gets the rows of its report page in the
+                       quality folder. A rung with only a report artifact is in "unread". The
+                       ladders of insights branches are not in the output, and no author is.
+                       It exits with 1 when there is no tree.json.
 
   add --record FILE    Record a finding group of Coder insights in "insights" of tree.json, then
                        build the tree. The coder-insights skill writes FILE: { id, title, kind,
@@ -33,6 +50,53 @@ const USAGE = `skillsaw insights <action>
 /** The output of a git or gh run, or undefined when it fails. */
 const ok = (r: ReturnType<Exec>) => (r && r.code === 0 ? r.stdout : undefined)
 
+/**
+ * Reads the findings of the report page of an older rung, by its page key `quality/<folder>`.
+ * A claude.ai link, a missing page or a page with no round section gives undefined.
+ */
+function pageReader(root: string): (url: string) => RungFinding[] | undefined {
+  const quality = join(root, loadConfig(root).docs.quality)
+  return url => {
+    if (!url.startsWith('quality/')) return undefined
+    const path = join(quality, url.slice('quality/'.length), 'index.html')
+    return existsSync(path) ? pageFindings(readFileSync(path, 'utf8')) : undefined
+  }
+}
+
+function collect(_exec: Exec, args: Args, io: IO, now: () => number): number {
+  const raw = flag(args, 'days') ?? '60'
+  if (!/^[1-9]\d*$/.test(raw))
+    throw new UsageError('--days must be a whole number of days, such as 60')
+  const file = join(loadConfig(io.cwd).tree, TREE_FILE)
+  if (!existsSync(join(io.cwd, file))) {
+    io.err(`insights collect: there is no ${file}. Run a polish round with a ladder first.`)
+    return 1
+  }
+  const { tree } = ladderContext(io.cwd)
+  const c = collectFindings(tree, {
+    days: Number(raw),
+    today: today(new Date(now())),
+    readPage: pageReader(io.cwd),
+  })
+  if (args.flags.json) {
+    io.out(JSON.stringify(c, null, 1))
+    return 0
+  }
+  io.out(
+    `since ${c.since}: ${c.findings.length} findings in ${c.rungs} rungs of ${c.ladders} ladders, ${c.unread.length} unread`,
+  )
+  for (const f of c.findings) {
+    const where = `${f.file}${f.line === undefined ? '' : `:${f.line}`}`
+    const pr = f.pr === undefined ? '' : ` #${f.pr}`
+    const id = f.id ? `${f.id}: ` : ''
+    io.out(
+      `${f.ladder}${pr} round ${f.round} finding ${f.index}: ${f.state} ${f.severity} ${where} ${id}${f.finding}`,
+    )
+  }
+  for (const u of c.unread) io.out(`unread ${u.ladder} round ${u.round}: ${u.reason}`)
+  return 0
+}
+
 const written = (io: IO, paths: ReturnType<typeof writeTreeSection>) => {
   io.out(`${paths.json}: written`)
   if (paths.kb) io.out(`${paths.kb}: built`)
@@ -51,7 +115,12 @@ function add(_exec: Exec, args: Args, io: IO, now: () => number): number {
   const day = today(new Date(now()))
   const { tree } = ladderContext(io.cwd)
   const ladders = tree.artifacts ?? {}
-  const g = measure(putInsight(tree, record, day), ladders, day)
+  const read = pageReader(io.cwd)
+  const g = measure(
+    putInsight(tree, record, day, e => isFinding(tree, e, read)),
+    ladders,
+    day,
+  )
   const paths = writeTreeSection(io.cwd, 'insights', s => ({ ...s, [record.id]: g }))
   const prs = new Set(g.evidence.map(e => ladders[e.ladder]?.pr).filter(n => n !== undefined))
   const branches = new Set(g.evidence.map(e => e.ladder))
@@ -153,13 +222,13 @@ export function insightsCommand(
     name: 'insights',
     usage: USAGE,
     summary:
-      'Record the finding groups of Coder insights in tree.json, read the state of their pull requests, and dismiss a group',
+      'Collect the findings of the polish rungs, record the finding groups of Coder insights in tree.json, read the state of their pull requests, and dismiss a group',
     run(argv, io) {
-      const args = parseArgs(argv)
-      const action = { add, sync, dismiss }[args.positionals[0] ?? '']
+      const args = parseArgs(argv, { booleans: ['json'] })
+      const action = { collect, add, sync, dismiss }[args.positionals[0] ?? '']
       if (action) return action(exec, args, io, deps.now)
       throw new UsageError(
-        'use `insights add`, `insights sync` or `insights dismiss`; run `skillsaw insights --help` for the arguments',
+        'use `insights collect`, `insights add`, `insights sync` or `insights dismiss`; run `skillsaw insights --help` for the arguments',
       )
     },
   }

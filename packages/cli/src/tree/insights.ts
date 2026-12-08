@@ -1,15 +1,19 @@
 // The pure logic of Coder insights: the record of a group, its evidence and its recurrence before
 // and after its merge. Like ladders.ts, it reads no file and runs no program.
 import { UsageError } from '../core/command'
+import { parse } from '../core/html'
 import {
   INSIGHT_KINDS,
   INSIGHT_STATES,
   type Evidence,
   type Insight,
   type InsightKind,
+  type InsightState,
   type Ladder,
+  type RungFinding,
   type TreeFile,
 } from './core'
+import { cut } from './ladders'
 
 /** What `insights add --record` reads. The skill writes it. */
 export interface InsightRecord {
@@ -75,12 +79,18 @@ export function insightRecord(v: unknown): InsightRecord {
 
 const evidenceKey = (e: Evidence) => `${e.ladder} round ${e.round} finding ${e.index}`
 
-/** True when the evidence is a finding of a rung of the tree. */
-export function isFinding(tree: TreeFile, e: Evidence): boolean {
+/**
+ * True when the evidence is a finding of a rung of the tree. A rung from before 2026-12 has no
+ * findings list: `readPage` reads its report page, as `insights collect` does.
+ */
+export function isFinding(
+  tree: TreeFile,
+  e: Evidence,
+  readPage: (url: string) => RungFinding[] | undefined = () => undefined,
+): boolean {
   const rung = tree.artifacts?.[e.ladder]?.rungs.find(r => r.round === e.round)
-  if (!rung) return false
-  // shortcut: a rung from before 2026-12 has no findings list, so any index passes; WI-6 reads its report page.
-  return rung.findings ? e.index < rung.findings.length : true
+  const list = rung && (rung.findings ?? readPage(rung.url))
+  return list ? e.index < list.length : false
 }
 
 /** The group in a fixed field order, with no empty field. */
@@ -198,4 +208,135 @@ export function recurrenceText(g: Insight): string {
   if (!b || !bt || !at) return head
   const pct = Math.round(((a / at - b / bt) / (b / bt)) * 100)
   return `${head} (${pct < 0 ? '−' : '+'}${Math.abs(pct)}%)`
+}
+
+/** One finding of `insights collect`: where it is, and its short copy. It has no author (NFR-3). */
+export interface CollectedFinding extends RungFinding {
+  ladder: string
+  pr?: number
+  branch: string
+  round: number
+  date: string
+  /** The head after the round, and the head of the round before it, else null. */
+  head: string
+  before: string | null
+  /** The position in the findings of the rung: the evidence key of `insights add`. */
+  index: number
+}
+
+/** The output of `insights collect`. */
+export interface Collected {
+  since: string
+  ladders: number
+  rungs: number
+  findings: CollectedFinding[]
+  insights: Record<string, InsightState>
+  unread: { ladder: string; round: number; reason: string }[]
+}
+
+export const UNREAD_ARTIFACT = 'The report is an artifact, and the rung has no findings'
+
+/** The day `days` days before `day`, both as YYYY-MM-DD. */
+export function daysBefore(day: string, days: number): string {
+  const d = new Date(`${day}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - days)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * The findings of the rungs of the last `days` days, of all ladders but the insights branches. A
+ * rung from before 2026-12 has no findings list: `readPage` reads its report page, else the rung
+ * is unread.
+ */
+export function collectFindings(
+  tree: TreeFile,
+  opts: { days: number; today: string; readPage: (url: string) => RungFinding[] | undefined },
+): Collected {
+  const since = daysBefore(opts.today, opts.days)
+  const out: Collected = { since, ladders: 0, rungs: 0, findings: [], insights: {}, unread: [] }
+  for (const [key, l] of Object.entries(tree.artifacts ?? {}).sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    if (l.branch.startsWith('insights/')) continue
+    const rungs = [...l.rungs].sort((a, b) => a.round - b.round)
+    let seen = false
+    rungs.forEach((r, n) => {
+      if (r.date < since) return
+      seen = true
+      out.rungs++
+      const list = r.findings ?? opts.readPage(r.url)
+      if (!list) {
+        out.unread.push({ ladder: key, round: r.round, reason: UNREAD_ARTIFACT })
+        return
+      }
+      const before = n > 0 ? rungs[n - 1]!.head : null
+      list.forEach((f, index) =>
+        out.findings.push({
+          ladder: key,
+          ...(l.pr === undefined ? {} : { pr: l.pr }),
+          branch: l.branch,
+          round: r.round,
+          date: r.date,
+          head: r.head,
+          before,
+          index,
+          pass: f.pass,
+          severity: f.severity,
+          ...(f.id === undefined ? {} : { id: f.id }),
+          file: f.file,
+          ...(f.line === undefined ? {} : { line: f.line }),
+          state: f.state,
+          finding: f.finding,
+        }),
+      )
+    })
+    if (seen) out.ladders++
+  }
+  out.insights = Object.fromEntries(
+    Object.entries(tree.insights ?? {})
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([id, g]) => [id, g.state]),
+  )
+  return out
+}
+
+const STATES: [string, string][] = [
+  ['Fixed', 'fixed'],
+  ['Accepted', 'accepted'],
+  ['Not fixed', 'not-fixed'],
+]
+
+/**
+ * The findings of the round section of a report page (`roundSection`), or undefined when the page
+ * has no round section. The rows are in the order of `sortFindings`, not in record order, so the
+ * index of a finding of an older rung is its row on the page.
+ */
+export function pageFindings(html: string): RungFinding[] | undefined {
+  const section = parse(html).byId('round')
+  if (section?.tag !== 'section') return undefined
+  const text = (s: string) => s.replace(/\s+/g, ' ').trim()
+  return (
+    section
+      .findAll('tbody')[0]
+      ?.findAll('tr')
+      .flatMap(tr => {
+        const cells = tr.findAll('td').map(td => text(td.text()))
+        if (cells.length < 7) return []
+        const [, pass, severity, where, body, , state] = cells as string[]
+        const loc = /^(.*):(\d+)$/.exec(where!)
+        // A metric ID such as CQ-CC: a plain finding with a colon stays whole.
+        const id = /^([A-Z][A-Z0-9]*-[A-Z0-9-]+): (.*)$/.exec(body!)
+        return [
+          {
+            pass: pass!,
+            severity: severity!,
+            ...(id ? { id: id[1]! } : {}),
+            file: loc ? loc[1]! : where!,
+            ...(loc ? { line: Number(loc[2]) } : {}),
+            state: STATES.find(([t]) => state!.startsWith(t))?.[1] ?? state!,
+            finding: cut(id ? id[2]! : body!),
+          },
+        ]
+      }) ?? []
+  )
 }

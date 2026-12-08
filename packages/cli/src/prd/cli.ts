@@ -29,7 +29,7 @@ function readArgs(argv: string[], booleans: string[]): Args {
 }
 
 /** The page file of an argument: a page, or a folder with an `index.html`. */
-function pagePath(root: string, file: string): string {
+export function pagePath(root: string, file: string): string {
   let path = resolve(root, file)
   if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
   if (!existsSync(path)) throw new UsageError(`${file} does not exist`)

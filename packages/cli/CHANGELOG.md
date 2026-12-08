@@ -1,5 +1,27 @@
 # @skillsaw/cli
 
+## 0.6.0
+
+### Minor Changes
+
+- 801f2f5: Add the option `report=repo` (config `polish.report`) to `polish-once` and `polish-loop`. With it, a round commits its quality report page into the quality folder of the branch. The round record keeps its page key, such as `quality/2026-12-04-feat-row-pinning`. The default stays `report=artifact`, the claude.ai artifact of the polish ladder. `quality report` now prints the page key of a report in the quality folder as its last line. `polish review` refuses a page key whose folder has no report page. It links the page in the bundle of the knowledge base, else under `tracker.pagesUrl`, else gives its path. The review body gives that link in a line after the header table, for example `The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning`. A published claude.ai report gets the same line, with its URL. The Report cell keeps its link.
+
+  `polish ladder add` also accepts a page key in `report`, and refuses one whose folder has no report page. So a round with `report=repo` adds a rung to the ladder of its branch too. It finds the parent as for a published report: `--parent`, the pull request body, the ticket, else the Maintenance group. The rung links the report page in the knowledge base, the bundle and the strip of rounds of a later report.
+
+  `tree build` places the report page of each rung under the page of the parent of its ladder, for example the PRD of the work item. A manual parent in `place` wins. The report pages of a ladder with no parent go in the Maintenance group. The knowledge base, the bundle viewer and the map show each one next to its ladder, and `tree check --strict` does not report them.
+
+  The review body of `polish review` now starts with the polish marker, an HTML comment that GitHub does not show: `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`. A review app finds each polish round of a pull request with it. `report` is in the marker only for a page key. Each `<` and `>` of the JSON is an escape, so the comment cannot close early.
+
+  The side tree of each page leaves out the quality reports, except the own entry of a report. Only the knowledge base lists them. So a round changes the report folder, the quality index, the knowledge base page, the quality history and `tree.json`, and no other page.
+
+- 801f2f5: `tree build` also writes `links.json` next to `tree.json`. It maps each issue to its work items, and gives each work item with its title, issue URL, requirements, decisions, ADRs and dependencies. It also gives the title, the kind and the repo path of each PRD, ADR and one-pager. A review app or an agent reads the plan of an issue from this one file. The issue ID is the `ABC-123` part of a Linear or Jira URL, or `owner/name#123` for GitHub. The keys are sorted and the file has no time, so the build writes it only when the plan changes. `tracker set --issue-url URL` writes `tracker.issueUrl`, the URL of an issue with `{id}` in it, and `links.json` copies it.
+
+- 59190f2: Add the `note` kind: a page that a person writes by hand, for example in a knowledge base app. `skillsaw note new <title>` makes `docs/notes/<date>-<slug>/index.html`, with the slug from the title (`--owner`, default the user name of git; `--date`; `--related <page>`; `--slug`). `note build` fills the runtime blocks and writes the note index. `note check` checks the header: the status (draft, in-review, current or superseded), the owner, the date and an optional Related link to a page of the repo. It also checks the summary, the sections (each with an id and an h2, in any order), the changelog, the runtime and the placeholders. A sentence that is not ASD-STE100 gets a warning, and the note passes. The knowledge base puts a note under the page that its Related cell links, or in its group. The bundle, the kind index, the share links and the Markdown view have notes too. `docs set --note DIR` sets the folder, and `<meta name="note:source">` keeps the id of the source of a note.
+
+### Patch Changes
+
+- 18aafa3: The map of a bundle for the public site (`publish tree --assets files`) links each page to the public viewer under `tracker.pagesUrl`, and not to the claude.ai link. A reader of the site cannot open the claude.ai link. The map of the claude.ai bundle keeps the claude.ai link.
+
 ## 0.5.0
 
 ### Minor Changes
