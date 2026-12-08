@@ -22,7 +22,7 @@ The page uses the house style of `base.css`. Keep this markup:
 | Section | `section[id]` > `h2` as a direct child, then a `p` with a one-line summary, then the detail in a fold. Do not type an emoji in an `h2`: the CSS adds it from the section id. |
 | Fold | `<details class="more"><summary>Show …</summary><div class="more-body">…</div></details>`. The summary names the content: "Show the terms", "Show the 6 decisions". |
 | Row | `article[id]` > `h3`, then one `details.more` with the summary "Show more". A decision card uses "Show the options". The runtime shows a chevron, and a click on the title opens the row. |
-| Status pill | `<span data-status="planned"><span class="tag">Planned</span></span>`. Not in the `h3` of a row. |
+| Status pill | `<span data-status="planned"><span class="tag">Planned</span></span>`. A work row has one in its `h3`, after the title, then `<span class="pts">N points</span>`. N is the `data-estimate` of the card: `prd check` refuses a different number. |
 | Callout | `div.callout`, or `.callout.warn`, `.callout.bad`, `.callout.ok` |
 | Table | In `div.table-wrap` |
 

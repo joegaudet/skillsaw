@@ -467,6 +467,14 @@ describe('prd check', () => {
     ).toBe(true)
   })
 
+  it('checks that the points of a work row match its data-estimate', () => {
+    expect(base).toContain('<span class="pts">3 points</span>')
+    expect(
+      check(base.replace('<span class="pts">3 points</span>', '<span class="pts">5 points</span>')),
+    ).toContain('WI-1 shows 5 points, but its data-estimate is 3')
+    expect(check(base.replace('<span class="pts">3 points</span>', ''))).toEqual([])
+  })
+
   it('checks the range and the state of a work item when it has them (Kiln Tracker FR-5)', () => {
     const range = (attrs: string) => check(base.replace('data-estimate="3"', attrs))
     expect(range('data-estimate="3" data-estimate-min="2" data-estimate-max="8"')).toEqual([])

@@ -686,7 +686,8 @@
   function buildWorkItems() {
     const items = [...document.querySelectorAll('article.work')];
     if (!items.length) return;
-    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && n.classList.contains('work-id'))).map((n) => n.textContent).join('').trim();
+    // The title of a card: the h3 with no id chip, status pill or points (cardTitle in src/core/html.ts).
+    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && (n.classList.contains('work-id') || n.classList.contains('pts') || n.hasAttribute('data-status')))).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
     const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
     // The estimate with its range (Kiln Tracker FR-5), and the words of a state category (FR-8).
     // src/markdown/page.ts has the same two functions.

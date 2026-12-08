@@ -7,7 +7,7 @@ import { join, posix, relative, resolve } from 'node:path'
 import { UsageError } from '../core/command'
 import { loadConfig, type Config } from '../core/config'
 import { setCrumbs } from '../core/crumbs'
-import { escapeHtml, parse, type Node } from '../core/html'
+import { cardTitle, escapeHtml, parse, type Node } from '../core/html'
 import { docRow } from '../core/index-page'
 import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
@@ -115,7 +115,7 @@ function workItemsOf(doc: Node): WorkItem[] {
     .filter(a => /^WI-\d+$/.test(a.attrs.id ?? ''))
     .map(a => ({
       id: a.attrs.id!,
-      title: flat(a.findAll('h3')[0]?.text() ?? '').replace(/^WI-\d+\s*/, ''),
+      title: cardTitle(a.findAll('h3')[0]).replace(/^WI-\d+\s*/, ''),
       issue: a.attrs['data-issue'] ?? '',
     }))
 }
