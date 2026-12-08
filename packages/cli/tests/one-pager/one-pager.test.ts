@@ -199,6 +199,26 @@ describe('checkOnePager', () => {
     expect(checkOnePager(none, EXAMPLE)).toEqual([])
   })
 
+  it('accepts slices with a screen picture and a link to the mock-up in place of tabs', () => {
+    const slices = example.replace(
+      /<section id="examples">[\s\S]*?<\/section>\n/,
+      `<section id="examples"><h2>Screens and how it works</h2>
+<article class="slice" data-slice="place-hold"><p class="viewer-say">The title page.</p>
+<img class="shot" src="screens/place-hold.png" alt="The title page"><a href="ui/place-hold.html">Open the mock-up</a></article>
+</section>\n`,
+    )
+    expect(checkOnePager(slices, EXAMPLE)).toEqual([])
+    expect(
+      problems(
+        slices.replace('<img class="shot" src="screens/place-hold.png" alt="The title page">', ''),
+      ),
+    ).toMatch(/"place-hold" has no iframe and no img.shot/)
+    expect(problems(slices.replace('<p class="viewer-say">The title page.</p>', ''))).toMatch(
+      /"place-hold" has no .viewer-say/,
+    )
+    expect(problems(slices.replace('ui/place-hold.html', 'ui/gone.html'))).toMatch(/ui\/gone.html/)
+  })
+
   it('accepts no UI examples only when the interface section says that no interface changes', () => {
     expect(problems(backend)).toMatch(/#examples/)
     const said = backend.replace(

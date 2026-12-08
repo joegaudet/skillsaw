@@ -256,6 +256,27 @@ describe(`embed mode of a page in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
+    'opens the fold after the h2 of a section, and each fold around a part, on go',
+    { timeout: 60_000 },
+    async () => {
+      const { page, frame } = await framed(prdUrl())
+      await frame.evaluate(`(() => {
+        document.querySelector('#users > h2').insertAdjacentHTML('afterend',
+          '<details id="users-fold"><summary>4 scenarios</summary><p>Text</p></details>')
+        document.querySelector('#goals > h2').insertAdjacentHTML('afterend',
+          '<details id="outer"><summary>More</summary><details id="inner"><summary>Detail</summary><p id="deep">Deep</p></details></details>')
+      })()`)
+      await page.evaluate(`send({ go: 'users' })`)
+      await frame.waitForFunction(`document.getElementById('users-fold').open`)
+      await page.evaluate(`send({ go: 'deep' })`)
+      await frame.waitForFunction(
+        `document.getElementById('outer').open && document.getElementById('inner').open`,
+      )
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
     'opens the Markdown view for the viewer, and sends Download .md to the viewer',
     { timeout: 60_000 },
     async () => {

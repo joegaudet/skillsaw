@@ -88,7 +88,7 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   afterAll(() => browser?.close(), 60_000)
 
   it.skipIf(!found)(
-    'puts the logo, the crumbs and the theme button in one top bar, and the tree with the sections of the page at the side',
+    'puts the logo, the crumbs and the theme button in one top bar, and the tree with the Plans subhead and no section outline at the side',
     { timeout: 60_000 },
     async () => {
       await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
@@ -111,7 +111,12 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
       expect(await page.evaluate(`${current}.textContent`)).toContain('Hold PRD')
       expect(
         await page.evaluate(`document.querySelectorAll('nav.toc .sk-sections a').length`),
-      ).toBeGreaterThan(3)
+      ).toBe(0)
+      expect(
+        await page.evaluate(
+          `[...document.querySelectorAll('nav.toc .sk-subhead')].map((s) => s.textContent)`,
+        ),
+      ).toContain('Plans')
       // The search keeps the match and hides the other pages.
       await page.evaluate(
         `(() => { const q = ${top}.querySelector('input'); q.value = 'prd'; q.dispatchEvent(new Event('input')) })()`,

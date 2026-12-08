@@ -32,6 +32,7 @@ export const KINDS = {
   },
   triage: { label: 'Triage', title: 'Triage runs', dir: 'docs/triage', skill: 'triage' },
   note: { label: 'Note', title: 'Notes', dir: 'docs/notes' },
+  'qa-steps': { label: 'Q/A steps', title: 'Q/A steps', dir: 'docs/qa-steps' },
 } as const
 
 export type Kind = keyof typeof KINDS

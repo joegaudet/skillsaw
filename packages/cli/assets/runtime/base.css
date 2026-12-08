@@ -75,6 +75,7 @@ body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--
 .toc .sk-doc>a{font-size:13px;color:var(--muted)}
 .sk-doc b{font:500 11px/1.4 var(--font-mono);color:var(--accent-ink);margin-right:6px}
 .toc .sk-tree a[aria-current]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc .sk-subhead{font-size:12px;color:var(--muted);padding:6px var(--space-3) 2px;list-style:none}
 .sk-sections{margin:2px 0 var(--space-2) var(--space-3);border-left:1px solid var(--line)}
 .toc .sk-sections a{font-size:13px;padding:3px var(--space-3)}
 .theme-toggle,.md-toggle,.md-actions button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
@@ -205,3 +206,129 @@ img{max-width:100%;height:auto}
 [data-sk-embed] .sk-top,[data-sk-embed] nav.toc{display:none!important}
 [data-sk-embed] .shell{grid-template-columns:minmax(0,1fr);max-width:1080px}
 @media print{.toc,.sk-top,.md-panel,.tabs,.sk-share,.sk-part-link,.sk-toast{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* ===== The house style, 2026-12: a white page, a grey rail, a serif body and emoji tiles. =====
+   Colour: the accent is for links and controls only; the status colours are for status pills
+   and results only. Density: Airy (default) or Compact (data-density on :root, base.js). */
+:root{
+  --paper:#ffffff;--rail:#f7f7f5;--surface:#ffffff;--surface-2:#f7f7f5;--tile:#f0efec;
+  --line:#ebeae7;--line-strong:#d9d8d4;--muted:#5b5a56;--text:#2f2e2b;--ink:#191917;
+  --fs:17px;--lh:1.7;--sp:1;--measure:60ch;--wide:860px;--motion:150ms;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#191919;--rail:#1f1f1f;--surface:#191919;--surface-2:#222222;--tile:#2b2b2a;
+  --line:#2c2c2c;--line-strong:#3b3b3a;--muted:#a3a29e;--text:#d9d8d4;--ink:#f1f0ec}}
+:root[data-theme="dark"]{
+  --paper:#191919;--rail:#1f1f1f;--surface:#191919;--surface-2:#222222;--tile:#2b2b2a;
+  --line:#2c2c2c;--line-strong:#3b3b3a;--muted:#a3a29e;--text:#d9d8d4;--ink:#f1f0ec}
+:root[data-density="compact"]{--fs:15px;--lh:1.55;--sp:.6;--measure:68ch}
+@media (prefers-reduced-motion:reduce){:root{--motion:0ms}}
+
+body{background:var(--paper)}
+.shell{max-width:none;margin:0;padding:0;gap:0;grid-template-columns:272px minmax(0,1fr)}
+.toc{top:57px;height:calc(100vh - 57px);max-height:none;background:var(--rail);border-right:1px solid var(--line);padding:var(--space-6) var(--space-3)}
+.sk-top{background:var(--paper)}
+.sheet{background:none;border:0;border-radius:0;box-shadow:none;padding:calc(56px*var(--sp)) clamp(16px,5vw,72px) 96px;max-width:calc(var(--wide) + 144px)}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:var(--measure)}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel,.sheet section>.stage{max-width:var(--wide)}
+
+/* type: Inter for headings and controls, the serif for reading */
+.sheet{font-size:var(--fs);line-height:var(--lh)}
+.sheet p,.sheet li,.sheet dd,.sheet .lead{font-family:var(--font-serif)}
+.sheet p,.sheet li{margin-bottom:calc(var(--space-4)*var(--sp))}
+.overline{text-transform:none;letter-spacing:0;font-size:14px}
+.sheet h1{font-size:calc(38px - 4px*(1 - var(--sp)));letter-spacing:-.02em;margin:var(--space-2) 0 var(--space-3)}
+.sheet .lead{font-size:calc(var(--fs) + 3px);line-height:1.55;color:var(--ink)}
+.sheet h3{font-size:18px}
+
+/* each section h2 gets one emoji in a soft tile, from this map; no emoji is typed in an h2 */
+.sheet section[id]>h2{display:flex;align-items:center;gap:12px;border-top:0;padding-top:0;margin-top:calc(64px*var(--sp));font-size:24px}
+.sheet section[id]>h2:not([data-state])::before{content:var(--tile-emoji,"\1F4C4");flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--tile);display:grid;place-items:center;font-size:18px;line-height:1}
+#tldr{--tile-emoji:"\1F4A1"}#change,#summary{--tile-emoji:"\1F9ED"}#examples,#screens,#ui{--tile-emoji:"\1F5BC\FE0F"}
+#how{--tile-emoji:"\2699\FE0F"}#release,#rollout{--tile-emoji:"\1F680"}#risks{--tile-emoji:"\26A0\FE0F"}
+#codebase{--tile-emoji:"\1F5C2\FE0F"}#interface{--tile-emoji:"\1F9E9"}#migrations{--tile-emoji:"\1F5C4\FE0F"}#infrastructure{--tile-emoji:"\1F3D7\FE0F"}
+#interview{--tile-emoji:"\1F399\FE0F"}#changelog{--tile-emoji:"\1F4DD"}#glossary{--tile-emoji:"\1F4D6"}#problem,#context{--tile-emoji:"\1F3AF"}
+#goals{--tile-emoji:"\1F3C1"}#customers{--tile-emoji:"\1F465"}#stakeholders{--tile-emoji:"\1F91D"}#users{--tile-emoji:"\1F464"}
+#current-state{--tile-emoji:"\1F4CD"}#proposed{--tile-emoji:"\2728"}#requirements{--tile-emoji:"\2705"}#data-api{--tile-emoji:"\1F50C"}
+#security{--tile-emoji:"\1F512"}#compliance{--tile-emoji:"\1F4DC"}#observability{--tile-emoji:"\1F4C8"}#work-items{--tile-emoji:"\1F9F1"}
+#future-work{--tile-emoji:"\1F52D"}#alternatives,#options{--tile-emoji:"\1F500"}#open-questions{--tile-emoji:"\2753"}
+#drivers{--tile-emoji:"\1F9F2"}#decision{--tile-emoji:"\2696\FE0F"}#consequences{--tile-emoji:"\1F30A"}#confirmation{--tile-emoji:"\2714\FE0F"}
+#before{--tile-emoji:"\1F9F0"}#steps,#tour{--tile-emoji:"\1F3AC"}#checks{--tile-emoji:"\2705"}#coverage{--tile-emoji:"\1F5FA\FE0F"}#results{--tile-emoji:"\1F4CA"}
+
+/* the shared top: the kind, the title, the TL;DR, then status, owner and date in one quiet row */
+.sheet>header .meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-6);border-top:0;padding:0;margin:var(--space-4) 0 0}
+.sheet>header .meta div{display:flex;align-items:baseline;gap:6px}
+.sheet>header .meta dt{text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--muted)}
+.sheet>header .meta dd{margin:0;font-family:var(--font-sans);font-size:14px}
+.sheet>header .meta div:not(:has(>dd[data-meta="status"],>dd[data-meta="owner"],>dd[data-meta="date"],>dd[data-meta="updated"])){display:none}
+.sheet>header .meta div:has(>dd[data-meta="status"])>dt{display:none}
+
+/* status: an emoji pill */
+.tag{font-family:var(--font-sans);font-size:12.5px;font-weight:500;padding:2px 10px 2px 8px;background:var(--surface-2);color:var(--text)}
+.tag::before{content:"\270F\FE0F";margin-right:5px}
+[data-status="in-review"] .tag::before,[data-status="proposed"] .tag::before,[data-status="open"] .tag::before{content:"\1F7E1"}
+[data-status="approved"] .tag::before{content:"\1F44D"}
+[data-status="building"] .tag::before{content:"\1F6E0\FE0F"}
+[data-status="planned"] .tag::before{content:"\23F3"}
+[data-status="shipped"] .tag::before,[data-status="accepted"] .tag::before,[data-status="current"] .tag::before{content:"\2705"}
+[data-status="superseded"] .tag::before,[data-status="rejected"] .tag::before,[data-status="deprecated"] .tag::before{content:"\26D4"}
+[data-status="approved"] .tag{background:var(--ok-bg);color:var(--ok)}
+
+/* callouts: an emoji block with a soft fill */
+.callout{position:relative;border:0;border-radius:10px;background:var(--surface-2);padding:var(--space-3) var(--space-4) var(--space-3) 46px}
+.callout::before{content:"\1F4A1";position:absolute;left:16px;top:var(--space-3);font-size:17px;line-height:var(--lh)}
+.callout.warn{background:var(--warn-bg)}.callout.warn::before{content:"\26A0\FE0F"}
+.callout.bad{background:var(--bad-bg)}.callout.bad::before{content:"\26D4"}
+.callout.ok{background:var(--ok-bg)}.callout.ok::before{content:"\2705"}
+
+/* tables: a box with grid lines */
+.table-wrap{border-radius:10px}
+.sheet table{font-size:calc(var(--fs) - 2px)}
+.sheet th{background:var(--surface-2);text-transform:none;letter-spacing:0}
+.sheet th,.sheet td{border-right:1px solid var(--line)}
+.sheet th:last-child,.sheet td:last-child{border-right:0}
+
+/* folds: a "Show more" link under the one-line summary; the details stays after the h2 */
+.sheet details.more{margin:calc(var(--space-2)*var(--sp)) 0 var(--space-4)}
+.sheet details.more>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:500 15px/1.5 var(--font-sans);color:var(--accent-strong);border-radius:var(--radius-sm)}
+.sheet details.more>summary::-webkit-details-marker{display:none}
+.sheet details.more>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform var(--motion)}
+.sheet details.more[open]>summary{color:var(--muted)}
+.sheet details.more[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.sheet details.more>summary:hover{text-decoration:underline}
+.sheet details.more[open]>:not(summary){animation:sk-in var(--motion) ease-out}
+.sheet details.more>.more-body{padding-top:var(--space-3)}
+@keyframes sk-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+/* the tree: an emoji, then the title; the subheads Plans and Walkthroughs */
+.sk-doc .sk-kind{margin-right:7px;font-size:14px}
+.toc .sk-subhead{font:500 12px/1.4 var(--font-sans);color:var(--muted);padding:10px var(--space-3) 4px}
+.toc .sk-tree a{border-radius:6px}
+.toc .sk-tree a[aria-current]{background:var(--tile);color:var(--ink)}
+
+/* the density switch, in the shared top of each page (base.js) */
+.sk-density{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:var(--surface-2);margin-top:var(--space-4)}
+.sk-density button{font:500 13px/1 var(--font-sans);border:0;background:none;color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;transition:background var(--motion)}
+.sk-density button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-subtle)}
+:root[data-density="compact"] .sheet img.shot{max-width:min(100%,520px)}
+
+/* the showcase: a picture opens large (base.js) */
+.sheet img.shot{cursor:zoom-in;border-radius:10px;border:1px solid var(--line)}
+.sk-showcase{border:0;padding:0;background:none;max-width:96vw;max-height:94vh}
+.sk-showcase::backdrop{background:rgba(10,10,10,.72)}
+.sk-showcase[open]{animation:sk-in var(--motion) ease-out}
+.sk-showcase img{display:block;max-width:96vw;max-height:88vh;border-radius:10px}
+.sk-showcase p{margin:8px 0 0;color:#f1f0ec;font:400 14px/1.4 var(--font-sans);text-align:center}
+.sk-showcase button{position:absolute;top:8px;right:8px;font:600 13px/1 var(--font-sans);padding:8px 10px;border-radius:8px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+
+@media print{
+  .toc,.sk-density,.sk-top{display:none!important}
+  .shell{display:block}
+  .sheet{padding:0;max-width:none}
+  :root{--fs:11.5px;--lh:1.45;--sp:.5}
+  .sheet details.more:not([open]){display:none}
+  .sheet h1{font-size:22px;margin:2px 0 6px}
+  .sheet .lead{font-size:13px}
+  .sheet th,.sheet td{padding:3px 8px}
+}

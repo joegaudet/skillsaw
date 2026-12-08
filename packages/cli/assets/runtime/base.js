@@ -287,6 +287,67 @@
     pairs.forEach((p) => io.observe(p.h.parentElement));
   }
 
+
+  const KIND_EMOJI = { 'One-pager': '\u{1F4C4}', PRD: '\u{1F4CB}', ADR: '⚖️', Walkthrough: '\u{1F3AC}',
+    'Q/A steps': '✅', Note: '\u{1F5D2}️', 'Design review': '\u{1F5F3}️', 'Quality report': '\u{1F9EA}', Triage: '\u{1F9F9}' };
+
+  // Airy (default) or Compact. Compact opens the folds; back to Airy closes only the folds that it opened.
+  function density() {
+    const top = document.querySelector('main.sheet > header');
+    if (!top) return;
+    const key = 'skillsaw-density';
+    const bar = make('div', 'sk-density');
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Density');
+    bar.dataset.md = 'skip';
+    const set = (d, save) => {
+      document.documentElement.dataset.density = d;
+      for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.d === d));
+      for (const f of document.querySelectorAll('main.sheet details.more')) {
+        if (d === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
+        if (d === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
+      }
+      if (save) try { localStorage.setItem(key, d); } catch { /* a viewer with no storage */ }
+    };
+    for (const [d, label] of [['airy', 'Airy'], ['compact', 'Compact']]) {
+      const b = make('button', '', label);
+      b.type = 'button';
+      b.dataset.d = d;
+      b.addEventListener('click', () => set(d, true));
+      bar.append(b);
+    }
+    top.append(bar);
+    let d = 'airy';
+    try { d = localStorage.getItem(key) === 'compact' ? 'compact' : 'airy'; } catch { /* the default */ }
+    set(d, false);
+  }
+
+  // A screen picture (img.shot) opens large in a dialog. Escape closes it; the focus goes back.
+  function showcase() {
+    const shots = document.querySelectorAll('main.sheet img.shot');
+    if (!shots.length || typeof HTMLDialogElement === 'undefined') return;
+    const dlg = make('dialog', 'sk-showcase');
+    dlg.dataset.md = 'skip';
+    const big = make('img');
+    const say = make('p');
+    const close = make('button', '', 'Close');
+    close.type = 'button';
+    close.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.append(close, big, say);
+    document.body.append(dlg);
+    let from = null;
+    dlg.addEventListener('close', () => from && from.focus());
+    for (const img of shots) {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', 'Open the picture large: ' + (img.alt || ''));
+      const open = () => { from = img; big.src = img.currentSrc || img.src; big.alt = img.alt; say.textContent = img.alt; dlg.showModal(); close.focus(); };
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    }
+  }
+
   function tree(nav, search) {
     const onKb = navData.here === 'tree';
     const pairs = onKb ? [] : sectionLinks();
@@ -301,22 +362,28 @@
         pa.href = p.href;
         pi.dataset.text = p.title.toLowerCase();
         const docs = make('ul');
-        for (const d of p.docs) {
-          const di = make('li', 'sk-doc');
-          di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
-          const da = make('a');
-          da.href = d.href;
-          da.append(make('b', '', d.label), document.createTextNode(d.title));
-          di.append(da);
-          if (d.key === navData.here) {
-            da.setAttribute('aria-current', 'page');
-            if (pairs.length) {
-              const secs = make('div', 'sk-sections');
-              pairs.forEach((x) => secs.append(x.a));
-              di.append(secs);
-            }
+        // Two subheads: the plans, then the walkthroughs and the Q/A steps. No section outline.
+        const WALK = ['Walkthrough', 'Q/A steps'];
+        for (const [name, of] of [
+          ['Plans', p.docs.filter((d) => !WALK.includes(d.label))],
+          ['Walkthroughs', p.docs.filter((d) => WALK.includes(d.label))],
+        ]) {
+          if (!of.length) continue;
+          docs.append(make('li', 'sk-subhead', name));
+          for (const d of of) {
+            const di = make('li', 'sk-doc');
+            di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
+            const da = make('a');
+            da.href = d.href;
+            // The kind is an emoji before the title; its name stays for a screen reader.
+            const kind = make('span', 'sk-kind', KIND_EMOJI[d.label] || '\u{1F4C4}');
+            kind.setAttribute('aria-label', d.label);
+            kind.setAttribute('role', 'img');
+            da.append(kind, document.createTextNode(d.title));
+            di.append(da);
+            if (d.key === navData.here) da.setAttribute('aria-current', 'page');
+            docs.append(di);
           }
-          docs.append(di);
         }
         pi.append(pa, docs);
         projects.append(pi);
@@ -402,6 +469,25 @@
     list.forEach((s) => io.observe(s));
   }
 
+  // Shows the part `go` (an element id, or '' for the top) that the viewer asks for.
+  function goTo(go) {
+    // The hash of the page follows the viewer, so a script that reads the hash (the panes of the
+    // knowledge base page) shows the part. The viewer knows of the change: no nav goes back.
+    if (decode(location.hash.slice(1)) !== go) {
+      history.replaceState(history.state, '', go ? '#' + encodeURIComponent(go) : location.pathname + location.search);
+      quiet = true;
+      dispatchEvent(new HashChangeEvent('hashchange'));
+      quiet = false;
+    }
+    const el = go && document.getElementById(go);
+    // Open each fold around the part. For a section, also open the first fold after its h2.
+    for (let f = el && el.closest('details'); f; f = f.parentElement.closest('details')) f.open = true;
+    const first = el && el.matches('section') && el.querySelector(':scope > h2 ~ details');
+    if (first) first.open = true;
+    if (el) el.scrollIntoView({ block: 'start' });
+    else if (!go) scrollTo(0, 0);
+  }
+
   function onMessage(e) {
     if (e.source !== parent || (!opaque && e.origin !== location.origin)) return;
     const d = e.data;
@@ -410,21 +496,7 @@
       setTheme(d.theme);
       document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: isDark() ? 'dark' : 'light' }));
     }
-    if (typeof d.go === 'string') {
-      // The hash of the page follows the viewer, so a script that reads the hash (the panes of the
-      // knowledge base page) shows the part. The viewer knows of the change: no nav goes back.
-      if (decode(location.hash.slice(1)) !== d.go) {
-        history.replaceState(history.state, '', d.go ? '#' + encodeURIComponent(d.go) : location.pathname + location.search);
-        quiet = true;
-        dispatchEvent(new HashChangeEvent('hashchange'));
-        quiet = false;
-      }
-      const el = d.go && document.getElementById(d.go);
-      const fold = el && el.closest('details');
-      if (fold) fold.open = true;
-      if (el) el.scrollIntoView({ block: 'start' });
-      else if (!d.go) scrollTo(0, 0);
-    }
+    if (typeof d.go === 'string') goTo(d.go);
     if (d.share && typeof d.share === 'object' && window.SkillsawShare) window.SkillsawShare.render(d.share);
     if (d.markdown === true && mdView) {
       mdView.btn.click();
@@ -478,6 +550,8 @@
     if (embed) embedMode();
     else contents(search);
     tabs();
+    density();
+    showcase();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
