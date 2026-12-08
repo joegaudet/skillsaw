@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -38,6 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
 <li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -66,6 +69,7 @@
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
 <li><a href="pr.html">pr</a></li>
+<li><a href="coder-insights.html">coder-insights</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
@@ -90,7 +94,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A plan says what to build. It does not say when the work is complete. Without written
   requirements, the agent decides the details while it writes code. A reviewer then cannot tell
@@ -99,7 +103,7 @@
   what changes.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it after you approve the one-pager, or when you ask for a product spec or a requirements
   document. It has two variants. Standard is for a change to a thing that exists. Greenfield is
@@ -118,7 +122,7 @@
   <li><strong>Link the walkthroughs.</strong> The <a href="walkthrough.html"><code>walkthrough</code></a> skill makes one page for each feature. The PRD gets one link for each of them. A PRD with a screen needs one link or more at the status Shipped.</li>
 </ol>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   The one-pager answered most questions, so the agent found 16 answers and asked 2. The
   one-pager was In review and not approved. The task told the agent to continue, so the PRD
@@ -234,7 +238,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The PRD has 6 diagrams with a Current / Proposed control. It shows three mock-ups of the
   one-pager in frames. It links the <a href="adr.html">ADR</a> of its decision DEC-3.
@@ -255,14 +259,14 @@
   <figure><img src="../images/prd-phone.png" alt="The PRD on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli prd new coverage-command <span class="tok-flag">--title</span> <span class="tok-str">"Switchyard Coverage Command"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Joe Gaudet"</span> <span class="tok-flag">--one-pager</span> skillsaw/one-pagers/2026-12-02-coverage-command
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli prd build skillsaw/prd/2026-12-02-coverage-command/index.html
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli prd check skillsaw/prd/2026-12-02-coverage-command/index.html
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli prd build skillsaw/prd/2026-12-02-coverage-command/index.html
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli prd check skillsaw/prd/2026-12-02-coverage-command/index.html</code></pre>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <p>The run took 13 minutes of agent time. <code>check</code> passed the first time. The run also found these problems:</p>
 <ul class="learned">
   <li class="fixed">
@@ -289,7 +293,7 @@
   </li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
