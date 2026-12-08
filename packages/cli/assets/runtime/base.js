@@ -410,14 +410,14 @@
     bar.dataset.md = 'skip';
     const set = (v, save) => {
       document.documentElement.dataset[attr] = v;
-      for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset[attr[0]] === v));
+      for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.v === v));
       if (apply) apply(v);
       if (save) try { localStorage.setItem(key, v); } catch { /* a viewer with no storage */ }
     };
     for (const [v, text] of options) {
       const b = make('button', '', text);
       b.type = 'button';
-      b.dataset[attr[0]] = v;
+      b.dataset.v = v;
       b.addEventListener('click', () => set(v, true));
       bar.append(b);
     }
@@ -436,8 +436,9 @@
         if (d === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
       }
     });
-    // Centered keeps the page in the middle column; Full width lets the pictures and tables fill it.
-    modeSwitch(top, 'sk-width', 'Width', 'skillsaw-width', 'width', [['centered', 'Centered'], ['full', 'Full width']]);
+    // The place of the page in the middle column, and Full bleed, which fills the column.
+    modeSwitch(top, 'sk-align', 'Align', 'skillsaw-align', 'align', [['center', 'Center'], ['left', 'Left'], ['right', 'Right']]);
+    modeSwitch(top, 'sk-width', 'Width', 'skillsaw-width', 'width', [['fixed', 'Fixed'], ['full', 'Full bleed']]);
   }
 
   // A screen picture (img.shot) opens large in a dialog. Escape closes it; the focus goes back.

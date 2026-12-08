@@ -232,10 +232,13 @@ body{background:var(--paper)}
 @media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
 @media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
 .sheet{margin-inline:auto;width:100%}
+:root[data-align="left"] .sheet{margin-left:0}
+:root[data-align="right"] .sheet{margin-right:0}
+:root[data-width="full"] .sk-align{display:none}
 :root[data-width="full"]{--wide:100%}
 :root[data-width="full"] .sheet{max-width:none}
 .sk-density+.sk-density{margin-left:var(--space-2)}
-@media (max-width:900px){.sk-width{display:none}}
+@media (max-width:900px){.sk-width,.sk-align{display:none}}
 .sheet section>*{max-width:var(--measure)}
 .sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel,.sheet section>.stage{max-width:var(--wide)}
 
