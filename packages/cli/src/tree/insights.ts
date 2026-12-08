@@ -5,7 +5,9 @@ import { parse } from '../core/html'
 import {
   INSIGHT_KINDS,
   INSIGHT_STATES,
+  INSIGHTS_PANE,
   type Evidence,
+  type FeedRow,
   type Insight,
   type InsightKind,
   type InsightState,
@@ -205,9 +207,190 @@ export function recurrenceText(g: Insight): string {
   const [a, at] = r.after
   if (g.state !== 'measured') return `${b} of ${bt} → ${a} of ${at} so far`
   const head = bt === at ? `${b} → ${a} of ${at}` : `${b} of ${bt} → ${a} of ${at}`
-  if (!b || !bt || !at) return head
+  return `${head}${changeText(r)}`
+}
+
+/** " (−67%)": the change of the rate after the merge, or '' when it has no value. */
+function changeText(r: NonNullable<Insight['recurrence']>): string {
+  const [b, bt] = r.before
+  const [a, at] = r.after ?? [0, 0]
+  if (!b || !bt || !at) return ''
   const pct = Math.round(((a / at - b / bt) / (b / bt)) * 100)
-  return `${head} (${pct < 0 ? '−' : '+'}${Math.abs(pct)}%)`
+  return ` (${pct < 0 ? '−' : '+'}${Math.abs(pct)}%)`
+}
+
+// ---- the knowledge base and links.json (FR-10, FR-11) ----
+
+/** The short name of each kind, as the pane and the side tree show it. */
+export const KIND_LABEL: Record<InsightKind, string> = {
+  check: 'Check',
+  'review-guide': 'Guide',
+  rule: 'Rule',
+  skill: 'Skill',
+}
+const KIND_WORDS: Record<InsightKind, string> = {
+  check: 'a check',
+  'review-guide': 'a review guide',
+  rule: 'a rule',
+  skill: 'a skill',
+}
+/** The order of the blocks in the pane: the open work first, the dismissed groups last. */
+const PANE_ORDER: InsightState[] = ['open', 'merged', 'measured', 'listed', 'dismissed']
+
+/** The groups of the tree in the order of the pane, then by id. */
+export function paneGroups(tree: TreeFile): [string, Insight][] {
+  return Object.entries(tree.insights ?? {}).sort(
+    ([a, g], [b, h]) =>
+      PANE_ORDER.indexOf(g.state) - PANE_ORDER.indexOf(h.state) || a.localeCompare(b),
+  )
+}
+
+/** The side tree entries of the groups: each group that is not dismissed, in pane order. */
+export const insightItems = (tree: TreeFile) =>
+  paneGroups(tree)
+    .filter(([, g]) => g.state !== 'dismissed')
+    .map(([id, g]) => ({
+      key: `insights/${id}`,
+      label: g.kind ? KIND_LABEL[g.kind] : 'Group',
+      title: g.title,
+    }))
+
+export const isHttps = (url: string | undefined): url is string => !!url && HTTPS.test(url)
+
+/** The state tag of a block: "Draft PR · #241", "Measured · 3 → 1 of 10 (−67%)", "Listed". */
+export function insightTag(g: Insight): string {
+  const pr = g.pr === undefined ? '' : ` · #${g.pr}`
+  switch (g.state) {
+    case 'open':
+      return `Draft PR${pr}`
+    case 'merged':
+      return `Merged${pr}`
+    case 'measured':
+      return `Measured · ${recurrenceText(g)}`
+    case 'listed':
+      return 'Listed'
+    case 'dismissed':
+      return 'Dismissed'
+  }
+}
+
+/** "Recurrence: 3 of the 10 polished PRs before, 1 of the 10 after (−67%)", or '' with none. */
+export function recurrenceLine(g: Insight): string {
+  const r = g.recurrence
+  if (!r) return ''
+  const [b, bt] = r.before
+  if (!r.after) return `Recurrence: ${b} of the last ${bt} polished PRs`
+  const [a, at] = r.after
+  const tail = g.state === 'measured' ? changeText(r) : ' so far'
+  return `Recurrence: ${b} of the ${bt} polished PRs before, ${a} of the ${at} after${tail}`
+}
+
+/** The rungs of the evidence of a group, one time each, by PR number and round. */
+export function evidenceRungs(
+  tree: TreeFile,
+  g: Insight,
+): { label: string; url: string; pr?: number }[] {
+  const seen = new Set<string>()
+  return g.evidence
+    .flatMap(e => {
+      const l = tree.artifacts?.[e.ladder]
+      const r = l?.rungs.find(x => x.round === e.round)
+      const key = `${e.ladder} ${e.round}`
+      if (!l || !r || seen.has(key)) return []
+      seen.add(key)
+      const name = l.pr === undefined ? l.title : `#${l.pr}`
+      return [{ label: `${name} R${e.round}`, url: r.url, pr: l.pr, round: e.round }]
+    })
+    .sort(
+      (x, y) =>
+        (x.pr ?? Infinity) - (y.pr ?? Infinity) ||
+        x.label.localeCompare(y.label) ||
+        x.round - y.round,
+    )
+    .map(({ label, url, pr }) => ({ label, url, ...(pr === undefined ? {} : { pr }) }))
+}
+
+/** The facts line of a block: the PRs and findings, the merge or the reason of a dismissal. */
+export function insightFacts(tree: TreeFile, g: Insight): string {
+  const prs = new Set(g.evidence.map(e => e.ladder).filter(k => tree.artifacts?.[k])).size
+  const n = g.evidence.length
+  const parts = [`${prs} ${prs === 1 ? 'PR' : 'PRs'} · ${n} ${n === 1 ? 'finding' : 'findings'}.`]
+  if ((g.state === 'merged' || g.state === 'measured') && g.dates.merged)
+    parts.push(`Merged${g.pr === undefined ? '' : ` in #${g.pr}`} on ${g.dates.merged}.`)
+  if (g.state === 'dismissed')
+    parts.push(`Dismissed on ${g.dates.dismissed ?? 'an unknown day'}: ${g.reason ?? 'no reason'}`)
+  return parts.join(' ')
+}
+
+/** The What's new text of one state of a group. */
+function stateChange(g: Insight, state: InsightState): string {
+  const kind = g.kind ? `, ${KIND_WORDS[g.kind]}` : ''
+  switch (state) {
+    case 'listed':
+      return `Coder insights: listed${kind}.`
+    case 'open':
+      return `Coder insights: draft PR${g.pr === undefined ? '' : ` #${g.pr}`} opened${kind}.`
+    case 'merged':
+      return `Coder insights: merged${g.pr === undefined ? '' : ` in #${g.pr}`}.`
+    case 'measured':
+      return `Coder insights: measured. Recurrence ${recurrenceText(g)}.`
+    case 'dismissed':
+      return `Coder insights: dismissed.${g.reason ? ` ${g.reason}` : ''}`
+  }
+}
+
+/**
+ * One What's new row for each date of each group, newest first. The row links the pane. It has
+ * no author: a group has none (NFR-3).
+ */
+export function insightFeed(tree: TreeFile): FeedRow[] {
+  return Object.entries(tree.insights ?? {})
+    .flatMap(([id, g]) =>
+      INSIGHT_STATES.filter(s => g.dates[s]).map(s => ({
+        key: `insights/${id}`,
+        date: g.dates[s]!,
+        author: '',
+        change: stateChange(g, s),
+        title: g.title,
+        href: `#${INSIGHTS_PANE.id}`,
+      })),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date) || a.key.localeCompare(b.key))
+}
+
+/** One group in links.json (FR-11). Each link is https. */
+export interface InsightLink {
+  title: string
+  kind: string
+  state: InsightState
+  /** The URL of the insight pull request, only when it is https. */
+  pr?: string
+  /** The numbers of the evidence pull requests, sorted. */
+  evidence: number[]
+  recurrence?: { before: [number, number]; after: [number, number] | [] }
+}
+
+/** The insights key of links.json, by group id. */
+export function insightLinks(tree: TreeFile): Record<string, InsightLink> {
+  return Object.fromEntries(
+    Object.entries(tree.insights ?? {}).map(([id, g]) => {
+      const prs = g.evidence.flatMap(e => {
+        const pr = tree.artifacts?.[e.ladder]?.pr
+        return pr === undefined ? [] : [pr]
+      })
+      const link: InsightLink = {
+        title: g.title,
+        kind: g.kind ?? '',
+        state: g.state,
+        ...(isHttps(g.prUrl) ? { pr: g.prUrl } : {}),
+        evidence: [...new Set(prs)].sort((a, b) => a - b),
+        ...(g.recurrence
+          ? { recurrence: { before: g.recurrence.before, after: g.recurrence.after ?? [] } }
+          : {}),
+      }
+      return [id, link]
+    }),
+  )
 }
 
 /** One finding of `insights collect`: where it is, and its short copy. It has no author (NFR-3). */

@@ -216,6 +216,13 @@ export const MAINTENANCE = {
   id: 'p-maintenance',
 }
 
+/** The Coder insights group of the side tree. Its id is the id of its pane in the knowledge base page. */
+export const INSIGHTS_PANE = {
+  title: 'Coder insights',
+  pane: 'Findings that come back',
+  id: 'p-coder-insights',
+}
+
 /** The rank of each kind. A parent always has a lower rank than its child, except a manual parent. */
 export const RANK: Record<string, number> = {
   'one-pager': 0,

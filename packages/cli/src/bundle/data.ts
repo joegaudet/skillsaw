@@ -81,6 +81,16 @@ export interface ViewerData {
    * report pages are in the group of `groups` with the id `pane`.
    */
   maintenance?: { title: string; project: string; pane: string; prs: ViewerPr[] }
+  /**
+   * The Coder insights group, with its pane of the overview: each group that is not dismissed.
+   * Only when tree.json has a group.
+   */
+  insights?: {
+    title: string
+    project: string
+    pane: string
+    items: { key: string; label: string; title: string }[]
+  }
   indexes: ViewerIndex[]
 }
 

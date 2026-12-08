@@ -51,6 +51,7 @@
     for (const p of g.projects) anchors.add(p.pane)
   }
   if (data.maintenance) anchors.add(data.maintenance.pane)
+  if (data.insights) anchors.add(data.insights.pane)
 
   // The route of a hash: the page with the longest link at the start of the hash, and the part.
   function parse(hash) {
@@ -222,6 +223,29 @@
       under.append(
         ...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems),
       )
+      pi.append(a, under)
+      const projects = make('ul')
+      projects.append(pi)
+      gi.append(projects)
+      list.append(gi)
+    }
+    // The Coder insights group: each entry opens the pane of the overview.
+    const ins = data.insights
+    if (ins) {
+      const gi = make('li', 'sk-group')
+      gi.append(make('div', 'sk-group-title', ins.title))
+      const pi = make('li', 'sk-project')
+      const a = make('a', 'sk-project-link', ins.project)
+      a.href = '#' + ins.pane
+      const under = make('ul')
+      for (const item of ins.items) {
+        const di = make('li', 'sk-doc')
+        const ia = make('a', '')
+        ia.href = '#' + ins.pane
+        ia.append(make('b', '', item.label), document.createTextNode(item.title))
+        di.append(ia)
+        under.append(di)
+      }
       pi.append(a, under)
       const projects = make('ul')
       projects.append(pi)

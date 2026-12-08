@@ -43,17 +43,20 @@ interface Call {
   io: IO
 }
 
+/** ", 4 insights", or '' with no group. */
+const insightCount = (n: number) => (n ? `, ${n} ${n === 1 ? 'insight' : 'insights'}` : '')
+
 function runBuild(c: Call): number {
   const built = buildTree(c.io.cwd)
   if (!built) c.io.out('no pages: nothing to build')
   else {
     c.io.out(
-      `${built.path}: ${built.pages} ${built.pages === 1 ? 'page' : 'pages'} in ${built.groups} ${built.groups === 1 ? 'group' : 'groups'}`,
+      `${built.path}: ${built.pages} ${built.pages === 1 ? 'page' : 'pages'} in ${built.groups} ${built.groups === 1 ? 'group' : 'groups'}${insightCount(built.insights)}`,
     )
     const { links } = built
     if (links)
       c.io.out(
-        `${links.path}: ${links.issues} ${links.issues === 1 ? 'issue' : 'issues'}, ${links.items} work ${links.items === 1 ? 'item' : 'items'}`,
+        `${links.path}: ${links.issues} ${links.issues === 1 ? 'issue' : 'issues'}, ${links.items} work ${links.items === 1 ? 'item' : 'items'}${insightCount(links.insights)}`,
       )
   }
   return 0

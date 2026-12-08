@@ -9,6 +9,7 @@
 // The file has sorted keys and no time, so a build with no change to a plan page writes nothing.
 import type { Node } from '../core/html'
 import type { Page } from './core'
+import type { InsightLink } from './insights'
 
 export const LINKS_FILE = 'links.json'
 export const LINKS_VERSION = 2
@@ -61,6 +62,8 @@ export interface Links {
   issues: Record<string, string[]>
   items: Record<string, LinkedItem>
   pages: Record<string, LinkedPage>
+  /** The Coder insights groups (FR-11), only when tree.json has a group. */
+  insights?: Record<string, InsightLink>
 }
 
 /** One page of the repo with its parsed document. */

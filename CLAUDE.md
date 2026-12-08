@@ -200,6 +200,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   part of the `data-issue` path with the form ABC-123, or `owner/name#123` for GitHub. The decisions of an item are the cards that share a
   requirement with it, and its ADRs are their `p.adr` links. The keys are sorted and the file
   has no time, so the build writes it only when the plan changes.
+- With an `insights` section in `tree.json`, `links.json` also has `insights`: the title, kind,
+  state, https PR link, evidence PR numbers and recurrence of each group. The knowledge base gets
+  the Coder insights group, its pane and its What's new rows. Only the knowledge base lists them.
 - The `artifacts` section of `tree.json` has the polish ladders: one for each branch
   (`polish/<branch slug>`), with one rung for each round. `polish ladder add --record` writes
   a rung of a round with a published report, or with the page key of its report page in the

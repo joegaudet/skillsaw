@@ -29,7 +29,8 @@ import { buildText, inlineJs, inlineJson } from '../core/runtime'
 import { itemMarkdown, pageMarkdown } from '../markdown/page'
 import { ownFiles, PUBLISH_DIR, TOP } from '../publish/publish'
 import { pageLink } from '../share/links'
-import { maintenanceReports, TREE_KEY, type Page, type TreeNode } from '../tree/core'
+import { INSIGHTS_PANE, maintenanceReports, TREE_KEY, type Page, type TreeNode } from '../tree/core'
+import { insightItems } from '../tree/insights'
 import {
   kbPath,
   linkedKey,
@@ -400,6 +401,16 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
             project: MAINTENANCE.pane,
             pane: MAINTENANCE.id,
             prs: ladders.maintenance,
+          },
+        }
+      : {}),
+    ...(Object.keys(tree.insights ?? {}).length
+      ? {
+          insights: {
+            title: INSIGHTS_PANE.title,
+            project: INSIGHTS_PANE.pane,
+            pane: INSIGHTS_PANE.id,
+            items: insightItems(tree),
           },
         }
       : {}),

@@ -166,6 +166,15 @@ describe(`the viewer of the bundle${reason}`, () => {
         rungs: [rung(1, `quality/${report}`)],
       },
     }
+    tree.insights = {
+      'log-in-src': {
+        title: 'console.log in product code',
+        kind: 'check',
+        state: 'open',
+        dates: { open: '2026-12-02' },
+        evidence: [{ ladder: 'polish/wi-1-api', round: 1, index: 0 }],
+      },
+    }
     writeFileSync(join(repo, 'docs/tree.json'), JSON.stringify(tree))
     const dir = mkdtempSync(join(tmpdir(), 'skillsaw-viewer-'))
     const res = await run(repo, 'publish', 'tree', '--assets', 'files', '--out', dir)
@@ -367,18 +376,41 @@ describe(`the viewer of the bundle${reason}`, () => {
           `document.querySelector('a.kbv-pr').closest('.sk-project').querySelector('.sk-project-link').getAttribute('href')`,
         ),
       ).toBe('#prd-2026-12-01-example')
-      // Maintenance comes after the groups and before the indexes. Its project shows its pane.
+      // Maintenance and Coder insights come after the groups and before the indexes. The project
+      // of Maintenance shows its pane.
       expect(
-        await page.evaluate<string>(
-          `[...document.querySelectorAll('.kbv-tree .sk-group-title')].at(-2).textContent`,
+        await page.evaluate<string[]>(
+          `[...document.querySelectorAll('.kbv-tree .sk-group-title')].slice(-3).map(t => t.textContent)`,
         ),
-      ).toBe('Maintenance')
+      ).toEqual(['Maintenance', 'Coder insights', 'Indexes'])
       await page.evaluate(`location.hash = '#prd'`)
       await showsPage(page, '/prd/index.html')
       await page.click('.kbv-tree a[href="#p-maintenance"]')
       const kb = await showsPage(page, '/overview.html')
       await kb.waitForFunction(`!document.getElementById('p-maintenance').hidden`)
       expect(await page.evaluate<string>('location.hash')).toBe('#p-maintenance')
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'opens the Coder insights pane of the overview from its group (FR-10)',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const items = await page.evaluate<{ text: string; href: string }[]>(
+        `[...[...document.querySelectorAll('.kbv-tree .sk-group')].find(g => g.querySelector('.sk-group-title')?.textContent === 'Coder insights').querySelectorAll('a')].map(a => ({ text: a.textContent, href: a.getAttribute('href') }))`,
+      )
+      expect(items).toEqual([
+        { text: 'Findings that come back', href: '#p-coder-insights' },
+        { text: 'Checkconsole.log in product code', href: '#p-coder-insights' },
+      ])
+      await page.evaluate(`location.hash = '#prd'`)
+      await showsPage(page, '/prd/index.html')
+      await page.click('.kbv-tree a.sk-project-link[href="#p-coder-insights"]')
+      const kb = await showsPage(page, '/overview.html')
+      await kb.waitForFunction(`!!document.getElementById('p-coder-insights')`)
+      expect(await page.evaluate<string>('location.hash')).toBe('#p-coder-insights')
       await page.close()
     },
   )

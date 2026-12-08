@@ -191,3 +191,77 @@ export async function seedLadders(root: string, artifacts: Record<string, unknow
   writeFileSync(file, JSON.stringify({ ...treeJson(root), artifacts }, null, 2) + '\n')
   await cli(root, 'tree', 'build')
 }
+
+/**
+ * The 4 groups of FR-10 of the ladders, insights and tracker PRD: one open, one measured, one
+ * listed and one dismissed. The evidence links rungs of `LADDERS`.
+ */
+export const INSIGHTS = {
+  'console-log-in-src': {
+    title: 'console.log in product code',
+    kind: 'check',
+    state: 'open',
+    pr: 241,
+    prUrl: 'https://github.com/fernbook/notebooks/pull/241',
+    dates: { listed: '2026-11-30', open: '2026-12-05' },
+    evidence: [
+      { ladder: 'polish/wi-3-export-dialog', round: 1, index: 0 },
+      { ladder: 'polish/fix-label', round: 1, index: 0 },
+      { ladder: 'polish/bump-pdf', round: 1, index: 0 },
+      { ladder: 'polish/wi-3-export-dialog', round: 1, index: 1 },
+    ],
+    recurrence: { before: [3, 5] },
+  },
+  'dialog-focus-return': {
+    title: 'Focus does not go back to the button after a dialog closes',
+    kind: 'rule',
+    state: 'measured',
+    pr: 210,
+    prUrl: 'https://github.com/fernbook/notebooks/pull/210',
+    dates: {
+      listed: '2026-10-20',
+      open: '2026-10-25',
+      merged: '2026-11-02',
+      measured: '2026-12-04',
+    },
+    evidence: [
+      { ladder: 'polish/wi-1-model', round: 2, index: 0 },
+      { ladder: 'polish/wi-2-endpoints', round: 1, index: 0 },
+      { ladder: 'polish/wi-3-export-dialog', round: 2, index: 0, after: true },
+    ],
+    recurrence: { before: [3, 10], after: [1, 10] },
+  },
+  'state-label-cq-cc': {
+    title: 'A state label function breaks CQ-CC',
+    kind: 'review-guide',
+    state: 'listed',
+    dates: { listed: '2026-12-03' },
+    evidence: [
+      { ladder: 'polish/wi-2-endpoints', round: 1, index: 1 },
+      { ladder: 'polish/fix-label', round: 1, index: 1 },
+      { ladder: 'polish/bump-pdf', round: 2, index: 0 },
+    ],
+  },
+  'doc-comment-wrong-function': {
+    title: 'A doc comment above the wrong function',
+    kind: 'skill',
+    state: 'dismissed',
+    dates: { listed: '2026-11-15', dismissed: '2026-11-20' },
+    reason: 'Polish fixes it at level high. A skill costs more than it saves.',
+    evidence: [
+      { ladder: 'polish/wi-1-model', round: 1, index: 0 },
+      { ladder: 'polish/wi-2-endpoints', round: 2, index: 0 },
+    ],
+  },
+}
+
+/** Writes the ladders and the insights into tree.json, and builds the tree. */
+export async function seedInsights(
+  root: string,
+  insights: Record<string, unknown> = INSIGHTS,
+  artifacts: Record<string, unknown> = LADDERS,
+) {
+  const file = join(root, 'docs/tree.json')
+  writeFileSync(file, JSON.stringify({ ...treeJson(root), artifacts, insights }, null, 2) + '\n')
+  return main(['tree', 'build'], quiet(root))
+}
