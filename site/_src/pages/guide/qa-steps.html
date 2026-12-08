@@ -1,11 +1,11 @@
 <!--
 title: qa-steps
 nav: qa-steps
-description: The qa-steps skill writes the Q/A steps of a feature as one HTML page of check cards, from the one-pager and the PRD. A check can name its automated test, and the page shows the test code, the harnesses, the result of the last run and a GIF.
+description: The qa-steps skill writes the Q/A steps of a feature as one HTML page of check cards, from the one-pager and the PRD. A check can name its Gherkin scenario, and the page shows the scenario, its step definitions, the harnesses, the result of the last run and a GIF.
 -->
 <p class="eyebrow">Prove</p>
 <h1><code>qa-steps</code></h1>
-<p class="lead">A page of checks for a tester. Each check has the steps, the expected result, the requirements that it proves and a Pass, Fail or Blocked result. A check can also name the automated test that does the same check.</p>
+<p class="lead">A page of checks for a tester. Each check has the steps, the expected result, the requirements that it proves and a Pass, Fail or Blocked result. A check can also name the Gherkin scenario that does the same check.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
@@ -23,7 +23,7 @@ description: The qa-steps skill writes the Q/A steps of a feature as one HTML pa
   in the page and exports the results as JSON.
 </p>
 <p>
-  A check that a test can do names that test. The page then shows the code of the test and the
+  A check that a test can do names that test. The page then shows the scenario, its code and the
   result of the last run. So the tester sees which checks a machine already did.
 </p>
 
@@ -48,15 +48,16 @@ description: The qa-steps skill writes the Q/A steps of a feature as one HTML pa
   <li><strong>Interview.</strong> One feature is a medium task: 4 to 10 questions. When the repo has automated tests, the agent adds the two test questions.</li>
   <li><strong>Make the page.</strong> <code>qa-steps new</code> writes a small page and the index.</li>
   <li><strong>Write the checks.</strong> One section for each area, in the order of the release steps. One card for each behaviour.</li>
+  <li><strong>Write the missing tests, as an option.</strong> When you want them, the agent does the procedure of <a href="e2e-tests.html"><code>e2e-tests</code></a>.</li>
   <li><strong>Build and check.</strong> <code>build</code> fills the page. <code>check</code> finds each problem in the cards, the links and the text.</li>
 </ol>
 
 <h2 id="commands">The commands</h2>
 <div class="install" data-copy-block>
   <pre><code>npx @skillsaw/cli qa-steps new hold-queue --title "Q/A steps: Hold queue" --owner "Ada Lovelace" \
-  --one-pager docs/one-pagers/2026-12-01-hold-queue --prd docs/prd/2026-12-02-hold-queue
-npx @skillsaw/cli qa-steps build docs/qa-steps/2026-12-08-hold-queue --run
-npx @skillsaw/cli qa-steps check docs/qa-steps/2026-12-08-hold-queue</code></pre>
+  --one-pager docs/one-pagers/2026-03-01-hold-queue --prd docs/prd/2026-03-06-hold-queue
+npx @skillsaw/cli qa-steps build docs/qa-steps/2026-03-01-hold-queue --run
+npx @skillsaw/cli qa-steps check docs/qa-steps/2026-03-01-hold-queue</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the qa-steps commands">Copy</button>
 </div>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The qa-steps commands">
@@ -73,14 +74,14 @@ npx @skillsaw/cli qa-steps check docs/qa-steps/2026-12-08-hold-queue</code></pre
 <h2 id="page">The parts of the page</h2>
 <p>
   The example is "Shelfmark", an invented public library app. Its feature lets a reader put a
-  hold on a book that is on loan.
+  hold on a book that is on loan. The pictures come from a real build of its Q/A steps page,
+  with a real run of its tests.
 </p>
 <div class="shots">
-  <figure><img src="../images/qa-steps-light.png" alt="A Q/A steps page in the light theme: the check QA-1 with its status Passed, the GIF of the run and the test code" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
-  <figure><img src="../images/qa-steps-dark.png" alt="The same Q/A steps page in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
-  <figure><img src="../images/qa-steps-phone.png" alt="The same Q/A steps page on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+  <figure><img src="../images/qa-scenario-light.png" alt="The check QA-1 in the light theme: Do, Expect, the requirement chips, the status Passed, the GIF of the run and the open Scenario tab" width="784" height="731" loading="lazy"><figcaption>Light</figcaption></figure>
+  <figure><img src="../images/qa-scenario-dark.png" alt="The same check QA-1 in the dark theme" width="784" height="731" loading="lazy"><figcaption>Dark</figcaption></figure>
+  <figure><img src="../images/qa-phone.png" alt="The same check QA-1 on a phone at 400 px" width="368" height="1103" loading="lazy"><figcaption>Phone, 400 px</figcaption></figure>
 </div>
-<p class="small">The pictures come from the approved design of the page. The guide has no live example of this kind yet.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a Q/A steps page">
   <table>
     <thead><tr><th>Part</th><th>Contents</th></tr></thead>
@@ -91,7 +92,7 @@ npx @skillsaw/cli qa-steps check docs/qa-steps/2026-12-08-hold-queue</code></pre
       <tr><td>An area</td><td>One section for each release step, with its check cards.</td></tr>
       <tr><td>A check card</td><td>The id <code>QA-n</code> and a title, Do and Expect, a chip for each requirement, and the buttons Pass, Fail and Blocked with a note. A check that waits for a release step shows "Not ready yet", and its controls are off.</td></tr>
       <tr><td><code>#results</code></td><td>The count of each result, and the export as JSON.</td></tr>
-      <tr><td><code>#tests</code></td><td>The summary of the tests and the table of the harnesses. <code>build</code> writes it.</td></tr>
+      <tr><td><code>#tests</code></td><td>The summary of the tests, the table of the harnesses, the code of each custom harness and the table of the run. <code>build</code> writes it.</td></tr>
       <tr><td><code>#coverage</code></td><td>Each requirement with no check, and the reason.</td></tr>
       <tr><td><code>#interview</code>, <code>#changelog</code></td><td>The interview record and the changes of the page.</td></tr>
     </tbody>
@@ -100,39 +101,67 @@ npx @skillsaw/cli qa-steps check docs/qa-steps/2026-12-08-hold-queue</code></pre
 
 <h2 id="tests">Tests</h2>
 <p>
-  A check can name the automated test that does the same check. The rule
+  A check can name the Gherkin scenario (Given, When, Then) that does the same check. The rule
   <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the procedure. The
-  <a href="walkthrough.html#tests">walkthrough</a> uses the same rule for its steps.
+  <a href="e2e-tests.html"><code>e2e-tests</code></a> skill writes the scenarios. The
+  <a href="prd.html#tests">PRD</a> and the <a href="walkthrough.html#tests">walkthrough</a> use
+  the same rule.
 </p>
 <h3>Name the test</h3>
 <p>
-  Put <code>data-test</code> on the card. The value is the path of the test file from the repo
-  root, <code>#</code>, and the title of the test. Use <code>manual</code> for a check that a test
-  cannot do, for example a check with a screen reader.
+  Put <code>data-test</code> on the card. The value is the path of the feature file from the repo
+  root, <code>#</code>, and the name of the scenario. A plain test is permitted too, with the
+  title of the test. Use <code>manual</code> for a check that a test cannot do, for example a
+  check with a screen reader.
 </p>
 <div class="install">
-  <pre><code>&lt;article class="check" id="QA-1" data-test="tests/acceptance/holds-test.gts#place a hold on a title"&gt;</code></pre>
+  <pre><code>&lt;article class="check" id="QA-1" data-test="e2e/features/holds.feature#Place a hold on a title"&gt;</code></pre>
 </div>
 <p><code>build</code> then adds these parts to the card:</p>
 <ul>
-  <li><strong>A status pill</strong> in the title. The status is Not run, Passed, Failed, Suggested or Manual.</li>
-  <li><strong>A "Show the test" fold</strong> with the code of the test, highlighted at build time. The lines with a <code>should</code> assertion have a mark.</li>
-  <li><strong>The harnesses that the test drives.</strong> Each harness is Shipped (a component ships it, such as <code>FormHarness</code> of Formwright), Custom (the app has it in <code>tests/harnesses/</code>) or Suggested.</li>
+  <li><strong>A status pill</strong> in the title. The status is Not run, Passed, Failed, Planned, Suggested or Manual.</li>
+  <li><strong>A "Show the test" fold</strong> with two tabs. <strong>Scenario</strong> shows the Gherkin, with the Background of the file. <strong>Implementation</strong> shows the step definitions that match the steps, with their file and line.</li>
+  <li><strong>The harnesses that the steps drive.</strong> The chips come from the step files. Each harness is Shipped (a component ships it, such as <code>FormHarness</code> of Formwright), Custom (the app or its package has it) or Suggested.</li>
 </ul>
-<p>The tests use the harnesses and the <code>should</code> matchers of Harnessed:</p>
+<div class="shots pair">
+  <figure><img src="../images/qa-impl-light.png" alt="The Implementation tab of QA-1: four step definitions from e2e/steps/holds.steps.ts, each with its line" width="784" height="1076" loading="lazy"><figcaption>The Implementation tab, light</figcaption></figure>
+  <figure><img src="../images/qa-impl-dark.png" alt="The same Implementation tab in the dark theme" width="784" height="1076" loading="lazy"><figcaption>The Implementation tab, dark</figcaption></figure>
+</div>
+<p>The step definitions drive the harnesses and assert with the <code>should</code> matchers of Harnessed:</p>
 <div class="install">
-  <pre><code>const form = new HoldFormHarness()
-await form.branch.select('central')
-await form.branch.read('value').should.equal('central')
-await form.submit()</code></pre>
+  <pre><code>When('the reader places a hold at {string}', async ({ world }, branch: string) =&gt; {
+  await world.page(TitlePageHarness).openHoldDialog()
+  const form = world.page(HoldFormHarness)
+  await form.branch.select(branch)
+  await form.submit()
+})
+Then('the page says {string}', async ({ world }, text: string) =&gt; {
+  await world.page(TitlePageHarness).read('queueLine').should.equal(text)
+})</code></pre>
+</div>
+
+<h3>A failed, planned or partial test</h3>
+<ul>
+  <li><strong>Failed.</strong> The fold shows the error of the run under the scenario.</li>
+  <li><strong>Planned.</strong> A scenario with the tag <code>@planned</code> shows as Planned. Its code is not there yet. The skill also tags it <code>@fixme</code>, so playwright-bdd skips it.</li>
+  <li><strong>No step definition.</strong> The Implementation tab lists each step that matches no step definition.</li>
+</ul>
+<div class="shots pair">
+  <figure><img src="../images/qa-failed-light.png" alt="The check QA-4 with the status Failed: the scenario and the error expected true to be false" width="784" height="829" loading="lazy"><figcaption>Failed</figcaption></figure>
+  <figure><img src="../images/qa-failed-dark.png" alt="The same failed check QA-4 in the dark theme" width="784" height="829" loading="lazy"><figcaption>Failed, dark</figcaption></figure>
+  <figure><img src="../images/qa-planned-light.png" alt="The check QA-5 with the status Planned and the tags @planned and @fixme on its scenario" width="720" height="648" loading="lazy"><figcaption>Planned</figcaption></figure>
+  <figure><img src="../images/qa-planned-dark.png" alt="The same planned check QA-5 in the dark theme" width="720" height="648" loading="lazy"><figcaption>Planned, dark</figcaption></figure>
+  <figure><img src="../images/qa-no-steps-light.png" alt="The check QA-9: the Implementation tab lists three steps that have no step definition" width="720" height="566" loading="lazy"><figcaption>No step definition</figcaption></figure>
+  <figure><img src="../images/qa-no-steps-dark.png" alt="The same check QA-9 in the dark theme" width="720" height="566" loading="lazy"><figcaption>No step definition, dark</figcaption></figure>
 </div>
 
 <h3>Suggested tests</h3>
 <p>
   The interview asks if the agent writes the tests that are not in the repo. With yes, the agent
-  writes each missing test and each missing harness, with TDD. With no, the agent puts the code
-  that it suggests in the card, in <code>&lt;script type="text/x-suggested-test"&gt;</code>. The
-  page shows a suggested test with the status Suggested and a dashed border.
+  does the procedure of <a href="e2e-tests.html"><code>e2e-tests</code></a>: the scenarios, the
+  step definitions and each missing harness. With no, the agent puts the scenario that it
+  suggests in the card, in <code>&lt;script type="text/x-suggested-test"&gt;</code>. The page
+  shows a suggested test with the status Suggested and a dashed border.
 </p>
 
 <h3>Run the tests and cut a GIF</h3>
@@ -153,6 +182,11 @@ await form.submit()</code></pre>
   <li><code>build</code> with no <code>--run</code> uses the last <code>run.json</code>. It never runs the command.</li>
   <li><code>check</code> gives an error for a path that is not in the repo. It also gives an error for a test that is not in its file and has no suggested code. A check with no test gets a warning.</li>
 </ul>
+<p>The Tests section of the page gives the summary, the harnesses, the code of each custom harness and the run:</p>
+<div class="shots pair">
+  <figure><img src="../images/qa-tests-light.png" alt="The Tests section: 5 of the 20 checks have a test, the pills of each status, the harness table, the custom harnesses and the table of the run" width="784" height="1435" loading="lazy"><figcaption>The Tests section, light</figcaption></figure>
+  <figure><img src="../images/qa-tests-dark.png" alt="The same Tests section in the dark theme" width="784" height="1435" loading="lazy"><figcaption>The Tests section, dark</figcaption></figure>
+</div>
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>

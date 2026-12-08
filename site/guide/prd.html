@@ -70,6 +70,7 @@
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -86,6 +87,7 @@
   <li><a href="#when">When and how</a></li>
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#tests">Tests</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#learned">What we learned</a></li>
   <li><a href="#config">Config keys</a></li>
@@ -254,6 +256,30 @@
   <figure><img src="../images/prd-light.png" alt="The PRD in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
   <figure><img src="../images/prd-dark.png" alt="The PRD in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
   <figure><img src="../images/prd-phone.png" alt="The PRD on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+
+<h2 id="tests">The tests of the criteria</h2>
+<p>
+  Each Given / When / Then criterion can name the Gherkin scenario that proves it. The
+  <a href="e2e-tests.html"><code>e2e-tests</code></a> skill writes the scenarios from the
+  criteria, and the rule <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the
+  procedure. Put <code>data-test</code> on the <code>li</code> of the criterion in
+  <code>ul.ac</code>:
+</p>
+<div class="install">
+  <pre><code><span class="tok-ph">&lt;li data-test="e2e/features/holds.feature#A second hold on the same title"&gt;</span></code></pre>
+</div>
+<ul>
+  <li><strong>The criterion</strong> gets a status pill and the "Show the test" fold. The fold has the Scenario tab and the Implementation tab, as on the <a href="qa-steps.html#tests">Q/A steps</a> page.</li>
+  <li><strong>A test that is not in the repo</strong> can stay as a suggested scenario, in <code>&lt;script type="text/x-suggested-test"&gt;</code> in the criterion.</li>
+  <li><strong>The optional <code>#tests</code> section</strong> shows the coverage of each requirement: the criteria with a test, and the results. It also has the table of the harnesses.</li>
+  <li><strong><code>prd build --run</code></strong> runs the tests first. <code>prd check</code> warns about each FR with a criterion that has no test.</li>
+</ul>
+<div class="shots pair">
+  <figure><img src="../images/prd-criteria-tests-light.png" alt="The requirement FR-2 of the Shelfmark PRD: one criterion with the status Failed and its error, and one with the status Planned" width="784" height="1196" loading="lazy"><figcaption>The criteria of FR-2, light</figcaption></figure>
+  <figure><img src="../images/prd-criteria-tests-dark.png" alt="The same criteria of FR-2 in the dark theme" width="784" height="1196" loading="lazy"><figcaption>The criteria of FR-2, dark</figcaption></figure>
+  <figure><img src="../images/prd-coverage-light.png" alt="The Tests section of the PRD: 1 of the 28 requirements has a test for each criterion, and a table of the criteria with a test and the results of each requirement" width="784" height="900" loading="lazy"><figcaption>The coverage, light</figcaption></figure>
+  <figure><img src="../images/prd-coverage-dark.png" alt="The same Tests section in the dark theme" width="784" height="900" loading="lazy"><figcaption>The coverage, dark</figcaption></figure>
 </div>
 
 <h2 id="commands">The commands</h2>

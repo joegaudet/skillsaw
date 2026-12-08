@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, and another makes Q/A steps with the automated test of each check. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the feature one-pager, design review, PRD, ADR and ticket triage. Other skills are for a knowledge base of the docs, code quality, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <div class="wood" aria-hidden="true"></div>
@@ -109,7 +109,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li>
         <h3>The proof that it works</h3>
         <p class="was">Without it, "it works" is a sentence in a pull request.</p>
-        <p><a href="guide/walkthrough.html"><code>walkthrough</code></a>, <a href="guide/qa-steps.html"><code>qa-steps</code></a></p>
+        <p><a href="guide/walkthrough.html"><code>walkthrough</code></a>, <a href="guide/qa-steps.html"><code>qa-steps</code></a>, <a href="guide/e2e-tests.html"><code>e2e-tests</code></a></p>
       </li>
     </ul>
     <ul class="answers">
@@ -203,6 +203,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <li><a class="node" href="guide/walkthrough.html"><b><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>walkthrough</b>A test script for QA and a help guide for users, for each feature.</a></li>
           <li><a class="node" href="guide/walkthrough.html#video"><b><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg>narrated video</b>The same capture as a video, with a voice, captions and chapters.</a></li>
           <li><a class="node" href="guide/qa-steps.html"><b><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>qa-steps</b>A check card for each requirement, with Pass, Fail and Blocked, the automated test and a GIF of its run.</a></li>
+          <li><a class="node" href="guide/e2e-tests.html"><b><svg class="ico" aria-hidden="true"><use href="#i-checks"/></svg>e2e-tests</b>A Gherkin scenario for each PRD criterion, with step definitions that drive harnesses.</a></li>
         </ol>
       </li>
     </ol>
@@ -496,23 +497,26 @@ claude plugin install skillsaw@skillsaw</code></pre>
     <div>
       <div class="section-head">
         <p class="eyebrow">Prove, with tests</p>
-        <h2 id="tests-title">Each check names its test</h2>
+        <h2 id="tests-title">Each criterion names its test</h2>
         <p>
-          The <code>qa-steps</code> skill writes a card for each check of a feature. A card can
-          name the automated test that does the same check. The page shows the test code, the
-          harnesses that it drives and the result of the last run.
+          The <code>e2e-tests</code> skill writes a Gherkin scenario for each Given / When / Then
+          criterion of the PRD. Its step definitions drive harnesses and assert with
+          <code>should</code> matchers. The PRD, the Q/A steps and the walkthrough show each
+          test where it applies.
         </p>
       </div>
       <p>
-        <code>qa-steps build --run</code> runs your tests and cuts a GIF of each check from the
-        Playwright video. A test that is not in the repo shows as a suggestion, with its code.
+        A test fold has two tabs. Scenario shows the Gherkin. Implementation shows the step
+        definitions, with their file and line, and each step that has no definition.
+        <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
+        Q/A check from the Playwright video.
       </p>
-      <p><a class="button ghost" href="guide/qa-steps.html#tests">Read about the tests</a></p>
+      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a></p>
     </div>
     <a class="shot" href="guide/qa-steps.html#tests">
-      <img src="images/qa-steps-run.gif" alt="The run of a Q/A check: a test places a hold on a book in an invented library app" width="640" height="400" loading="lazy">
-      <b>The GIF of a check</b>
-      <span>The run of check QA-1 of Shelfmark, an invented library app.</span>
+      <img src="images/qa-impl-light.png" alt="A Q/A check with the status Passed and its Implementation tab: four step definitions, each with its file and line" width="784" height="1076" loading="lazy">
+      <b>The Implementation tab</b>
+      <span>Check QA-1 of Shelfmark, an invented library app, after a real run.</span>
     </a>
   </div>
 </section>
@@ -646,8 +650,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li class="card">
         <h3>Tests</h3>
         <p>
-          A Q/A check or a walkthrough step names the automated test that proves it. The page
-          shows the test code, the harnesses and the result of the last run.
+          A PRD criterion, a Q/A check or a walkthrough step names the Gherkin scenario that
+          proves it. The page shows the scenario, its step definitions and the last result.
         </p>
       </li>
     </ul>
@@ -689,7 +693,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><td><code>docs show</code>, <code>docs set</code></td><td>Show or set the folders of the pages.</td></tr>
           <tr><td><code>design set</code>, <code>mockup</code>, <code>check</code></td><td>Record the design system of your app, and start each mock-up in it.</td></tr>
           <tr><td><code>tracker set</code>, <code>url</code></td><td>Set the issue tracker. Print the link of a page for a ticket: the public link, or the claude.ai link with <code>--team</code>.</td></tr>
-          <tr><td><code>one-pager</code>, <code>prd</code>, <code>adr</code>, <code>walkthrough</code>, <code>qa-steps</code></td><td>Make, build and check a page of that type. <code>walkthrough capture --video</code> also makes the narrated video. <code>build --run</code> runs the tests of the checks or the steps.</td></tr>
+          <tr><td><code>one-pager</code>, <code>prd</code>, <code>adr</code>, <code>walkthrough</code>, <code>qa-steps</code></td><td>Make, build and check a page of that type. <code>walkthrough capture --video</code> also makes the narrated video. <code>prd build --run</code>, <code>qa-steps build --run</code> and <code>walkthrough build --run</code> run the tests and put the results on the page.</td></tr>
           <tr><td><code>review</code></td><td>Make, open, close and merge a design review, and print its summary.</td></tr>
           <tr><td><code>triage</code></td><td>Keep the state of a triage run, and build its page.</td></tr>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
