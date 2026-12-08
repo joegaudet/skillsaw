@@ -268,7 +268,7 @@ describe('reviewView', () => {
       body: [
         '### 🪚 Polish round 1 of 2 · level medium',
         '',
-        'The quality report: https://joegaudet.com/skillsaw/examples/q/index.html',
+        'The quality report: https://ember-workbench.dev/skillsaw/examples/q/index.html',
       ].join('\n'),
       comments: [1, 2, 3, 4, 5, 6].map(n => comment(`src/f${n}.ts`, n * 10, `Finding <${n}>.`)),
     },
@@ -287,7 +287,7 @@ describe('reviewView', () => {
 
   it('points a Markdown link to the report into the site too', () => {
     const body =
-      '| Report |\n|---|\n| [Round 2](https://joegaudet.com/skillsaw/examples/q/index.html) |'
+      '| Report |\n|---|\n| [Round 2](https://ember-workbench.dev/skillsaw/examples/q/index.html) |'
     const view = reviewView({ ...plan, review: { ...plan.review, body } })
     assert.match(view, /<td><a href="\.\.\/examples\/q\/index\.html">Round 2<\/a><\/td>/)
     assert.doesNotMatch(view, /href="https:/)
@@ -367,7 +367,7 @@ describe('footer', () => {
   it('gives the licence and its holder, with the photo of the holder', () => {
     assert.match(
       html,
-      /MIT © <a class="wb-holder" href="https:\/\/joegaudet\.com\/"><img src="https:\/\/joegaudet\.com\/ember-workbench\/images\/joe\.webp" alt="" width="22" height="22">Joe Gaudet<\/a>/,
+      /MIT © <a class="wb-holder" href="https:\/\/joegaudet\.com\/"><img src="https:\/\/ember-workbench\.dev\/images\/joe\.webp" alt="" width="22" height="22">Joe Gaudet<\/a>/,
     )
   })
 
@@ -394,12 +394,9 @@ describe('footer', () => {
   it('keeps the Workbench badge that the other Workbench sites test for', () => {
     assert.match(
       html,
-      /<a href="https:\/\/joegaudet\.com\/ember-workbench\/"[\s\S]*?Part of Ember Workbench<\/a/,
+      /<a href="https:\/\/ember-workbench\.dev\/"[\s\S]*?Part of Ember Workbench<\/a/,
     )
-    assert.match(
-      html,
-      /<img\s+src="https:\/\/joegaudet\.com\/ember-workbench\/images\/logo\.svg"\s+alt=""/,
-    )
+    assert.match(html, /<img\s+src="https:\/\/ember-workbench\.dev\/images\/logo\.svg"\s+alt=""/)
   })
 
   it('lists each Workbench tool once, in the order of the kit, and marks skillsaw', () => {
@@ -409,7 +406,7 @@ describe('footer', () => {
       family.tools.map(t => t.name),
     )
     assert.equal(html.match(/aria-current=/g).length, 1)
-    assert.match(html, /<a href="https:\/\/joegaudet\.com\/skillsaw\/" aria-current="page">/)
+    assert.match(html, /<a href="https:\/\/ember-workbench\.dev\/skillsaw\/" aria-current="page">/)
   })
 
   it('finds the copy of the footer kit current and with no hand edit', () => {
