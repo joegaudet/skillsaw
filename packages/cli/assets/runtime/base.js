@@ -402,34 +402,42 @@
   }
 
   // Airy (default) or Compact. Compact opens the folds; back to Airy closes only the folds that it opened.
+  // A row of buttons that sets one mode of the page on the root, and keeps it in localStorage.
+  function modeSwitch(top, cls, label, key, attr, options, apply) {
+    const bar = make('div', 'sk-density ' + cls);
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', label);
+    bar.dataset.md = 'skip';
+    const set = (v, save) => {
+      document.documentElement.dataset[attr] = v;
+      for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset[attr[0]] === v));
+      if (apply) apply(v);
+      if (save) try { localStorage.setItem(key, v); } catch { /* a viewer with no storage */ }
+    };
+    for (const [v, text] of options) {
+      const b = make('button', '', text);
+      b.type = 'button';
+      b.dataset[attr[0]] = v;
+      b.addEventListener('click', () => set(v, true));
+      bar.append(b);
+    }
+    top.append(bar);
+    let v = options[0][0];
+    try { const got = localStorage.getItem(key); if (options.some((o) => o[0] === got)) v = got; } catch { /* the default */ }
+    set(v, false);
+  }
+
   function density() {
     const top = document.querySelector('main.sheet > header');
     if (!top) return;
-    const key = 'skillsaw-density';
-    const bar = make('div', 'sk-density');
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Density');
-    bar.dataset.md = 'skip';
-    const set = (d, save) => {
-      document.documentElement.dataset.density = d;
-      for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.d === d));
+    modeSwitch(top, 'sk-dens', 'Density', 'skillsaw-density', 'density', [['airy', 'Airy'], ['compact', 'Compact']], (d) => {
       for (const f of document.querySelectorAll('main.sheet details.more')) {
         if (d === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
         if (d === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
       }
-      if (save) try { localStorage.setItem(key, d); } catch { /* a viewer with no storage */ }
-    };
-    for (const [d, label] of [['airy', 'Airy'], ['compact', 'Compact']]) {
-      const b = make('button', '', label);
-      b.type = 'button';
-      b.dataset.d = d;
-      b.addEventListener('click', () => set(d, true));
-      bar.append(b);
-    }
-    top.append(bar);
-    let d = 'airy';
-    try { d = localStorage.getItem(key) === 'compact' ? 'compact' : 'airy'; } catch { /* the default */ }
-    set(d, false);
+    });
+    // Centered keeps the page in the middle column; Full width lets the pictures and tables fill it.
+    modeSwitch(top, 'sk-width', 'Width', 'skillsaw-width', 'width', [['centered', 'Centered'], ['full', 'Full width']]);
   }
 
   // A screen picture (img.shot) opens large in a dialog. Escape closes it; the focus goes back.

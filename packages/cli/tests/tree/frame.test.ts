@@ -22,6 +22,8 @@ interface Page {
   goto(url: string): Promise<unknown>
   click(selector: string): Promise<void>
   evaluate(script: string): Promise<unknown>
+  setViewportSize(size: { width: number; height: number }): Promise<void>
+  close(): Promise<void>
 }
 interface Browser {
   newPage(): Promise<Page>
@@ -143,6 +145,39 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
       )) as boolean[]
       expect(done.filter(Boolean).length).toBeGreaterThan(0)
       expect(done[done.length - 1]).toBe(false)
+    },
+  )
+
+  it.skipIf(!found)(
+    'centers the page between the tree and On this page, and the Full width mode fills the middle column',
+    { timeout: 60_000 },
+    async () => {
+      const prd = pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href
+      const page2 = await browser!.newPage()
+      // A wide screen leaves room on each side of the page.
+      await page2.setViewportSize({
+        width: 1800,
+        height: 900,
+      })
+      await page2.goto(prd)
+      const gaps = `(() => {
+        const s = document.querySelector('main.sheet').getBoundingClientRect()
+        const l = document.querySelector('nav.toc').getBoundingClientRect()
+        const r = document.querySelector('nav.sk-onpage').getBoundingClientRect()
+        return [Math.round(s.left - l.right), Math.round(r.left - s.right)]
+      })()`
+      const [left, right] = (await page2.evaluate(gaps)) as number[]
+      expect(left).toBeGreaterThan(40)
+      expect(Math.abs(left! - right!)).toBeLessThanOrEqual(2)
+      const width = `document.querySelector('main.sheet').getBoundingClientRect().width`
+      const before = (await page2.evaluate(width)) as number
+      await page2.evaluate(`document.querySelector('.sk-width button[data-w="full"]').click()`)
+      expect(await page2.evaluate(`document.documentElement.dataset.width`)).toBe('full')
+      expect((await page2.evaluate(width)) as number).toBeGreaterThan(before + 80)
+      await page2.goto(prd)
+      expect(await page2.evaluate(`document.documentElement.dataset.width`)).toBe('full')
+      await page2.evaluate(`document.querySelector('.sk-width button[data-w="centered"]').click()`)
+      await page2.close()
     },
   )
 
