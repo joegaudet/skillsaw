@@ -95,7 +95,8 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
     const page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
     if (init) await page.addInitScript(init)
     await page.goto(url)
-    await page.waitForSelector(ready)
+    // A diagram in a closed fold renders, but it is not visible.
+    await page.waitForSelector(ready, { state: 'attached' })
     expect(await page.isVisible('#skillsaw-markdown')).toBe(false)
     expect(await page.getAttribute('.md-toggle', 'aria-expanded')).toBe('false')
     await page.click('.md-toggle')

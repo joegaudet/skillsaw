@@ -140,7 +140,8 @@ describe('prd check', () => {
   it('needs a backend class diagram for an API change and a frontend one for a UI change', () => {
     const noBackend = base.replace(/<figure class="uml" id="fig-backend".*?<\/figure>/s, '')
     expect(has(check(noBackend), 'backend', 'class diagram')).toBe(true)
-    const noFrontend = base.replace(/<div class="frontend">.*?<\/div>\n<\/section>/s, '</section>')
+    const noFrontend = base.replace(/<div class="frontend">.*?<\/figure>\n  <\/div>/s, '')
+    expect(noFrontend).not.toEqual(base)
     expect(has(check(noFrontend), 'frontend', 'class diagram')).toBe(true)
   })
 

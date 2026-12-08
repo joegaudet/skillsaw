@@ -18,10 +18,10 @@ edit it) and `docs/prd/_assets/` (Mermaid).
 | File | Contents |
 |------|----------|
 | [reference/interview.md](reference/interview.md) | Sources and question bank |
-| [reference/sections.md](reference/sections.md) | Config, and the rules of each section |
+| [reference/sections.md](reference/sections.md) | Config, the layout, the optional sections, and the rules of each section |
 | [reference/diagrams.md](reference/diagrams.md) | The diagram contract |
 | [reference/ui.md](reference/ui.md) | Screens, the walkthrough link, prior art |
-| [reference/example.html](reference/example.html) | A complete PRD of an invented product. Copy its markup. |
+| [reference/example.html](reference/example.html) | A complete PRD of an invented product. Use it for the content of each block. For the layout, copy the markup of the page of `prd new`. |
 | [reference/example-mockup.html](reference/example-mockup.html) | Its mock-up page |
 
 The example cites an invented repo, so `check` reports its paths in your repo. Its runtime
@@ -78,6 +78,16 @@ Edit the page in parts that you can read in one piece. After `build`, edit only 
 ### 5. Write the page
 
 Replace each `{{…}}` placeholder by the rules of [reference/sections.md](reference/sections.md).
+
+- Keep the layout of the page of `prd new`. Each section has its `h2`, then a one-line summary,
+  then the detail in a `details.more` fold. Each fold summary names its content ("Show the
+  risks"). Requirements, work items, future work and decisions are rows with a fold.
+- The summary links up to the one-pager and has the table Problem, Change, Scope, Top risk and
+  Ships as. It does not repeat the one-pager.
+- Seven sections are optional: glossary, customers, stakeholders, current state, observability,
+  future work and alternatives. Delete each one that has no content.
+- An open decision goes only into *Open questions* or into an ADR. The one-pager has no open
+  decision.
 
 - Take the problem, users, scope, risks and release steps from the one-pager unchanged.
 - Open each file that you cite.
