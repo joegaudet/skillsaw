@@ -41,22 +41,40 @@ function pwStatus(s: string): RunStatus {
   return s === 'skipped' ? 'skip' : 'fail'
 }
 
+/** The rank of a status: the worst result of the projects of a test is its result. */
+const RANK: Record<RunStatus, number> = { skip: 0, pass: 1, fail: 2 }
+
+/** One result: the last try of a test in one project. A test that did not start is skipped. */
+function pwResult(t: { results: PwResult[] }): Omit<ReportEntry, 'title' | 'file'> {
+  const r = t.results.at(-1)
+  if (!r) return { status: 'skip', ms: 0 }
+  const video = r.attachments?.find(a => a.name === 'video' && a.path)?.path
+  const message = r.error?.message?.replace(ANSI, '')
+  return {
+    status: pwStatus(r.status),
+    ms: r.duration,
+    ...(message && r.status !== 'passed' ? { message } : {}),
+    ...(video ? { video } : {}),
+  }
+}
+
+/** One entry for each test: Playwright gives one item for each project, such as each browser. */
 function pwEntries(suite: PwSuite): ReportEntry[] {
-  const own = (suite.specs ?? []).flatMap(spec =>
-    spec.tests.map(t => {
-      const r = t.results.at(-1)!
-      const video = r.attachments?.find(a => a.name === 'video' && a.path)?.path
-      const message = r.error?.message?.replace(ANSI, '')
-      return {
-        title: spec.title,
-        file: spec.file,
-        status: pwStatus(r.status),
-        ms: r.duration,
-        ...(message && r.status !== 'passed' ? { message } : {}),
-        ...(video ? { video } : {}),
-      }
-    }),
-  )
+  const own = (suite.specs ?? []).map(spec => {
+    const results = spec.tests.map(pwResult)
+    const worst = results.reduce(
+      (a, b) => (RANK[b.status] > RANK[a.status] ? b : a),
+      results[0] ?? { status: 'skip' as const, ms: 0 },
+    )
+    const video = results.find(r => r.video)?.video
+    return {
+      title: spec.title,
+      file: spec.file,
+      ...worst,
+      ms: Math.max(0, ...results.map(r => r.ms)),
+      ...(video ? { video } : {}),
+    }
+  })
   return [...own, ...(suite.suites ?? []).flatMap(pwEntries)]
 }
 
@@ -85,33 +103,46 @@ export function parseReport(text: string, path: string): ReportEntry[] {
   return junitEntries(text)
 }
 
+/**
+ * The source of a test file. playwright-bdd runs `<path>.feature.spec.js`, sometimes in
+ * `.features-gen/`.
+ */
+function sourceOf(file: string): string {
+  const path = file.replace(/\\/g, '/')
+  const gen = /^(?:.*\/)?\.features-gen\/(.*)$/.exec(path)?.[1] ?? path
+  return gen.replace(/(\.feature)\.spec\.[cm]?[jt]s$/, '$1')
+}
+
+/** True when one path ends with the other at a folder boundary. */
+const samePath = (a: string, b: string) => a === b || a.endsWith(`/${b}`) || b.endsWith(`/${a}`)
+
 // shortcut: a runner that joins the suite and the title with another mark (not ' > ', ' › ', ': ',
 // ' | ' or ' - ') needs the full title in the ref.
 const SEPARATORS = [' > ', ' › ', ': ', ' | ', ' - ']
-
-/** The source of a test file: playwright-bdd runs `.features-gen/<path>.feature.spec.js`. */
-function sourceOf(file: string): string {
-  const gen = /^(?:.*[\\/])?\.features-gen[\\/](.*)\.spec\.[cm]?[jt]s$/.exec(file)
-  return gen ? gen[1]! : file
-}
+/** The marks of a describe path in a title: `Holds › Place a hold`. */
+const PATHS = [' › ', ' > ']
 
 /**
- * The entry of the test that `ref` names: the leaf title, or the suite name (the JUnit class name),
- * a separator and the leaf title. When two tests match, the file of the ref decides. Undefined: no test of that name ran.
+ * The entry of the test that `ref` names. A title matches when it is the name, the suite name (the
+ * JUnit class name) and a mark and the name, or a describe path that ends in the name. A hit in the
+ * file of the ref comes first. Undefined: no test of that name ran in the file of the ref.
  *
  * @throws UsageError when two tests match and the file does not decide.
  */
 export function matchRef(entries: ReportEntry[], ref: TestRef): ReportEntry | undefined {
   const hits = entries.filter(
-    e => e.title === ref.name || SEPARATORS.some(s => e.title === e.file + s + ref.name),
+    e =>
+      e.title === ref.name ||
+      SEPARATORS.some(s => e.title === e.file + s + ref.name) ||
+      PATHS.some(s => e.title.endsWith(s + ref.name)),
   )
-  if (hits.length < 2) return hits[0]
-  const byFile = hits.filter(e => {
-    const file = sourceOf(e.file)
-    return ref.path.endsWith(file) || file.endsWith(ref.path)
-  })
-  if (byFile.length === 1) return byFile[0]
-  throw new UsageError(
-    `${hits.length} tests in the report have the name "${ref.name}": give each test its own name`,
-  )
+  const inFile = hits.filter(e => samePath(sourceOf(e.file), ref.path))
+  if (inFile.length === 1) return inFile[0]
+  if (inFile.length > 1 || (!inFile.length && hits.length > 1))
+    throw new UsageError(
+      `${inFile.length || hits.length} tests in the report have the name "${ref.name}": give each test its own name`,
+    )
+  // A JUnit class name is not a file: one hit with no file is the test.
+  const hit = hits[0]
+  return hit && !/\.[cm]?[jt]sx?$|\.feature$|\.g[jt]s$/.test(sourceOf(hit.file)) ? hit : undefined
 }

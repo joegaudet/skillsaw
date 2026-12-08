@@ -3,31 +3,32 @@
 // keeps its suggested code in `<script type="text/x-suggested-test">` in the card. The build puts
 // a status pill in the h3, the GIF of the run and a fold with the test into each card, and the
 // summary into `section#tests`, each between `sk-test` markers, so a second build gives the same page.
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { decodeEntities } from '../core/html'
 import {
+  attrOf,
+  element,
+  GENERATED,
+  hasTestBlock,
+  isPlaceholder,
+  onlyUsage,
+  openTag,
+  SUGGESTED,
+  SUMMARY,
+  wrap,
+} from '../tests/markup'
+import { parseRef } from '../tests/ref'
+import {
+  readRun,
   renderFold,
   renderPill,
   renderShot,
   renderSummary,
   resolveTest,
-  type RunFile,
+  type TestCache,
   type TestView,
 } from '../tests/render'
-import { parseRef } from '../tests/ref'
 import type { RunItem } from '../tests/run'
 
-const CARD = /<article\b[^>]*\bclass="check\b[^"]*"[^>]*>[\s\S]*?<\/article>/g
-const GENERATED = /<!-- sk-test -->[\s\S]*?<!-- \/sk-test -->/g
-const SUMMARY = /<!-- sk-tests -->[\s\S]*?<!-- \/sk-tests -->/
-const SUGGESTED = /<script type="text\/x-suggested-test">([\s\S]*?)<\/script>/
-
-const attrOf = (tag: string, name: string) => {
-  const v = new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1]
-  return v === undefined ? undefined : decodeEntities(v)
-}
-const wrap = (html: string) => (html ? `<!-- sk-test -->${html}<!-- /sk-test -->` : '')
+const CARD = element('article', '\\bclass="check\\b')
 
 interface Card {
   html: string
@@ -38,7 +39,7 @@ interface Card {
 
 function cardsOf(text: string): Card[] {
   return [...text.matchAll(CARD)].map(m => {
-    const open = /^<article\b[^>]*>/.exec(m[0])![0]
+    const open = openTag(m[0])
     return {
       html: m[0],
       id: attrOf(open, 'id') ?? '',
@@ -46,12 +47,6 @@ function cardsOf(text: string): Card[] {
       suggested: SUGGESTED.exec(m[0])?.[1],
     }
   })
-}
-
-/** The run of the page, from run.json beside it. */
-function readRun(dir: string): RunFile | undefined {
-  const file = join(dir, 'run.json')
-  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as RunFile) : undefined
 }
 
 /** True when the page uses tests: a check has data-test, or the page has a Tests section. */
@@ -63,40 +58,53 @@ export function qaRunItems(text: string): RunItem[] {
   return cardsOf(text).flatMap(c => (c.ref === undefined ? [] : [{ id: c.id, ref: c.ref }]))
 }
 
+/** One card with no generated part. */
+const cleanCard = (html: string) =>
+  html.replace(GENERATED, '').replace(/(<article\b[^>]*\bclass="check)( has-shot)?/, '$1')
+
 /** One card with its generated parts made again from `v`. */
 function buildCard(card: Card, v: TestView): string {
-  let html = card.html
-    .replace(GENERATED, '')
-    .replace(/(<article\b[^>]*\bclass="check)( has-shot)?/, '$1')
+  let html = cleanCard(card.html)
   if (v.gif) html = html.replace(/(<article\b[^>]*\bclass="check)/, '$1 has-shot')
-  html = html.replace('</h3>', `${wrap(renderPill(v))}</h3>`)
+  html = html.replace('</h3>', () => `${wrap(renderPill(v))}</h3>`)
   const body = wrap(renderShot(v) + renderFold(v))
   const at = html.indexOf('<div class="result"')
   return at < 0
-    ? html.replace(/<\/article>$/, `${body}</article>`)
+    ? html.replace(/<\/article>$/, () => `${body}</article>`)
     : html.slice(0, at) + body + html.slice(at)
 }
 
+/** The view of the test of a card, or undefined for no test or a bad ref (`check` reports it). */
+function viewOf(
+  root: string,
+  c: Card,
+  run: ReturnType<typeof readRun>,
+  cache: TestCache,
+): TestView | undefined {
+  if (c.ref === undefined || isPlaceholder(c.ref)) return undefined
+  try {
+    return resolveTest(root, c.id, c.ref, c.suggested, run, cache)
+  } catch (e) {
+    onlyUsage(e)
+    return undefined
+  }
+}
+
 /**
- * The page with the tests of its checks and its Tests section made again. A page with no
- * data-test and no Tests section does not change. A bad ref is left for `check` to report.
+ * The page with the tests of its checks and its Tests section made again. A card with no test now
+ * loses its old test block. A page with no data-test and no Tests section does not change.
  */
 export function applyQaTests(text: string, root: string, dir: string): string {
   const cards = cardsOf(text)
-  if (!usesTests(text, cards)) return text
+  if (!usesTests(text, cards) && !hasTestBlock(text)) return text
   const run = readRun(dir)
+  const cache: TestCache = {}
   const views: TestView[] = []
   let out = text
   for (const card of cards) {
-    if (card.ref === undefined) continue
-    let v: TestView
-    try {
-      v = resolveTest(root, card.id, card.ref, card.suggested, run)
-    } catch {
-      continue
-    }
-    views.push(v)
-    out = out.replace(card.html, () => buildCard(card, v))
+    const v = viewOf(root, card, run, cache)
+    if (v) views.push(v)
+    out = out.replace(card.html, () => (v ? buildCard(card, v) : cleanCard(card.html)))
   }
   const summary = renderSummary(views, run, 'checks', cards.length, root)
   if (SUMMARY.test(out)) return out.replace(SUMMARY, () => summary)
@@ -106,12 +114,14 @@ export function applyQaTests(text: string, root: string, dir: string): string {
 /** The problems of the tests of the checks: a bad ref, or a test that is not found. */
 export function qaTestErrors(text: string, root: string): string[] {
   const errors: string[] = []
+  const cache: TestCache = {}
   for (const c of cardsOf(text)) {
-    if (c.ref === undefined) continue
+    if (c.ref === undefined || isPlaceholder(c.ref)) continue
     let v: TestView
     try {
-      v = resolveTest(root, c.id, c.ref, c.suggested, undefined)
+      v = resolveTest(root, c.id, c.ref, c.suggested, undefined, cache)
     } catch (e) {
+      onlyUsage(e)
       errors.push(`${c.id}: ${(e as Error).message}`)
       continue
     }

@@ -62,7 +62,8 @@ function runBuild({ args, rest, io }: Call): number {
   for (const file of rest) {
     const path = pagePath(io.cwd, file)
     const text = readFileSync(path, 'utf8')
-    if (args.flags.run) runTests(io.cwd, dirname(path), qaRunItems(text))
+    if (args.flags.run)
+      runTests(io.cwd, dirname(path), qaRunItems(text), m => io.err(`warning: ${m}`))
     writeFileSync(path, buildQaText(applyQaTests(text, io.cwd, dirname(path)), io.cwd))
     io.out(`built ${file}`)
   }

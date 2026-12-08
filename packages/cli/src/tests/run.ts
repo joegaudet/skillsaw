@@ -6,14 +6,14 @@
 // A Playwright JSON report gives the video of each test (`use: { video: 'on' }`); JUnit XML gives the
 // results only, so no GIF.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { UsageError } from '../core/command'
 import { loadConfig } from '../core/config'
 import { findProgram } from '../walkthrough/video/run'
 import { parseRef } from './ref'
 import type { RunFile, RunResult } from './render'
-import { matchRef, parseReport } from './report'
+import { matchRef, parseReport, type ReportEntry } from './report'
 
 export interface RunItem {
   /** The id of the check or the step. The GIF gets its name. */
@@ -75,23 +75,45 @@ function cutGif(
  * Runs the tests of a page and writes `<dir>/run.json`. Only an explicit `--run` calls this: it
  * runs the command of the config in a shell, in the repo root.
  *
- * @throws UsageError when the config has no test command, or the command writes no report.
+ * Each item that the report cannot match goes to `warn`.
+ *
+ * @throws UsageError when the config has no test command, a ref is bad, or the command writes no
+ *   report.
  */
-export function runTests(root: string, dir: string, items: RunItem[]): RunFile {
+export function runTests(
+  root: string,
+  dir: string,
+  items: RunItem[],
+  warn: (message: string) => void = () => {},
+): RunFile {
   const cfg = testConfig(root)
-  spawnSync(cfg.run, { cwd: root, shell: true, stdio: 'inherit' })
+  // A bad ref stops the command before the tests run, not after.
+  const refs = items.map(item => ({ item, ref: parseRef(item.ref) }))
   const reportPath = resolve(root, cfg.report)
+  // An old report must not look like the report of this run.
+  rmSync(reportPath, { force: true })
+  spawnSync(cfg.run, { cwd: root, shell: true, stdio: 'inherit' })
   if (!existsSync(reportPath))
     throw new UsageError(`the test command wrote no report at ${cfg.report}`)
   const entries = parseReport(readFileSync(reportPath, 'utf8'), reportPath)
   const ffmpeg = findProgram('ffmpeg', process.env, process.platform)
   const tests: Record<string, RunResult> = {}
-  for (const item of items) {
-    const ref = parseRef(item.ref)
+  for (const { item, ref } of refs) {
     if (ref === 'manual') continue
-    const hit = matchRef(entries, ref)
+    let hit: ReportEntry | undefined
+    try {
+      hit = matchRef(entries, ref)
+    } catch (e) {
+      warn(`${item.id}: ${(e as Error).message}`)
+      continue
+    }
     if (!hit) continue
-    const gif = hit.video ? cutGif(ffmpeg, hit.video, dir, item.id) : undefined
+    let gif: string | undefined
+    try {
+      gif = hit.video ? cutGif(ffmpeg, hit.video, dir, item.id) : undefined
+    } catch (e) {
+      warn(`${item.id}: no GIF; ffmpeg failed: ${(e as Error).message.split('\n')[0]}`)
+    }
     tests[`${ref.path}#${ref.name}`] = {
       status: hit.status,
       ms: hit.ms,

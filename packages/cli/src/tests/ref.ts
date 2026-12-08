@@ -97,7 +97,7 @@ export function blockAt(lines: string[], start: number): { line: number; source:
         i > start &&
         l.startsWith(indent) &&
         /^\s*[)}\]]/.test(l) &&
-        l.slice(indent.length, indent.length + 1) !== ' ',
+        !/\s/.test(l.slice(indent.length, indent.length + 1)),
     )
     if (end < 0) end = lines.length - 1
   }

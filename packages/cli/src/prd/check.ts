@@ -1,7 +1,7 @@
 // The markup contract of a PRD page. `skills/prd/reference/sections.md` and `diagrams.md` give the same
 // rules for an author. `checkCommon`, `checkHeader` and `checkInterview` are for ADR pages too, and
 // a note uses `placeholderErrors` and `duplicateIdErrors`.
-import { withoutTests } from '../tests/render'
+import { withoutTests } from '../tests/markup'
 import { prdTestErrors } from './tests'
 import { readFileSync } from 'node:fs'
 import { parse, type Node } from '../core/html'

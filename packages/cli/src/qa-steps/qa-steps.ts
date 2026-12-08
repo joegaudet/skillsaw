@@ -16,7 +16,7 @@ import { SCRIPT_BLOCK, STYLE_BLOCK } from '../prd/build'
 import { checkInterview, duplicateIdErrors, placeholderErrors } from '../prd/check'
 import { linkedFile } from '../prd/links'
 import { checkNames, pageLink, type NewPage } from '../prd/new'
-import { withoutTests } from '../tests/render'
+import { withoutTests } from '../tests/markup'
 import { qaTestErrors } from './tests'
 
 /** The sections that each Q/A steps page has. The check sections go between #run and #results. */

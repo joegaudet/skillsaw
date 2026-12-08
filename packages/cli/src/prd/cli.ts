@@ -81,7 +81,9 @@ export function runPages(kind: PageKind, argv: string[], io: IO, hooks: PageHook
   for (const file of rest) {
     const path = pagePath(root, file)
     if (action === 'build' && args.flags.run === true && kind === 'prd')
-      runTests(root, dirname(path), prdRunItems(readFileSync(path, 'utf8')))
+      runTests(root, dirname(path), prdRunItems(readFileSync(path, 'utf8')), m =>
+        io.err(`warning: ${m}`),
+      )
     if (action === 'build') buildOne({ file, path }, kind, args.flags.inline === true, io)
     else {
       const warnings = kind === 'prd' ? prdTestWarnings(readFileSync(path, 'utf8')) : []

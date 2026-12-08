@@ -338,7 +338,8 @@ function runNew(args: Args, io: IO): number {
 function runBuild(args: Args, io: IO): number {
   const dir = pageDir(io, args.positionals[1], 'build')
   const inline = args.flags.inline === true
-  if (args.flags.run === true) runTests(io.cwd, dir, walkRunItems(loadSteps(dir)))
+  if (args.flags.run === true)
+    runTests(io.cwd, dir, walkRunItems(loadSteps(dir)), m => io.err(`warning: ${m}`))
   io.out(relative(io.cwd, buildPage(io.cwd, dir, inline)))
   if (inline) io.out(relative(io.cwd, join(dir, INLINE_NAME)))
   return 0

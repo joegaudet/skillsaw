@@ -83,7 +83,9 @@ describe('the tests of a walkthrough', () => {
     ])
     expect((await run(cwd, 'build', DIR)).code).toBe(0)
     const html = read()
-    expect(html).toMatch(/<p class="wt-pos">Step 1 of 2 <span class="sk-run" data-status="notrun">/)
+    expect(html).toMatch(
+      /<p class="wt-pos">Step 1 of 2<!-- sk-test --> <span class="sk-run" data-status="notrun">/,
+    )
     expect(html).toContain('<summary>Show the test</summary>')
     expect(html).toContain('<summary>Show the suggested test</summary>')
     expect(html).toContain('<code>tests/acceptance/holds-test.gts:3</code>')
@@ -120,7 +122,17 @@ describe('the tests of a walkthrough', () => {
       }),
     )
     expect((await run(cwd, 'build', DIR, '--run')).code).toBe(0)
-    expect(read()).toMatch(/Step 1 of 1 <span class="sk-run" data-status="pass">/)
+    expect(read()).toMatch(/Step 1 of 1<!-- sk-test --> <span class="sk-run" data-status="pass">/)
     expect(read()).toContain('The last run had 1 passed and 0 failed.')
+  })
+
+  it('passes the check after an edit of a test file: the test blocks change only on build', async () => {
+    steps([{ test: REF }])
+    await run(cwd, 'build', DIR)
+    writeFileSync(
+      join(cwd, 'tests/acceptance/holds-test.gts'),
+      TEST.replace('should.be.true', 'should.equal(true)'),
+    )
+    expect((await run(cwd, 'check', DIR)).out).not.toContain('not the steps of steps.json')
   })
 })

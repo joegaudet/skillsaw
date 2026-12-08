@@ -13,10 +13,18 @@ import glimmerTs from 'shiki/langs/glimmer-ts.mjs'
 import javascript from 'shiki/langs/javascript.mjs'
 import typescript from 'shiki/langs/typescript.mjs'
 import { escapeHtml } from '../core/html'
-import { findScenario, type StepDefinition } from './gherkin'
-import { findClass, findTest, harnessesOf, parseRef, type Harness, type TestRef } from './ref'
+import { findScenario, stepDefinitions, type StepDefinition } from './gherkin'
+import {
+  findClass,
+  findTest,
+  harnessesOf,
+  parseRef,
+  repoFile,
+  type Harness,
+  type TestRef,
+} from './ref'
 import { existsSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 
 export type ViewStatus =
   'pass' | 'fail' | 'skip' | 'planned' | 'notrun' | 'suggested' | 'manual' | 'missing'
@@ -35,6 +43,11 @@ export interface RunFile {
   commit: string
   /** The result of each test, by its ref (`path#name`). */
   tests: Record<string, RunResult>
+}
+
+/** What the tests of one page share: the step definitions of the repo, read one time. */
+export interface TestCache {
+  defs?: StepDefinition[]
 }
 
 export interface TestView {
@@ -89,9 +102,10 @@ export function highlight(code: string, path: string): string {
   return shiki.codeToHtml(code, {
     lang: langOf(path),
     theme: 'skillsaw',
-    // No time limit: the first call also compiles the grammars, and on a busy machine the default
-    // limit stops it in the middle of a line, so the same code gets other colors.
-    tokenizeTimeLimit: 0,
+    // A long limit: the first call also compiles the grammars, and on a busy machine the default
+    // (500 ms) stops it in the middle of a line, so the same code gets other colors. A limit
+    // still stops a line that never ends.
+    tokenizeTimeLimit: 10_000,
     transformers: [
       {
         line(node, n) {
@@ -112,14 +126,16 @@ export function resolveTest(
   ref: string | undefined,
   suggested: string | undefined,
   run: RunFile | undefined,
+  cache: TestCache = {},
 ): TestView {
   const parsed = ref === undefined ? 'manual' : parseRef(ref)
   if (parsed === 'manual') return { id, status: 'manual', harnesses: [] }
-  const found = findWritten(root, parsed)
+  const found = findWritten(root, parsed, cache)
   if (!found) {
     const code = suggested?.trim()
     if (!code) return { id, status: 'missing', path: parsed.path, harnesses: [] }
-    const file = resolve(root, parsed.path)
+    // A file that is not in the repo (or a link out of it) is not read.
+    const file = repoFile(root, parsed.path) ?? ''
     return {
       id,
       status: 'suggested',
@@ -157,9 +173,9 @@ interface Written {
 }
 
 /** The test in the repo: a Gherkin scenario with its step definitions, or a test call. */
-function findWritten(root: string, ref: TestRef): Written | undefined {
+function findWritten(root: string, ref: TestRef, cache: TestCache): Written | undefined {
   if (ref.path.endsWith('.feature')) {
-    const s = findScenario(root, ref)
+    const s = findScenario(root, ref, () => (cache.defs ??= stepDefinitions(root)))
     if (!s) return undefined
     const harnesses = new Map<string, Harness>()
     for (const d of s.definitions)
@@ -184,24 +200,39 @@ function findWritten(root: string, ref: TestRef): Written | undefined {
   }
 }
 
-/** The page with no block that the build writes for the tests: the checks read only what an author wrote. */
-export function withoutTests(text: string): string {
-  return text
-    .replace(/<!-- sk-test -->[\s\S]*?<!-- \/sk-test -->/g, '')
-    .replace(/<!-- sk-tests -->[\s\S]*?<!-- \/sk-tests -->/g, '')
-}
-
-/** The run of the tests of a page, from run.json beside it. */
+/** The run of the tests of a page, from run.json beside it. A result that is not valid is left out. */
 export function readRun(dir: string): RunFile | undefined {
   const file = join(dir, 'run.json')
-  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as RunFile) : undefined
+  if (!existsSync(file)) return undefined
+  // run.json is a file of the repo that anyone can edit: read only the values that the page needs.
+  const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<Record<string, unknown>>
+  const tests: Record<string, RunResult> = {}
+  for (const [ref, r] of Object.entries((raw.tests ?? {}) as Record<string, Partial<RunResult>>)) {
+    if (!r || !['pass', 'fail', 'skip'].includes(r.status as string)) continue
+    if (typeof r.ms !== 'number' || !Number.isFinite(r.ms)) continue
+    tests[ref] = {
+      status: r.status!,
+      ms: r.ms,
+      ...(typeof r.message === 'string' ? { message: r.message } : {}),
+      ...(typeof r.gif === 'string' && /^shots\/[\w-]+\.gif$/.test(r.gif) ? { gif: r.gif } : {}),
+    }
+  }
+  return {
+    ranAt: typeof raw.ranAt === 'string' ? raw.ranAt : '',
+    commit: typeof raw.commit === 'string' ? raw.commit : '',
+    tests,
+  }
 }
+
+/** ` at <commit>`, or nothing in a repo with no commit. */
+export const atCommit = (run: RunFile) =>
+  run.commit ? ` at <code>${escapeHtml(run.commit)}</code>` : ''
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 
 /** The status pill of a test. */
 export function renderPill(v: TestView): string {
-  return `<span class="sk-run" data-status="${v.status}"><span class="tag">${LABELS[v.status]}</span></span>`
+  return `<span class="sk-run" data-status="${escapeHtml(v.status)}"><span class="tag">${LABELS[v.status]}</span></span>`
 }
 
 function chips(harnesses: Harness[]): string {
@@ -211,7 +242,6 @@ function chips(harnesses: Harness[]): string {
   return `<p class="sk-harness">Drives ${harnesses.map(chip).join('')}</p>`
 }
 
-/** The test block: the pill, the file, the harnesses, the code and the failure. */
 /** The head of a test block: the pill, the file and the time. */
 function head(v: TestView): string {
   const where = v.line ? `${v.path}:${v.line}` : `${v.path} (new)`
@@ -247,7 +277,7 @@ function block(v: TestView): string {
         ['implementation', 'Implementation', implementation(v)],
       ])
     : code
-  return `<div class="sk-test" data-status="${v.status}">${head(v)}${chips(v.harnesses)}${body}${fail}</div>`
+  return `<div class="sk-test" data-status="${escapeHtml(v.status)}">${head(v)}${chips(v.harnesses)}${body}${fail}</div>`
 }
 
 /** Tabs with the tab runtime of base.js. The group is unique to the item. */
@@ -339,14 +369,14 @@ export function renderSummary(
     (run
       ? `The last run had ${n(['pass'])} passed and ${n(['fail'])} failed.</p>`
       : 'The tests did not run yet.</p>')
-  const pills = (['pass', 'fail', 'planned', 'notrun', 'suggested', 'manual'] as const)
+  const pills = (['pass', 'fail', 'skip', 'planned', 'notrun', 'suggested', 'manual'] as const)
     .filter(s => n([s]))
     .map(
       s =>
         `<span data-status="${s}"><span class="tag">${n([s])} ${LABELS[s].toLowerCase()}</span></span>`,
     )
   const when = run
-    ? `<span>Run on ${escapeHtml(run.ranAt.slice(0, 10))} at <code>${escapeHtml(run.commit)}</code></span>`
+    ? `<span>Run on ${escapeHtml(run.ranAt.slice(0, 10))}${atCommit(run)}</span>`
     : ''
   return [
     '<!-- sk-tests -->',

@@ -56,46 +56,59 @@ export function stepPattern(expression: string): RegExp {
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const DEFINITION =
-  /^\s*(?:export\s+)?(?:await\s+)?(?:Given|When|Then|Step|defineStep)\(\s*(?:(['"`])((?:\\.|(?!\1).)*)\1|\/((?:\\\/|[^/])+)\/([a-z]*))/
+  /^\s*(?:export\s+)?(?:await\s+)?(?:Given|When|Then|Step|defineStep)\(\s*(?:(['"`])((?:\\.|(?!\1)[^\\])*)\1|\/((?:\\\/|[^/])+)\/([a-z]*))/
 
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'tmp', 'docs', 'coverage'])
 
 /** The code files of the repo that can hold step definitions. */
 function codeFiles(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    if (SKIP.has(name) || name.startsWith('.')) continue
-    const path = join(dir, name)
-    if (statSync(path).isDirectory()) codeFiles(path, out)
-    else if (/\.(?:[cm]?[jt]s|gts|gjs)$/.test(name)) out.push(path)
+  // No symbolic link: a link can lead out of the repo, or make a loop.
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP.has(entry.name) || entry.name.startsWith('.') || entry.isSymbolicLink()) continue
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) codeFiles(path, out)
+    else if (entry.isFile() && /\.(?:[cm]?[jt]s|gts|gjs)$/.test(entry.name)) out.push(path)
   }
   return out
 }
 
-/** Each step definition of the repo. */
-export function stepDefinitions(root: string): StepDefinition[] {
-  const out: StepDefinition[] = []
-  for (const file of codeFiles(root)) {
-    const text = readFileSync(file, 'utf8')
-    if (!/\b(?:Given|When|Then|Step|defineStep)\(/.test(text)) continue
+/** The step definitions of each file that was read, by its path, with its time and size. */
+const cache = new Map<string, { stamp: string; defs: StepDefinition[] }>()
+
+/** The step definitions of one file. A file that did not change since the last read comes from the cache. */
+function definitionsOf(root: string, file: string): StepDefinition[] {
+  const st = statSync(file)
+  const stamp = `${st.mtimeMs}:${st.size}`
+  const hit = cache.get(file)
+  if (hit?.stamp === stamp) return hit.defs
+  const text = readFileSync(file, 'utf8')
+  const defs: StepDefinition[] = []
+  if (/\b(?:Given|When|Then|Step|defineStep)\(/.test(text)) {
     const lines = text.split('\n')
     lines.forEach((l, i) => {
-      const m = DEFINITION.exec(l)
+      // Prettier puts the text of a long step on the next line: `Given(\n  'the text',`.
+      const head = /\(\s*$/.test(l) ? `${l}${(lines[i + 1] ?? '').trim()}` : l
+      const m = DEFINITION.exec(head)
       if (!m) return
       let pattern: RegExp
       try {
-        pattern = m[3] !== undefined ? new RegExp(m[3], m[4]) : stepPattern(m[2]!)
+        // No `g` or `y` flag: they make `test` remember its last place.
+        pattern =
+          m[3] !== undefined ? new RegExp(m[3], m[4]!.replace(/[gy]/g, '')) : stepPattern(m[2]!)
       } catch {
         return
       }
-      out.push({
-        path: relative(root, file).split(sep).join('/'),
-        file,
-        pattern,
-        ...blockAt(lines, i),
-      })
+      const path = relative(root, file).split(sep).join('/')
+      defs.push({ path, file, pattern, ...blockAt(lines, i) })
     })
   }
-  return out
+  cache.set(file, { stamp, defs })
+  return defs
+}
+
+/** Each step definition of the repo. */
+export function stepDefinitions(root: string): StepDefinition[] {
+  return codeFiles(root).flatMap(file => definitionsOf(root, file))
 }
 
 /** The lines of a block that starts at `start`, to the next scenario, rule or feature. */
@@ -108,15 +121,37 @@ function scenarioEnd(lines: string[], start: number): number {
     }
   }
   // The tags of the next scenario and the blank lines are not part of this one.
-  while (end > start + 1 && /^\s*(?:@.*)?$/.test(lines[end - 1]!)) end--
+  while (end > start + 1 && /^\s*(?:[@#].*)?$/.test(lines[end - 1]!)) end--
   return end
 }
 
-/** The tag lines just above line `at`. */
+/** The tag lines (and comment lines) just above line `at`. */
 function tagsAbove(lines: string[], at: number): number {
   let i = at
-  while (i > 0 && /^\s*@/.test(lines[i - 1]!)) i--
+  while (i > 0 && /^\s*[@#]/.test(lines[i - 1]!)) i--
   return i
+}
+
+/** The tag lines of a block. */
+const tagLines = (block: string[]) => block.filter(l => /^\s*@/.test(l))
+
+/**
+ * The step with the values of the first row of the Examples of an outline: `<n>` becomes `3`.
+ * A step with no `<name>` does not change.
+ */
+function withExample(block: string[]): (text: string) => string {
+  const at = block.findIndex(l => /^\s*Examples?:/.test(l))
+  const rows = at < 0 ? [] : block.slice(at + 1).filter(l => /^\s*\|/.test(l))
+  if (rows.length < 2) return text => text
+  const cells = (row: string) =>
+    row
+      .trim()
+      .slice(1, -1)
+      .split('|')
+      .map(c => c.trim())
+  const names = cells(rows[0]!)
+  const values = cells(rows[1]!)
+  return text => text.replace(/<([^>]+)>/g, (all, n: string) => values[names.indexOf(n)] ?? all)
 }
 
 const dedent = (block: string[]) => {
@@ -129,16 +164,19 @@ const dedent = (block: string[]) => {
  * and the step definitions that its steps match. Undefined: the file or the scenario is not there.
  */
 // shortcut: each row of a Scenario Outline is one test in a report, with the row in its title; the
-// page reads the result of a test whose title is the name of the outline only.
+// page reads the result of a test whose title is the name of the outline only. The steps of an
+// outline match their definitions with the values of the first row of its Examples.
 export function findScenario(
   root: string,
   ref: TestRef,
-  definitions = stepDefinitions(root),
+  definitions: () => StepDefinition[] = () => stepDefinitions(root),
 ): Scenario | undefined {
   const file = repoFile(root, ref.path)
   if (!file) return undefined
   const lines = readFileSync(file, 'utf8').split('\n')
-  const name = new RegExp(`^\\s*Scenario(?: Outline)?:\\s*${escape(ref.name)}\\s*$`)
+  const name = new RegExp(
+    `^\\s*(?:Scenario(?: Outline| Template)?|Example):\\s*${escape(ref.name)}\\s*$`,
+  )
   const start = lines.findIndex(l => name.test(l))
   if (start < 0) return undefined
   const from = tagsAbove(lines, start)
@@ -146,18 +184,20 @@ export function findScenario(
   const bg = lines.findIndex(l => /^\s*Background:/.test(l))
   const background = bg < 0 ? [] : lines.slice(bg, scenarioEnd(lines, bg))
   const feature = lines.findIndex(l => /^\s*Feature:/.test(l))
-  const tags = [
+  const tags = tagLines([
     ...lines.slice(tagsAbove(lines, Math.max(feature, 0)), Math.max(feature, 0)),
     ...scenario,
-  ]
+  ])
   const steps = [...background, ...scenario].flatMap(l => {
     const m = STEP.exec(l)
     return m ? [{ keyword: m[1]!, text: m[2]! }] : []
   })
   const used: StepDefinition[] = []
   const unmatched: string[] = []
+  const example = withExample(scenario)
+  const defs = steps.length ? definitions() : []
   for (const step of steps) {
-    const def = definitions.find(d => d.pattern.test(step.text))
+    const def = defs.find(d => d.pattern.test(example(step.text)))
     if (!def) unmatched.push(step.text)
     else if (!used.includes(def)) used.push(def)
   }

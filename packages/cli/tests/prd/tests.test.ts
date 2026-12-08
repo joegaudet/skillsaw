@@ -106,4 +106,41 @@ describe('the tests of a PRD', () => {
     expect((await run('prd', 'build', path, '--run')).code).toBe(0)
     expect(read()).toMatch(/<span class="sk-run" data-status="pass">/)
   })
+
+  it('reads a criterion with a nested list, and removes the old block when the last ref goes', async () => {
+    withTests('e2e/features/holds.feature#Place a hold')
+    writeFileSync(
+      path,
+      read().replace(/(<li data-test="[^"]*">)/, '$1<ul><li>a sub-item</li></ul>'),
+    )
+    expect((await run('prd', 'build', path)).code).toBe(0)
+    expect(read()).toMatch(
+      /<ul><li>a sub-item<\/li><\/ul>[\s\S]*?<!-- sk-test --><span class="sk-run"/,
+    )
+    const once = read()
+    await run('prd', 'build', path)
+    expect(read()).toBe(once)
+    writeFileSync(path, read().replace(/ data-test="[^"]*"/, ''))
+    await run('prd', 'build', path)
+    expect(read()).not.toContain('<!-- sk-test -->')
+    expect(read()).toContain('<!-- sk-tests --><!-- /sk-tests -->')
+  })
+
+  it('shows Failed, not Planned, for a planned scenario that ran and failed', async () => {
+    writeFileSync(
+      join(root, 'e2e/features/holds.feature'),
+      FEATURE.replace('@FR-1', '@FR-1 @planned'),
+    )
+    withTests('e2e/features/holds.feature#Place a hold')
+    writeFileSync(
+      join(root, 'docs/prd/2026-10-23-holds/run.json'),
+      JSON.stringify({
+        ranAt: '2026-12-08',
+        commit: 'a1',
+        tests: { 'e2e/features/holds.feature#Place a hold': { status: 'fail', ms: 3 } },
+      }),
+    )
+    await run('prd', 'build', path)
+    expect(read()).toMatch(/<span class="sk-run" data-status="fail">/)
+  })
 })

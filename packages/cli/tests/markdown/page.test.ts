@@ -21,6 +21,7 @@ import {
   qaStepsWithTests,
   templateOnePager,
   walkthrough,
+  walkthroughWithTests,
 } from './helpers'
 
 // The real browser: the Markdown view reads the live page, its CSS and what its scripts drew.
@@ -97,6 +98,7 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
     pages['a Q/A steps page'] = qaSteps()
     pages['a Q/A steps page with tests'] = qaStepsWithTests()
     pages['a PRD with tests'] = prdWithTests()
+    pages['a walkthrough with tests'] = walkthroughWithTests()
     const mod = (await import(pathToFileURL(found).href)) as {
       chromium?: { launch(): Promise<Browser> }
       default?: { chromium: { launch(): Promise<Browser> } }

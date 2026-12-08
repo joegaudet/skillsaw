@@ -55,6 +55,43 @@ export function walkthrough(): string {
   return buildWalkthrough(root, dir)
 }
 
+/** A tour whose first step names a Gherkin scenario, with the Tests section. */
+export function walkthroughWithTests(): string {
+  const root = makeRepo()
+  const dir = newPage(root, {
+    slug: 'hold',
+    title: 'Hold a book',
+    owner: 'Sam',
+    date: '2026-01-01',
+    audience: 'both',
+  })
+  mkdirSync(join(root, 'e2e'), { recursive: true })
+  writeFileSync(
+    join(root, 'e2e/holds.feature'),
+    'Feature: Holds\n\n  Scenario: Open the list\n    When the reader opens the list\n',
+  )
+  writeFileSync(
+    join(root, 'e2e/holds.steps.ts'),
+    "When('the reader opens the list', async () => {})\n",
+  )
+  const file = JSON.parse(readFileSync(join(dir, 'steps.json'), 'utf8'))
+  const flow = file.flows[0].id
+  file.flows[0] = { id: flow, title: 'Hold', text: 'Reserve a title.' }
+  file.steps = [
+    {
+      id: 'open',
+      title: 'Open',
+      flow,
+      actions: [{ goto: '/' }],
+      expected: 'The list.',
+      help: 'Open the list.',
+      test: 'e2e/holds.feature#Open the list',
+    },
+  ]
+  writeFileSync(join(dir, 'steps.json'), JSON.stringify(file))
+  return buildWalkthrough(root, dir)
+}
+
 /** A one-pager as `one-pager new` writes it, with the release stepper. Returns the path. */
 export function templateOnePager(): string {
   return newOnePager(makeRepo(), { slug: 'hold', title: 'Hold', owner: 'Sam', date: '2026-01-01' })

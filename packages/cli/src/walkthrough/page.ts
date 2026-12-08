@@ -25,12 +25,14 @@ import { proseErrors } from '../prose/prose'
 import { parseRef } from '../tests/ref'
 import {
   renderFold,
+  readRun,
   renderPill,
   renderSummary,
   resolveTest,
-  type RunFile,
+  type TestCache,
   type TestView,
 } from '../tests/render'
+import { onlyUsage, withoutTests, wrap } from '../tests/markup'
 import type { RunItem } from '../tests/run'
 
 export const STATUSES = ['draft', 'in-review', 'approved', 'superseded']
@@ -128,23 +130,18 @@ interface StepCtx {
   tests: Map<string, TestView>
 }
 
-/** The run of the tests, from run.json beside the page. */
-function readRun(dir: string): RunFile | undefined {
-  const file = join(dir, 'run.json')
-  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as RunFile) : undefined
-}
-
 /** The test of each step that names one. A bad ref is left for `check`. */
 function testViews(file: StepsFile, dir: string, root: string | undefined): Map<string, TestView> {
   const out = new Map<string, TestView>()
   if (!root) return out
   const run = readRun(dir)
+  const cache: TestCache = {}
   for (const step of file.steps) {
     if (!step.test) continue
     try {
-      out.set(step.id, resolveTest(root, step.id, step.test, step.suggestedTest, run))
-    } catch {
-      // `check` reports the bad ref.
+      out.set(step.id, resolveTest(root, step.id, step.test, step.suggestedTest, run, cache))
+    } catch (e) {
+      onlyUsage(e) // `check` reports the bad ref.
     }
   }
   return out
@@ -204,7 +201,9 @@ function testStep(c: StepCtx, step: Step, i: number): string {
     `<div class="wt-expected">${paragraphs(step.expected)}</div>`,
     figure(c, step, i),
     c.tests.get(step.id)
-      ? `<p class="wt-test">${renderPill(c.tests.get(step.id)!)}</p>${renderFold(c.tests.get(step.id)!)}`
+      ? wrap(
+          `<p class="wt-test">${renderPill(c.tests.get(step.id)!)}</p>${renderFold(c.tests.get(step.id)!)}`,
+        )
       : '',
     thenPart(c, step),
     `<div class="wt-result" role="group" aria-label="Result of step ${i + 1}">`,
@@ -266,7 +265,7 @@ function tourStep(c: StepCtx, step: Step, i: number, n: number, of: number): str
   const test = c.tests.get(step.id)
   return [
     `<li class="wt-tstep" id="${id}" data-step="${id}">`,
-    `<p class="wt-pos">Step ${n} of ${of}${test ? ` ${renderPill(test)}` : ''}</p>`,
+    `<p class="wt-pos">Step ${n} of ${of}${test ? wrap(` ${renderPill(test)}`) : ''}</p>`,
     `<h4 class="wt-title">${escapeHtml(step.title)}</h4>`,
     // STE: the warning comes before the instruction that it applies to.
     step.warning
@@ -277,7 +276,7 @@ function tourStep(c: StepCtx, step: Step, i: number, n: number, of: number): str
     step.tip
       ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>`
       : '',
-    test ? renderFold(test) : '',
+    test ? wrap(renderFold(test)) : '',
     existsSync(join(c.dir, shot))
       ? `<img class="shot" src="${shotSrc(c, shot)}" alt="Screenshot of step ${n}: ${escapeHtml(step.title)}" loading="lazy">`
       : `<p class="wt-missing">No screenshot. Run ${code(`${CLI} capture`)}, then the build.</p>`,
@@ -384,16 +383,18 @@ function testSummary(file: StepsFile, dir: string, root: string): string {
 function testProblems(file: StepsFile, root: string | undefined): string[] {
   if (!root) return []
   const problems: string[] = []
+  const cache: TestCache = {}
   for (const step of file.steps.filter(s => s.test)) {
     const at = `step "${step.id}"`
     try {
-      const v = resolveTest(root, step.id, step.test, step.suggestedTest, undefined)
+      const v = resolveTest(root, step.id, step.test, step.suggestedTest, undefined, cache)
       if (v.status !== 'missing') continue
       const ref = parseRef(step.test) as { path: string; name: string }
       problems.push(
         `${at}: ${ref.path} has no test "${ref.name}"; write the test, or put the suggested code in "suggestedTest"`,
       )
     } catch (e) {
+      onlyUsage(e)
       problems.push(`${at}: ${(e as Error).message}`)
     }
   }
@@ -603,20 +604,17 @@ function failedShots(file: StepsFile, dir: string): string[] {
 }
 
 /** True when the steps block of the page is the block that the build writes now. */
-function stepsAreFresh(
-  file: StepsFile,
-  dir: string,
-  text: string,
-  baseUrl: string,
-  root?: string,
-): boolean {
-  // The poster is a local file, as the MP4: a clone with no poster has a fresh page too.
-  const noPoster = (html: string) => html.replace(POSTER_ATTR, '')
+function stepsAreFresh(file: StepsFile, dir: string, text: string, baseUrl: string): boolean {
+  // The poster is a local file, as the MP4: a clone with no poster has a fresh page too. The
+  // test blocks change only on `build`, as on a PRD and a Q/A steps page.
+  // A test block is on a line of its own: its empty line goes too.
+  const same = (html: string) =>
+    withoutTests(html.replace(POSTER_ATTR, '')).replace(/\n(?:[ \t]*\n)+/g, '\n')
   const block = BLOCK.exec(text)?.[0]
   if (!block) return true
   const fresh = (inline: boolean) => {
     try {
-      return noPoster(renderSteps(file, { dir, inline, baseUrl, root })) === noPoster(block)
+      return same(renderSteps(file, { dir, inline, baseUrl })) === same(block)
     } catch {
       return false
     }
@@ -644,9 +642,9 @@ export function checkPage(dir: string, root?: string): string[] {
   }
   problems.push(...stepProblems(file, dir), ...testProblems(file, root))
   problems.push(...narrationProblems(file, root ? loadVideo(root).cards : true))
-  if (!stepsAreFresh(file, dir, text, root ? loadProfile(root).baseUrl : '', root)) {
+  if (!stepsAreFresh(file, dir, text, root ? loadProfile(root).baseUrl : '')) {
     problems.push(
-      'the steps in the page are not the steps of steps.json, shots/, the test files and the base URL of the profile; run `skillsaw walkthrough build`',
+      'the steps in the page are not the steps of steps.json, shots/ and the base URL of the profile; run `skillsaw walkthrough build`',
     )
   }
   return problems
