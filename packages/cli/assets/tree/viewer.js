@@ -96,18 +96,67 @@
   const crumbs = document.querySelector('.sk-crumbs ol')
   const h1 = document.querySelector('.kbv-h1')
   const mdBtn = document.querySelector('.kbv-md')
-  const themeBtn = document.querySelector('.theme-toggle:not(.kbv-pages)')
+  const themeBtn = document.querySelector('.theme-toggle')
   const pagesBtn = document.querySelector('.kbv-pages')
+  const drawerBtn = document.querySelector('.kbv-drawer')
 
   // ---------- the tree ----------
   const nav = document.querySelector('.kbv-tree')
   const list = nav.querySelector('.sk-tree')
   const links = new Map() // key -> <a>
   const folds = []
-  const link = (page, cls, label) => {
+  // What the reader closed: the tree, a group or a plan. It stays in this browser for this
+  // knowledge base, and the viewer works when it cannot read localStorage.
+  const STORE = 'skillsaw-kb:' + location.pathname
+  let shut = {}
+  try {
+    shut = JSON.parse(localStorage.getItem(STORE) || '{}')
+  } catch (e) {}
+  const keep = () => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(shut))
+    } catch (e) {}
+  }
+  // A button that shows and hides a list. A fold with an id remembers that the reader closed it.
+  function fold(btn, ul, id) {
+    btn.type = 'button'
+    const set = open => {
+      ul.hidden = !open
+      btn.setAttribute('aria-expanded', String(open))
+    }
+    set(!(id && shut[id]))
+    btn.addEventListener('click', () => {
+      const open = ul.hidden
+      set(open)
+      if (id) {
+        if (open) delete shut[id]
+        else shut[id] = 1
+        keep()
+      }
+    })
+    folds.push({ btn, ul })
+  }
+  // The emoji of each kind, as in the tree of base.js. The name stays for a screen reader.
+  const KIND_EMOJI = {
+    'one-pager': '\u{1F4C4}',
+    prd: '\u{1F4CB}',
+    adr: '\u2696\uFE0F',
+    walkthrough: '\u{1F3AC}',
+    'qa-steps': '\u2705',
+    note: '\u{1F5D2}\uFE0F',
+    'design-review': '\u{1F5F3}\uFE0F',
+    quality: '\u{1F9EA}',
+    triage: '\u{1F9F9}',
+  }
+  const link = (page, cls) => {
     const a = make('a', cls)
     a.href = hashOf(page, '') || '#'
-    if (label) a.append(make('b', '', label))
+    if (page.kind) {
+      const kind = make('span', 'sk-kind', KIND_EMOJI[page.kind] || '\u{1F4C4}')
+      kind.setAttribute('role', 'img')
+      kind.setAttribute('aria-label', page.label || page.kind)
+      a.append(kind)
+    }
     a.append(document.createTextNode(page.title))
     links.set(page.key, a)
     return a
@@ -137,9 +186,74 @@
       .filter(d => d.project === p)
       .map(d => {
         const di = make('li', 'sk-doc')
-        di.append(link(d, '', d.label))
+        di.append(link(d, ''))
         return di
       })
+  // The sections of a plan: the kinds of each section, in order. A kind in no section goes last.
+  const SECTIONS = [
+    ['plan', '\u{1F9ED}', 'Planning & decisions', ['one-pager', 'prd', 'adr', 'note']],
+    ['walk', '\u{1F3AC}', 'Walkthroughs', ['walkthrough', 'qa-steps']],
+    ['other', '\u{1F5C2}\uFE0F', 'Other', null],
+  ]
+  const known = SECTIONS.flatMap(s => s[3] || [])
+  // A closed fold of pages: a kind with many pages, or the superseded pages of a section.
+  function shutFold(cls, text, count, items) {
+    const li = make('li', cls)
+    const btn = make('button')
+    btn.append(document.createTextNode(text), make('span', '', String(count)))
+    const ul = make('ul')
+    ul.append(...items)
+    // It starts closed each time: it holds many pages, or old ones.
+    fold(btn, ul)
+    ul.hidden = true
+    btn.setAttribute('aria-expanded', 'false')
+    li.append(btn, ul)
+    return li
+  }
+  function sections(rest) {
+    const out = []
+    for (const [id, emoji, name, kinds] of SECTIONS) {
+      const of = rest.filter(d => (kinds ? kinds.includes(d.kind) : !known.includes(d.kind)))
+      if (!of.length) continue
+      of.sort((x, y) => known.indexOf(x.kind) - known.indexOf(y.kind))
+      const sec = make('li', 'kbv-sec')
+      sec.dataset.sec = id
+      const head = make('p', 'kbv-sec-head')
+      const mark = make('span', '', emoji)
+      mark.setAttribute('aria-hidden', 'true')
+      head.append(mark)
+      head.append(make('span', 'kbv-sec-name', name))
+      const ul = make('ul')
+      const now = of.filter(d => d.status !== 'Superseded')
+      const old = of.filter(d => d.status === 'Superseded')
+      // A kind with more than four pages folds into one row, so 27 ADRs take one line.
+      const count = {}
+      for (const d of now) count[d.kind] = (count[d.kind] || 0) + 1
+      const byKind = {}
+      for (const d of now) {
+        const di = make('li', 'sk-doc')
+        di.append(link(d, ''))
+        if (count[d.kind] <= 4) ul.append(di)
+        else if (byKind[d.kind]) byKind[d.kind].append(di)
+        else {
+          const li = shutFold('kbv-kind', d.label + 's', count[d.kind], [di])
+          byKind[d.kind] = li.querySelector('ul')
+          ul.append(li)
+        }
+      }
+      if (old.length) {
+        const items = old.map(d => {
+          const di = make('li', 'sk-doc')
+          di.append(link(d, ''))
+          return di
+        })
+        ul.append(shutFold('kbv-old', '\u{1F5C4}\uFE0F Superseded · ', old.length, items))
+      }
+      sec.append(head, ul)
+      out.push(sec)
+    }
+    return out
+  }
   function drawTree() {
     const fixed = make('li', 'sk-group')
     const top = make('ul', 'kbv-fixed')
@@ -155,53 +269,27 @@
     for (const g of data.groups) {
       if (!g.projects.length || g === mGroup) continue
       const gi = make('li', 'sk-group')
-      gi.append(make('div', 'sk-group-title', g.title || 'Not placed'))
+      const title = make('button', 'sk-group-title', g.title || 'Not placed')
+      gi.append(title)
       const projects = make('ul')
       for (const p of g.projects) {
         const first = docs.find(d => d.key === p.docs[0].key)
         const pi = make('li', 'sk-project')
         pi.append(link(first, 'sk-project-link'))
         const under = make('ul')
-        // A kind with more than four pages folds into one row, so 27 ADRs take one line.
-        const rest = docs.filter(d => d.project === p && !d.first)
-        const count = {}
-        for (const d of rest) count[d.label] = (count[d.label] || 0) + 1
-        const byKind = {}
-        for (const d of rest) {
-          const di = make('li', 'sk-doc')
-          di.append(link(d, '', d.label))
-          if (count[d.label] <= 4) {
-            under.append(di)
-            continue
-          }
-          if (!byKind[d.label]) {
-            const fold = make('li', 'kbv-kind')
-            const btn = make('button')
-            btn.type = 'button'
-            btn.setAttribute('aria-expanded', 'false')
-            btn.append(
-              document.createTextNode(d.label + 's'),
-              make('span', '', String(count[d.label])),
-            )
-            const ul = make('ul')
-            ul.hidden = true
-            btn.addEventListener('click', () => {
-              const open = ul.hidden
-              ul.hidden = !open
-              btn.setAttribute('aria-expanded', String(open))
-            })
-            fold.append(btn, ul)
-            under.append(fold)
-            byKind[d.label] = { btn, ul }
-            folds.push(byKind[d.label])
-          }
-          byKind[d.label].ul.append(di)
-        }
+        under.append(...sections(docs.filter(d => d.project === p && !d.first)))
         under.append(...prItems(p.prs))
-        if (under.children.length) pi.append(under)
+        if (under.children.length) {
+          const twist = make('button', 'kbv-twist')
+          twist.setAttribute('aria-label', 'Pages of ' + first.title)
+          pi.prepend(twist)
+          pi.append(under)
+          fold(twist, under, 'p:' + p.docs[0].key)
+        }
         projects.append(pi)
       }
       gi.append(projects)
+      fold(title, projects, 'g:' + (g.id || g.title))
       list.append(gi)
     }
     // The pull requests with no plan: the Maintenance group, with its pane of the overview. Each
@@ -248,8 +336,7 @@
     for (const [, x] of links)
       x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')
     if (!a) return
-    const fold = folds.find(f => f.ul.contains(a))
-    if (fold && fold.ul.hidden) fold.btn.click()
+    for (const f of folds) if (f.ul.hidden && f.ul.contains(a)) f.btn.click()
     if (seen !== null) nav.scrollTop += a.getBoundingClientRect().top - seen
     const box = nav.getBoundingClientRect()
     const at = a.getBoundingClientRect()
@@ -483,15 +570,42 @@
   function close(focus) {
     if (!nav.classList.contains('open')) return
     nav.classList.remove('open')
-    pagesBtn.setAttribute('aria-expanded', 'false')
-    if (focus) pagesBtn.focus()
+    sidebar()
+    if (focus) drawerBtn.focus()
   }
-  pagesBtn.addEventListener('click', () => {
+  const narrow = matchMedia('(max-width:760px)')
+  // The name and the state of the button follow the tree that the reader sees.
+  // The button in the tree hides the tree on a wide screen and closes the drawer on a narrow one.
+  // The button in the top bar opens the drawer on a narrow screen.
+  function sidebar() {
+    const drawer = nav.classList.contains('open')
+    const open = narrow.matches ? drawer : !shut.tree
+    document.body.classList.toggle('kbv-nopages', !!shut.tree)
+    for (const [btn, on] of [
+      [pagesBtn, open],
+      [drawerBtn, drawer],
+    ]) {
+      btn.setAttribute('aria-expanded', String(on))
+      const name = on ? 'Hide the pages' : 'Show the pages'
+      btn.setAttribute('aria-label', name)
+      btn.title = name
+    }
+  }
+  narrow.addEventListener('change', sidebar)
+  drawerBtn.addEventListener('click', () => {
     const open = !nav.classList.contains('open')
     nav.classList.toggle('open', open)
-    pagesBtn.setAttribute('aria-expanded', String(open))
     if (open) setTimeout(() => search.focus(), 0)
+    sidebar()
   })
+  pagesBtn.addEventListener('click', () => {
+    if (narrow.matches) return close(true)
+    if (shut.tree) delete shut.tree
+    else shut.tree = 1
+    keep()
+    sidebar()
+  })
+  sidebar()
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('open')) close(true)
   })

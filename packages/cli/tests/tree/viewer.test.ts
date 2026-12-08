@@ -170,6 +170,31 @@ describe(`the viewer of the bundle${reason}`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'skillsaw-viewer-'))
     const res = await run(repo, 'publish', 'tree', '--assets', 'files', '--out', dir)
     expect(res.code, res.err).toBe(0)
+    // plan.html: the same bundle, with the ADR, the walkthrough and an old ADR in the plan of the
+    // PRD, so that one plan has pages of each section and a superseded page.
+    const html = readFileSync(join(dir, 'index.html'), 'utf8')
+    const json = /(<script type="application\/json" id="sk-viewer">)([\s\S]*?)(<\/script>)/
+    const viewer = JSON.parse(html.match(json)![2]!)
+    const projects = viewer.groups.flatMap((g: { projects: unknown[] }) => g.projects) as {
+      docs: { key: string; kind: string; link: string; title: string; status: string }[]
+    }[]
+    const plan = projects.find(p => p.docs[0]!.kind === 'prd')!
+    const take = (kind: string) => {
+      const p = projects.find(x => x.docs[0]!.kind === kind)!
+      const [d] = p.docs.splice(0, p.docs.length)
+      return d!
+    }
+    const adrDoc = take('adr')
+    const walk = take('walkthrough')
+    const old = { ...adrDoc, key: 'adr/0000-old', link: 'adr-0000-old', title: 'Old ADR' }
+    old.status = 'Superseded'
+    plan.docs.push(adrDoc, walk, old)
+    for (const g of viewer.groups)
+      g.projects = g.projects.filter((p: { docs: unknown[] }) => p.docs.length)
+    writeFileSync(
+      join(dir, 'plan.html'),
+      html.replace(json, (_, a, __, c) => a + JSON.stringify(viewer).replace(/</g, '\\u003c') + c),
+    )
     ;({ server, base } = await serveBundle(dir, slow))
     browser = await launch<Browser>(found)
   }, 180_000)
@@ -332,14 +357,15 @@ describe(`the viewer of the bundle${reason}`, () => {
         'https://claude.ai/r/3',
         `#${MAINT}`,
       ])
-      expect(items[2]!.text.startsWith('Quality report')).toBe(true)
+      // The kind is an emoji with its name for a screen reader.
+      expect(items[2]!.text.startsWith('\u{1F9EA}')).toBe(true)
       await page.click(`.kbv-tree a[href="#${MAINT}"]`)
       await showsPage(page, `/${MAINT.replace('-', '/')}/index.html`)
       expect(
         await page.evaluate<string[]>(
           `[...document.querySelectorAll('.sk-crumbs li')].map(l => l.textContent)`,
         ),
-      ).toEqual(['Overview', 'Maintenance', items[2]!.text.slice('Quality report'.length)])
+      ).toEqual(['Overview', 'Maintenance', items[2]!.text.slice('\u{1F9EA}'.length)])
       await page.close()
     },
   )
@@ -568,23 +594,23 @@ describe(`the viewer of the bundle${reason}`, () => {
         `getComputedStyle(document.querySelector('.kbv-tree')).visibility === 'hidden'`,
       ),
     ).toBe(true)
-    await page.focus('.kbv-pages')
+    await page.focus('.kbv-drawer')
     await page.keyboard.press('Enter')
     await page.waitForFunction(
       `getComputedStyle(document.querySelector('.kbv-tree')).visibility === 'visible'`,
     )
     expect(
       await page.evaluate<string>(
-        `document.querySelector('.kbv-pages').getAttribute('aria-expanded')`,
+        `document.querySelector('.kbv-drawer').getAttribute('aria-expanded')`,
       ),
     ).toBe('true')
     await page.keyboard.press('Escape')
     await page.waitForFunction(
-      `document.querySelector('.kbv-pages').getAttribute('aria-expanded') === 'false'`,
+      `document.querySelector('.kbv-drawer').getAttribute('aria-expanded') === 'false'`,
     )
     expect(
       await page.evaluate<boolean>(
-        `document.activeElement === document.querySelector('.kbv-pages')`,
+        `document.activeElement === document.querySelector('.kbv-drawer')`,
       ),
     ).toBe(true)
     // A link of the tree opens its page and closes the drawer.
@@ -597,11 +623,113 @@ describe(`the viewer of the bundle${reason}`, () => {
     await showsPage(page, '/adr/0001-example/index.html')
     expect(
       await page.evaluate<string>(
-        `document.querySelector('.kbv-pages').getAttribute('aria-expanded')`,
+        `document.querySelector('.kbv-drawer').getAttribute('aria-expanded')`,
       ),
     ).toBe('false')
     await page.close()
   })
+
+  it.skipIf(!found)(
+    'hides the tree with the sidebar button beside the search, keeps a rail, and remembers it',
+    async () => {
+      const page = await open()
+      await showsPage(page, '/overview.html')
+      const shown = () =>
+        page.evaluate<boolean>(`document.querySelector('.kbv-search').offsetParent !== null`)
+      const expanded = () =>
+        page.evaluate<string>(`document.querySelector('.kbv-pages').getAttribute('aria-expanded')`)
+      expect(await shown()).toBe(true)
+      expect(await expanded()).toBe('true')
+      // The standard sidebar icon, in the tree next to the search, with a name for a screen reader.
+      expect(
+        await page.evaluate<boolean>(
+          `(() => { const b = document.querySelector('.kbv-pages'); return !!b.querySelector('svg') && b.getAttribute('aria-label') === 'Hide the pages' && b.parentElement.classList.contains('kbv-find') && !!b.parentElement.querySelector('.kbv-search') && !document.querySelector('.sk-top .kbv-pages') })()`,
+        ),
+      ).toBe(true)
+      await page.click('.kbv-pages')
+      expect(await shown()).toBe(false)
+      expect(await expanded()).toBe('false')
+      // A narrow rail keeps the button, so the reader finds it again at the same place.
+      expect(
+        await page.evaluate<boolean>(
+          `(() => { const b = document.querySelector('.kbv-pages'); const w = document.querySelector('.kbv-stage').offsetWidth; return b.offsetParent !== null && w >= document.documentElement.clientWidth - 60 })()`,
+        ),
+      ).toBe(true)
+      await page.goto(`${base}/index.html`)
+      await showsPage(page, '/overview.html')
+      expect(await shown()).toBe(false)
+      await page.click('.kbv-pages')
+      expect(await shown()).toBe(true)
+      expect(
+        await page.evaluate<string>(
+          `document.querySelector('.kbv-pages').getAttribute('aria-label')`,
+        ),
+      ).toBe('Hide the pages')
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows the pages of a plan in sections with the emoji of their kind, and folds the old pages',
+    async () => {
+      const page = await browser!.newPage({ viewport: { width: 1280, height: 800 } })
+      await page.goto(`${base}/plan.html`)
+      await showsPage(page, '/overview.html')
+      const adr = `document.querySelector('.kbv-tree a[href="#adr-0001-example"]')`
+      const walk = `document.querySelector('.kbv-tree .sk-doc a[href^="#walkthrough-"]')`
+      const old = `document.querySelector('.kbv-tree a[href="#adr-0000-old"]')`
+      const gone = (a: string) => page.evaluate<boolean>(`${a}.offsetParent === null`)
+      // The sections under the plan of the PRD start with these two, in this order.
+      expect(
+        await page.evaluate<string[]>(
+          `[...${adr}.closest('.sk-project').querySelectorAll('.kbv-sec-name')].map(s => s.textContent).slice(0, 2)`,
+        ),
+      ).toEqual(['Planning & decisions', 'Walkthroughs'])
+      expect(await page.evaluate<string>(`${adr}.closest('.kbv-sec').dataset.sec`)).toBe('plan')
+      expect(await page.evaluate<string>(`${walk}.closest('.kbv-sec').dataset.sec`)).toBe('walk')
+      // Each page has the emoji of its kind, with the name of the kind for a screen reader, and no
+      // text tag.
+      expect(
+        await page.evaluate<string[]>(
+          `(k => [k.textContent, k.getAttribute('role'), k.getAttribute('aria-label')])(${adr}.querySelector('.sk-kind'))`,
+        ),
+      ).toEqual(['⚖️', 'img', 'ADR'])
+      expect(
+        await page.evaluate<number>(
+          `document.querySelectorAll('.kbv-tree .sk-doc a:not(.kbv-pr) b, .kbv-tree .sk-project-link b').length`,
+        ),
+      ).toBe(0)
+      // The superseded page is in a closed fold at the end of its section.
+      const oldBtn = `${old}.closest('.kbv-old').querySelector(':scope > button')`
+      expect(await gone(old)).toBe(true)
+      expect(await page.evaluate<string>(`${oldBtn}.textContent`)).toContain('Superseded · 1')
+      expect(await page.evaluate<string>(`${oldBtn}.getAttribute('aria-expanded')`)).toBe('false')
+      expect(
+        await page.evaluate<boolean>(`${old}.closest('.kbv-sec') === ${adr}.closest('.kbv-sec')`),
+      ).toBe(true)
+      // A group title folds its plans, with no chevron of its own: only a plan has one.
+      const groupBtn = `${adr}.closest('.sk-group').querySelector('button.sk-group-title')`
+      expect(await page.evaluate<string>(`getComputedStyle(${groupBtn}, '::before').content`)).toBe(
+        'none',
+      )
+      await page.evaluate(`${groupBtn}.click()`)
+      expect(await gone(adr)).toBe(true)
+      await page.evaluate(`${groupBtn}.click()`)
+      expect(await gone(adr)).toBe(false)
+      // A plan: a button before its link folds the pages under it, and the fold stays.
+      const twist = `${adr}.closest('.sk-project').querySelector(':scope > button.kbv-twist')`
+      await page.evaluate(`${twist}.click()`)
+      expect(await gone(adr)).toBe(true)
+      await page.goto(`${base}/plan.html`)
+      await showsPage(page, '/overview.html')
+      expect(await gone(adr)).toBe(true)
+      // A page in closed folds opens each fold.
+      await page.evaluate(`location.hash = '#adr-0000-old'`)
+      await page.waitForFunction(`${old}.offsetParent !== null`)
+      expect(await page.evaluate<string>(`${old}.getAttribute('aria-current')`)).toBe('page')
+      await page.close()
+    },
+  )
 
   it.skipIf(!found)(
     'passes an axe audit on the overview, on a PRD and with the Share panel open',
