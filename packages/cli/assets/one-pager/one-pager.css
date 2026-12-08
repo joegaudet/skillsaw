@@ -94,12 +94,20 @@
 .step-detail dt{font:500 13px/1.7 var(--font-sans);color:var(--muted)}
 .step-detail dd{margin:0}
 @media (max-width:640px){.stepper .node small{display:none}.stepper .node .dot{width:34px;height:34px;font-size:16px}}
+@page{margin:10mm}
 @media print{
+  .sheet section[id]>h2{break-after:avoid}
+  /* the two short last sections share one row */
+  .sheet>section#migrations,.sheet>section#infrastructure{display:inline-block;width:calc(50% - 10px);vertical-align:top}
+  .sheet>section#migrations{margin-right:16px}
   .tldr{grid-template-columns:1fr 1.1fr;gap:12px}
   .hub a{padding:3px 8px;font-size:10px}
   .spot{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:start;margin:6px 0 10px;break-inside:avoid}
   .spot .caption{grid-column:1 / -1;margin:0}
-  .spot-pic img{max-height:none}
+  /* a short screen keeps the page on 2 sheets of Letter or A4 paper */
+  .spot-pic{width:fit-content;max-width:100%}
+  .spot-pic img{max-height:32mm;width:auto;max-width:100%}
+  .tldr img.shot{max-height:34mm;width:auto;max-width:100%}
   .spot ol{margin:0}
   .spot .slice-links,.spot details.more{grid-column:1 / -1}
   .sheet ol.steps.stepper{display:block}
@@ -111,7 +119,7 @@
   .stepper .node b{text-align:left;font-size:11px}
   .stepper .parts{display:grid;grid-column:2;grid-template-columns:60px 1fr;gap:0 6px;font-size:10.5px}
   .step-detail,.foot,.sk-share{display:none!important}
-  .sheet section[id]>h2{margin:10px 0 4px;font-size:15px}
+  .sheet section[id]>h2{margin:6px 0 2px;font-size:14.5px}
   .sheet section[id]>h2::before{width:22px;height:22px;font-size:12px}
   .table-wrap{margin:4px 0 6px}
   #changelog,#interview{display:none}
