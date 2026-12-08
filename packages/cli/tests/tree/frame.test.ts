@@ -88,6 +88,19 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   afterAll(() => browser?.close(), 60_000)
 
   it.skipIf(!found)(
+    'gives each status pill of the knowledge base its state, so the pill shows its emoji',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/index.html')).href)
+      const states = (await page.evaluate(
+        `[...document.querySelectorAll('.kb-pane .tag')].map((t) => t.parentElement.dataset.status || '')`,
+      )) as string[]
+      expect(states.length).toBeGreaterThan(1)
+      expect(states.every(s => s.length > 0)).toBe(true)
+    },
+  )
+
+  it.skipIf(!found)(
     'shows the sections of the page on the right, with one link for each section h2',
     { timeout: 60_000 },
     async () => {

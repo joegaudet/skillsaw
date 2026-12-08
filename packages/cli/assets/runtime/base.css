@@ -303,6 +303,7 @@ body{background:var(--paper)}
 
 /* the tree: an emoji, then the title; the subheads Plans and Walkthroughs */
 .sk-doc .sk-kind{margin-right:7px;font-size:14px}
+.sk-group-title{font:600 12px/1.6 var(--font-sans)}
 .toc .sk-subhead{font:500 12px/1.4 var(--font-sans);color:var(--muted);padding:10px var(--space-3) 4px}
 .toc .sk-tree a{border-radius:6px}
 .toc .sk-tree a[aria-current]{background:var(--tile);color:var(--ink)}

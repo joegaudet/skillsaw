@@ -727,7 +727,7 @@ function docItem(
   const roll = mine.length
     ? `<p class="kb-roll-line">${esc(`Polish: ${rollText(rollUp(mine), true)}.`)}</p>`
     : ''
-  return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from, local), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}${roll}</li>`
+  return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from, local), q.title)} <span data-status="${esc(q.state)}"><span class="tag">${esc(q.status)}</span></span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}${roll}</li>`
 }
 
 /** The row of one kind in a pane, with "None yet" when it has no page. */
@@ -748,7 +748,7 @@ function paneHtml(
   const docs = flatten(n)
   const all = projectLadders(n, ladders).map(x => x.ladder)
   const tags = [
-    `<span class="tag">${esc(p.status)}</span>`,
+    `<span data-status="${esc(p.state)}"><span class="tag">${esc(p.status)}</span></span>`,
     p.owner && `<span>${esc(p.owner)}</span>`,
     p.project && `<span>${link(p.project.url, projectName(p.project))}</span>`,
     lastChange(p) && `<span>Changed ${esc(lastChange(p))}</span>`,
