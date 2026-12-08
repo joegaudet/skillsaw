@@ -138,6 +138,23 @@ describe(`embed mode of a page in a browser${reason}`, () => {
       expect(await shown(frame, 'nav.sk-onpage')).toBe(true)
       expect(await shown(frame, '.sk-readbar')).toBe(true)
       expect(await shown(frame, '.sk-top')).toBe(false)
+      // The page fills the frame, and the column is on its right: the frame has no tree column.
+      const box = await frame.evaluate<number[]>(`(() => {
+        const s = document.querySelector('main.sheet').getBoundingClientRect()
+        const r = document.querySelector('nav.sk-onpage').getBoundingClientRect()
+        return [s.left, s.right, r.left, r.width, innerWidth]
+      })()`)
+      const [left, right, navLeft, navWidth, width] = box as [
+        number,
+        number,
+        number,
+        number,
+        number,
+      ]
+      expect(left).toBeLessThan(5)
+      expect(navLeft).toBeGreaterThanOrEqual(right - 1)
+      expect(navWidth).toBeLessThan(260)
+      expect(right - left).toBeGreaterThan(width - 300)
       await page.close()
     },
   )
