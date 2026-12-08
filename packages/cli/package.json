@@ -45,7 +45,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "mermaid": "11.17.2"
+    "mermaid": "11.17.2",
+    "shiki": "3.23.0"
   },
   "publishConfig": {
     "access": "public"

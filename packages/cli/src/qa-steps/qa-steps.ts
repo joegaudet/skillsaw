@@ -16,6 +16,7 @@ import { SCRIPT_BLOCK, STYLE_BLOCK } from '../prd/build'
 import { checkInterview, duplicateIdErrors, placeholderErrors } from '../prd/check'
 import { linkedFile } from '../prd/links'
 import { checkNames, pageLink, type NewPage } from '../prd/new'
+import { qaTestErrors } from './tests'
 
 /** The sections that each Q/A steps page has. The check sections go between #run and #results. */
 export const SECTIONS = ['run', 'results', 'coverage', 'interview', 'changelog']
@@ -272,6 +273,7 @@ export function checkQaSteps(text: string, root: string, path: string): string[]
     ...interviewErrors(doc, main),
     ...changelogErrors(main.byId('changelog')),
     ...proseErrors(doc),
+    ...qaTestErrors(authored, root),
   )
   return errors
 }

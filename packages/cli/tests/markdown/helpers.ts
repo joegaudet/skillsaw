@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { buildQaText } from '../../src/note/note'
 import { buildOnePager, newOnePager } from '../../src/one-pager/one-pager'
 import { newQaSteps } from '../../src/qa-steps/qa-steps'
+import { applyQaTests } from '../../src/qa-steps/tests'
 import {
   buildPage,
   EMPTY_SCRIPT,
@@ -68,5 +69,57 @@ export function qaSteps(): string {
     loom: 'https://www.loom.com/share/abc123',
   })
   writeFileSync(path, buildQaText(readFileSync(path, 'utf8'), root))
+  return path
+}
+
+/**
+ * A Q/A steps page with tests: a failed test with its GIF, a suggested test, and a manual check.
+ */
+export function qaStepsWithTests(): string {
+  const root = makeRepo()
+  const path = newQaSteps(root, {
+    slug: 'hold',
+    title: 'Hold Q/A',
+    owner: 'Sam',
+    date: '2026-01-02',
+  })
+  const dir = dirname(path)
+  mkdirSync(join(root, 'tests/acceptance'), { recursive: true })
+  writeFileSync(
+    join(root, 'tests/acceptance/holds-test.gts'),
+    "import { FormHarness } from '@ember-formwright/test-support'\n\ntest('QA-1: place a hold', async function () {\n  const form = new FormHarness()\n  await form.read('errors').should.eql([])\n})\n",
+  )
+  writeFileSync(
+    join(root, 'package.json'),
+    '{"devDependencies":{"@ember-formwright/test-support":"1"}}',
+  )
+  writeFileSync(
+    join(dir, 'run.json'),
+    JSON.stringify({
+      ranAt: '2026-01-03T10:00:00.000Z',
+      commit: 'a1b2c3d',
+      tests: {
+        'tests/acceptance/holds-test.gts#QA-1: place a hold': {
+          status: 'fail',
+          ms: 900,
+          message: "expected [ 'Required' ] to deeply equal []",
+          gif: 'shots/QA-1.gif',
+        },
+      },
+    }),
+  )
+  const card = (id: string, test: string, extra = '') =>
+    `<article class="check" id="${id}" data-covers="FR-1" data-test="${test}"><h3><span class="qa-id">${id}</span> <span class="qa-title">Check ${id}</span></h3><dl><dt>Do</dt><dd>Open the title.</dd><dt>Expect</dt><dd>The page shows the title.</dd></dl>${extra}<div class="result" role="group" aria-label="Result of ${id}"><button type="button" data-result="pass" aria-pressed="false">✅ Pass</button></div></article>`
+  const text = readFileSync(path, 'utf8').replace(
+    /<article class="check" id="QA-1"[\s\S]*?<\/article>/,
+    card('QA-1', 'tests/acceptance/holds-test.gts#QA-1: place a hold') +
+      card(
+        'QA-2',
+        'tests/acceptance/notice-test.gts#QA-2: notice',
+        "<script type=\"text/x-suggested-test\">test('QA-2: notice', async function () {\n  await new NoticeHarness().read('sent').should.be.true\n})</script>",
+      ) +
+      card('QA-3', 'manual'),
+  )
+  writeFileSync(path, buildQaText(applyQaTests(text, root, dir), root))
   return path
 }

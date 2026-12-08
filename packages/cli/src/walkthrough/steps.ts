@@ -92,6 +92,10 @@ export interface Step {
   warning: string
   /** Video: the text that the voice speaks, written for the ear. Empty: the voice speaks `help`. */
   narration: string
+  /** The test of the step: `<path>#<test name>`, or `manual`. Empty: no test. */
+  test: string
+  /** The code of a suggested test, for a test that is not in the repo yet. */
+  suggestedTest: string
 }
 
 export const AUDIENCES = ['qa', 'users', 'both'] as const
@@ -376,6 +380,8 @@ function readStep(bad: Bad, seen: Set<string>, s: unknown, i: number): Step {
     tip: optional(bad, v.tip, `${at}.tip`),
     warning: optional(bad, v.warning, `${at}.warning`),
     narration: spokenText(bad, v.narration, `${at}.narration`),
+    test: optional(bad, v.test, `${at}.test`),
+    suggestedTest: optional(bad, v.suggestedTest, `${at}.suggestedTest`),
   }
 }
 

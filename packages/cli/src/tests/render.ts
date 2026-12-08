@@ -1,0 +1,256 @@
+// The test of a Q/A check or a walkthrough step on the page: a status pill, a fold with the test
+// code (highlighted with Shiki when the page builds), the harnesses that it drives, and the result
+// and the GIF of the last run (run.json, which `--run` writes beside the page).
+import {
+  createCssVariablesTheme,
+  createHighlighterCoreSync,
+  type HighlighterCore,
+} from 'shiki/core'
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
+import glimmerJs from 'shiki/langs/glimmer-js.mjs'
+import glimmerTs from 'shiki/langs/glimmer-ts.mjs'
+import javascript from 'shiki/langs/javascript.mjs'
+import typescript from 'shiki/langs/typescript.mjs'
+import { escapeHtml } from '../core/html'
+import { findClass, findTest, harnessesOf, parseRef, type Harness } from './ref'
+import { resolve } from 'node:path'
+
+export type ViewStatus = 'pass' | 'fail' | 'skip' | 'notrun' | 'suggested' | 'manual' | 'missing'
+
+export interface RunResult {
+  status: 'pass' | 'fail' | 'skip'
+  ms: number
+  message?: string
+  /** The GIF of the test, relative to the page. */
+  gif?: string
+}
+
+/** run.json beside the page: the last run of the tests of the page. */
+export interface RunFile {
+  ranAt: string
+  commit: string
+  /** The result of each test, by its ref (`path#name`). */
+  tests: Record<string, RunResult>
+}
+
+export interface TestView {
+  /** The id of the check or the step. */
+  id: string
+  status: ViewStatus
+  path?: string
+  line?: number
+  code?: string
+  harnesses: Harness[]
+  ms?: number
+  message?: string
+  gif?: string
+}
+
+const LABELS: Record<ViewStatus, string> = {
+  pass: 'Passed',
+  fail: 'Failed',
+  skip: 'Skipped',
+  notrun: 'Not run',
+  suggested: 'Suggested',
+  manual: 'Manual',
+  missing: 'Not found',
+}
+
+// One theme of CSS variables (`--shiki-token-*`): base.css gives their colors in the light and the
+// dark theme. Two themes in one pass can share a cache in Shiki and give the colors of the wrong
+// theme to a block.
+const THEME = createCssVariablesTheme({ name: 'skillsaw', variablePrefix: '--shiki-' })
+let shiki: HighlighterCore | undefined
+
+/** The language of a file, by its extension. */
+function langOf(path: string): string {
+  if (path.endsWith('.gts')) return 'glimmer-ts'
+  if (path.endsWith('.gjs')) return 'glimmer-js'
+  return /\.[cm]?jsx?$/.test(path) ? 'javascript' : 'typescript'
+}
+
+/** The code as a Shiki block with CSS variables for its colors. Each `.should` line gets `sk-should`. */
+export function highlight(code: string, path: string): string {
+  shiki ??= createHighlighterCoreSync({
+    themes: [THEME],
+    langs: [typescript, javascript, glimmerTs, glimmerJs],
+    engine: createJavaScriptRegexEngine(),
+  })
+  const lines = code.split('\n')
+  return shiki.codeToHtml(code, {
+    lang: langOf(path),
+    theme: 'skillsaw',
+    // No time limit: the first call also compiles the grammars, and on a busy machine the default
+    // limit stops it in the middle of a line, so the same code gets other colors.
+    tokenizeTimeLimit: 0,
+    transformers: [
+      {
+        line(node, n) {
+          if (/\.should\b/.test(lines[n - 1] ?? '')) this.addClassToHast(node, 'sk-should')
+        },
+      },
+    ],
+  })
+}
+
+/**
+ * The view of the test of one check or step. `ref` is the `data-test` value (undefined: no test);
+ * `suggested` is the code of a suggested test, for a test that is not in the repo yet.
+ */
+export function resolveTest(
+  root: string,
+  id: string,
+  ref: string | undefined,
+  suggested: string | undefined,
+  run: RunFile | undefined,
+): TestView {
+  const parsed = ref === undefined ? 'manual' : parseRef(ref)
+  if (parsed === 'manual') return { id, status: 'manual', harnesses: [] }
+  const found = findTest(root, parsed)
+  const file = resolve(root, parsed.path)
+  if (!found) {
+    const code = suggested?.trim()
+    if (!code) return { id, status: 'missing', path: parsed.path, harnesses: [] }
+    return {
+      id,
+      status: 'suggested',
+      path: parsed.path,
+      code,
+      harnesses: harnessesOf(root, file, code),
+    }
+  }
+  const result = run?.tests[`${parsed.path}#${parsed.name}`]
+  return {
+    id,
+    status: result?.status ?? 'notrun',
+    path: parsed.path,
+    line: found.line,
+    code: found.source,
+    harnesses: harnessesOf(root, found.file, found.source),
+    ...(result ? { ms: result.ms } : {}),
+    ...(result?.message ? { message: result.message } : {}),
+    ...(result?.gif ? { gif: result.gif } : {}),
+  }
+}
+
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
+
+/** The status pill of a test. */
+export function renderPill(v: TestView): string {
+  return `<span class="sk-run" data-status="${v.status}"><span class="tag">${LABELS[v.status]}</span></span>`
+}
+
+function chips(harnesses: Harness[]): string {
+  if (!harnesses.length) return ''
+  const chip = (h: Harness) =>
+    `<span class="hchip ${h.kind}" title="${escapeHtml(h.from)}">${escapeHtml(h.name)} <small>${h.kind}</small></span>`
+  return `<p class="sk-harness">Drives ${harnesses.map(chip).join('')}</p>`
+}
+
+/** The test block: the pill, the file, the harnesses, the code and the failure. */
+function block(v: TestView): string {
+  const where = v.line ? `${v.path}:${v.line}` : `${v.path} (new)`
+  const head =
+    `<p class="sk-test-head">${renderPill(v)} <code>${escapeHtml(where)}</code>` +
+    (v.ms !== undefined ? `<span class="ms">${seconds(v.ms)}</span>` : '') +
+    '</p>'
+  const fail = v.message ? `<p class="sk-fail">${escapeHtml(v.message)}</p>` : ''
+  return `<div class="sk-test" data-status="${v.status}">${head}${chips(v.harnesses)}${highlight(v.code ?? '', v.path ?? '')}${fail}</div>`
+}
+
+/** The fold with the test, or nothing for a manual check or a test that is not found. */
+export function renderFold(v: TestView): string {
+  if (!v.code) return ''
+  const what = v.status === 'suggested' ? 'the suggested test' : 'the test'
+  return `<details class="more sk-tested"><summary>Show ${what}</summary><div class="more-body">${block(v)}</div></details>`
+}
+
+/** The GIF of the last run of the test, or nothing. */
+export function renderShot(v: TestView): string {
+  if (!v.gif) return ''
+  return `<figure class="qa-shot"><img class="shot" src="${escapeHtml(v.gif)}" alt="Recording of ${escapeHtml(v.id)} from the test run" loading="lazy"><figcaption>From the run</figcaption></figure>`
+}
+
+/** The rows of the harness table: each harness once, with the checks or steps that use it. */
+function harnessTable(views: TestView[], root: string): string {
+  const users = new Map<string, { h: Harness; ids: string[] }>()
+  for (const v of views)
+    for (const h of v.harnesses) {
+      const row = users.get(h.name) ?? { h, ids: [] }
+      row.ids.push(v.id)
+      users.set(h.name, row)
+    }
+  if (!users.size) return ''
+  const kinds = { shipped: 'Shipped', custom: 'Custom', suggested: 'Suggested' }
+  const rows = [...users.values()].map(
+    ({ h, ids }) =>
+      `<tr><td><code>${escapeHtml(h.name)}</code></td><td><span data-status="${h.kind}"><span class="tag">${kinds[h.kind]}</span></span></td><td><code>${escapeHtml(h.from || '–')}</code></td><td>${ids.map(escapeHtml).join(', ')}</td></tr>`,
+  )
+  const custom = [...users.values()]
+    .filter(({ h }) => h.kind === 'custom')
+    .map(({ h }) => ({ h, c: findClass(root, h.from, h.name) }))
+    .filter(x => x.c)
+    .map(
+      ({ h, c }) =>
+        `<div class="sk-test" data-status="custom"><p class="sk-test-head"><code>${escapeHtml(h.from)}:${c!.line}</code></p>${highlight(c!.source, h.from)}</div>`,
+    )
+  return (
+    `<div class="table-wrap"><table><thead><tr><th>Harness</th><th>Kind</th><th>Package or file</th><th>Used by</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` +
+    (custom.length ? `<h3>The custom harnesses</h3>${custom.join('')}` : '')
+  )
+}
+
+function runTable(views: TestView[]): string {
+  const rows = views
+    .filter(v => v.status !== 'manual')
+    .map(
+      v =>
+        `<tr><td><a href="#${escapeHtml(v.id)}">${escapeHtml(v.id)}</a></td><td><code>${escapeHtml(v.line ? `${v.path}:${v.line}` : `${v.path ?? ''} (new)`)}</code></td><td>${renderPill(v)}</td><td>${v.ms !== undefined ? seconds(v.ms) : '–'}</td></tr>`,
+    )
+  if (!rows.length) return ''
+  return `<h3>The run</h3><div class="table-wrap"><table><thead><tr><th>Item</th><th>Test</th><th>Result</th><th>Time</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+}
+
+/**
+ * The body of the #tests section: one summary sentence, the pills of the run, and a fold with the
+ * harness table and the run table. `noun` is `checks` or `steps`; `total` counts all of them.
+ */
+export function renderSummary(
+  views: TestView[],
+  run: RunFile | undefined,
+  noun: 'checks' | 'steps',
+  total: number,
+  root = '',
+): string {
+  const n = (s: ViewStatus[]) => views.filter(v => s.includes(v.status)).length
+  const written = n(['pass', 'fail', 'skip', 'notrun'])
+  const parts = [
+    `${written} of the ${total} ${noun} ${written === 1 ? 'has' : 'have'} a test`,
+    `${n(['suggested'])} ${n(['suggested']) === 1 ? 'has' : 'have'} a suggested test`,
+    `and ${n(['manual'])} ${n(['manual']) === 1 ? 'stays' : 'stay'} manual`,
+  ]
+  const sentence =
+    `<p>${parts.join(', ')}. ` +
+    (run
+      ? `The last run had ${n(['pass'])} passed and ${n(['fail'])} failed.</p>`
+      : 'The tests did not run yet.</p>')
+  const pills = (['pass', 'fail', 'notrun', 'suggested', 'manual'] as const)
+    .filter(s => n([s]))
+    .map(
+      s =>
+        `<span data-status="${s}"><span class="tag">${n([s])} ${LABELS[s].toLowerCase()}</span></span>`,
+    )
+  const when = run
+    ? `<span>Run on ${escapeHtml(run.ranAt.slice(0, 10))} at <code>${escapeHtml(run.commit)}</code></span>`
+    : ''
+  return [
+    '<!-- sk-tests -->',
+    sentence,
+    `<p class="run-line">${pills.join(' ')} ${when}</p>`,
+    `<details class="more"><summary>Show the harnesses and the run</summary><div class="more-body">`,
+    harnessTable(views, root),
+    runTable(views),
+    '</div></details>',
+    '<!-- /sk-tests -->',
+  ].join('\n')
+}

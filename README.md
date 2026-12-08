@@ -87,6 +87,10 @@ folder. The CLI writes the index again each time it builds a page.
   stylesheets of the page and until no animation runs (`walkthrough.settle`).
   `walkthrough build --inline` also writes `index.inline.html`, one file with the screenshots
   in it.
+- **Tests on the page.** A Q/A check or a walkthrough step names its test (`data-test`). The page
+  shows the test code, the harnesses that it drives, and the result of the last run. `build --run`
+  runs the test command of the config and, from Playwright videos, cuts a GIF of each Q/A check.
+  A test that is not in the repo shows as a suggestion.
 - **Walkthrough videos.** `walkthrough capture --video` also records a narrated MP4 (1920×1080,
   H.264 and AAC) with captions and chapters, and the page gets a **Video** tab. The voice is
   local by default (Piper, else the system voice); a cloud voice needs consent in the repo. The
@@ -94,8 +98,8 @@ folder. The CLI writes the index again each time it builds a page.
   missing.
 
 The rules that ship with the skills: `state-machines`, `enum-comparisons`,
-`simplified-technical-english` (ASD-STE100, so that text is clear to all readers) and
-`skillsaw-interviews`.
+`simplified-technical-english` (ASD-STE100, so that text is clear to all readers),
+`skillsaw-interviews` and `skillsaw-tests` (the tests of Q/A steps and walkthroughs).
 
 ## Install
 

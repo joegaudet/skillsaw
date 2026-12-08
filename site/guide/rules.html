@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The rules · skillsaw guide</title>
-<meta name="description" content="Four rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses.">
+<meta name="description" content="Five rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a Q/A check or a walkthrough step to its test.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="The rules · skillsaw guide">
-<meta property="og:description" content="Four rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses.">
+<meta property="og:description" content="Five rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a Q/A check or a walkthrough step to its test.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -69,6 +69,7 @@
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html" aria-current="page">The rules</a></li>
@@ -90,6 +91,7 @@
   <li><a href="#state-machines">State machines</a></li>
   <li><a href="#enums">Enum comparisons</a></li>
   <li><a href="#interviews">Interviews</a></li>
+  <li><a href="#tests">Tests</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -198,6 +200,20 @@
 </ul>
 <p>The first real runs changed this rule more than each other file. Each skill page of this guide says what changed.</p>
 
+<h2 id="tests">Tests</h2>
+<p><code>skillsaw-tests.md</code></p>
+<p>
+  This rule connects a Q/A check or a walkthrough step to the automated test that proves it. The
+  <a href="qa-steps.html"><code>qa-steps</code></a> and <a href="walkthrough.html"><code>walkthrough</code></a>
+  skills use it.
+</p>
+<ul>
+  <li><strong>Two questions.</strong> Does the agent write the tests that are not in the repo? Does the agent run the tests and put the results on the page?</li>
+  <li><strong>The ref.</strong> The path of the test file and the title of the test, or <code>manual</code>.</li>
+  <li><strong>A missing test.</strong> The agent writes it first, with the harness that the component ships or a custom harness, and the <code>should</code> matchers of Harnessed. Or the page shows the code as a suggested test.</li>
+  <li><strong>The run.</strong> <code>build --run</code> runs the command of the <code>tests</code> config, and writes <code>run.json</code> and a GIF of each Q/A check.</li>
+</ul>
+
 <h2 id="config">Config keys</h2>
 <p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
@@ -208,7 +224,7 @@
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="walkthrough.html" rel="prev"><span>Before</span>walkthrough</a>
+<a class="pager-prev" href="qa-steps.html" rel="prev"><span>Before</span>qa-steps</a>
 <a class="pager-next" href="switchyard.html" rel="next"><span>Next</span>Switchyard skills</a>
 </nav>
 </main>

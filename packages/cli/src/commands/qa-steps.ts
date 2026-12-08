@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { relative } from 'node:path'
+import { dirname, relative } from 'node:path'
 import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
@@ -8,13 +8,18 @@ import { today } from '../core/repo'
 import { buildQaText } from '../note/note'
 import { need, pagePath } from '../prd/cli'
 import { checkQaStepsFile, newQaSteps } from '../qa-steps/qa-steps'
+import { applyQaTests, qaRunItems, qaTestWarnings } from '../qa-steps/tests'
+import { runTests } from '../tests/run'
 
 const USAGE = `skillsaw qa-steps <action>
 
   new <slug> --title T --owner O [--one-pager DIR] [--prd DIR] [--loom URL] [--date YYYY-MM-DD]
                     Make docs/qa-steps/<date>-<slug>/index.html and print its path. The runtime
                     blocks are empty until the build, so the page is small to edit.
-  build <file>…     Fill the runtime blocks of each page and write the Q/A steps index again.
+  build <file>… [--run]
+                    Fill the runtime blocks and the tests of each page, and write the Q/A steps
+                    index again. With --run, first run the tests with the "tests" command of the
+                    config and write run.json and the GIFs beside the page.
   check <file>…     Print one line for each problem. Exit code 1: a page has a problem.
 
   <slug>       Lower case words with hyphens, for example hold-queue.
@@ -52,11 +57,13 @@ function runNew({ args, rest, io }: Call): number {
   return 0
 }
 
-function runBuild({ rest, io }: Call): number {
+function runBuild({ args, rest, io }: Call): number {
   if (!rest.length) throw new UsageError('qa-steps build needs one file or more')
   for (const file of rest) {
     const path = pagePath(io.cwd, file)
-    writeFileSync(path, buildQaText(readFileSync(path, 'utf8'), io.cwd))
+    const text = readFileSync(path, 'utf8')
+    if (args.flags.run) runTests(io.cwd, dirname(path), qaRunItems(text))
+    writeFileSync(path, buildQaText(applyQaTests(text, io.cwd, dirname(path)), io.cwd))
     io.out(`built ${file}`)
   }
   updateIndex(io.cwd, 'qa-steps')
@@ -66,9 +73,11 @@ function runBuild({ rest, io }: Call): number {
 function runCheck({ rest, io }: Call): number {
   if (!rest.length) throw new UsageError('qa-steps check needs one file or more')
   // No `some`: each page must print its result.
-  const failed = rest.map(file =>
-    printCheck(io, file, checkQaStepsFile(pagePath(io.cwd, file), io.cwd)),
-  )
+  const failed = rest.map(file => {
+    const path = pagePath(io.cwd, file)
+    const warnings = qaTestWarnings(readFileSync(path, 'utf8'))
+    return printCheck(io, file, checkQaStepsFile(path, io.cwd), warnings)
+  })
   return failed.includes(true) ? 1 : 0
 }
 
@@ -82,11 +91,11 @@ export const command: Command = {
   name: 'qa-steps',
   usage: USAGE,
   summary:
-    'Make, build or check a Q/A steps page: qa-steps new <slug> --title T --owner O [--one-pager DIR] [--prd DIR] [--loom URL] | qa-steps build <file>… | qa-steps check <file>…',
+    'Make, build or check a Q/A steps page: qa-steps new <slug> --title T --owner O [--one-pager DIR] [--prd DIR] [--loom URL] | qa-steps build <file>… [--run] | qa-steps check <file>…',
   run(argv, io) {
     let args: Args
     try {
-      args = parseArgs(argv)
+      args = parseArgs(argv, { booleans: ['run'] })
     } catch (e) {
       throw new UsageError((e as Error).message)
     }

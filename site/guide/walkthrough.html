@@ -69,6 +69,7 @@
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html" aria-current="page">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -86,6 +87,7 @@
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
   <li><a href="#video">Narrated video</a></li>
+  <li><a href="#tests">Tests</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#learned">What we learned</a></li>
   <li><a href="#config">Config keys</a></li>
@@ -326,6 +328,26 @@
   it in Safari or Firefox.
 </p>
 
+<h2 id="tests">The tests of the steps</h2>
+<p>
+  A step can name the automated test that does the same action and expects the same result. The
+  rule <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the procedure. The
+  <a href="qa-steps.html#tests">Q/A steps</a> page uses the same rule.
+</p>
+<div class="install">
+  <pre><code><span class="tok-cmd">{</span> <span class="tok-str">"title"</span>: <span class="tok-str">"Place a hold"</span>, <span class="tok-str">"test"</span>: <span class="tok-str">"tests/acceptance/holds-test.gts#place a hold on a title"</span> }</code></pre>
+</div>
+<ul>
+  <li><strong><code>"test"</code></strong> is the path of the test file from the repo root, <code>#</code>, and the title of the test. <code>"manual"</code> marks a step that a test cannot do.</li>
+  <li><strong><code>"suggestedTest"</code></strong> holds the code of a test that is not in the repo. The page shows it as Suggested, with a dashed border.</li>
+  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page. Each step then shows Passed, Failed or Not run.</li>
+</ul>
+<p>
+  The step shows the status, the code of the test in a fold and the harnesses that the test
+  drives. <code>build</code> with no <code>--run</code> uses the last <code>run.json</code>. The
+  <a href="qa-steps.html#config">config keys of the tests</a> are on the Q/A steps page.
+</p>
+
 <h2 id="commands">The commands</h2>
 <p>
   This list is the full record, with the captures that failed. <code>skillsaw</code> is the
@@ -457,7 +479,7 @@
 </table></div>
 <nav class="pager" aria-label="Guide pages">
 <a class="pager-prev" href="pr.html" rel="prev"><span>Before</span>pr</a>
-<a class="pager-next" href="rules.html" rel="next"><span>Next</span>The rules</a>
+<a class="pager-next" href="qa-steps.html" rel="next"><span>Next</span>qa-steps</a>
 </nav>
 </main>
 </div>

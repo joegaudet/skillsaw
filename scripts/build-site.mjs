@@ -29,7 +29,7 @@ const GUIDE = [
   ['Plan', ['feature-one-pager', 'design-review', 'prd', 'adr']],
   ['Track', ['ticket', 'tickets', 'triage']],
   ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
-  ['Prove', ['walkthrough']],
+  ['Prove', ['walkthrough', 'qa-steps']],
   ['More', ['rules', 'switchyard']],
 ]
 const GUIDE_PAGES = GUIDE.flatMap(([, names]) => names)

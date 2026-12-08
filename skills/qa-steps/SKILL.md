@@ -49,7 +49,7 @@ The two can link: put the walkthrough in the *Related* cell of the Q/A steps pag
 ### 2. Interview
 
 Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. One feature is a
-medium task: 4 to 10 questions.
+medium task: 4 to 10 questions. Add the two test questions of `skillsaw-tests.md`.
 
 ### 3. Make the page
 
@@ -74,7 +74,9 @@ Replace each `{{…}}` placeholder. Keep the shared top and the fixed sections.
 | One section for each area | `section[id]` > `h2`, one sentence (the number of checks, the release step), then the cards. Order the areas as the release steps. |
 | `article.check` | The id `QA-n`, and `h3` with `span.qa-id` and `span.qa-title`. Then `dl` with a `Do` and an `Expect` (and an optional `Before` or `Note`), `p.covers` with one `a.chip` for each requirement, and `div.result` with the three buttons and the note field. `data-covers` lists the same IDs as the chips. |
 | A check that is not ready | `data-ready="no"` on the card, the pill `<span data-status="planned"><span class="tag">Not ready yet</span></span>` in the `h3`, and `disabled` on each button and on the note field. Put `p.not-ready` after the sentence of the section. |
+| The test of a check | `data-test` on the card, as `skillsaw-tests.md` says: a test of the repo, a suggested test, or `manual`. |
 | `#results` | Do not change it. |
+| `#tests` | Do not change it: `build` writes the summary of the tests. |
 | `#coverage` | One sentence: how many requirements the checks cover. Then a table of each requirement that has no check, with the reason, and the table of each check in the closed fold. |
 | `#interview` | "N questions made these checks.", then the table in the closed fold "Show the N questions". |
 | `#changelog` | Rows of date, author and change. An agent row has the owner name and "(agent)" (`skillsaw-interviews.md`, section 5). |
@@ -87,9 +89,11 @@ requirement IDs that it proves. Cover each requirement that ships now, or give t
 ### 5. Build and check
 
 ```sh
-npx @skillsaw/cli qa-steps build docs/qa-steps/<dir>
+npx @skillsaw/cli qa-steps build docs/qa-steps/<dir> [--run]
 npx @skillsaw/cli qa-steps check docs/qa-steps/<dir>
 ```
+
+Add `--run` when the user said yes to the run question (`skillsaw-tests.md`, section 4).
 
 `build` puts the livery, the styles and the script into the page and writes the index. `check`
 validates the header, the sections, each check card (id, title, Do, Expect, the result buttons,

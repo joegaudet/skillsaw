@@ -39,7 +39,7 @@ as `npx @skillsaw/cli walkthrough <action>`.
 
 Read the sources of `reference/interview.md`. Do the livery procedure and the folder check of
 `skillsaw-interviews.md` (sections 6 and 7). Then do the interview as that rule says, with the
-question bank of `reference/interview.md`.
+question bank of `reference/interview.md`. Add the two test questions of `skillsaw-tests.md`.
 
 ## 2. Save the profile
 
@@ -85,7 +85,7 @@ Write `steps.json` from the approved script of the feature, as `reference/steps.
 Replace the placeholder flow with one item in `flows` for each flow of the script, and give
 each step the `flow` of its tab. With no PRD and no one-pager, cover the main path only, use the
 labels of the UI, and record the two as assumptions. In video mode, add the `video` section and
-the approved texts (`reference/video.md`).
+the approved texts (`reference/video.md`). Give each step its test, as `skillsaw-tests.md` says.
 
 ## 6. Capture
 
@@ -150,7 +150,7 @@ writes it from `steps.json`.
 ## 9. Build and check
 
 ```sh
-npx @skillsaw/cli walkthrough build docs/walkthroughs/<date>-<slug>/index.html
+npx @skillsaw/cli walkthrough build docs/walkthroughs/<date>-<slug>/index.html [--run]
 npx @skillsaw/cli walkthrough check docs/walkthroughs/<date>-<slug>/index.html
 ```
 

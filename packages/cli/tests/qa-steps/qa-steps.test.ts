@@ -20,6 +20,7 @@ function stubPage(root: string, dir: string, h1: string, body = ''): void {
 /** Fills each placeholder of a new page with text that passes the check. */
 export function fillQa(text: string): string {
   return text
+    .replace(/data-test="\{\{[^}]*\}\}"/g, 'data-test="manual"')
     .replaceAll('{{FR-n}}', 'FR-1')
     .replaceAll('{{N}}', '1')
     .replace(/\{\{The id of the area[^}]*\}\}/, 'place-hold')

@@ -22,6 +22,16 @@ import {
   type Target,
 } from './steps'
 import { proseErrors } from '../prose/prose'
+import { parseRef } from '../tests/ref'
+import {
+  renderFold,
+  renderPill,
+  renderSummary,
+  resolveTest,
+  type RunFile,
+  type TestView,
+} from '../tests/render'
+import type { RunItem } from '../tests/run'
 
 export const STATUSES = ['draft', 'in-review', 'approved', 'superseded']
 const BLOCK = /<!-- walkthrough:steps -->[\s\S]*?<!-- \/walkthrough:steps -->/
@@ -104,6 +114,8 @@ export interface RenderOptions {
   inline?: boolean
   /** The base URL of the profile. The test script shows it with the path of each `goto`. */
   baseUrl?: string
+  /** The repo root. The test of each step is read from it. */
+  root?: string
 }
 
 /** What the markup of the steps reads: the steps file, the folder and the screenshot mode. */
@@ -112,6 +124,35 @@ interface StepCtx {
   dir: string
   inline: boolean
   baseUrl: string
+  /** The test of each step that has one, by the step id. */
+  tests: Map<string, TestView>
+}
+
+/** The run of the tests, from run.json beside the page. */
+function readRun(dir: string): RunFile | undefined {
+  const file = join(dir, 'run.json')
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as RunFile) : undefined
+}
+
+/** The test of each step that names one. A bad ref is left for `check`. */
+function testViews(file: StepsFile, dir: string, root: string | undefined): Map<string, TestView> {
+  const out = new Map<string, TestView>()
+  if (!root) return out
+  const run = readRun(dir)
+  for (const step of file.steps) {
+    if (!step.test) continue
+    try {
+      out.set(step.id, resolveTest(root, step.id, step.test, step.suggestedTest, run))
+    } catch {
+      // `check` reports the bad ref.
+    }
+  }
+  return out
+}
+
+/** The tests that `build --run` runs: each step with a test. */
+export function walkRunItems(file: StepsFile): RunItem[] {
+  return file.steps.filter(s => s.test).map(s => ({ id: s.id, ref: s.test }))
 }
 
 function figure(c: StepCtx, step: Step, i: number): string {
@@ -162,6 +203,9 @@ function testStep(c: StepCtx, step: Step, i: number): string {
     `<h4>You see</h4>`,
     `<div class="wt-expected">${paragraphs(step.expected)}</div>`,
     figure(c, step, i),
+    c.tests.get(step.id)
+      ? `<p class="wt-test">${renderPill(c.tests.get(step.id)!)}</p>${renderFold(c.tests.get(step.id)!)}`
+      : '',
     thenPart(c, step),
     `<div class="wt-result" role="group" aria-label="Result of step ${i + 1}">`,
     radio('pass', 'Pass') + radio('fail', 'Fail') + radio('blocked', 'Blocked'),
@@ -219,9 +263,10 @@ function tourStep(c: StepCtx, step: Step, i: number, n: number, of: number): str
   const say = (aud: string, label: string, text: string) =>
     `<div class="wt-say" data-aud="${aud}">${label ? `<p class="wt-aud">${label}</p>` : ''}${paragraphs(text)}</div>`
   const both = c.file.audience === 'both'
+  const test = c.tests.get(step.id)
   return [
     `<li class="wt-tstep" id="${id}" data-step="${id}">`,
-    `<p class="wt-pos">Step ${n} of ${of}</p>`,
+    `<p class="wt-pos">Step ${n} of ${of}${test ? ` ${renderPill(test)}` : ''}</p>`,
     `<h4 class="wt-title">${escapeHtml(step.title)}</h4>`,
     // STE: the warning comes before the instruction that it applies to.
     step.warning
@@ -232,6 +277,7 @@ function tourStep(c: StepCtx, step: Step, i: number, n: number, of: number): str
     step.tip
       ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>`
       : '',
+    test ? renderFold(test) : '',
     existsSync(join(c.dir, shot))
       ? `<img class="shot" src="${shotSrc(c, shot)}" alt="Screenshot of step ${n}: ${escapeHtml(step.title)}" loading="lazy">`
       : `<p class="wt-missing">No screenshot. Run ${code(`${CLI} capture`)}, then the build.</p>`,
@@ -291,9 +337,9 @@ function renderTour(c: StepCtx): string {
 /** The block between the step markers: a tour, or the test script, the help guide, or the two as tabs. */
 export function renderSteps(
   file: StepsFile,
-  { dir, inline = false, baseUrl = '' }: RenderOptions,
+  { dir, inline = false, baseUrl = '', root }: RenderOptions,
 ): string {
-  const c: StepCtx = { file, dir, inline, baseUrl }
+  const c: StepCtx = { file, dir, inline, baseUrl, tests: testViews(file, dir, root) }
   if (file.flows.length) return renderTour(c)
   const tabs = [
     file.audience !== 'users' && {
@@ -325,6 +371,49 @@ export function renderSteps(
     .join('\n')
 }
 
+const SUMMARY = /<!-- sk-tests -->[\s\S]*?<!-- \/sk-tests -->/
+
+/** The body of the Tests section, or '' when no step has a test. */
+function testSummary(file: StepsFile, dir: string, root: string): string {
+  const views = [...testViews(file, dir, root).values()]
+  if (!views.length) return ''
+  return renderSummary(views, readRun(dir), 'steps', file.steps.length, root)
+}
+
+/** The problems of the tests of the steps: a bad ref, or a test that is not found. */
+function testProblems(file: StepsFile, root: string | undefined): string[] {
+  if (!root) return []
+  const problems: string[] = []
+  for (const step of file.steps.filter(s => s.test)) {
+    const at = `step "${step.id}"`
+    try {
+      const v = resolveTest(root, step.id, step.test, step.suggestedTest, undefined)
+      if (v.status !== 'missing') continue
+      const ref = parseRef(step.test) as { path: string; name: string }
+      problems.push(
+        `${at}: ${ref.path} has no test "${ref.name}"; write the test, or put the suggested code in "suggestedTest"`,
+      )
+    } catch (e) {
+      problems.push(`${at}: ${(e as Error).message}`)
+    }
+  }
+  return problems
+}
+
+/** The warnings of the tests: each step with no test, when a step of the walkthrough has one. */
+export function testWarnings(dir: string): string[] {
+  let file: StepsFile
+  try {
+    file = loadSteps(dir)
+  } catch {
+    return []
+  }
+  if (!file.steps.some(s => s.test)) return []
+  return file.steps
+    .filter(s => !s.test)
+    .map(s => `step "${s.id}" has no test: add "test": "<path>#<test name>", or "test": "manual"`)
+}
+
 function readPage(dir: string): string {
   const file = join(dir, 'index.html')
   if (!existsSync(file)) throw new UsageError(`${file} is not there`)
@@ -346,12 +435,21 @@ export function buildPage(root: string, dir: string, inline = false): string {
   const file = loadSteps(dir)
   const css = [readFileSync(assetDir('walkthrough', 'walkthrough.css'), 'utf8')]
   const js = [readFileSync(assetDir('walkthrough', 'walkthrough.js'), 'utf8')]
+  const summary = testSummary(file, dir, root)
+  const page = summary
+    ? text.replace(SUMMARY, () => summary)
+    : text.replace(SUMMARY, '<!-- sk-tests --><!-- /sk-tests -->')
   for (const withShots of inline ? [false, true] : [false]) {
-    const block = renderSteps(file, { dir, inline: withShots, baseUrl: loadProfile(root).baseUrl })
+    const block = renderSteps(file, {
+      dir,
+      inline: withShots,
+      baseUrl: loadProfile(root).baseUrl,
+      root,
+    })
     writeFileSync(
       join(dir, withShots ? INLINE_NAME : 'index.html'),
       buildText(
-        text.replace(BLOCK, () => block),
+        page.replace(BLOCK, () => block),
         { root, css, js },
       ),
     )
@@ -505,14 +603,20 @@ function failedShots(file: StepsFile, dir: string): string[] {
 }
 
 /** True when the steps block of the page is the block that the build writes now. */
-function stepsAreFresh(file: StepsFile, dir: string, text: string, baseUrl: string): boolean {
+function stepsAreFresh(
+  file: StepsFile,
+  dir: string,
+  text: string,
+  baseUrl: string,
+  root?: string,
+): boolean {
   // The poster is a local file, as the MP4: a clone with no poster has a fresh page too.
   const noPoster = (html: string) => html.replace(POSTER_ATTR, '')
   const block = BLOCK.exec(text)?.[0]
   if (!block) return true
   const fresh = (inline: boolean) => {
     try {
-      return noPoster(renderSteps(file, { dir, inline, baseUrl })) === noPoster(block)
+      return noPoster(renderSteps(file, { dir, inline, baseUrl, root })) === noPoster(block)
     } catch {
       return false
     }
@@ -538,9 +642,9 @@ export function checkPage(dir: string, root?: string): string[] {
     if (!(e instanceof UsageError)) throw e
     return [...problems, e.message]
   }
-  problems.push(...stepProblems(file, dir))
+  problems.push(...stepProblems(file, dir), ...testProblems(file, root))
   problems.push(...narrationProblems(file, root ? loadVideo(root).cards : true))
-  if (!stepsAreFresh(file, dir, text, root ? loadProfile(root).baseUrl : '')) {
+  if (!stepsAreFresh(file, dir, text, root ? loadProfile(root).baseUrl : '', root)) {
     problems.push(
       'the steps in the page are not the steps of steps.json, shots/ and the base URL of the profile; run `skillsaw walkthrough build`',
     )

@@ -22,6 +22,14 @@
 
 /* a check: a card; status colours only on a pressed result button */
 .sheet section>.check{max-width:min(var(--wide),720px)}
+.check h3 .sk-run{margin-left:auto}
+.sheet section>.check.has-shot{max-width:min(var(--wide),920px);display:grid;grid-template-columns:minmax(0,1fr) 248px;column-gap:var(--space-4)}
+.check.has-shot>*{grid-column:1;min-width:0}
+.check.has-shot>.qa-shot{grid-column:2;grid-row:1/span 8;margin:0;align-self:start}
+.qa-shot img.shot{display:block;width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
+.qa-shot figcaption{font:400 12px/1.5 var(--font-sans);color:var(--muted);margin-top:4px}
+@media (max-width:760px){.sheet section>.check.has-shot{display:block}.qa-shot{margin-top:var(--space-2)}}
+:root[data-density="compact"] .qa-shot{display:none}
 .check{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:calc(var(--space-4)*var(--sp) + 4px) var(--space-4);margin:0 0 var(--space-3)}
 .check h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 var(--space-2);font-size:17px}
 .check .qa-id{font:600 13px/1.6 var(--font-mono);color:var(--muted)}

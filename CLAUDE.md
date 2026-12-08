@@ -42,6 +42,11 @@ Write the test first, see it fail, then write the code.
 - Each skill has an interview. `rules/skillsaw-interviews.md` gives the method. The question
   bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
   Question, Options, Skip when, Changes.
+- `rules/skillsaw-tests.md` gives the tests of a Q/A check or a walkthrough step: the ref
+  (`data-test`, or `test` in `steps.json`), the suggested test, and `build --run`. The code is in
+  `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
+  Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
+  build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
   each rule and each source page of the site (`site/_src/pages`).
