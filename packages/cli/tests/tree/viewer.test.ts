@@ -301,7 +301,7 @@ describe(`the viewer of the bundle${reason}`, () => {
           `new URL(document.querySelector('.kbv-stage iframe.on').src).pathname`,
         ),
       ).toBe('/prd/2026-12-01-example/index.html')
-      // The viewer asks the page for its On this page column; Lumberyard does not.
+      // The viewer asks the page for its On this page column; a host with its own margin does not.
       expect(
         await page.evaluate<string>(
           `new URL(document.querySelector('.kbv-stage iframe.on').src).searchParams.get('onpage')`,
@@ -517,6 +517,24 @@ describe(`the viewer of the bundle${reason}`, () => {
       expect(await page.evaluate<string>('navigator.clipboard.readText()')).toBe(
         `${TEAM}#prd-2026-12-01-example--WI-1`,
       )
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'gives the next page the layout of the viewer, also when the page cannot read localStorage',
+    async () => {
+      const page = await browser!.newPage({ viewport: { width: 1280, height: 800 } })
+      // A sandbox with no storage: each read gives nothing, in the viewer and in each frame.
+      await page.addInitScript('Storage.prototype.getItem = () => null')
+      await page.goto(`${base}/index.html#prd-2026-12-01-example`)
+      await showsPage(page, '/prd/2026-12-01-example/index.html')
+      await page.evaluate(
+        `document.querySelector('.sk-top .sk-modes [data-attr="align"] button[data-v="left"]').click()`,
+      )
+      await page.evaluate(`location.hash = '#adr-0001-example'`)
+      const adr = await showsPage(page, '/adr/0001-example/index.html')
+      await adr.waitForFunction(`document.documentElement.dataset.align === 'left'`)
       await page.close()
     },
   )

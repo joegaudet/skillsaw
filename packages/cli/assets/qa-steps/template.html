@@ -25,13 +25,13 @@
 
 <section id="run">
   <h2>Tester and video</h2>
-  <p class="qa-progress" aria-live="polite">No result yet.</p>
+  <p class="qa-progress" aria-live="polite" data-md="skip">No result yet.</p>
   {{VIDEO}}
   <label class="qa-field">Tester <input type="text" id="qa-tester" autocomplete="name"></label>
   <label class="qa-field">Loom video of the test <input type="url" id="qa-loom" inputmode="url" placeholder="https://www.loom.com/share/…"></label>
   <p class="loom-error" id="qa-loom-error" role="alert" hidden>This is not a Loom share link. Paste a link of the form https://www.loom.com/share/ and the video id.</p>
-  <div class="loom-frame" id="qa-loom-player" hidden></div>
-  <p class="loom-link" id="qa-loom-link" hidden></p>
+  <div class="loom-frame" id="qa-loom-player" data-md="skip" hidden></div>
+  <p class="loom-link" id="qa-loom-link" data-md="skip" hidden></p>
 </section>
 
 <section id="before">
@@ -53,7 +53,7 @@
 
 <section id="results">
   <h2>Results</h2>
-  <p class="qa-progress">No result yet.</p>
+  <p class="qa-progress" data-md="skip">No result yet.</p>
   <p>The results stay in this browser only. Export them as JSON, then copy the text into the ticket or the PR.</p>
   <div class="qa-actions"><button type="button" class="qa-export" id="qa-export">Export JSON</button></div>
   <textarea class="qa-json" id="qa-json" readonly hidden aria-label="The results as JSON"></textarea>

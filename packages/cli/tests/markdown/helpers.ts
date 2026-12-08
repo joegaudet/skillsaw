@@ -1,7 +1,9 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildOnePager } from '../../src/one-pager/one-pager'
+import { buildQaText } from '../../src/note/note'
+import { buildOnePager, newOnePager } from '../../src/one-pager/one-pager'
+import { newQaSteps } from '../../src/qa-steps/qa-steps'
 import {
   buildPage,
   EMPTY_SCRIPT,
@@ -48,4 +50,23 @@ export function walkthrough(): string {
   const steps = [{ id: 'open', title: 'Open', actions: [{ goto: '/' }], expected: 'The list.' }]
   writeFileSync(join(dir, 'steps.json'), JSON.stringify({ audience: 'qa', steps }))
   return buildWalkthrough(root, dir)
+}
+
+/** A one-pager as `one-pager new` writes it, with the release stepper. Returns the path. */
+export function templateOnePager(): string {
+  return newOnePager(makeRepo(), { slug: 'hold', title: 'Hold', owner: 'Sam', date: '2026-01-01' })
+}
+
+/** A Q/A steps page with a Loom link, built. Returns the path of the page. */
+export function qaSteps(): string {
+  const root = makeRepo()
+  const path = newQaSteps(root, {
+    slug: 'hold',
+    title: 'Hold Q/A',
+    owner: 'Sam',
+    date: '2026-01-02',
+    loom: 'https://www.loom.com/share/abc123',
+  })
+  writeFileSync(path, buildQaText(readFileSync(path, 'utf8'), root))
+  return path
 }

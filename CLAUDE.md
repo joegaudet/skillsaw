@@ -133,8 +133,12 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   hash: it shows the page in a frame and swaps two frames when the next page is ready, so a
   click shows no blank frame. A frame runs the page in embed mode (`?kb=1`): base.js hides its
   top bar and talks to the viewer with `postMessage` (`skillsawKb: 1`). The page sends `ready`,
-  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown` and
-  `said`. Each side checks `e.source`, and the origin when it is not opaque.
+  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown`,
+  `said` and `mode` (`{ attr, v }`: a density, align or width choice of the top bar, also sent
+  to each new frame). Each side checks `e.source`, and the origin when it is not opaque. The
+  skillsaw viewer adds `&onpage=1`, so the page shows "On this page" and the read bar on its
+  right; a host with its own margin sends `?kb=1` alone, and the page has one column. The
+  skillsaw viewer does not use `at` or the sections of `ready`; another host can.
 - `tree publish-record tree` reads the bundle folder and records `published.tree`: the link, the
   digest of each page (`pages`), the asset names, the digest of the root files, the CLI version
   and the mode. `publish tree --json` then marks each changed file and lists `remove`; with no

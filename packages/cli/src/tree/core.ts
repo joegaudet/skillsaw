@@ -175,6 +175,7 @@ export const RANK: Record<string, number> = {
   'design-review': 2,
   adr: 2,
   walkthrough: 3,
+  'qa-steps': 3,
   quality: 3,
   triage: 3,
   note: 3,

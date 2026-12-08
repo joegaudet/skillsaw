@@ -13,7 +13,7 @@ import { makeRepo as reviewRepo, sample, writeSample } from '../design-review/he
 import { fill, makeRepo } from '../prd/helpers'
 import { makeRepo as noteRepo, notePage } from '../note/helpers'
 import { fakeRun, pyRepo } from '../quality/helpers'
-import { example, onePager, walkthrough } from './helpers'
+import { example, onePager, qaSteps, templateOnePager, walkthrough } from './helpers'
 
 // The real browser: the Markdown view reads the live page, its CSS and what its scripts drew.
 const found = resolvePlaywright(process.cwd())
@@ -58,7 +58,14 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
       owner: 'Joe',
       date: '2026-10-23',
     })
-    writeFileSync(path, fill(path, root))
+    // A work item with a state and a status pill: the browser and the CLI must give the same rows.
+    writeFileSync(
+      path,
+      fill(path, root).replace(
+        'id="WI-1" data-depends=""',
+        'id="WI-1" data-state="started" data-depends=""',
+      ),
+    )
     prdUrl = pathToFileURL(path).href
     const rroot = reviewRepo()
     const dir = writeSample(
@@ -78,6 +85,8 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
     pages['a design review'] = `${dir}/index.html`
     pages['a walkthrough'] = walkthrough()
     pages['a note'] = notePage(noteRepo())
+    pages['a one-pager from the template'] = templateOnePager()
+    pages['a Q/A steps page'] = qaSteps()
     const mod = (await import(pathToFileURL(found).href)) as {
       chromium?: { launch(): Promise<Browser> }
       default?: { chromium: { launch(): Promise<Browser> } }
@@ -176,6 +185,19 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
         expect(existsSync(file), name).toBe(true)
         const { page, text } = await open(pathToFileURL(file).href, '.sk-top .md-toggle')
         // The count of a walkthrough comes from the results that the tester keeps in the browser.
+        const view = text.replace(/^\d+ of \d+ steps done: .*\n\n/m, '')
+        expect(pageMarkdown(readFileSync(file, 'utf8')), name).toBe(view)
+        await page.close()
+      }
+    },
+  )
+
+  it.skipIf(!found)(
+    'gives the same text when the reader chose Compact, which opens each fold',
+    async () => {
+      const compact = `try { localStorage.setItem('skillsaw-density', 'compact') } catch (e) {}`
+      for (const [name, file] of Object.entries(pages)) {
+        const { page, text } = await open(pathToFileURL(file).href, '.sk-top .md-toggle', compact)
         const view = text.replace(/^\d+ of \d+ steps done: .*\n\n/m, '')
         expect(pageMarkdown(readFileSync(file, 'utf8')), name).toBe(view)
         await page.close()

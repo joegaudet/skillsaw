@@ -25,6 +25,7 @@
    livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
    colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
 :root{
+  --sk-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
   --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
   --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
@@ -319,13 +320,28 @@ body{background:var(--paper)}
 .sheet th,.sheet td{border-right:1px solid var(--line)}
 .sheet th:last-child,.sheet td:last-child{border-right:0}
 
+/* a kind index: the page frame, and one row for each page, as on the knowledge base */
+.sk-index>header .filter{margin-top:var(--space-4);width:min(100%,320px)}
+.idx-rows{list-style:none;margin:var(--space-6) 0 0;padding:0;max-width:var(--wide)}
+.idx-row{padding:var(--space-4) 0;border-top:1px solid var(--line)}
+.idx-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.idx-head>a{font:600 17px/1.4 var(--font-sans);color:var(--ink);text-decoration:none}
+.idx-head>a:hover{color:var(--accent-strong);text-decoration:underline}
+.idx-sum{margin:var(--space-1) 0 0;max-width:var(--measure)}
+.sheet .idx-meta{margin:var(--space-1) 0 0;font:400 13px/1.5 var(--font-sans);color:var(--muted)}
+.idx-empty{padding:var(--space-8) 0;color:var(--muted)}
+.sk-index .foot{margin-top:var(--space-8);font:400 13px/1.5 var(--font-sans);color:var(--muted)}
 /* folds: a "Show more" link under the one-line summary; the details stays after the h2 */
 .sheet details.more{margin:calc(var(--space-2)*var(--sp)) 0 var(--space-4)}
 .sheet details.more>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:500 15px/1.5 var(--font-sans);color:var(--accent-strong);border-radius:var(--radius-sm)}
 .sheet details.more>summary::-webkit-details-marker{display:none}
-.sheet details.more>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform var(--motion)}
-.sheet details.more[open]>summary{color:var(--muted)}
-.sheet details.more[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.sheet details.more>summary::after,.sheet details.endpoint>summary::before{content:"";flex:0 0 auto;width:16px;height:16px;background:currentColor;-webkit-mask:var(--sk-chevron) center/16px no-repeat;mask:var(--sk-chevron) center/16px no-repeat;transition:transform var(--motion)}
+.sheet details.more[open]>summary,.sheet details.more>summary:hover{color:var(--ink)}
+.sheet details.more[open]>summary::after,.sheet details.endpoint[open]>summary::before{transform:rotate(180deg)}
+/* a row (an article with an h3 and a fold): the chevron alone at the end, and the title opens it */
+.sheet article:has(>h3+details.more)>h3{cursor:pointer}
+.sheet article>h3+details.more>summary{font-size:0;gap:0;padding:5px;border-radius:999px;color:var(--muted)}
+.sheet article>h3+details.more>summary:hover,.sheet article>h3+details.more[open]>summary{background:var(--surface-2);color:var(--ink);text-decoration:none}
 .sheet details.more>summary:hover{text-decoration:underline}
 .sheet details.more[open]>:not(summary){animation:sk-in var(--motion) ease-out}
 .sheet details.more>.more-body{padding-top:var(--space-3)}
@@ -553,7 +569,7 @@ a.chip:hover{background:var(--line-strong)}
 @media print{.wt-tstep>img.shot{display:none!important}.wt-tstep h4.wt-title{font-size:13px;margin:0}.wt-flow-title{font-size:15px!important}}
 </style><!-- /skillsaw:style -->
 </head>
-<body><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html#group-hold-queue">Hold queue</a></li><li><a href="../../one-pagers/2026-03-01-hold-queue/index.html">Hold queue: reserve a book that is on loan</a></li><li><span aria-current="page">Walkthrough: Hold queue</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"walkthrough/2026-04-14-hold-queue","kb":"../../index.html","groups":[{"title":"Hold queue","projects":[{"title":"Hold queue: reserve a book that is on loan","href":"../../index.html#p-one-pager-2026-03-01-hold-queue","docs":[{"key":"one-pager/2026-03-01-hold-queue","label":"One-pager","title":"Hold queue: reserve a book that is on loan","href":"../../one-pagers/2026-03-01-hold-queue/index.html","status":"Building","state":"building"},{"key":"prd/2026-03-06-hold-queue","label":"PRD","title":"Hold Queue","href":"../../prd/2026-03-06-hold-queue/index.html","status":"Approved","state":"approved"},{"key":"adr/0001-check-in-lock","label":"ADR","title":"Check-in locks the oldest waiting hold","href":"../../adr/0001-check-in-lock/index.html","status":"Accepted","state":"accepted"},{"key":"walkthrough/2026-04-14-hold-queue","label":"Walkthrough","title":"Walkthrough: Hold queue","href":"#","status":"Draft","state":"draft"},{"key":"qa-steps/2026-03-01-hold-queue","label":"Q/A steps","title":"Q/A steps: Hold queue","href":"../../qa-steps/2026-03-01-hold-queue/index.html","status":"Draft","state":"draft"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"walkthrough/2026-04-14-hold-queue","title":"Walkthrough: Hold queue","links":[]}</script><!-- /skillsaw:crumbs -->
+<body><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html#group-hold-queue">Hold queue</a></li><li><a href="../../one-pagers/2026-03-01-hold-queue/index.html">Hold queue: reserve a book that is on loan</a></li><li><span aria-current="page">Walkthrough: Hold queue</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"walkthrough/2026-04-14-hold-queue","kb":"../../index.html","groups":[{"title":"Hold queue","projects":[{"title":"Hold queue: reserve a book that is on loan","href":"../../index.html#p-one-pager-2026-03-01-hold-queue","docs":[{"key":"one-pager/2026-03-01-hold-queue","label":"One-pager","title":"Hold queue: reserve a book that is on loan","href":"../../one-pagers/2026-03-01-hold-queue/index.html","status":"Building","state":"building"},{"key":"prd/2026-03-06-hold-queue","label":"PRD","title":"Hold Queue","href":"../../prd/2026-03-06-hold-queue/index.html","status":"Approved","state":"approved"},{"key":"adr/0001-check-in-lock","label":"ADR","title":"Check-in locks the oldest waiting hold","href":"../../adr/0001-check-in-lock/index.html","status":"Accepted","state":"accepted"},{"key":"walkthrough/2026-04-14-hold-queue","label":"Walkthrough","title":"Walkthrough: Hold queue","href":"#","status":"Draft","state":"draft"}]}]},{"title":"Not placed","projects":[{"title":"Q/A steps: Hold queue","href":"../../index.html#p-qa-steps-2026-03-01-hold-queue","docs":[{"key":"qa-steps/2026-03-01-hold-queue","label":"Q/A steps","title":"Q/A steps: Hold queue","href":"../../qa-steps/2026-03-01-hold-queue/index.html","status":"Draft","state":"draft"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"walkthrough/2026-04-14-hold-queue","title":"Walkthrough: Hold queue","links":[]}</script><!-- /skillsaw:crumbs -->
 <div class="shell">
 <nav class="toc" aria-label="Contents"></nav>
 <main class="sheet">
@@ -756,7 +772,7 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Shelfmark\u003c/span>"
   const embed = query.get('kb') === '1' && window.parent !== window;
   if (embed) {
     root.setAttribute('data-sk-embed', '');
-    // The skillsaw viewer asks for On this page; a host with its own margin (Lumberyard) does not.
+    // The skillsaw viewer asks for On this page; a host with its own comment margin does not.
     if (query.get('onpage') === '1') root.setAttribute('data-sk-onpage', '');
     setTheme(query.get('theme'));
   } else {
@@ -831,7 +847,9 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Shelfmark\u003c/span>"
     const before = pre ? '' : pseudoText(el, '::before');
     const after = pre ? '' : pseudoText(el, '::after');
     if (before) node.children.push({ tag: '#before', attrs: {}, children: [before] });
-    for (const c of el.childNodes) {
+    // A fold reads "Hide …" while it is open (folds()); the text keeps its closed label.
+    if (el.tagName === 'SUMMARY' && el.dataset.closed) node.children.push(el.dataset.closed);
+    else for (const c of el.childNodes) {
       if (c.nodeType === 3) node.children.push(c.data);
       else if (c.nodeType === 1) node.children.push(mdTree(c, pre));
     }
@@ -1138,6 +1156,29 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Shelfmark\u003c/span>"
   }
 
   // Airy (default) or Compact. Compact opens the folds; back to Airy closes only the folds that it opened.
+  // Each fold has one control. "Show …" reads "Hide …" while the fold is open ("Show more" reads
+  // "Show less"), and a row (an article with an h3 and a fold) also opens from its title. The
+  // listeners are on the document, so a fold that a kind script adds later works the same way.
+  function folds() {
+    const label = (d) => {
+      const s = d.querySelector(':scope > summary');
+      if (!s || s.children.length) return;
+      if (!s.dataset.closed) s.dataset.closed = s.textContent;
+      const shut = s.dataset.closed;
+      s.textContent = !d.open ? shut : shut === 'Show more' ? 'Show less' : shut.replace(/^Show\b/, 'Hide');
+    };
+    document.addEventListener('toggle', (e) => {
+      if (e.target.matches && e.target.matches('main.sheet details.more')) label(e.target);
+    }, true);
+    document.addEventListener('click', (e) => {
+      const h = e.target.closest && e.target.closest('main.sheet article > h3');
+      if (!h || e.target.closest('a, button, summary')) return;
+      const d = h.parentElement.querySelector(':scope > h3 + details.more');
+      if (d) d.open = !d.open;
+    });
+    for (const d of document.querySelectorAll('main.sheet details.more[open]')) label(d);
+  }
+
   // The layout modes of the page: one group of icon buttons in the top bar. Each choice is on the
   // root and in localStorage, so the next page (and each frame of the viewer) opens the same way.
   const svg = (d) => '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -1434,6 +1475,7 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Shelfmark\u003c/span>"
     tabs();
     featureBar();
     onPage();
+    folds();
     modes();
     showcase();
   };
@@ -2361,7 +2403,8 @@ return { textOf, escapeText, dedent, toMarkdown };
   });
 
   function place() {
-    const header = document.querySelector('main.sheet > header');
+    // A kind index keeps the Share button in the top bar, as the knowledge base does.
+    const header = document.querySelector('main.sheet:not(.sk-index) > header');
     if (header && !header.hidden && getComputedStyle(header).display !== 'none') {
       header.classList.add('sk-has-share');
       header.prepend(wrap);

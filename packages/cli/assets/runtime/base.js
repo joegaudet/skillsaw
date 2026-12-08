@@ -20,7 +20,7 @@
   const embed = query.get('kb') === '1' && window.parent !== window;
   if (embed) {
     root.setAttribute('data-sk-embed', '');
-    // The skillsaw viewer asks for On this page; a host with its own margin (Lumberyard) does not.
+    // The skillsaw viewer asks for On this page; a host with its own comment margin does not.
     if (query.get('onpage') === '1') root.setAttribute('data-sk-onpage', '');
     setTheme(query.get('theme'));
   } else {
@@ -95,7 +95,9 @@
     const before = pre ? '' : pseudoText(el, '::before');
     const after = pre ? '' : pseudoText(el, '::after');
     if (before) node.children.push({ tag: '#before', attrs: {}, children: [before] });
-    for (const c of el.childNodes) {
+    // A fold reads "Hide …" while it is open (folds()); the text keeps its closed label.
+    if (el.tagName === 'SUMMARY' && el.dataset.closed) node.children.push(el.dataset.closed);
+    else for (const c of el.childNodes) {
       if (c.nodeType === 3) node.children.push(c.data);
       else if (c.nodeType === 1) node.children.push(mdTree(c, pre));
     }

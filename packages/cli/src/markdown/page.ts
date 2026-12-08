@@ -55,6 +55,9 @@ function stateText(state: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+/** True when the element or an element in it has a status pill (`[data-status]`). */
+const hasPill = (n: Node): boolean => 'data-status' in n.attrs || n.elements().some(hasPill)
+
 /**
  * What prd.js adds to a PRD when it loads: the facts of each work item and each future item, and
  * the Mermaid gantt of the work items. The HTML is the same as the HTML of prd.js.
@@ -75,7 +78,8 @@ function preparePrd(root: Node): void {
       `<dl class="work-meta"><div><dt>Covers</dt><dd>${idLinks(words(a, 'data-reqs'))}</dd></div>` +
         `<div><dt>Depends on</dt><dd>${idLinks(words(a, 'data-depends')) || 'None'}</dd></div>` +
         `<div><dt>Estimate</dt><dd>${esc(estimateText(a))}</dd></div>` +
-        (a['data-state']
+        // A card with a status pill shows its state there, as in prd.js.
+        (a['data-state'] && !hasPill(el)
           ? `<div><dt>State</dt><dd>${esc(stateText(a['data-state']))}</dd></div>`
           : '') +
         `<div><dt>Team</dt><dd>${esc(a['data-team'] ?? '')}</dd></div>` +

@@ -382,6 +382,9 @@
     mdBtn.setAttribute('aria-expanded', 'false')
     const share = shareOf(shownPage)
     tell(current, { share })
+    // The layout of the viewer goes to each new page, also when the page cannot read localStorage.
+    for (const attr of ['density', 'align', 'width'])
+      if (root.dataset[attr]) tell(current, { mode: { attr, v: root.dataset[attr] } })
     if (window.SkillsawShare) window.SkillsawShare.render(share)
   }
 
