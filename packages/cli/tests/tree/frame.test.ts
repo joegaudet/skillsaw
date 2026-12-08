@@ -119,6 +119,34 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
+    'shows how much of the page the reader read, and marks the sections above the one in view as read',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
+      const nav = `document.querySelector('.shell > nav.sk-onpage')`
+      const pct = `${nav}.querySelector('.sk-read').textContent`
+      expect(await page.evaluate(pct)).toBe('0% read')
+      expect(await page.evaluate(`${nav}.querySelector('.sk-left').textContent`)).toMatch(
+        /^about \d+ min left$/,
+      )
+      expect(await page.evaluate(`!!document.querySelector('.sk-top .sk-readbar')`)).toBe(true)
+      await page.evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`)
+      await page.evaluate(`new Promise((done) => setTimeout(done, 300))`)
+      expect(await page.evaluate(pct)).toBe('100% read')
+      expect(
+        await page.evaluate(
+          `getComputedStyle(document.querySelector('.sk-readbar')).getPropertyValue('--read').trim()`,
+        ),
+      ).toBe('1')
+      const done = (await page.evaluate(
+        `[...${nav}.querySelectorAll('a')].map((a) => a.classList.contains('done'))`,
+      )) as boolean[]
+      expect(done.filter(Boolean).length).toBeGreaterThan(0)
+      expect(done[done.length - 1]).toBe(false)
+    },
+  )
+
+  it.skipIf(!found)(
     'shows a toolbar with each document of the feature and its status, and it stays collapsed',
     { timeout: 60_000 },
     async () => {

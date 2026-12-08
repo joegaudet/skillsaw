@@ -300,14 +300,54 @@
     nav.setAttribute('aria-label', 'On this page');
     nav.dataset.md = 'skip';
     nav.append(make('p', 'sk-onpage-title', 'On this page'));
+    const read = make('p', 'sk-progress');
+    const pct = make('span', 'sk-read');
+    const left = make('span', 'sk-left');
+    const meter = make('span', 'sk-meter');
+    read.append(pct, meter, left);
+    nav.append(read);
     for (const { a, h } of pairs) {
       const tile = getComputedStyle(h, '::before').content;
       const emoji = tile && tile !== 'none' && tile !== 'normal' ? tile.replace(/^"|"$/g, '') : '';
       if (emoji) a.prepend(make('span', 'sk-onpage-emoji', emoji));
       nav.append(a);
     }
+    const back = make('button', 'sk-onpage-top', '↑ Back to top');
+    back.type = 'button';
+    back.addEventListener('click', () => scrollTo({ top: 0 }));
+    nav.append(back);
     shell.append(nav);
     railSpy(pairs);
+    readProgress(pairs, { pct, left, meter });
+  }
+
+  // How much of the page the reader read: a bar under the top bar, the percent and the minutes left.
+  // A closed fold has no innerText, so its words count only when the reader opens it.
+  function readProgress(pairs, el) {
+    const bar = make('span', 'sk-readbar');
+    bar.setAttribute('aria-hidden', 'true');
+    document.querySelector('.sk-top')?.append(bar);
+    const sheet = document.querySelector('main.sheet');
+    let words = 0;
+    const count = () => { words = (sheet.innerText.match(/\S+/g) || []).length; };
+    const draw = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const f = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
+      const p = Math.round(f * 100);
+      for (const x of [bar, el.meter]) x.style.setProperty('--read', String(Math.round(f * 1000) / 1000));
+      el.pct.textContent = p + '% read';
+      const min = Math.ceil((words * (1 - f)) / 230);
+      el.left.textContent = p === 100 ? 'all read' : 'about ' + Math.max(1, min) + ' min left';
+      const top = innerHeight * 0.1;
+      pairs.forEach((q) => q.a.classList.toggle('done', q.h.parentElement.getBoundingClientRect().bottom < top));
+    };
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } };
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('resize', later);
+    sheet.addEventListener('toggle', () => { count(); later(); }, true);
+    count();
+    draw();
   }
 
   // The documents of the feature of this page, as a row of chips that a reader can collapse.
