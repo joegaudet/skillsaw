@@ -1,8 +1,8 @@
 # The markup of a one-pager
 
 `npx @skillsaw/cli one-pager new` writes the skeleton. This file gives the markup that
-`one-pager check` reads, and the classes that the build styles. The skeleton has the current
-markup. Where [example/index.html](example/index.html) is different, follow this file.
+`one-pager check` reads. Where [example/index.html](example/index.html) is different, follow
+this file.
 
 ## What the page is
 
@@ -21,7 +21,6 @@ the first child, then one summary sentence in a `p`, then the detail in a fold:
 ```
 
 - The summary of the fold names what is inside: "Show 3 more risks", "Show the questions".
-  The runtime changes "Show" to "Hide" while the fold is open.
 - Do not put a fold around the part that the reader must see: the TL;DR, the slices, the
   stepper and the top three risks.
 - Do not type an emoji in an `h2`. The base styles give each section its emoji from its id.
@@ -33,12 +32,12 @@ the two `skillsaw:script` comments. The build replaces it.
 
 | Part | Rule |
 |------|------|
-| Header | An `h1`, a `p.lead` with text (in `.tldr` with an `img.shot` when the feature has a picture), and `dd[data-meta="status"]` with a `span.tag` and a `data-status` from the status list. Also `dd[data-meta="owner"]` with text, and `dd[data-meta="prd"]` with text ("None", or a relative link to the PRD). The command `prd new --one-pager` writes the link, so do not edit the cell by hand. |
+| Header | An `h1`, a `p.lead` with text (in `.tldr` with an `img.shot` when the feature has a picture), and `dd[data-meta="status"]` with a `span.tag` and a `data-status` from the status list. Also `dd[data-meta="owner"]` with text, and `dd[data-meta="prd"]` with text ("None", or a relative link to the PRD). `prd new --one-pager` writes the link. |
 | The seven sections | `section#change`, `#codebase`, `#release`, `#interface`, `#risks`, `#migrations`, `#infrastructure`, in this order. Each has an `h2` and text. |
 | `#codebase` | One path or more in a `<code>` element. |
 | `#release` | `ol.steps` with one `li` for each step. Each `li` has `[data-part="ships"]` and `[data-part="rollback"]` with text. The section has one `[data-part="no-return"]` with text. |
 | `#examples` | Optional. If it is absent, `section#interface` must have `data-ui="none"`. If it is there, each `article.slice` needs an `iframe` or an `img.shot`, a `.viewer-say` with text, and each `ui/` link must point to a file that exists. See "How it works". |
-| `dd[data-meta="review"]` | Optional. `review new --from-one-pager` adds it with the link to a design review. The `check` command makes sure that each link points to a review that names this one-pager, and that the page links each such review. |
+| `dd[data-meta="review"]` | Optional. `review new --from-one-pager` adds it with the link to a design review. Each link and its review name each other. |
 | `#interview` | A table (`table.interview`) with one row or more of three cells: question, answer, source. The source is "User", "Code", the name of a document, or "Assumption". |
 | `#changelog` | A table with one row or more of three cells: date, author, change. |
 | Placeholders | No element has the class `todo`. |
@@ -65,7 +64,7 @@ remove the `img` and the `div.tldr`, and keep the `p.lead`.
 ```
 
 The first sentence of `p.lead` shows in the index of the one-pagers. Put the pictures in
-`screens/` next to `index.html`. A click on an `img.shot` opens it large. The runtime adds the
+`screens/` next to `index.html`. The runtime adds the
 row of chips to the PRD, the ADRs, the tour and the checks: do not write it.
 
 ## Summary (`#change`)
@@ -88,7 +87,7 @@ that changes a screen, stacked in the order of the release steps. Each slice has
   each pin, in the same order. An `iframe` with `src="ui/<name>.html"` can replace the picture.
 - A `p.slice-links` with the link to the mock-up in `ui/`, and chips to the requirements of
   the PRD. Each `ui/` file must exist: add the link after `one-pager ui` makes the file.
-- Optional: a fold with a worked example ("Show an example: one copy, two readers").
+- Optional: a fold with a worked example.
 
 ```html
 <article class="slice spot" data-slice="place-hold">
@@ -108,7 +107,6 @@ For two to four designs of one screen, use the tab form of [ui.md](ui.md) for th
 
 A horizontal stepper. Each step is one slice that ships alone, with a state, an emoji and a
 short title. The reader selects a step, and its ships and rollback text show in `.step-detail`.
-Print shows the steps as a list.
 
 ```html
 <ol class="steps stepper">
@@ -167,5 +165,5 @@ Keep the section and its `h2`. Write one explicit sentence:
 ## Tables, callouts and tags
 
 Use the classes of the base styles: `.table-wrap` around each `table`, `.callout` (also `.warn`,
-`.bad`, `.ok`), `.tag` in a `[data-status]` pill, `img.shot` and `code`. Colour comes from `--accent` and
-the base variables only. Do not write a hex colour.
+`.bad`, `.ok`), `.tag` in a `[data-status]` pill, `img.shot` and `code`. Do not write a hex
+colour.

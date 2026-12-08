@@ -6,11 +6,8 @@ the page that `prd new` writes. Diagrams: [diagrams.md](diagrams.md). Screens: [
 
 ## Optional sections
 
-These seven sections are optional (`OPTIONAL_SECTIONS` of the CLI): `#glossary`, `#customers`,
-`#stakeholders`, `#current-state`, `#observability`, `#future-work` and `#alternatives`. The page
-of `prd new` has each of them. When an optional section has no content, delete the whole
-`section` element. Do not keep it with "None". When an optional section is there, `check` applies
-its rules.
+The table of sections marks the seven optional sections. When one has no content, delete the
+whole `section` element. Do not keep it with "None".
 
 ## The layout
 
@@ -28,12 +25,6 @@ The page uses the house style of `base.css`. Keep this markup:
 
 Each row keeps the data attributes that `check` and `links.json` read: `id`, `data-reqs`,
 `data-depends`, `data-estimate`, `data-team`, `data-issue`, `data-state` and `data-kind`.
-
-## Open decisions
-
-The open decisions of a plan are only in `#open-questions` of the PRD and in the ADRs. The
-one-pager has no open decision: it is a summary of the plan. When a question of the one-pager is
-open, write it in `#open-questions`.
 
 ## Config
 
@@ -74,7 +65,7 @@ names this PRD).
 | 14b | Future work and research (`#future-work`) | Optional. See below. |
 | 15 | Alternatives considered (`#alternatives`) | Optional. One card for each question with more than one good answer. Product decisions first. |
 | 16 | Risks (`#risks`) | A table: risk, likelihood, impact, mitigation. |
-| 17 | Open questions (`#open-questions`) | `ul.questions`: each question, with `span.who` (who answers it, and the date). The only place for an open decision, with the ADRs. An empty list says "None". No fold. |
+| 17 | Open questions (`#open-questions`) | `ul.questions`: each question, with `span.who` (who answers it, and the date). The only place for an open decision, with the ADRs: an open question of the one-pager goes here. An empty list says "None". No fold. |
 | 18 | Interview record (`#interview`) | One sentence ("N questions made this plan."), then `table.interview` in a closed fold ("Show the N questions"): question, answer, source (`skillsaw-interviews.md`, section 5). One row or more. |
 | 19 | Changelog (`#changelog`) | One row for each change: date (`YYYY-MM-DD`), author, change. The index shows the newest row. |
 
@@ -116,10 +107,8 @@ Then one `tr[data-regime]` row for each regime: name, `span.tag`, reason. `data-
 Each `article.work` row is one pull request that a person can review. Its `h3` has the
 `span.work-id` and the title only: `links.json` and the tracker read the `h3` text as the
 title. The scope goes in the fold ("Show more"), and the runtime adds the facts of the item
-there: the requirements, the dependencies, the estimate, the state, the team and the issue. Put `figure.work-graph` in a fold after
-the rows ("Show the dependencies"). The cards
-follow the release steps of the one-pager (`ol.steps` in its `#release`). The runtime draws a
-Gantt chart of the cards in `figure.work-graph`.
+there. The cards follow the release steps of the one-pager. Put `figure.work-graph` in a fold
+after the rows ("Show the dependencies"): the runtime draws a Gantt chart of the cards in it.
 
 | Attribute | Rule |
 |-----------|------|
@@ -127,7 +116,7 @@ Gantt chart of the cards in `figure.work-graph`.
 | `data-reqs` | One requirement or more. With the future work, the cards cover each requirement. |
 | `data-depends` | Ids of other work items, or empty. No cycle. |
 | `data-estimate` | A number (points): the median of the difficulty |
-| `data-estimate-min`, `data-estimate-max` | Optional, together: the 10th and the 90th percentile of the difficulty, in points. The minimum is not over the median, and the median is not over the maximum. The story stick of Kiln draws the range. |
+| `data-estimate-min`, `data-estimate-max` | Optional, together: the 10th and the 90th percentile of the difficulty, in points. Minimum ≤ median ≤ maximum. |
 | `data-state` | Optional: `triage`, `backlog`, `todo`, `started`, `review`, `done`, `in-release`, `live` or `canceled` |
 | `data-team` | The team that does the work |
 | `data-issue` | Empty, or the https URL of the issue |
