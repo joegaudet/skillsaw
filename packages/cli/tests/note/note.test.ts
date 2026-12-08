@@ -111,7 +111,7 @@ describe('note new', () => {
     await run(root, 'note', 'new', 'Hold queue notes', '--owner', 'Ann', '--date', '2026-12-01')
     const index = read(root, 'docs/notes/index.html')
     expect(index).toContain('"href":"2026-12-01-hold-queue-notes/index.html"')
-    expect(index).toContain('<h1>Note index</h1>')
+    expect(index).toContain('<h1>\u{1F5D2}️ Notes</h1>')
     expect(index).toContain(
       'The <code>note</code> command of skillsaw writes this index. Do not edit it by hand: run <code>skillsaw index note</code>.',
     )

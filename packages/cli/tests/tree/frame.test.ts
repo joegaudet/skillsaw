@@ -121,6 +121,36 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
+    'shows a kind index in the page frame: the tree, the kind name with its emoji, and one row for each page',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/index.html')).href)
+      expect(
+        await page.evaluate(`document.querySelectorAll('nav.toc .sk-doc').length`),
+      ).toBeGreaterThan(0)
+      expect(
+        await page.evaluate(`document.querySelector('.shell').classList.contains('single')`),
+      ).toBe(false)
+      expect(
+        await page.evaluate(`document.querySelector('main.sheet > header h1').textContent`),
+      ).toBe('📋 Product requirements')
+      expect(
+        await page.evaluate(`document.querySelector('main.sheet > header #count').textContent`),
+      ).toBe('1 page')
+      expect(await page.evaluate(`!!document.querySelector('main.sheet table')`)).toBe(false)
+      const row = (await page.evaluate(`(() => {
+        const li = document.querySelector('#rows > li.idx-row')
+        return [li.querySelector('a').textContent, li.querySelector('[data-status] .tag').textContent,
+          li.querySelector('.idx-meta').textContent]
+      })()`)) as string[]
+      expect(row[0]).toBe('Hold PRD')
+      expect(row[1]).toBe('Draft')
+      expect(row[2]).toContain('Ann')
+      expect(await axeViolations(page)).toEqual([])
+    },
+  )
+
+  it.skipIf(!found)(
     'gives each fold the same control: Show becomes Hide, one chevron, and a row opens from its title',
     { timeout: 60_000 },
     async () => {
