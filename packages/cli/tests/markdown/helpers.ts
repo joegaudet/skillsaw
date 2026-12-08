@@ -35,7 +35,7 @@ export function example(kind: PageKind, rel: string): { root: string; path: stri
 export function onePager(): string {
   const root = makeRepo()
   const dir = join(root, 'docs/one-pagers/2026-03-01-hold-queue')
-  cpSync(join(SKILLS, 'feature-one-pager/reference/example'), dir, { recursive: true })
+  cpSync(join(SKILLS, 'one-pager/reference/example'), dir, { recursive: true })
   buildOnePager(root, dir)
   return join(dir, 'index.html')
 }

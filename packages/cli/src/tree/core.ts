@@ -170,6 +170,7 @@ export const MAINTENANCE = {
 
 /** The rank of each kind. A parent always has a lower rank than its child, except a manual parent. */
 export const RANK: Record<string, number> = {
+  idea: 0,
   'one-pager': 0,
   prd: 1,
   'design-review': 2,
@@ -182,6 +183,7 @@ export const RANK: Record<string, number> = {
 }
 
 const NOUNS: Record<string, [string, string]> = {
+  idea: ['idea', 'ideas'],
   'one-pager': ['one-pager', 'one-pagers'],
   prd: ['PRD', 'PRDs'],
   'design-review': ['design review', 'design reviews'],

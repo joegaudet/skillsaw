@@ -148,6 +148,50 @@ const MARKERS = [
 
 const text0 = (node: Node | undefined) => flat(node?.text() ?? '')
 
+/** The values of `data-author` on a free-text block. */
+export const AUTHORS = ['human', 'agent']
+
+/**
+ * The free-text blocks of the sections: `div.authored`, with `data-author="human"` for the words of
+ * the user and `"agent"` for a section that the user asked the agent to write. With `required`,
+ * each section must have one.
+ */
+export function authoredErrors(doc: Node, ids: string[], required: boolean): string[] {
+  const out: string[] = []
+  for (const id of ids) {
+    const section = doc.byId(id)
+    if (!section) continue
+    const blocks = section.findAll(undefined, 'authored')
+    if (!blocks.length && required)
+      out.push(`section#${id} has no div.authored with the words of the user (data-author="human")`)
+    for (const block of blocks) {
+      if (!AUTHORS.includes(block.attrs['data-author'] ?? ''))
+        out.push(`section#${id}: div.authored needs data-author="human" or "agent"`)
+      if (!text0(block))
+        out.push(`section#${id}: the free-text block is empty; if the section does not apply, write "none" and the reason`)
+    }
+  }
+  return out
+}
+
+/** The count of words in the free-text blocks of a page. */
+export function authoredWords(text: string): number {
+  return parse(text)
+    .findAll(undefined, 'authored')
+    .reduce((n, block) => n + flat(block.text()).split(' ').filter(Boolean).length, 0)
+}
+
+/** The most words of free text that a one-pager can have before the check gives a warning. */
+export const WORD_LIMIT = 500
+
+/** The warnings of a one-pager: they do not make the check fail. */
+export function onePagerWarnings(text: string): string[] {
+  const words = authoredWords(text)
+  return words > WORD_LIMIT
+    ? [`the free text has ${words} words; keep it at ${WORD_LIMIT} words or fewer`]
+    : []
+}
+
 /** The header contract, which the index reads. */
 function headerErrors(doc: Node): string[] {
   const out: string[] = []
@@ -335,6 +379,7 @@ export function checkOnePager(text: string, dir?: string): string[] {
       .findAll(undefined, 'todo')
       .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
     ...sectionErrors(doc),
+    ...authoredErrors(doc, SECTIONS, false),
     ...(codebase && !codebase.findAll('code').length
       ? ['section#codebase names no path; put each path in a <code> element']
       : []),

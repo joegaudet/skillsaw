@@ -9,7 +9,7 @@ import { checkOnePager, STATUSES } from '../../src/one-pager/one-pager'
 
 const EXAMPLE = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../../skills/feature-one-pager/reference/example',
+  '../../../../skills/one-pager/reference/example',
 )
 const example = readFileSync(join(EXAMPLE, 'index.html'), 'utf8')
 
@@ -110,13 +110,33 @@ describe('the template', () => {
     expect(tldr.findAll('img', 'shot')).toHaveLength(1)
   })
 
-  it('gives each section an h2 as the first child, then a one-line summary', async () => {
+  it('gives each section an h2 as the first child, the words of the user, then a one-line summary', async () => {
     const { doc } = await page()
+    const written = ['change', 'codebase', 'release', 'interface', 'risks', 'migrations', 'infrastructure']
     for (const sec of doc.findAll('section')) {
-      const [h2, summary] = sec.elements()
+      const [h2, ...rest] = sec.elements()
       expect(h2!.tag, sec.attrs.id).toBe('h2')
-      expect(summary!.tag, sec.attrs.id).toBe('p')
+      const human = written.includes(sec.attrs.id ?? '')
+      if (human) {
+        expect(rest[0]!.attrs.class, sec.attrs.id).toBe('authored todo')
+        expect(rest[0]!.attrs['data-author'], sec.attrs.id).toBe('human')
+      }
+      expect(rest[human ? 1 : 0]!.tag, sec.attrs.id).toBe('p')
     }
+  })
+
+  it('uses the headings of the release template, in lower case', async () => {
+    const { doc } = await page()
+    expect(doc.findAll('h2').map(h => h.text()).slice(0, 8)).toEqual([
+      'the overall change + purpose',
+      'How it works',
+      'which parts of the codebase are involved',
+      'release logistics',
+      'interface components being changed',
+      'key risks',
+      'migrations',
+      'infrastructure changes',
+    ])
   })
 
   it('teaches the stacked slices of How it works, with the link to the mock-up', async () => {
@@ -226,6 +246,32 @@ describe('the example', () => {
   it('is committed without the runtime', () => {
     expect(example).toContain('<!-- skillsaw:style --><!-- /skillsaw:style -->')
     expect(example).toContain('<!-- skillsaw:script --><!-- /skillsaw:script -->')
+  })
+})
+
+describe('the free text of a one-pager', () => {
+  it('warns over 500 words of free text, and does not fail the check', async () => {
+    const { cwd, dir } = exampleRepo()
+    const file = join(dir, 'index.html')
+    const plain = await run(['check', 'docs/one-pagers/2026-03-01-hold-queue'], cwd)
+    expect(plain.err.join('\n')).not.toContain('warning')
+    const words = Array.from({ length: 520 }, () => 'word').join(' ')
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8').replace(
+        '<section id="change">\n  <h2>',
+        `<section id="change">\n  <div class="authored" data-author="human" data-ste="off"><p>${words}</p></div>\n  <h2>`,
+      ),
+    )
+    const r = await run(['check', 'docs/one-pagers/2026-03-01-hold-queue'], cwd)
+    expect(r.err.join('\n')).toMatch(/warning: .*the free text has 7\d\d words; keep it at 500 words or fewer/)
+  })
+
+  it('refuses an empty free-text block or one with no author', () => {
+    const empty = example.replace('<section id="risks">', '<section id="risks"><div class="authored" data-author="human"></div>')
+    expect(checkOnePager(empty).some(e => e.includes('section#risks') && e.includes('empty'))).toBe(true)
+    const noAuthor = example.replace('<section id="risks">', '<section id="risks"><div class="authored"><p>x</p></div>')
+    expect(checkOnePager(noAuthor).some(e => e.includes('data-author'))).toBe(true)
   })
 })
 
