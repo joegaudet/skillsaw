@@ -59,6 +59,32 @@ export function inline(text) {
     .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`)
 }
 
+/**
+ * Each h2 and h3 of a guide page gets an id and a link to itself (BRAND.md section 12). The link
+ * holds the heading text, so the search index and a screen reader get the text with no "#".
+ */
+export function anchorHeadings(html) {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))
+  const unique = base => {
+    let id = base
+    for (let n = 2; ids.has(id); n++) id = `${base}-${n}`
+    ids.add(id)
+    return id
+  }
+  return html.replace(
+    /<h([23])((?: id="([^"]+)")?)>([\s\S]*?)<\/h\1>/g,
+    (all, level, attr, id, text) => {
+      const slug = text
+        .replace(/<[^>]+>/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+      id ??= unique(slug || 'section')
+      return `<h${level} id="${id}"><a class="anchor" href="#${id}">${text}</a></h${level}>`
+    },
+  )
+}
+
 // The cells of one Markdown table row. A `|` in backticks is not a cell border.
 function cells(row) {
   const out = ['']
@@ -482,6 +508,8 @@ function head(page, up) {
 <link rel="stylesheet" href="${up}site.css">
 <link rel="stylesheet" href="${up}workbench-footer.css">
 <script src="${up}site.js"></script>
+<link rel="stylesheet" href="${up}vendor/scribe-palette/palette.css">
+<script type="module" src="${up}vendor/scribe-palette/palette.js"></script>
 </head>`
 }
 
@@ -493,6 +521,7 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 <li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
 <li><a href="${up}guide/index.html">Guide</a></li>
 <li><a href="${GITHUB}">GitHub</a></li>
+<li><div data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -624,7 +653,7 @@ ${nav('../')}
 <div class="container guide-shell">
 ${guideMenu(pages, name)}
 <main id="main" class="doc">
-${expand(page.body).trim()}
+${anchorHeadings(expand(page.body).trim())}
 ${pager(pages, name)}
 </main>
 </div>
