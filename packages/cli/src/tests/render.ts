@@ -7,15 +7,19 @@ import {
   type HighlighterCore,
 } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
+import gherkin from 'shiki/langs/gherkin.mjs'
 import glimmerJs from 'shiki/langs/glimmer-js.mjs'
 import glimmerTs from 'shiki/langs/glimmer-ts.mjs'
 import javascript from 'shiki/langs/javascript.mjs'
 import typescript from 'shiki/langs/typescript.mjs'
 import { escapeHtml } from '../core/html'
-import { findClass, findTest, harnessesOf, parseRef, type Harness } from './ref'
-import { resolve } from 'node:path'
+import { findScenario, type StepDefinition } from './gherkin'
+import { findClass, findTest, harnessesOf, parseRef, type Harness, type TestRef } from './ref'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
-export type ViewStatus = 'pass' | 'fail' | 'skip' | 'notrun' | 'suggested' | 'manual' | 'missing'
+export type ViewStatus =
+  'pass' | 'fail' | 'skip' | 'planned' | 'notrun' | 'suggested' | 'manual' | 'missing'
 
 export interface RunResult {
   status: 'pass' | 'fail' | 'skip'
@@ -41,6 +45,9 @@ export interface TestView {
   line?: number
   code?: string
   harnesses: Harness[]
+  /** A Gherkin test: the step definitions of its steps, and the steps with no definition. */
+  implementation?: StepDefinition[]
+  unmatched?: string[]
   ms?: number
   message?: string
   gif?: string
@@ -50,6 +57,7 @@ const LABELS: Record<ViewStatus, string> = {
   pass: 'Passed',
   fail: 'Failed',
   skip: 'Skipped',
+  planned: 'Planned',
   notrun: 'Not run',
   suggested: 'Suggested',
   manual: 'Manual',
@@ -66,6 +74,7 @@ let shiki: HighlighterCore | undefined
 function langOf(path: string): string {
   if (path.endsWith('.gts')) return 'glimmer-ts'
   if (path.endsWith('.gjs')) return 'glimmer-js'
+  if (path.endsWith('.feature')) return 'gherkin'
   return /\.[cm]?jsx?$/.test(path) ? 'javascript' : 'typescript'
 }
 
@@ -73,7 +82,7 @@ function langOf(path: string): string {
 export function highlight(code: string, path: string): string {
   shiki ??= createHighlighterCoreSync({
     themes: [THEME],
-    langs: [typescript, javascript, glimmerTs, glimmerJs],
+    langs: [typescript, javascript, glimmerTs, glimmerJs, gherkin],
     engine: createJavaScriptRegexEngine(),
   })
   const lines = code.split('\n')
@@ -106,11 +115,11 @@ export function resolveTest(
 ): TestView {
   const parsed = ref === undefined ? 'manual' : parseRef(ref)
   if (parsed === 'manual') return { id, status: 'manual', harnesses: [] }
-  const found = findTest(root, parsed)
-  const file = resolve(root, parsed.path)
+  const found = findWritten(root, parsed)
   if (!found) {
     const code = suggested?.trim()
     if (!code) return { id, status: 'missing', path: parsed.path, harnesses: [] }
+    const file = resolve(root, parsed.path)
     return {
       id,
       status: 'suggested',
@@ -120,17 +129,72 @@ export function resolveTest(
     }
   }
   const result = run?.tests[`${parsed.path}#${parsed.name}`]
+  // Planned only when the source says so: a skip for another reason stays Skipped.
+  const planned = found.planned && (!result || result.status === 'skip')
   return {
     id,
-    status: result?.status ?? 'notrun',
+    status: planned ? 'planned' : (result?.status ?? 'notrun'),
     path: parsed.path,
     line: found.line,
     code: found.source,
-    harnesses: harnessesOf(root, found.file, found.source),
+    harnesses: found.harnesses,
+    ...(found.implementation
+      ? { implementation: found.implementation, unmatched: found.unmatched }
+      : {}),
     ...(result ? { ms: result.ms } : {}),
     ...(result?.message ? { message: result.message } : {}),
     ...(result?.gif ? { gif: result.gif } : {}),
   }
+}
+
+interface Written {
+  line: number
+  source: string
+  planned: boolean
+  harnesses: Harness[]
+  implementation?: StepDefinition[]
+  unmatched?: string[]
+}
+
+/** The test in the repo: a Gherkin scenario with its step definitions, or a test call. */
+function findWritten(root: string, ref: TestRef): Written | undefined {
+  if (ref.path.endsWith('.feature')) {
+    const s = findScenario(root, ref)
+    if (!s) return undefined
+    const harnesses = new Map<string, Harness>()
+    for (const d of s.definitions)
+      for (const h of harnessesOf(root, d.file, d.source))
+        if (!harnesses.has(h.name)) harnesses.set(h.name, h)
+    return {
+      line: s.line,
+      source: s.source,
+      planned: s.planned,
+      harnesses: [...harnesses.values()].sort((a, b) => a.name.localeCompare(b.name)),
+      implementation: s.definitions,
+      unmatched: s.unmatched,
+    }
+  }
+  const t = findTest(root, ref)
+  if (!t) return undefined
+  return {
+    line: t.line,
+    source: t.source,
+    planned: /^\s*(?:test|it)\.todo\(/.test(t.source),
+    harnesses: harnessesOf(root, t.file, t.source),
+  }
+}
+
+/** The page with no block that the build writes for the tests: the checks read only what an author wrote. */
+export function withoutTests(text: string): string {
+  return text
+    .replace(/<!-- sk-test -->[\s\S]*?<!-- \/sk-test -->/g, '')
+    .replace(/<!-- sk-tests -->[\s\S]*?<!-- \/sk-tests -->/g, '')
+}
+
+/** The run of the tests of a page, from run.json beside it. */
+export function readRun(dir: string): RunFile | undefined {
+  const file = join(dir, 'run.json')
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as RunFile) : undefined
 }
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
@@ -148,14 +212,55 @@ function chips(harnesses: Harness[]): string {
 }
 
 /** The test block: the pill, the file, the harnesses, the code and the failure. */
-function block(v: TestView): string {
+/** The head of a test block: the pill, the file and the time. */
+function head(v: TestView): string {
   const where = v.line ? `${v.path}:${v.line}` : `${v.path} (new)`
-  const head =
+  return (
     `<p class="sk-test-head">${renderPill(v)} <code>${escapeHtml(where)}</code>` +
-    (v.ms !== undefined ? `<span class="ms">${seconds(v.ms)}</span>` : '') +
+    (v.ms !== undefined && (v.status === 'pass' || v.status === 'fail')
+      ? `<span class="ms">${seconds(v.ms)}</span>`
+      : '') +
     '</p>'
+  )
+}
+
+/** The step definitions of a Gherkin test, and each step that has none. */
+function implementation(v: TestView): string {
+  const defs = (v.implementation ?? []).map(
+    d =>
+      `<div class="sk-test-def"><p class="sk-test-head"><code>${escapeHtml(d.path)}:${d.line}</code></p>${highlight(d.source, d.path)}</div>`,
+  )
+  const missing = v.unmatched?.length
+    ? `<p>These steps have no step definition:</p><ul class="sk-unmatched">${v.unmatched.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`
+    : ''
+  const none = v.status === 'suggested' ? '<p>The steps are not written yet.</p>' : ''
+  return defs.join('') + missing + (defs.length || missing ? '' : none)
+}
+
+/** The test block: the head, the harnesses, the code (or the two tabs of a scenario) and the failure. */
+function block(v: TestView): string {
   const fail = v.message ? `<p class="sk-fail">${escapeHtml(v.message)}</p>` : ''
-  return `<div class="sk-test" data-status="${v.status}">${head}${chips(v.harnesses)}${highlight(v.code ?? '', v.path ?? '')}${fail}</div>`
+  const code = highlight(v.code ?? '', v.path ?? '')
+  const body = v.path?.endsWith('.feature')
+    ? tabs(v.id, [
+        ['scenario', 'Scenario', code],
+        ['implementation', 'Implementation', implementation(v)],
+      ])
+    : code
+  return `<div class="sk-test" data-status="${v.status}">${head(v)}${chips(v.harnesses)}${body}${fail}</div>`
+}
+
+/** Tabs with the tab runtime of base.js. The group is unique to the item. */
+function tabs(id: string, panels: [string, string, string][]): string {
+  const group = `t-${escapeHtml(id)}`
+  const bar = panels.map(
+    ([name, label]) => `<button data-tab="${name}" type="button">${label}</button>`,
+  )
+  const body = panels.map(
+    ([name, , html]) =>
+      `<div class="tab-panel" data-group="${group}" data-tab="${name}">${html}</div>`,
+  )
+  return `<div class="tabs sk-test-tabs" data-group="${group}">${bar.join('')}</div>${body.join('')}`
 }
 
 /** The fold with the test, or nothing for a manual check or a test that is not found. */
@@ -172,7 +277,7 @@ export function renderShot(v: TestView): string {
 }
 
 /** The rows of the harness table: each harness once, with the checks or steps that use it. */
-function harnessTable(views: TestView[], root: string): string {
+export function harnessTable(views: TestView[], root: string): string {
   const users = new Map<string, { h: Harness; ids: string[] }>()
   for (const v of views)
     for (const h of v.harnesses) {
@@ -223,7 +328,7 @@ export function renderSummary(
   root = '',
 ): string {
   const n = (s: ViewStatus[]) => views.filter(v => s.includes(v.status)).length
-  const written = n(['pass', 'fail', 'skip', 'notrun'])
+  const written = n(['pass', 'fail', 'skip', 'planned', 'notrun'])
   const parts = [
     `${written} of the ${total} ${noun} ${written === 1 ? 'has' : 'have'} a test`,
     `${n(['suggested'])} ${n(['suggested']) === 1 ? 'has' : 'have'} a suggested test`,
@@ -234,7 +339,7 @@ export function renderSummary(
     (run
       ? `The last run had ${n(['pass'])} passed and ${n(['fail'])} failed.</p>`
       : 'The tests did not run yet.</p>')
-  const pills = (['pass', 'fail', 'notrun', 'suggested', 'manual'] as const)
+  const pills = (['pass', 'fail', 'planned', 'notrun', 'suggested', 'manual'] as const)
     .filter(s => n([s]))
     .map(
       s =>

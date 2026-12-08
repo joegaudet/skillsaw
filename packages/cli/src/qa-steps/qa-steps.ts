@@ -16,6 +16,7 @@ import { SCRIPT_BLOCK, STYLE_BLOCK } from '../prd/build'
 import { checkInterview, duplicateIdErrors, placeholderErrors } from '../prd/check'
 import { linkedFile } from '../prd/links'
 import { checkNames, pageLink, type NewPage } from '../prd/new'
+import { withoutTests } from '../tests/render'
 import { qaTestErrors } from './tests'
 
 /** The sections that each Q/A steps page has. The check sections go between #run and #results. */
@@ -253,7 +254,7 @@ function interviewErrors(doc: Node, main: Node): string[] {
  */
 export function checkQaSteps(text: string, root: string, path: string): string[] {
   const errors = runtimeErrors(text, root)
-  const authored = text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, '')
+  const authored = withoutTests(text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, ''))
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
   errors.push(...duplicateIdErrors(doc), ...headerErrors(doc, path, root))

@@ -646,7 +646,7 @@ export function checkPage(dir: string, root?: string): string[] {
   problems.push(...narrationProblems(file, root ? loadVideo(root).cards : true))
   if (!stepsAreFresh(file, dir, text, root ? loadProfile(root).baseUrl : '', root)) {
     problems.push(
-      'the steps in the page are not the steps of steps.json, shots/ and the base URL of the profile; run `skillsaw walkthrough build`',
+      'the steps in the page are not the steps of steps.json, shots/, the test files and the base URL of the profile; run `skillsaw walkthrough build`',
     )
   }
   return problems

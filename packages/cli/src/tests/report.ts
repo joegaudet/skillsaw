@@ -89,6 +89,12 @@ export function parseReport(text: string, path: string): ReportEntry[] {
 // ' | ' or ' - ') needs the full title in the ref.
 const SEPARATORS = [' > ', ' › ', ': ', ' | ', ' - ']
 
+/** The source of a test file: playwright-bdd runs `.features-gen/<path>.feature.spec.js`. */
+function sourceOf(file: string): string {
+  const gen = /^(?:.*[\\/])?\.features-gen[\\/](.*)\.spec\.[cm]?[jt]s$/.exec(file)
+  return gen ? gen[1]! : file
+}
+
 /**
  * The entry of the test that `ref` names: the leaf title, or the suite name (the JUnit class name),
  * a separator and the leaf title. When two tests match, the file of the ref decides. Undefined: no test of that name ran.
@@ -100,7 +106,10 @@ export function matchRef(entries: ReportEntry[], ref: TestRef): ReportEntry | un
     e => e.title === ref.name || SEPARATORS.some(s => e.title === e.file + s + ref.name),
   )
   if (hits.length < 2) return hits[0]
-  const byFile = hits.filter(e => ref.path.endsWith(e.file) || e.file.endsWith(ref.path))
+  const byFile = hits.filter(e => {
+    const file = sourceOf(e.file)
+    return ref.path.endsWith(file) || file.endsWith(ref.path)
+  })
   if (byFile.length === 1) return byFile[0]
   throw new UsageError(
     `${hits.length} tests in the report have the name "${ref.name}": give each test its own name`,

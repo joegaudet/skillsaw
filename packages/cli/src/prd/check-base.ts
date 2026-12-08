@@ -14,6 +14,7 @@ export const SECTIONS = [
   'proposed',
   'ui',
   'requirements',
+  'tests',
   'data-api',
   'security',
   'compliance',
@@ -41,6 +42,7 @@ export const OPTIONAL_SECTIONS = [
   'observability',
   'future-work',
   'alternatives',
+  'tests',
 ]
 export const STATUSES = ['approved', 'building', 'draft', 'in-review', 'shipped', 'superseded']
 /** No regime applies unless `.skillsaw/config.json` names it: a repo with no personal data gets no compliance table. */

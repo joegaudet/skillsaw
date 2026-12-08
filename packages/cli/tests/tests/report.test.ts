@@ -128,4 +128,22 @@ describe('matchRef', () => {
     expect(matchRef(two, { path: 'e2e/b.spec.ts', name: 'QA-1: x' })?.ms).toBe(2)
     expect(() => matchRef(two, { path: 'e2e/c.spec.ts', name: 'QA-1: x' })).toThrow(/2 tests/)
   })
+
+  it('reads the feature file of a test that playwright-bdd made', () => {
+    const two = [
+      {
+        title: 'Cancel',
+        file: '.features-gen/e2e/features/holds.feature.spec.js',
+        status: 'pass' as const,
+        ms: 1,
+      },
+      {
+        title: 'Cancel',
+        file: '.features-gen/e2e/features/loans.feature.spec.js',
+        status: 'fail' as const,
+        ms: 2,
+      },
+    ]
+    expect(matchRef(two, { path: 'e2e/features/loans.feature', name: 'Cancel' })?.ms).toBe(2)
+  })
 })

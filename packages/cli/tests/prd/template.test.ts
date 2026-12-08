@@ -10,7 +10,8 @@ import { makeRepo } from './helpers'
 
 const SUMMARY_ROWS = ['Problem', 'Change', 'Scope', 'Top risk', 'Ships as']
 // These sections have no fold of their own: the rows or the list are the detail.
-const NO_FOLD = ['summary', 'customers', 'requirements', 'open-questions']
+// The build writes the fold of #tests from the tests of the criteria.
+const NO_FOLD = ['summary', 'customers', 'requirements', 'tests', 'open-questions']
 
 function page(greenfield: boolean, onePager?: string): { root: string; doc: Node } {
   const root = makeRepo()

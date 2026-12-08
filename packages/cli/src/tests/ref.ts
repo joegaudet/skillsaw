@@ -53,7 +53,7 @@ export function parseRef(ref: string): TestRef | 'manual' {
 }
 
 /** The real path of a file of the repo, or undefined when it is not there or a link takes it out. */
-function repoFile(root: string, path: string): string | undefined {
+export function repoFile(root: string, path: string): string | undefined {
   const file = resolve(root, path)
   if (!inside(root, file) || !existsSync(file)) return undefined
   const real = realpathSync(file)
@@ -82,7 +82,11 @@ function findBlock(root: string, path: string, head: RegExp): FoundTest | undefi
   if (!file) return undefined
   const lines = readFileSync(file, 'utf8').split('\n')
   const start = lines.findIndex(l => head.test(l))
-  if (start < 0) return undefined
+  return start < 0 ? undefined : { file, ...blockAt(lines, start) }
+}
+
+/** The code block that starts at line `start` (from 0), to the line that closes it. */
+export function blockAt(lines: string[], start: number): { line: number; source: string } {
   const indent = /^\s*/.exec(lines[start]!)![0]
   // shortcut: the block ends at the next line with the same indent that closes it, as prettier
   // writes it; a block on one line, or code with other formatting, can end at the wrong line.
@@ -101,7 +105,7 @@ function findBlock(root: string, path: string, head: RegExp): FoundTest | undefi
     .slice(start, end + 1)
     .map(l => (l.startsWith(indent) ? l.slice(indent.length) : l))
     .join('\n')
-  return { file, line: start + 1, source }
+  return { line: start + 1, source }
 }
 
 /** The imports of a file: each imported name and its source. */
@@ -172,8 +176,9 @@ function sortHarness(
  * The harnesses that `source` drives, in the order of their names: each `<Name>Harness` in the
  * code, sorted by the imports of the test file and of the code.
  */
-export function harnessesOf(repo: string, file: string, source: string): Harness[] {
+export function harnessesOf(repo: string, path: string, source: string): Harness[] {
   const root = existsSync(repo) ? realpathSync(repo) : repo
+  const file = existsSync(path) ? realpathSync(path) : path
   const text = existsSync(file) ? readFileSync(file, 'utf8') : ''
   const imports = new Map([...importsOf(text), ...importsOf(source)])
   const deps = dependencies(root, dirname(file))

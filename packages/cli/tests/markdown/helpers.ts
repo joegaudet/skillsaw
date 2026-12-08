@@ -5,6 +5,8 @@ import { buildQaText } from '../../src/note/note'
 import { buildOnePager, newOnePager } from '../../src/one-pager/one-pager'
 import { newQaSteps } from '../../src/qa-steps/qa-steps'
 import { applyQaTests } from '../../src/qa-steps/tests'
+import { newPrd } from '../../src/prd/new'
+import { fill } from '../prd/helpers'
 import {
   buildPage,
   EMPTY_SCRIPT,
@@ -85,6 +87,15 @@ export function qaStepsWithTests(): string {
   })
   const dir = dirname(path)
   mkdirSync(join(root, 'tests/acceptance'), { recursive: true })
+  mkdirSync(join(root, 'e2e/features'), { recursive: true })
+  writeFileSync(
+    join(root, 'e2e/features/holds.feature'),
+    'Feature: Holds\n\n  @FR-1\n  Scenario: Place a hold\n    When the reader places a hold\n    Then the page says "You are number 3"\n    And the reader waits\n',
+  )
+  writeFileSync(
+    join(root, 'e2e/holds.steps.ts'),
+    "import { FormHarness } from '@ember-formwright/test-support'\n\nWhen('the reader places a hold', async () => {\n  await new FormHarness().submit()\n})\n\nThen('the page says {string}', async (_, text: string) => {\n  await new FormHarness().read('status').should.equal(text)\n})\n",
+  )
   writeFileSync(
     join(root, 'tests/acceptance/holds-test.gts'),
     "import { FormHarness } from '@ember-formwright/test-support'\n\ntest('QA-1: place a hold', async function () {\n  const form = new FormHarness()\n  await form.read('errors').should.eql([])\n})\n",
@@ -118,8 +129,30 @@ export function qaStepsWithTests(): string {
         'tests/acceptance/notice-test.gts#QA-2: notice',
         "<script type=\"text/x-suggested-test\">test('QA-2: notice', async function () {\n  await new NoticeHarness().read('sent').should.be.true\n})</script>",
       ) +
-      card('QA-3', 'manual'),
+      card('QA-3', 'manual') +
+      card('QA-4', 'e2e/features/holds.feature#Place a hold'),
   )
   writeFileSync(path, buildQaText(applyQaTests(text, root, dir), root))
+  return path
+}
+
+/** A PRD whose first criterion names a Gherkin scenario, with the coverage in #tests. */
+export function prdWithTests(): string {
+  const root = makeRepo()
+  mkdirSync(join(root, 'e2e/features'), { recursive: true })
+  writeFileSync(
+    join(root, 'e2e/features/holds.feature'),
+    'Feature: Holds\n\n  @FR-1 @planned\n  Scenario: Place a hold\n    When the reader places a hold\n',
+  )
+  writeFileSync(
+    join(root, 'e2e/holds.steps.ts'),
+    "When('the reader places a hold', async () => {})\n",
+  )
+  const path = newPrd(root, { slug: 'holds', title: 'Holds', owner: 'Joe', date: '2026-10-23' })
+  const text = fill(path, root).replace(
+    /(<article class="req" id="FR-1">[\s\S]*?<ul class="ac">\s*<li)/,
+    '$1 data-test="e2e/features/holds.feature#Place a hold"',
+  )
+  writeFileSync(path, buildPage(text, root, 'prd', false, dirname(path)))
   return path
 }

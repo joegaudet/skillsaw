@@ -1,8 +1,10 @@
-# The tests of Q/A steps and walkthroughs
+# The tests of PRDs, Q/A steps and walkthroughs
 
-A Q/A check or a walkthrough step can name the automated test that proves it. The page then shows
-the test code, the harnesses that the test drives, the result of the last run and, for a Q/A
-check, a GIF of the run. The `qa-steps` and `walkthrough` skills use this rule.
+A PRD criterion, a Q/A check or a walkthrough step can name the automated test that proves it.
+The test is a Gherkin scenario (Given, When, Then) in a feature file. The page then shows the
+scenario and its implementation (the step definitions) in two tabs, the harnesses that the steps
+drive, the result of the last run and, for a Q/A check, a GIF of the run. The `e2e-tests`,
+`qa-steps` and `walkthrough` skills use this rule.
 
 ## 1. Ask two questions
 
@@ -18,34 +20,34 @@ no automated tests.
 
 1. Find the test folders of the repo, for example `tests/acceptance/` or `e2e/`.
 2. For each check or step, find the test that does the same action and expects the same result.
-3. Write the ref as `<path>#<test name>`. The path starts at the repo root. The name is the
-   title of the test, with no module or suite name.
+3. Write the ref as `<path>#<scenario name>`, for example
+   `e2e/features/holds.feature#Place a hold on a title`. The path starts at the repo root. A plain
+   test is permitted too: `<path>#<test name>`, with no module or suite name.
 4. Write `manual` for a check that a test cannot do, for example a check with a screen reader.
 
 | Page | Where the ref goes |
 |------|--------------------|
-| Q/A steps | `data-test="<path>#<test name>"` on `article.check` |
-| Walkthrough | `"test": "<path>#<test name>"` on the step in `steps.json` |
+| PRD | `data-test="<ref>"` on the `li` of the criterion |
+| Q/A steps | `data-test="<ref>"` on `article.check` |
+| Walkthrough | `"test": "<ref>"` on the step in `steps.json` |
 
 ## 3. Write a missing test
 
-Do this only when the user said yes to the first question.
+When the user said yes to the first question, do the procedure of the `e2e-tests` skill. It
+writes the scenarios in feature files, the step definitions, the missing harnesses, and the
+links of the PRD, the Q/A steps and the walkthrough.
 
-1. Use the harness that the component ships. For example, a Formwright form has `FormHarness`,
-   `SelectHarness` and `InputHarness` in `@ember-formwright/test-support`.
-2. When no harness covers the screen, write a custom harness of the app in `tests/harnesses/`.
-   Extend `ComponentHarness` of Harnessed, or a harness that a component ships.
-3. Assert with the `should` matchers of Harnessed:
-   `await form.branch.read('value').should.equal('central')`.
-4. Write the test first. Run it, and make it pass with the code of the feature.
+When the user said no, put the scenario that you suggest in the page, in Given, When and Then.
+The page shows it as Suggested, with a dashed border.
 
-When the user said no, put the code of the test that you suggest in the page. The page shows it
-as Suggested, with a dashed border.
-
-| Page | Where the suggested code goes |
-|------|-------------------------------|
+| Page | Where the suggested scenario goes |
+|------|-----------------------------------|
+| PRD | `<script type="text/x-suggested-test">…</script>` in the `li` of the criterion |
 | Q/A steps | `<script type="text/x-suggested-test">…</script>` in the card |
 | Walkthrough | `"suggestedTest": "…"` on the step in `steps.json` |
+
+A scenario with the tag `@planned` shows as Planned. Its code is not there yet, and the runner
+skips it.
 
 ## 4. Run the tests
 
@@ -61,5 +63,6 @@ as Suggested, with a dashed border.
 ## 5. Check
 
 `check` gives an error for a ref that is not inside the repo, and for a test that is not in its
-file and has no suggested code. It gives a warning for each check or step with no ref, when the
-page has tests. A warning does not fail the check.
+file and has no suggested code. It gives a warning for each check or step with no ref, and for
+each FR with a criterion that has no ref, when the page has tests. A warning does not fail the
+check. A step of a scenario that matches no step definition shows in the Implementation tab.

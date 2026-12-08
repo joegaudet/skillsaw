@@ -16,6 +16,7 @@ import { fakeRun, pyRepo } from '../quality/helpers'
 import {
   example,
   onePager,
+  prdWithTests,
   qaSteps,
   qaStepsWithTests,
   templateOnePager,
@@ -95,6 +96,7 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
     pages['a one-pager from the template'] = templateOnePager()
     pages['a Q/A steps page'] = qaSteps()
     pages['a Q/A steps page with tests'] = qaStepsWithTests()
+    pages['a PRD with tests'] = prdWithTests()
     const mod = (await import(pathToFileURL(found).href)) as {
       chromium?: { launch(): Promise<Browser> }
       default?: { chromium: { launch(): Promise<Browser> } }

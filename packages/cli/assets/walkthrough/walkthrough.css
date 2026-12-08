@@ -111,7 +111,7 @@
 :root[data-density="compact"] .wt-tstep>img.shot{max-width:min(100%,620px)}
 @media print{
   .wt-switches,.wt-nav{display:none!important}
-  .wt-tour .tab-panel[hidden]{display:block!important}
+  .wt-tour .tab-panel.wt-flow[hidden]{display:block!important}
   .wt-flow-title{display:block;margin:10px 0 4px;font-size:14px}
   .wt-live .wt-tstep{display:block!important;animation:none;margin:0 0 8px;break-inside:avoid}
   .wt-tstep>img.shot{max-width:55%!important}
