@@ -1,6 +1,6 @@
 // The Scribe palette of the site: the search index, and the palette on each page.
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { SITE, indexOf, pagesOf } from './scribe-palette/index.mjs'
@@ -9,7 +9,9 @@ test('the search index has the pages and the headings of the guide', () => {
   const index = indexOf()
   const guide = index.filter(entry => entry.url.startsWith('guide/'))
   const pages = new Set(guide.map(entry => entry.url.split('#')[0]))
-  assert.equal(pages.size, 17)
+  // One page for each guide source page, so a new guide page needs no change here.
+  const sources = readdirSync(join(SITE, '_src/pages/guide')).filter(file => file.endsWith('.html'))
+  assert.equal(pages.size, sources.length)
   assert.ok(
     guide.some(entry => entry.url.startsWith('guide/tree.html#')),
     'no tree headings',
