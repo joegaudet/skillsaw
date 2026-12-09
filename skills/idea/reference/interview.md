@@ -1,6 +1,6 @@
 # Interview: idea
 
-The method is in `skillsaw-interviews.md` (section 11). Ask all eight questions in plain text.
+The method is in `skillsaw-interviews.md` (section 11). Ask all eight questions with the question tool, one in each call, with free text as the answer.
 Each answer is necessary: if a question does not apply, the answer is "none" and the reason.
 
 | # | Question | Section |

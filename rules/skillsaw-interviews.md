@@ -93,6 +93,8 @@ the required questions all the same.
 - If the question tool is deferred, load it first (in Claude Code, with `ToolSearch`).
 - Do not write the questions as text in place of the tool. Do not print the questions and then
   continue with the recommended answers.
+- If a call comes back with no usable answer, ask again with the tool. Do not move the questions
+  into a chat message.
 - Wait for each answer before the next round, and before the work starts.
 - **Only an agent that has no question tool at all:** write numbered questions with lettered
   options in one message. Then stop and wait for the answer. Do no other work in that turn:
@@ -316,14 +318,23 @@ of the skillsaw page: do not use it in a mock-up.
 The `idea`, `prd` and `one-pager` skills start with a free-text interview. The user writes each
 section in their own words, so that the page sounds like the team and not like the agent.
 
-**Ask.** Ask each question of the skill in plain text. Each answer is necessary:
+**Ask.** Ask each question of the skill with the question tool, one question in each call. The
+user writes the answer as free text. Each answer is necessary:
 
-- Give no options and no recommended answer. Do not write a draft answer for the user.
-- If a section does not apply, the user writes "none" and the reason. "none" with no reason is
-  not an answer: ask again.
-- Ask with the question tool, in the console, one question in each call, with free text as the
-  answer. Do not use a form or a widget in place of the question tool. Only an agent with no
-  question tool writes the numbered questions in one message, then stops and waits.
+- Give no draft answer and no recommended answer. The options of the call are not answers.
+- The answer goes in the free-text field of the tool ("Other" in Claude Code). Write that in the
+  question text, for example: "Write your answer in the free-text field."
+- A question tool can need 2 to 4 options. Give these two, and no others:
+  - **Does not apply**: "Write the reason in the free-text field."
+  - **Ask me later**: "Ask this question after the other questions."
+- If the user chooses **Does not apply** with no reason, ask for the reason with the tool.
+  "none" with no reason is not an answer.
+- If the user chooses **Ask me later**, ask the question again after the last question. Each
+  answer is still necessary.
+- If a call comes back with no answer text, ask the same question again with the tool. Do not
+  move the interview into a chat message.
+- Do not use a form or a widget in place of the question tool. Only an agent with no question
+  tool writes the numbered questions in one message, then stops and waits.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
 - An answer can be an image, alone or with text: a pasted screenshot or a file path. See
   "Images" below.
