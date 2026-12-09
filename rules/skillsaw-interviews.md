@@ -278,6 +278,8 @@ section in their own words, so that the page sounds like the team and not like t
   With a question tool, ask one question in each call, with free text as the answer. With no
   tool, write the numbered questions in one message, then stop and wait.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
+- Ask no choice questions and no follow-up rounds. Fill each gap from the answers and the
+  sources, or record it as an assumption. The user sees each one in the polish.
 
 **Propose a polish.** After the interview, propose a polished text for each section:
 
@@ -297,3 +299,19 @@ section in their own words, so that the page sounds like the team and not like t
 
 **Record.** Each question is a row of the interview record, with the source "User". A fact that
 you added is also a row, with its source.
+
+**The estimate.** The idea and the release one-pager ask one more free-text question: "How long
+will it take to build, to Q/A and to do the rollout? A guess is fine." The question must name the
+three parts. Do not ask a follow-up:
+
+1. Put the words of the user into the `div.authored` of `section#estimate`.
+2. Make the guess into whole days: one week is 7 days. A part that the user did not name is an
+   assumption: use the median of the other pages of the repo, else 1 day. Write the days on the
+   section: `data-build`, `data-qa` and `data-rollout`.
+3. Show the days in the polish as added facts, and record them in the interview record.
+
+**Dependencies.** If an answer names other work that must come first, find its idea or release
+one-pager, and link it with `idea depends <dir> <other-dir>` or `one-pager depends …`. Each
+page then starts after the end of the pages that it depends on. `build` writes the Gantt chart of
+`section#estimate`: one bar for each page, with a block for the build, the Q/A and the rollout.
+`check` fails when the chart is out of date, a link goes to no page, or the links make a cycle.

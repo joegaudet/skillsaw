@@ -54,8 +54,8 @@ prints on 2 Letter pages or fewer, so keep the visible text short.
 
 Do the free-text interview of `skillsaw-interviews.md` (section 11) with
 `reference/interview.md`: the title, then one question for each section of the release
-template. Then ask the gaps of the choice questions of `reference/interview.md` (the tracker,
-the flag, the slices), as section 4 of `skillsaw-interviews.md` says.
+template. Ask nothing more. Fill the gaps of `reference/interview.md` (the tracker, the flag,
+the slices) from the sources, and show each one in the polish.
 
 ### 3. Make the page
 

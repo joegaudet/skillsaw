@@ -1,6 +1,6 @@
 ---
 name: idea
-description: Capture a feature idea as an idea one-pager in the words of the user, with a free-text interview that finds the blast radius, and rough mock-ups drawn from the screens that the user describes. It is the first page of a feature; the PRD and the ADRs come after it, then the release one-pager. Use when the user has an idea, asks to capture or pitch an idea, or runs /skillsaw:idea.
+description: Capture a feature idea as an idea one-pager in the words of the user, with a free-text interview (the problem, the proof, the idea, why now, the appetite, the blast radius), and rough mock-ups drawn from the screens that the user describes. It is the first page of a feature; the PRD and the ADRs come after it, then the release one-pager. Use when the user has an idea, asks to capture or pitch an idea, or runs /skillsaw:idea.
 ---
 
 # Idea one-pager
@@ -38,8 +38,8 @@ or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 ### 1. Interview
 
 Do the free-text interview of `skillsaw-interviews.md` (section 11) with
-[reference/interview.md](reference/interview.md). Ask all eight questions. Then read the code
-that the answers name, to find the blast radius and the facts for the polish.
+[reference/interview.md](reference/interview.md). Ask all eight questions, and nothing more.
+Then read the code that the answers name, to find the blast radius and the facts for the polish.
 
 ### 2. Make the page
 
@@ -57,15 +57,16 @@ that the user chooses into the `div.authored` of the section. Remove each `todo`
 
 | Section | From the question |
 |---|---|
-| Header `p.lead` | One sentence that you write from the answer to question 1. |
-| `#idea` | 1. The idea. |
-| `#problem` | 2. Who has the problem and the workaround today. |
-| `#blast-radius` | 3. Who and what it touches. Add the facts that you found in the code: tables, jobs, other screens, other teams. |
-| `#worst-case` | 4. The worst case. |
-| `#success` | 5. How we know it worked. |
-| `#scope` | 6. What is not part of it. |
+| Header `p.lead` | One sentence that you write from the answer to question 3. |
+| `#problem` | 1. Who has the problem, and what they do today. |
+| `#evidence` | 2. The proof. |
+| `#idea` | 3. The idea. |
+| `#why-now` | 4. Why now. |
+| `#appetite` | 5. The appetite: the most time that the idea is worth. The PRD stays inside it. |
+| `#blast-radius` | 6. Who and what it touches, and the worst case for each. Add the facts that you found in the code: tables, jobs, other screens, other teams. |
 | `#mockups` | 7. The screens. |
-| `#open-questions` | 8. What we do not know yet. |
+| `#open-questions` | 7. What we do not know yet, and the assumption that kills the idea if it is false. |
+| `#estimate` | 8. The guess, in days, and the pages that the idea depends on (`skillsaw-interviews.md`, section 11). |
 
 ### 4. Draw the rough mock-ups
 

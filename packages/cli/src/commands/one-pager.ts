@@ -2,6 +2,7 @@ import { relative } from 'node:path'
 import { flag, parseArgs, type Args } from '../core/args'
 import { UsageError, type Command, type IO } from '../core/command'
 import { updateIndex } from '../core/index-page'
+import { addDepends } from '../estimate/depends'
 import { newFromPrd } from '../one-pager/from-prd'
 import {
   buildOnePager,
@@ -17,9 +18,11 @@ import { trackerTarget } from '../core/tracker'
 
 const USAGE = `skillsaw one-pager <action>
 
-  new <slug> --title T --owner O --prd DIR [--epic URL | --project URL] [--date YYYY-MM-DD]
+  new <slug> --title T --owner O --prd DIR [--after DIR] [--epic URL | --project URL] [--date YYYY-MM-DD]
                                 Make docs/one-pagers/<date>-<slug>/index.html, build it and print its path.
                                 With --prd, the PRD must be approved and each of its ADRs closed.
+  depends <dir> <other-dir>…    Link the idea or one-pager pages that this release comes after, in its
+                                Depends on cell. The Gantt chart of its estimate starts after them.
   ui <dir> <name> --title T     Make the mock-up page ui/<name>.html in the folder of a one-pager.
   build <file>…                 Fill the runtime blocks of each page and of its ui/ pages. Write the index again.
   check <file>…                 Print one line for each problem. Exit code 1: a page has a problem.
@@ -29,6 +32,7 @@ const USAGE = `skillsaw one-pager <action>
   --title          The title of the page, or what a mock-up page shows.
   --prd            The folder of the finished PRD. The command links the two pages in the two directions.
   --owner          The person who owns the one-pager.
+  --after          A page that the release depends on: the same as \`depends\` after \`new\`.
   --epic, --project
                    The epic or the project of the issue tracker that the feature is for. The page links it.
   --date           The date in the folder name and in the page. Default: today.`
@@ -40,7 +44,7 @@ function need(args: Args, name: string): string {
 }
 
 const HINT =
-  'use `one-pager new`, `ui`, `build` or `check`; run `skillsaw one-pager --help` for the arguments'
+  'use `one-pager new`, `depends`, `ui`, `build` or `check`; run `skillsaw one-pager --help` for the arguments'
 
 /** What an action reads: the arguments after the action name, the flags and the I/O. */
 interface Call {
@@ -62,8 +66,17 @@ function runNew({ args, rest, io }: Call): number {
   }
   const prd = flag(args, 'prd')
   const file = prd ? newFromPrd(io.cwd, { ...opts, prd }) : newOnePager(io.cwd, opts)
+  const after = flag(args, 'after')
+  if (after) addDepends(io.cwd, rel(io, file).replace(/\/index\.html$/, ''), [after], buildOnePager)
   updateIndex(io.cwd, 'one-pager')
   io.out(rel(io, file))
+  return 0
+}
+
+function runDepends({ rest, io }: Call): number {
+  if (rest.length < 2) throw new UsageError(HINT)
+  io.out(rel(io, addDepends(io.cwd, rest[0]!, rest.slice(1), buildOnePager)))
+  updateIndex(io.cwd, 'one-pager')
   return 0
 }
 
@@ -96,6 +109,7 @@ function runCheck({ rest, io }: Call): number {
 const ACTIONS = new Map<string | undefined, (call: Call) => number>([
   ['new', runNew],
   ['ui', runUi],
+  ['depends', runDepends],
   ['build', runBuild],
   ['check', runCheck],
 ])

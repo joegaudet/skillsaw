@@ -54,12 +54,12 @@ describe('idea new', () => {
     const r = await run([...NEW, ...DATE])
     const html = readFileSync(join(r.cwd, PAGE), 'utf8')
     for (const id of [
-      'idea',
       'problem',
+      'evidence',
+      'idea',
+      'why-now',
+      'appetite',
       'blast-radius',
-      'worst-case',
-      'success',
-      'scope',
       'open-questions',
     ]) {
       expect(html).toMatch(
@@ -119,15 +119,34 @@ describe('checkIdea', () => {
     expect(STATUSES).toEqual(['draft', 'in-review', 'accepted', 'rejected', 'superseded'])
   })
 
+  it('has the sections in the order of the interview', async () => {
+    const r = await run([...NEW, ...DATE])
+    const html = readFileSync(join(r.cwd, PAGE), 'utf8')
+    const ids = [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1])
+    expect(ids).toEqual([
+      'problem',
+      'evidence',
+      'idea',
+      'why-now',
+      'appetite',
+      'blast-radius',
+      'mockups',
+      'open-questions',
+      'estimate',
+      'interview',
+      'changelog',
+    ])
+  })
+
   it('wants each section', () => {
-    expect(problems(swap(/<section id="worst-case">[\s\S]*?<\/section>/, ''))).toContain(
-      'section#worst-case is missing',
+    expect(problems(swap(/<section id="why-now">[\s\S]*?<\/section>/, ''))).toContain(
+      'section#why-now is missing',
     )
   })
 
   it('wants the words of the user, marked with data-author, in each written section', () => {
     const errors = problems(swap('data-author="human" data-ste="off"', 'data-ste="off"'))
-    expect(errors.some(e => e.includes('section#idea') && e.includes('data-author'))).toBe(true)
+    expect(errors.some(e => e.includes('section#problem') && e.includes('data-author'))).toBe(true)
     const bad = problems(
       swap('data-author="human" data-ste="off"', 'data-author="bot" data-ste="off"'),
     )
@@ -136,10 +155,10 @@ describe('checkIdea', () => {
 
   it('wants text in each section: "none" and a reason are text', () => {
     const empty = swap(
-      /(<section id="success">[\s\S]*?<div class="authored" data-author="human" data-ste="off">)[\s\S]*?(<\/div>)/,
+      /(<section id="appetite">[\s\S]*?<div class="authored" data-author="human" data-ste="off">)[\s\S]*?(<\/div>)/,
       '$1$2',
     )
-    expect(problems(empty).some(e => e.includes('section#success') && e.includes('empty'))).toBe(
+    expect(problems(empty).some(e => e.includes('section#appetite') && e.includes('empty'))).toBe(
       true,
     )
   })

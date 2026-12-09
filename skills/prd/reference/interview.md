@@ -1,7 +1,7 @@
 # Interview: prd
 
-The method is in `skillsaw-interviews.md`. Ask the six free-text questions first (section 11),
-then the gaps of the choice questions.
+The method is in `skillsaw-interviews.md`. Ask the six free-text questions (section 11), and
+nothing more.
 
 ## Free-text questions
 
@@ -16,7 +16,7 @@ then the gaps of the choice questions.
 
 ## Sources to read first
 
-- **The idea one-pager**, with its `ui/` mock-ups, blast radius and open questions. A skip rule that names a part of a one-pager means the same part of the idea.
+- **The idea one-pager**, with its `ui/` mock-ups, blast radius, appetite and open questions. The PRD stays inside the appetite. A skip rule that names a part of a one-pager means the same part of the idea.
 - The request, and the issue, PR or thread that it links.
 - Near PRDs in `docs/prd/` and ADRs in `docs/adr/`.
 - The code that the feature touches: today's behaviour (standard) or each connected system
@@ -25,9 +25,10 @@ then the gaps of the choice questions.
   the privacy, security and release documents of the repo.
 - Prior art, with the URL of each source. With no web search tool, ask the user.
 
-## Question bank
+## Gaps to fill
 
-Make each question specific to what you found. The first option is the recommended one.
+Do not ask these (`skillsaw-interviews.md`, section 11). Find each one in the sources, else use
+the first option as an assumption. Start no review and no ticket with no yes.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
@@ -45,7 +46,6 @@ Make each question specific to what you found. The first option is the recommend
 | For each regime in the config: does it apply to this change? | **No, with the reason**. **Yes**, with the requirement that handles it. **TBD** until approval. | No regime, or the previous answer decides each one. | The regime rows, the linked `NFR-n`. |
 | Which screens change, and what shows them in the PRD? | **The `ui/` mock-ups of the one-pager**. **Screenshots** from the user. **None** (`p.no-ui`). | The one-pager has a mock-up for each screen in `#examples`, or `data-ui="none"` on `#interface`. | The `figure.screen` blocks, the frontend class diagram. |
 | Which product or UX standard is the best example for this job? | **The prior art that you found**. **Another, with its link**. | The change has no UI. | The `article.prior` cards. |
-| Is there a walkthrough of the flow? | **Not yet** (empty until Shipped). **A page in `docs/walkthroughs/`**. **An https URL**. | No UI, or not built and no walkthrough. | `a.walkthrough`. |
 | How does the feature go to users, and how do we go back? | **The release steps of the one-pager**. **A flag with stages**. **One release, no flag**, with the way back. | `#release` of the one-pager has `ol.steps` with rollbacks. | `#rollout`, the work item order. |
 | Which teams do the work, and what is the unit of the estimates? | **The code owners teams, in points**. **Other teams or unit**. | The repo has one team. | `data-team`, `data-estimate`. |
 | What needs research, and what do we want but not commit to? | **The spikes and stretch goals that you found, with time limits**. **None** (delete `#future-work`). **Add one**. | The request lists them. | The `FW-n` cards. |

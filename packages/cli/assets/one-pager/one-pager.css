@@ -135,3 +135,18 @@
 
 .slice-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-family:var(--font-sans);font-size:14px}
 .slice-links .chips{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted)}
+/* The Gantt chart of the estimate (section#estimate). Each bar has three blocks in the order of the
+   work: build, Q/A, rollout. The CLI writes the chart; the widths are in % of the span. */
+.gantt-total{font-weight:600;color:var(--ink);margin:var(--space-3) 0 var(--space-2)}
+.gantt-legend{display:flex;flex-wrap:wrap;gap:var(--space-4);list-style:none;margin:0 0 var(--space-3);padding:0;font-size:13px;color:var(--muted)}
+.gantt-legend li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--seg)}
+.gantt-rows{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.gantt-row{display:grid;grid-template-columns:minmax(120px,11rem) minmax(0,1fr) auto;align-items:center;gap:var(--space-3);font-size:14px}
+.gantt-row small{color:var(--muted);font-size:12px;white-space:nowrap}
+.gantt-track{display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);height:22px;overflow:hidden}
+.gantt-bar{display:flex;height:100%}
+.gantt-bar .seg{display:block;height:100%;background:var(--seg);min-width:2px}
+.gantt .build{--seg:var(--accent)}
+.gantt .qa{--seg:var(--warn)}
+.gantt .rollout{--seg:var(--ok)}
+@media (max-width:640px){.gantt-row{grid-template-columns:1fr}.gantt-row small{order:3}}

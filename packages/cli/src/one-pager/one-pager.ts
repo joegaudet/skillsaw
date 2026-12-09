@@ -10,6 +10,7 @@ import { addTrackerCell, trackerErrors, type TrackerTarget } from '../core/track
 import { inboundErrors } from '../design-review/links'
 import { linkErrors, ONE_PAGER_END, PRD_END } from '../prd/links'
 import { proseErrors } from '../prose/prose'
+import { estimateErrors, fillGantt } from '../estimate/estimate'
 
 /** The life of a one-pager. The user approves the page before the build work starts. */
 export const STATUSES = ['draft', 'in-review', 'approved', 'building', 'shipped', 'superseded']
@@ -115,7 +116,7 @@ export function buildOnePager(root: string, path: string): string[] {
         .sort()
     : []
   const jobs: [string, (text: string, root: string) => string][] = [
-    [file, buildPageText],
+    [file, (text, root) => fillGantt(buildPageText(text, root), file)],
     ...pages.map((n): [string, typeof buildUiText] => [join(ui, n), buildUiText]),
   ]
   for (const [target, build] of jobs) {
@@ -381,7 +382,7 @@ export function checkOnePager(text: string, dir?: string): string[] {
       .findAll(undefined, 'todo')
       .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
     ...sectionErrors(doc),
-    ...authoredErrors(doc, SECTIONS, false),
+    ...authoredErrors(doc, [...SECTIONS, 'estimate'], false),
     ...(codebase && !codebase.findAll('code').length
       ? ['section#codebase names no path; put each path in a <code> element']
       : []),
@@ -403,5 +404,10 @@ export function checkFile(root: string, path: string): string[] {
   const links = linkErrors(root, { path: file, hrefs }, ONE_PAGER_END, PRD_END)
   // The review cell is optional: an older one-pager has none. `review new` adds it.
   const reviews = inboundErrors(root, file, 'onePager').errors
-  return [...checkOnePager(text, dirname(file)), ...links, ...reviews]
+  return [
+    ...checkOnePager(text, dirname(file)),
+    ...estimateErrors(file, text, false),
+    ...links,
+    ...reviews,
+  ]
 }

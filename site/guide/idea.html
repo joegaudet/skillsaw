@@ -87,6 +87,7 @@
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
   <li><a href="#questions">The questions</a></li>
+  <li><a href="#estimate">The estimate</a></li>
   <li><a href="#polish">The polish</a></li>
   <li><a href="#artifact">The artifact</a></li>
   <li><a href="#commands">The commands</a></li>
@@ -113,19 +114,33 @@
 
 <h2 id="questions">The questions</h2>
 <p>
-  The agent asks all eight, in plain text. There are no options and no recommended answer. Each
-  answer is necessary: if a question does not apply, you write "none" and the reason.
+  The agent asks all eight, in plain text, and nothing more. There are no options, no
+  recommended answer and no follow-up round. Each answer is necessary: if a question does not
+  apply, you write "none" and the reason. The problem comes before the idea, so that the team
+  agrees on the problem first.
 </p>
 <ol>
-  <li>What is the idea, in your own words?</li>
-  <li>Who has the problem, and how do they work around it today?</li>
-  <li>Who and what does it touch: users, customers, data, other teams, other systems?</li>
-  <li>What is the worst thing that can happen if we get it wrong?</li>
-  <li>How will we know that it worked?</li>
-  <li>What is not part of this idea?</li>
-  <li>Which screens do you see? Describe each one, or send a sketch.</li>
-  <li>What do you not know yet?</li>
+  <li>Who has the problem, and what do they do about it today?</li>
+  <li>What is the proof? A ticket, a quote, a number, or a thing that you saw.</li>
+  <li>What is the idea, in two or three sentences?</li>
+  <li>Why now? What changed, or what does it cost us to wait?</li>
+  <li>How much time is it worth: a week, a month, a quarter? This is the most time that the idea is worth. The PRD stays inside it.</li>
+  <li>Who and what does it touch, and what goes wrong for each if we get it wrong?</li>
+  <li>Which screens do you picture? What do we not know yet, and which assumption kills the idea if it is false?</li>
+  <li>How long will it take to build, to Q/A and to do the rollout? A guess is fine.</li>
 </ol>
+
+<h2 id="estimate">The estimate and the dependencies</h2>
+<p>
+  The last question asks for a guess: the time to build, the time for Q/A and the time for the rollout. The agent makes the guess into days and shows them in the polish. If other work must come
+  first, the agent links its page in the Depends on cell with the <code>depends</code> command.
+</p>
+<p>
+  The build then writes a Gantt chart in the Estimate section. Each page has one bar, with a
+  block for the build, the Q/A and the rollout. A page starts after the end of each page that
+  it depends on. The chart gives the delivery date. <code>check</code> fails when the chart is
+  out of date, when a link goes to no page, or when the links make a cycle.
+</p>
 
 <h2 id="polish">The polish</h2>
 <p>
@@ -158,6 +173,7 @@
 <div class="install" data-copy-block>
   <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli idea new bulk-tags <span class="tok-flag">--title</span> <span class="tok-str">"Tag many books at one time"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Sam Rivera"</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli idea ui docs/ideas/2026-03-01-bulk-tags tag-picker <span class="tok-flag">--title</span> <span class="tok-str">"The tag picker"</span>
+<span class="tok-cmd">npx</span> @skillsaw/cli idea depends docs/ideas/2026-03-01-bulk-tags docs/ideas/2026-02-20-catalogue-search
 <span class="tok-cmd">npx</span> @skillsaw/cli idea build docs/ideas/2026-03-01-bulk-tags
 <span class="tok-cmd">npx</span> @skillsaw/cli idea check docs/ideas/2026-03-01-bulk-tags
 <span class="tok-cmd">npx</span> @skillsaw/cli prd new bulk-tags <span class="tok-flag">--title</span> <span class="tok-str">"Bulk tags"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Sam Rivera"</span> <span class="tok-flag">--idea</span> docs/ideas/2026-03-01-bulk-tags</code></pre>

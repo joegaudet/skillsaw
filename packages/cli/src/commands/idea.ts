@@ -3,13 +3,16 @@ import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { updateIndex } from '../core/index-page'
+import { addDepends } from '../estimate/depends'
 import { buildIdea, checkFile, newIdea } from '../idea/idea'
 import { newUi } from '../one-pager/one-pager'
 
 const USAGE = `skillsaw idea <action>
 
-  new <slug> --title T --owner O [--date YYYY-MM-DD]
+  new <slug> --title T --owner O [--after DIR] [--date YYYY-MM-DD]
                                 Make docs/ideas/<date>-<slug>/index.html, build it and print its path.
+  depends <dir> <other-dir>…    Link the idea or one-pager pages that this idea comes after, in its
+                                Depends on cell. The Gantt chart of its estimate starts after them.
   ui <dir> <name> --title T     Make the rough mock-up page ui/<name>.html in the folder of an idea.
   build <file>…                 Fill the runtime blocks of each page and of its ui/ pages. Write the index again.
   check <file>…                 Print one line for each problem. Exit code 1: a page has a problem.
@@ -19,11 +22,12 @@ const USAGE = `skillsaw idea <action>
   --title          The title of the idea, or what a mock-up page shows.
   --owner          The person who owns the idea.
   --date           The date in the folder name and in the page. Default: today.
+  --after          A page that the idea depends on: the same as \`depends\` after \`new\`.
 
   The PRD comes next: skillsaw prd new <slug> --idea <dir>.`
 
 const HINT =
-  'use `idea new`, `ui`, `build` or `check`; run `skillsaw idea --help` for the arguments'
+  'use `idea new`, `depends`, `ui`, `build` or `check`; run `skillsaw idea --help` for the arguments'
 
 function need(args: Args, name: string): string {
   const value = flag(args, name)
@@ -42,8 +46,15 @@ function run(args: Args, io: IO): number {
       owner: need(args, 'owner'),
       date: flag(args, 'date'),
     })
+    const after = flag(args, 'after')
+    if (after) addDepends(io.cwd, rel(io, file).replace(/\/index\.html$/, ''), [after], buildIdea)
     updateIndex(io.cwd, 'idea')
     io.out(rel(io, file))
+    return 0
+  }
+  if (action === 'depends' && rest.length >= 2) {
+    io.out(rel(io, addDepends(io.cwd, rest[0]!, rest.slice(1), buildIdea)))
+    updateIndex(io.cwd, 'idea')
     return 0
   }
   if (action === 'ui' && rest[0] && rest[1]) {
@@ -68,7 +79,7 @@ export const command: Command = {
   name: 'idea',
   usage: USAGE,
   summary:
-    'Idea one-pager: idea new <slug> --title T --owner O | ui <dir> <name> --title T | build <file>… | check <file>…',
+    'Idea one-pager: idea new <slug> --title T --owner O [--after DIR] | depends <dir> <dir>… | ui <dir> <name> --title T | build <file>… | check <file>…',
   run(argv, io) {
     let args: Args
     try {

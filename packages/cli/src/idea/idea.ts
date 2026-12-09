@@ -11,20 +11,22 @@ import { buildText } from '../core/runtime'
 import { authoredErrors, buildUiText, pageFile } from '../one-pager/one-pager'
 import { IDEA_END, linkErrors, PRD_IDEA_END } from '../prd/links'
 import { proseErrors } from '../prose/prose'
+import { estimateErrors, fillGantt } from '../estimate/estimate'
 
 /** The life of an idea. A PRD starts from an accepted idea. */
 export const STATUSES = ['draft', 'in-review', 'accepted', 'rejected', 'superseded']
 
 /** The sections of an idea, in this order. The user writes each one in the interview. */
 export const SECTIONS = [
-  'idea',
   'problem',
+  'evidence',
+  'idea',
+  'why-now',
+  'appetite',
   'blast-radius',
-  'worst-case',
-  'success',
-  'scope',
   'mockups',
   'open-questions',
+  'estimate',
 ]
 
 /** The sections with a free-text block of the user. The mock-ups section has pictures. */
@@ -74,7 +76,7 @@ export function newIdea(
 /** Builds an idea and each `ui/*.html` page next to it. Returns the paths that it writes. */
 export function buildIdea(root: string, path: string): string[] {
   const file = pageFile(root, path)
-  writeFileSync(file, buildIdeaText(readFileSync(file, 'utf8'), root))
+  writeFileSync(file, fillGantt(buildIdeaText(readFileSync(file, 'utf8'), root), file))
   const ui = join(dirname(file), 'ui')
   const pages = existsSync(ui)
     ? readdirSync(ui)
@@ -198,6 +200,7 @@ export function checkFile(root: string, path: string): string[] {
     .flatMap(dd => dd.findAll('a').map(a => a.attrs.href ?? ''))
   return [
     ...checkIdea(text, dirname(file)),
+    ...estimateErrors(file, text, true),
     ...linkErrors(root, { path: file, hrefs }, IDEA_END, PRD_IDEA_END),
   ]
 }

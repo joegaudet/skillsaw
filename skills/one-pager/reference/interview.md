@@ -16,18 +16,15 @@ reason is an answer.
 | 6 | What are the key risks, from security risks to angry users? | `#risks` |
 | 7 | Which migrations are there? Which apps have migrations, are there data migrations or other schema changes, and is there an impact on search indices? | `#migrations` |
 | 8 | Which infrastructure changes are there? Does that change go first, and can it ship apart? | `#infrastructure` |
+| 9 | How long will it take to build, to Q/A and to do the rollout? A guess is fine. | `#estimate`, and its Gantt chart (`skillsaw-interviews.md`, section 11) |
 
 A team can change the words of a question in `onePager.questions` of `.skillsaw/config.json`,
 for example to name its own apps. Keep the order and the sections.
 
-## Choice questions
+## Gaps to fill
 
-After the free-text questions, ask only the gaps that the PRD and the answers leave.
-
-The method is in `skillsaw-interviews.md`. Read the sources first, then ask only the gaps.
-A feature with one slice and no UI is a small task: 0 to 3 questions. Most features are medium
-tasks: 4 to 10 questions. A feature with migrations, new infrastructure and 3 slices or more is
-a large task: 11 to 20 questions.
+Do not ask these (`skillsaw-interviews.md`, section 11). Find each one in the sources, else use
+the first option as an assumption. Start no review and no ticket with no yes.
 
 ## Sources to read first
 
@@ -40,10 +37,7 @@ a large task: 11 to 20 questions.
 - The design tokens of the repo: CSS variables, theme files, the component library.
 - `.skillsaw/config.json` (the livery, the folders and the tracker), and the pages in `docs/one-pagers/`, `docs/prd/` and `docs/adr/`.
 
-## Question bank
-
-Ask in this order. The first rounds decide which later questions apply. The option that you
-recommend is first. Do not ask about paths, models or endpoints: read them in the code.
+## The gaps
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
