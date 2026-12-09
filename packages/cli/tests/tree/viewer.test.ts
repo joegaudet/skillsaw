@@ -424,12 +424,12 @@ describe(`the viewer of the bundle${reason}`, () => {
       expect(await page.evaluate<string>('location.hash')).toBe(`#${REPORT}`)
       await page.evaluate(`location.hash = ''`)
       await showsPage(page, '/overview.html')
-      // The pull request of the PRD is under the project of the PRD.
+      // The pull request of the PRD is under the project of the PRD, whose row opens its pane.
       expect(
         await page.evaluate<string>(
           `document.querySelector('a.kbv-pr').closest('.sk-project').querySelector('.sk-project-link').getAttribute('href')`,
         ),
-      ).toBe('#prd-2026-12-01-example')
+      ).toBe('#p-prd-2026-12-01-example')
       // Maintenance comes after the groups and before the indexes. Its project shows its pane.
       expect(
         await page.evaluate<string>(
@@ -696,25 +696,44 @@ describe(`the viewer of the bundle${reason}`, () => {
       const walk = `document.querySelector('.kbv-tree .sk-doc a[href^="#walkthrough-"]')`
       const old = `document.querySelector('.kbv-tree a[href="#adr-0000-old"]')`
       const gone = (a: string) => page.evaluate<boolean>(`${a}.offsetParent === null`)
-      // The sections under the plan of the PRD start with these two, in this order.
+      // The sections under the plan of the PRD, in this order: the decisions, the build (the
+      // branches and their records), then the walkthroughs.
       expect(
         await page.evaluate<string[]>(
-          `[...${adr}.closest('.sk-project').querySelectorAll('.kbv-sec-name')].map(s => s.textContent).slice(0, 2)`,
+          `[...${adr}.closest('.sk-project').querySelectorAll('.kbv-sec-name')].map(s => s.textContent)`,
         ),
-      ).toEqual(['Planning & decisions', 'Walkthroughs'])
-      expect(await page.evaluate<string>(`${adr}.closest('.kbv-sec').dataset.sec`)).toBe('plan')
+      ).toEqual(['Decisions', 'Build', 'Walkthroughs'])
+      expect(await page.evaluate<string>(`${adr}.closest('.kbv-sec').dataset.sec`)).toBe('decide')
       expect(await page.evaluate<string>(`${walk}.closest('.kbv-sec').dataset.sec`)).toBe('walk')
-      // A page under another page of its section has an indent: the note is under the ADR. The
-      // ADR is the top page of the section, so it has none.
-      const note = `document.querySelector('.kbv-tree a[href="#note-adr-notes"]')`
+      // The project row opens the pane of the plan, and the PRD is the first row of Decisions.
+      // A page under another page of its section has an indent: the ADR under the PRD, the note
+      // under the ADR.
+      const prd = `${adr}.closest('.kbv-sec').querySelector('a[href="#prd-2026-12-01-example"]')`
       expect(
-        await page.evaluate<string | null>(`${adr}.parentElement.getAttribute('style')`),
-      ).toBeNull()
+        await page.evaluate<string>(
+          `${adr}.closest('.sk-project').querySelector('.sk-project-link').getAttribute('href')`,
+        ),
+      ).toBe('#p-prd-2026-12-01-example')
+      expect(
+        await page.evaluate<boolean>(
+          `${adr}.closest('.kbv-sec').querySelector('.sk-doc a') === ${prd}`,
+        ),
+      ).toBe(true)
+      const note = `document.querySelector('.kbv-tree a[href="#note-adr-notes"]')`
       const inset = (a: string) =>
         page.evaluate<number>(
           `${a}.getBoundingClientRect().left + parseFloat(getComputedStyle(${a}).paddingLeft)`,
         )
+      expect(await inset(adr)).toBeGreaterThan(await inset(prd))
       expect(await inset(note)).toBeGreaterThan(await inset(adr))
+      // Build: each branch, with the records of its polish rounds under it.
+      const branch = `[...document.querySelectorAll('.kbv-tree .kbv-pr')].find(a => a.textContent.includes('The docs'))`
+      expect(await page.evaluate<string>(`${branch}.closest('.kbv-sec').dataset.sec`)).toBe('build')
+      expect(
+        await page.evaluate<boolean>(
+          `!!${branch}.closest('li').querySelector(':scope > ul a[href="#${REPORT}"]')`,
+        ),
+      ).toBe(true)
       // Each page has the emoji of its kind, with the name of the kind for a screen reader, and no
       // text tag.
       expect(

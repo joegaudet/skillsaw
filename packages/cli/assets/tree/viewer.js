@@ -138,6 +138,7 @@
   }
   // The emoji of each kind, as in the tree of base.js. The name stays for a screen reader.
   const KIND_EMOJI = {
+    idea: '\u{1F4A1}',
     'one-pager': '\u{1F4C4}',
     prd: '\u{1F4CB}',
     adr: '\u2696\uFE0F',
@@ -189,9 +190,14 @@
         di.append(link(d, ''))
         return di
       })
-  // The sections of a plan: the kinds of each section, in order. A kind in no section goes last.
+  // The sections of a plan, in order: the idea, the decisions, the build (each branch with the
+  // records of its polish rounds), the release one-pager, the walkthroughs. A section with no name
+  // shows its rows with no head. A kind in no section goes into Other, last.
   const SECTIONS = [
-    ['plan', '\u{1F9ED}', 'Planning & decisions', ['one-pager', 'prd', 'adr', 'note']],
+    ['idea', '', '', ['idea']],
+    ['decide', '\u{1F9ED}', 'Decisions', ['prd', 'adr', 'design-review', 'note']],
+    ['build', '\u{1F528}', 'Build', ['quality']],
+    ['release', '', '', ['one-pager']],
     ['walk', '\u{1F3AC}', 'Walkthroughs', ['walkthrough', 'qa-steps']],
     ['other', '\u{1F5C2}\uFE0F', 'Other', null],
   ]
@@ -210,49 +216,70 @@
     li.append(btn, ul)
     return li
   }
-  function sections(rest) {
+  const docRow = d => {
+    const di = make('li', 'sk-doc')
+    di.append(link(d, ''))
+    return di
+  }
+  // The build: each branch, with the records of its rounds under it, then the records of no branch.
+  function buildRows(prs, of) {
+    const rows = []
+    const used = new Set()
+    for (const li of prItems(prs)) {
+      const pr = prs[rows.length]
+      const records = of.filter(d => (pr.reports || []).includes(d.key))
+      records.forEach(d => used.add(d.key))
+      if (records.length) {
+        const ul = make('ul')
+        ul.append(...records.map(docRow))
+        li.append(ul)
+      }
+      rows.push(li)
+    }
+    return rows.concat(of.filter(d => !used.has(d.key)).map(docRow))
+  }
+  // The pages keep the order of the tree, so a page comes right after its parent page.
+  function sections(rest, prs) {
     const out = []
     for (const [id, emoji, name, kinds] of SECTIONS) {
       const of = rest.filter(d => (kinds ? kinds.includes(d.kind) : !known.includes(d.kind)))
-      if (!of.length) continue
-      of.sort((x, y) => known.indexOf(x.kind) - known.indexOf(y.kind))
+      const branches = id === 'build' ? prs || [] : []
+      if (!of.length && !branches.length) continue
       const sec = make('li', 'kbv-sec')
       sec.dataset.sec = id
-      const head = make('p', 'kbv-sec-head')
-      const mark = make('span', '', emoji)
-      mark.setAttribute('aria-hidden', 'true')
-      head.append(mark)
-      head.append(make('span', 'kbv-sec-name', name))
       const ul = make('ul')
       const now = of.filter(d => d.status !== 'Superseded')
       const old = of.filter(d => d.status === 'Superseded')
-      // A kind with more than four pages folds into one row, so 27 ADRs take one line.
-      const count = {}
-      for (const d of now) count[d.kind] = (count[d.kind] || 0) + 1
-      const byKind = {}
-      // A page under another page of the section (an ADR of a PRD) gets an indent for each level.
-      const top = Math.min(...now.map(d => d.depth || 0))
-      for (const d of now) {
-        const di = make('li', 'sk-doc')
-        di.append(link(d, ''))
-        if ((d.depth || 0) > top) di.style.setProperty('--kbv-depth', String(d.depth - top))
-        if (count[d.kind] <= 4) ul.append(di)
-        else if (byKind[d.kind]) byKind[d.kind].append(di)
-        else {
-          const li = shutFold('kbv-kind', d.label + 's', count[d.kind], [di])
-          byKind[d.kind] = li.querySelector('ul')
-          ul.append(li)
+      if (id === 'build') ul.append(...buildRows(branches, now))
+      else {
+        // A kind with more than four pages folds into one row, so 27 ADRs take one line.
+        const count = {}
+        for (const d of now) count[d.kind] = (count[d.kind] || 0) + 1
+        const byKind = {}
+        // A page under another page of the section (an ADR of a PRD) gets an indent for each level.
+        const top = Math.min(...now.map(d => d.depth || 0))
+        for (const d of now) {
+          const di = docRow(d)
+          if ((d.depth || 0) > top) di.style.setProperty('--kbv-depth', String(d.depth - top))
+          if (count[d.kind] <= 4) ul.append(di)
+          else if (byKind[d.kind]) byKind[d.kind].append(di)
+          else {
+            const li = shutFold('kbv-kind', d.label + 's', count[d.kind], [di])
+            byKind[d.kind] = li.querySelector('ul')
+            ul.append(li)
+          }
         }
       }
-      if (old.length) {
-        const items = old.map(d => {
-          const di = make('li', 'sk-doc')
-          di.append(link(d, ''))
-          return di
-        })
-        ul.append(shutFold('kbv-old', '\u{1F5C4}\uFE0F Superseded · ', old.length, items))
+      if (old.length)
+        ul.append(shutFold('kbv-old', '\u{1F5C4}\uFE0F Superseded · ', old.length, old.map(docRow)))
+      if (name) {
+        const head = make('p', 'kbv-sec-head')
+        const mark = make('span', '', emoji)
+        mark.setAttribute('aria-hidden', 'true')
+        head.append(mark, make('span', 'kbv-sec-name', name))
+        sec.append(head)
       }
-      sec.append(head, ul)
+      sec.append(ul)
       out.push(sec)
     }
     return out
@@ -278,10 +305,17 @@
       for (const p of g.projects) {
         const first = docs.find(d => d.key === p.docs[0].key)
         const pi = make('li', 'sk-project')
-        pi.append(link(first, 'sk-project-link'))
+        // The project row opens the pane of the plan; each page of the plan is a row under it.
+        const head = make('a', 'sk-project-link', p.title || first.title)
+        head.href = '#' + p.pane
+        pi.append(head)
         const under = make('ul')
-        under.append(...sections(docs.filter(d => d.project === p && !d.first)))
-        under.append(...prItems(p.prs))
+        under.append(
+          ...sections(
+            docs.filter(d => d.project === p),
+            p.prs,
+          ),
+        )
         if (under.children.length) {
           const twist = make('button', 'kbv-twist')
           twist.setAttribute('aria-label', 'Pages of ' + first.title)

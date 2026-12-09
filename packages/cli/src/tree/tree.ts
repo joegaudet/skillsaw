@@ -862,6 +862,8 @@ export interface PrLink {
   title: string
   state: string
   href: string
+  /** The page keys of the report pages of the rounds (`report=repo`), when there are some. */
+  reports?: string[]
 }
 
 /**
@@ -890,7 +892,18 @@ export function viewerLadders(
   const links = (nodes: LadderNode[]) =>
     nodes.flatMap(({ key, ladder }) => {
       const href = report(ladder.rungs.at(-1)?.url ?? '')
-      return href ? [{ key, title: ladderLabel(ladder), state: ladder.state, href }] : []
+      const reports = ladder.rungs.map(r => r.url).filter(u => isReport(repo, u))
+      return href
+        ? [
+            {
+              key,
+              title: ladderLabel(ladder),
+              state: ladder.state,
+              href,
+              ...(reports.length ? { reports } : {}),
+            },
+          ]
+        : []
     })
   return {
     project: n => links(projectLadders(n, ladders)),
