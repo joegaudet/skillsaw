@@ -296,6 +296,31 @@ describe('the free text of a one-pager', () => {
     )
     expect(checkOnePager(noAuthor).some(e => e.includes('data-author'))).toBe(true)
   })
+
+  it('refuses an image in the free text with no alt text', () => {
+    const page = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"><figure><img src="images/risks-1.png"><figcaption>The old screen</figcaption></figure></div>',
+    )
+    expect(checkOnePager(page).some(e => e.includes('section#risks') && e.includes('alt'))).toBe(
+      true,
+    )
+  })
+
+  it('refuses an image in the free text whose file is missing', () => {
+    const { dir } = exampleRepo()
+    const page = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"><figure><img src="images/risks-1.png" alt="The old screen"><figcaption>The old screen</figcaption></figure></div>',
+    )
+    const missing = (errors: string[]) =>
+      errors.some(e => e.includes('images/risks-1.png') && e.includes('missing'))
+    expect(missing(checkOnePager(page, dir))).toBe(true)
+    mkdirSync(join(dir, 'images'))
+    writeFileSync(join(dir, 'images/risks-1.png'), 'png')
+    expect(missing(checkOnePager(page, dir))).toBe(false)
+    expect(checkOnePager(page, dir).some(e => e.includes('section#risks'))).toBe(false)
+  })
 })
 
 describe('checkOnePager', () => {

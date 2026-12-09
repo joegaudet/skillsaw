@@ -34,7 +34,7 @@ description: The one-pager skill writes the release one-pager of a feature from 
 <ol>
   <li><strong>Find the finished PRD.</strong> <code>one-pager new --prd</code> refuses a PRD that is not approved, or that has a proposed ADR.</li>
   <li><strong>Interview.</strong> One free-text question for each section. Each answer is necessary: if a section does not apply, you write "none" and the reason. Then three required choice questions, with the best guess first: the tracker target, the slices, and the flag and who gets it first.</li>
-  <li><strong>Polish.</strong> For each section, the agent shows your words, its polish and the facts that it added. You choose Accept, Edit or Keep my text.</li>
+  <li><strong>Polish.</strong> For each section, the agent shows the section name and the facts that it added. Above the choice, it shows your words (A) and its polish (B) side by side. You choose Accept B, Edit or Keep A. An answer can also be an image.</li>
   <li><strong>Make the page.</strong> The title is in lower case with one emoji. The free text stays at 500 words or fewer: <code>check</code> gives a warning over that.</li>
   <li><strong>Add the release detail.</strong> The release steps with a rollback for each, and clickable mock-ups of each slice that a user can see.</li>
   <li><strong>Build, check and review.</strong> The agent sets the status In review and stops. It sets Approved only with your words.</li>

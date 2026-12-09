@@ -325,6 +325,8 @@ section in their own words, so that the page sounds like the team and not like t
   answer. Do not use a form or a widget in place of the question tool. Only an agent with no
   question tool writes the numbered questions in one message, then stops and waits.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
+- An answer can be an image, alone or with text: a pasted screenshot or a file path. See
+  "Images" below.
 
 **Propose a polish.** After the interview, propose a polished text for each section:
 
@@ -334,13 +336,36 @@ section in their own words, so that the page sounds like the team and not like t
    PRD, or a fact of the idea. Mark each fact that you add:
    `<span class="added" data-source="Code: path/to/file.py">…</span>`. The source is
    "Code: path", "Idea", "PRD: FR-n" or "ADR-n".
-3. Show the user each section three times: the words of the user, your polish, and the list of
-   facts that you added with their sources.
-4. For each section, the user chooses one: **Accept** (your polish), **Edit** (the user changes
-   your polish), or **Keep my text** (the words of the user with no change).
+3. Show each section in this order, above its choice:
+   - The number and the name of the section, for example "2. Change".
+   - **A, your words** and **B, polish**, side by side, each in full. Do not cut the text.
+   - "Added:", with each fact that you added and its source.
+   - A warning line for each conflict that the user must know before the choice. For example,
+     an answer that stops in the middle, or a PRD that gives two values.
+4. Below that, the user chooses one: **Accept B** (your polish), **Edit** (the user changes B in
+   a text field), or **Keep A** (the words of the user with no change).
+   - **With a form tool** (for example `show_widget`): put all the sections in one form, each
+     in the order of step 3, with the three options under it. Show no option without A and B
+     above it.
+   - **With only a question tool:** ask one call for each section. Start the question with
+     "Section n of N: <name>" and the interview question. Then write A, B and "Added:" in the
+     question text, above the options. Also put the text of each option in its `preview`.
 5. Put the result in the `div.authored` of the section with `data-author="human"` and
    `data-ste="off"`. The prose check does not read it, because a person wrote it. If the user
    asks you to write a section, use `data-author="agent"`, and remove `data-ste="off"`.
 
+**Images.** An image can be in an answer, in a question and on the page:
+
+- **In an answer:** copy the image to `images/<section>-<n>.<ext>` in the folder of the page.
+- **In a question:** show the image before you ask, for example the current screen. In Claude
+  Code, use `SendUserFile` with `render`. Name the image in the question.
+- **In the polish:** show the image in A and in B, in its place in the text. In a form, embed
+  the image as a data URI, because a form cannot read a file of the repo. Write a caption and
+  alt text for B. The user can change them with Edit.
+- **On the page:** put the image in the `div.authored` of its section, as
+  `<figure><img src="images/…" alt="…"><figcaption>…</figcaption></figure>`. `check` fails for
+  an image with no alt text, or with no file. `publish` sends the file with the page.
+
 **Record.** Each question is a row of the interview record, with the source "User". A fact that
-you added is also a row, with its source.
+you added is also a row, with its source. An image of the user is a row with the source "User
+(image)" and its path.
