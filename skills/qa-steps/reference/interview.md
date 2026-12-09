@@ -19,14 +19,14 @@ Make each question specific to what you found. The recommended option is first.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Which requirements do the checks test? | **The FR and NFR that ship now** (recommended). Name the number of each. **All the requirements**: the later ones are not ready. **A list that the user gives**. | The PRD has no later phase. | The check cards, `data-covers`, and `#coverage`. |
-| Where does the tester run the checks? | **The test app that you found** (recommended): name its address and the flag. **A local app**: give the start command. **An address that the user gives**. | The one-pager or the walkthrough names the app and the flag. | The lead and `#before`. |
-| Which accounts and data do the checks need? | **The demo accounts and the seed data that you found** (recommended). **Accounts that the user gives**. **Unknown**: the check tells the tester to mark it Blocked. | The walkthrough or the seed script gives them. | The fold of `#before`, and the `Before` term of a check. |
+| Which requirements do the checks test? | **The FR and NFR that ship now** (recommended). Name the number of each. **All the requirements**: the later ones are not ready. **A list that the user gives**. | **Required.** | The check cards, `data-covers`, and `#coverage`. |
+| Where does the tester run the checks? | **The test app that you found** (recommended): name its address and the flag. **A local app**: give the start command. **An address that the user gives**. | **Required.** | The lead and `#before`. |
+| Which accounts and data do the checks need? | **The demo accounts and the seed data that you found** (recommended). **Accounts that the user gives**. **Unknown**: the check tells the tester to mark it Blocked. | **Required.** | The fold of `#before`, and the `Before` term of a check. |
 | Which release steps are in the test app now? | **The steps that you found as done** (recommended). The checks of the other steps are not ready. **All steps**. **A list that the user gives**. | The one-pager has one release step. | `data-ready="no"`, the pills and `p.not-ready`. |
 | Does a check need access that a tester can lack, such as a flag, a job date or a script? | **Mark the check Blocked without the access** (recommended), and say so in `#before`. **Give the access to the tester**: the user names how. **Remove the check**: give the reason in `#coverage`. | No check needs special access. | The `Before` term of the check, and `#before`. |
 | Which requirements get no check, and why? | **The requirements that a tester cannot do by hand** (recommended), with the test or monitor that covers them. **Add a check for each**. | Each requirement has a check. | The table of `#coverage`. |
 | Is there a video of the test? | **No video yet** (recommended): the tester pastes the Loom link in the page. **A Loom link that the user gives**. | The user gave a Loom link. | The `--loom` argument of `qa-steps new`, or the `a.loom` link in `#run`. |
-| Who owns the checks? | **The owner of the PRD** (recommended). **A tester that the user names**. | The request names the owner. | The `--owner` argument of `qa-steps new`. |
+| Who owns the checks? | **The owner of the PRD** (recommended). **A tester that the user names**. | **Required.** | The `--owner` argument of `qa-steps new`. |
 
 ## Record
 

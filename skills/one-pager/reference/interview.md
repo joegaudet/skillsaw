@@ -22,9 +22,10 @@ for example to name its own apps. Keep the order and the sections.
 
 ## Choice questions
 
-After the free-text questions, ask only the gaps that the PRD and the answers leave.
+After the free-text questions, ask the required choice questions: the tracker target, the
+slices, the flag and who gets it first. Then ask only the gaps that the PRD and the answers leave.
 
-The method is in `skillsaw-interviews.md`. Read the sources first, then ask only the gaps.
+The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
 A feature with one slice and no UI is a small task: 0 to 3 questions. Most features are medium
 tasks: 4 to 10 questions. A feature with migrations, new infrastructure and 3 slices or more is
 a large task: 11 to 20 questions.
@@ -47,13 +48,13 @@ recommend is first. Do not ask about paths, models or endpoints: read them in th
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Is this feature for an epic or a project of the issue tracker? | **The epic or the project that you found** (recommended): the parent of the issue that the request links. **A different one**. The user gives the URL. **None**: the page has no tracker cell. | The request gives the target, or the repo has no tracker (`tracker show` has exit code 1, and the request names none). | The `--epic` or `--project` argument of `one-pager new`, the link on the epic or the project, and the target of the `tickets` offer after approval. |
-| In how many slices does the feature ship? | One slice for each user-visible part (name them) / One slice / Let the agent propose | The draft PR or the issue gives the slices. | The count of release steps, and the count of slices in How it works. |
+| Is this feature for an epic or a project of the issue tracker? | **The epic or the project that you found** (recommended): the parent of the issue that the request links. **A different one**. The user gives the URL. **None**: the page has no tracker cell. | **Required.** Removed when the repo has no tracker (`tracker show` has exit code 1) and the request names none. | The `--epic` or `--project` argument of `one-pager new`, the link on the epic or the project, and the target of the `tickets` offer after approval. |
+| In how many slices does the feature ship? | One slice for each user-visible part (name them) / One slice / Let the agent propose | **Required.** | The count of release steps, and the count of slices in How it works. |
 | Which screen is most important to see first? | The screens that you found, 2 to 4 | The feature has one screen, or no UI. | Which mock-up page comes first, and how much detail it has. |
 | How detailed must the UI examples be? | Clickable main flow (recommended): one path through each screen / Main flow and edge states: empty, error, no permission / Static layout only | The feature has no UI. | The states of each mock-up page. |
 | A screen has two or more designs: (name it). Do you want a design review of it, with the votes and notes of the team? | **Yes** (recommended when the team must agree on the design): the `design-review` skill makes it. **No**: the user chooses one design now. | No screen has two or more mock-ups, or the user said no review. | The `review new --from-one-pager` call and `dd[data-meta="review"]`. |
-| Is there a feature flag? | Yes, a new flag (name it) / Yes, a flag that exists / No flag | The repo has no flag system, or the code shows the flag. | The rollback of each release step, and a flag row in section 7. |
-| Who gets the feature first? | Internal users, then all / A percentage or a group of customers / All at one time | There is no flag. | The order and the text of the release steps. |
+| Is there a feature flag? | Yes, a new flag (name it) / Yes, a flag that exists / No flag | **Required.** Removed when the repo has no flag system. | The rollback of each release step, and a flag row in section 7. |
+| Who gets the feature first? | Internal users, then all / A percentage or a group of customers / All at one time | **Required.** Removed when the answer is "No flag". | The order and the text of the release steps. |
 | Is there a step that cannot go back? | No, each step has a rollback / Yes (name it) / Not sure, let the agent find it | No migration removes or changes data, and no message goes out to users. | The "No rollback after" callout in section 3. |
 | Is there a date or an event that the release must meet? | No / Yes (give the date and the reason) | The request gives it, or the project has no release dates (for example an open-source library with no release plan). | A line in section 3, and the order of the steps. |
 

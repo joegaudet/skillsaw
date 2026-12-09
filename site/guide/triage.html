@@ -102,7 +102,7 @@
 <ol>
   <li><strong>Collect.</strong> The agent reads the projects and epics in the scope. The CLI ranks them worst first: no update, no description, no owner, a past target date.</li>
   <li><strong>Read.</strong> For each item, the agent reads the description, the comments and the child tickets. It also reads the linked pull requests and the pages of the repo.</li>
-  <li><strong>Interview.</strong> 2 to 5 questions for each item. The proposed verdict is the first option.</li>
+  <li><strong>Interview.</strong> Required for the run: its scope, and the open run or a new one. Required for each item: the verdict, with the proposed verdict as the first option. Then 2 to 5 gaps for each item.</li>
   <li><strong>Apply.</strong> After your yes, the agent writes the comment, the status and the description. The run records each write, so a run that stops never writes twice.</li>
   <li><strong>Report.</strong> A triage page with each item, its verdict and its links. The agent publishes it to claude.ai when it can.</li>
 </ol>
