@@ -181,7 +181,7 @@ export function checkIdea(text: string, dir?: string): string[] {
       .findAll(undefined, 'todo')
       .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
     ...sectionErrors(doc),
-    ...authoredErrors(doc, AUTHORED, true),
+    ...authoredErrors(doc, AUTHORED, true, dir),
     ...mockupErrors(doc, dir),
     ...tableErrors(doc),
     ...proseErrors(doc),

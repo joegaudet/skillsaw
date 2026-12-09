@@ -144,6 +144,14 @@ describe('checkIdea', () => {
     )
   })
 
+  it('wants alt text on an image in the words of the user', () => {
+    const page = swap(
+      /(<section id="success">[\s\S]*?<div class="authored" data-author="human" data-ste="off">)/,
+      '$1<figure><img src="images/success-1.png"><figcaption>The goal</figcaption></figure>',
+    )
+    expect(problems(page).some(e => e.includes('section#success') && e.includes('alt'))).toBe(true)
+  })
+
   it('wants a mock-up for each screen, or data-ui="none" on the mock-up section', () => {
     const none = swap(/<article class="mockup"[\s\S]*?<\/article>/g, '')
     expect(problems(none)).toContain(

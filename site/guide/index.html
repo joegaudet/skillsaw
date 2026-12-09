@@ -232,8 +232,9 @@
   If you say "no questions", the agent asks only the required questions. It uses the
   recommended option for each gap and lists those assumptions in the result. The budget counts
   only the gaps. When one skill calls another (<code>pr</code> calls <code>polish-loop</code>),
-  the first skill asks the required questions of both. An agent with a question tool uses it. An
-  agent with no question tool writes numbered questions with lettered options.
+  the first skill asks the required questions of both. The interview always occurs, in the
+  console: the agent asks with its question tool and waits for each answer. Only an agent with no
+  question tool writes numbered questions with lettered options, then stops and waits.
 </p>
 
 <h2 id="pages">Where the pages go</h2>
