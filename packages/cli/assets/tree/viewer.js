@@ -230,9 +230,12 @@
       const count = {}
       for (const d of now) count[d.kind] = (count[d.kind] || 0) + 1
       const byKind = {}
+      // A page under another page of the section (an ADR of a PRD) gets an indent for each level.
+      const top = Math.min(...now.map(d => d.depth || 0))
       for (const d of now) {
         const di = make('li', 'sk-doc')
         di.append(link(d, ''))
+        if ((d.depth || 0) > top) di.style.setProperty('--kbv-depth', String(d.depth - top))
         if (count[d.kind] <= 4) ul.append(di)
         else if (byKind[d.kind]) byKind[d.kind].append(di)
         else {

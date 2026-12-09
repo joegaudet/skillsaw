@@ -176,7 +176,14 @@ describe(`the viewer of the bundle${reason}`, () => {
     const json = /(<script type="application\/json" id="sk-viewer">)([\s\S]*?)(<\/script>)/
     const viewer = JSON.parse(html.match(json)![2]!)
     const projects = viewer.groups.flatMap((g: { projects: unknown[] }) => g.projects) as {
-      docs: { key: string; kind: string; link: string; title: string; status: string }[]
+      docs: {
+        key: string
+        kind: string
+        link: string
+        title: string
+        status: string
+        depth?: number
+      }[]
     }[]
     const plan = projects.find(p => p.docs[0]!.kind === 'prd')!
     const take = (kind: string) => {
@@ -184,11 +191,21 @@ describe(`the viewer of the bundle${reason}`, () => {
       const [d] = p.docs.splice(0, p.docs.length)
       return d!
     }
-    const adrDoc = take('adr')
+    // The ADR records a decision of the PRD, so the tree places it under the PRD.
+    const adrDoc = { ...take('adr'), depth: (plan.docs[0]!.depth ?? 0) + 1 }
+    // A note of the ADR is under the ADR, in the same section.
+    const note = {
+      ...adrDoc,
+      kind: 'note',
+      key: 'note/adr-notes',
+      link: 'note-adr-notes',
+      title: 'ADR notes',
+      depth: adrDoc.depth + 1,
+    }
     const walk = take('walkthrough')
     const old = { ...adrDoc, key: 'adr/0000-old', link: 'adr-0000-old', title: 'Old ADR' }
     old.status = 'Superseded'
-    plan.docs.push(adrDoc, walk, old)
+    plan.docs.push(adrDoc, note, walk, old)
     for (const g of viewer.groups)
       g.projects = g.projects.filter((p: { docs: unknown[] }) => p.docs.length)
     writeFileSync(
@@ -687,6 +704,17 @@ describe(`the viewer of the bundle${reason}`, () => {
       ).toEqual(['Planning & decisions', 'Walkthroughs'])
       expect(await page.evaluate<string>(`${adr}.closest('.kbv-sec').dataset.sec`)).toBe('plan')
       expect(await page.evaluate<string>(`${walk}.closest('.kbv-sec').dataset.sec`)).toBe('walk')
+      // A page under another page of its section has an indent: the note is under the ADR. The
+      // ADR is the top page of the section, so it has none.
+      const note = `document.querySelector('.kbv-tree a[href="#note-adr-notes"]')`
+      expect(
+        await page.evaluate<string | null>(`${adr}.parentElement.getAttribute('style')`),
+      ).toBeNull()
+      const inset = (a: string) =>
+        page.evaluate<number>(
+          `${a}.getBoundingClientRect().left + parseFloat(getComputedStyle(${a}).paddingLeft)`,
+        )
+      expect(await inset(note)).toBeGreaterThan(await inset(adr))
       // Each page has the emoji of its kind, with the name of the kind for a screen reader, and no
       // text tag.
       expect(

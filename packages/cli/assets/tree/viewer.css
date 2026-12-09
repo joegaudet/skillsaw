@@ -29,10 +29,10 @@ body.kbv{display:flex;flex-direction:column;overflow:hidden}
 .kbv-tree .sk-project>ul{margin:2px 0 var(--space-2) 22px;padding:0;border:0}
 .kbv-sec,.kbv-sec ul{list-style:none;margin:0;padding:0}
 .kbv-sec-head{display:flex;gap:6px;margin:0;padding:9px var(--space-2) 3px 12px;border-left:2px solid var(--line);font:500 12px/1.4 var(--font-sans);color:var(--muted)}
-.kbv-sec .sk-doc>a{display:flex;gap:8px;align-items:baseline;padding:5px var(--space-2) 5px 10px;border-left:2px solid var(--line);border-radius:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.kbv-sec .sk-doc>a{display:flex;gap:8px;align-items:baseline;padding:5px var(--space-2) 5px calc(10px + var(--kbv-depth, 0) * 16px);border-left:2px solid var(--line);border-radius:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
 .kbv-kind .sk-doc>a,.kbv-old .sk-doc>a{padding-left:28px}
 .kbv-sec .sk-doc>a:hover{background:var(--surface-2);color:var(--ink)}
-.toc .sk-tree .kbv-sec a[aria-current]{border-left:4px solid var(--accent);padding-left:8px;background:none;color:var(--ink);font-weight:600}
+.toc .sk-tree .kbv-sec a[aria-current]{border-left:4px solid var(--accent);padding-left:calc(8px + var(--kbv-depth, 0) * 16px);background:none;color:var(--ink);font-weight:600}
 .kbv-kind .sk-doc>a[aria-current],.kbv-old .sk-doc>a[aria-current]{padding-left:26px}
 .kbv-tree .sk-kind{flex:none;margin-right:0}
 .kbv-tree a .sk-kind{margin-right:7px}
