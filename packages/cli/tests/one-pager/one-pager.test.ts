@@ -133,7 +133,7 @@ describe('the template', () => {
     }
   })
 
-  it('uses the headings of the release template, in lower case', async () => {
+  it('uses the headings of the release template, in Title Case', async () => {
     const { doc } = await page()
     expect(
       doc
@@ -141,14 +141,14 @@ describe('the template', () => {
         .map(h => h.text())
         .slice(0, 8),
     ).toEqual([
-      'the overall change + purpose',
-      'How it works',
-      'which parts of the codebase are involved',
-      'release logistics',
-      'interface components being changed',
-      'key risks',
-      'migrations',
-      'infrastructure changes',
+      'The Overall Change + Purpose',
+      'How It Works',
+      'Which Parts of the Codebase Are Involved',
+      'Release Logistics',
+      'Interface Components Being Changed',
+      'Key Risks',
+      'Migrations',
+      'Infrastructure Changes',
     ])
   })
 

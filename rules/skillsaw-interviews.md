@@ -315,8 +315,9 @@ of the skillsaw page: do not use it in a mock-up.
 
 ## 11. Free-text interview: the idea, the PRD and the release one-pager
 
-The `idea`, `prd` and `one-pager` skills start with a free-text interview. The user writes each
-section in their own words, so that the page sounds like the team and not like the agent.
+The `prd` and `one-pager` skills start with a free-text interview. The user writes each section
+in their own words, so that the page sounds like the team and not like the agent. The `idea`
+skill asks with the choice interview of section 12, then does the polish of this section.
 
 **Ask.** Ask each question of the skill with the question tool, one question in each call. The
 user writes the answer as free text. Each answer is necessary:
@@ -336,6 +337,9 @@ user writes the answer as free text. Each answer is necessary:
 - Do not use a form or a widget in place of the question tool. Only an agent with no question
   tool writes the numbered questions in one message, then stops and waits.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
+- **Anything else, last.** After the last question of the bank, ask "Is there anything else to
+  add?" with the options **Nothing else** and **A link or a file**. Put each part of the answer
+  in the section that it is about.
 - An answer can be an image, alone or with text: a pasted screenshot or a file path. See
   "Images" below.
 
@@ -353,11 +357,21 @@ user writes the answer as free text. Each answer is necessary:
    - "Added:", with each fact that you added and its source.
    - A warning line for each conflict that the user must know before the choice. For example,
      an answer that stops in the middle, or a PRD that gives two values.
-4. Below that, the user chooses one: **Accept B** (your polish), **Edit** (the user changes B in
-   a text field), or **Keep A** (the words of the user with no change).
-   - **With a form tool** (for example `show_widget`): put all the sections in one form, each
-     in the order of step 3, with the three options under it. Show no option without A and B
-     above it.
+4. Below that, the user chooses one: **Accept** (your polish), **Edit** (the user changes B in
+   a text field), or **Keep my text** (the words of the user with no change).
+   - **Use the form tool first.** If the agent has a form tool (`show_widget` in Claude Code),
+     show the polish as one form, "Polish details". Do not use the question tool for the
+     polish when the agent has a form tool.
+   - **The layout of the form.** One group for each section, in the order of step 3. The
+     question of the group is "n. <Section>: which text goes on the page?", with the warning
+     line after it. Under the question, show A and B in full, and "Added:" with each fact and
+     its source. Then the three buttons: **Accept**, **Edit** and **Keep my text**. **Edit**
+     opens a text field with B in it. The last group of the form is "Anything else to add?",
+     with a text field. The footer has **Skip** and **Continue**.
+   - **Show no button without A and B above it.** A section that the user already chose in
+     this interview is not in the form.
+   - **Anything else.** Put each part of the answer in the section that it is about, and show
+     the changed sections in a new form.
    - **With only a question tool:** ask one call for each section. Start the question with
      "Section n of N: <name>" and the interview question. Then write A, B and "Added:" in the
      question text, above the options. Also put the text of each option in its `preview`.
@@ -380,3 +394,29 @@ user writes the answer as free text. Each answer is necessary:
 **Record.** Each question is a row of the interview record, with the source "User". A fact that
 you added is also a row, with its source. An image of the user is a row with the source "User
 (image)" and its path.
+
+## 12. Choice interview: the idea
+
+The `idea` skill asks one free-text question, then rounds of real choices. A choice gets a
+follow-up, and the options of a follow-up come from the code. The user selects, and writes in
+"Other" only what the options do not give. The question bank of the skill gives each round.
+
+- **Free text one time.** The idea is the only free-text answer. Take it from the argument of
+  the command. With no argument, ask it as the first question.
+- **Real options.** Each option is a possible answer, with a description of one line. Mark no
+  option as recommended. Use multi-select when more than one answer can be true.
+- **No placeholder options.** Do not give options such as "Ask me later", "Does not apply" or
+  "I will type it". A user can choose one by accident, and the first option is selected at the
+  start. An answer that can be "none" has a real option for it, for example "No screen" or
+  "Only an annoyance".
+- **Read between the rounds.** The answers of one round tell you where to read. The next round
+  has options from what you found, each with its path in the description.
+- **A follow-up for each choice.** Start the question with "You chose <choice>." Ask only the
+  follow-ups of the choices that the user made.
+- **New questions go into the bank.** Ask only the questions of the bank. If a new question is
+  necessary, add it to `reference/interview.md` of the skill first, then ask it.
+- **Anything else, last.** The last question of the bank is "Is there anything else to add?",
+  with the options **Nothing else** and **A link or a file**.
+- **The polish.** The A side of each section shows the choices and the text of the user with no
+  change. Then do the polish of section 11.
+

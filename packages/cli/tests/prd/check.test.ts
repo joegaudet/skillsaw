@@ -370,7 +370,7 @@ describe('prd check', () => {
     const current = first(base, /<section id="current-state">.*?<\/section>/s)
     const vague = base.replace(
       current,
-      '<section id="current-state"><h2>Current state</h2><p>Vague.</p></section>',
+      '<section id="current-state"><h2>Current State</h2><p>Vague.</p></section>',
     )
     expect(has(check(vague), 'current-state', 'path')).toBe(true)
   })
@@ -412,8 +412,8 @@ describe('prd check', () => {
       '{"A": {"title": "A", "summary": "a", "body": "a"}, "B": {"title": "B", "summary": "b", "body": "b"}}' +
       '</script></figure>'
     const text = base.replace(
-      '<h2>Data model and API changes</h2>',
-      '<h2>Data model and API changes</h2>' + figure,
+      '<h2>Data Model and API Changes</h2>',
+      '<h2>Data Model and API Changes</h2>' + figure,
     )
     expect(has(check(text), 'fig-x', 'current')).toBe(true)
     // A diagram of a part that is all new has no current source: data-new says so.
@@ -568,8 +568,8 @@ describe('prd check', () => {
     const noScreen = base.replace(/<figure class="screen".*?<\/figure>/gs, '')
     expect(has(check(noScreen), '#ui', 'screen')).toBe(true)
     const backend = noScreen.replace(
-      '<h2>User interface and prior art</h2>',
-      '<h2>User interface and prior art</h2><p class="no-ui">Backend only.</p>',
+      '<h2>User Interface and Prior Art</h2>',
+      '<h2>User Interface and Prior Art</h2><p class="no-ui">Backend only.</p>',
     )
     expect(check(backend)).toEqual([])
     // A page with p.no-ui does not need the walkthrough link, also when it is shipped.
