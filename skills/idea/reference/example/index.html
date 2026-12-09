@@ -20,6 +20,7 @@
     <div><dt>Owner</dt><dd data-meta="owner">Sam Rivera</dd></div>
     <div><dt>Updated</dt><dd data-meta="date">2026-03-01</dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
+    <div><dt>Depends on</dt><dd data-meta="depends">None</dd></div>
   </dl>
 </header>
 
@@ -70,9 +71,18 @@
   <div class="authored" data-author="human" data-ste="off"><p>Does undo need to work after the page reloads? The assumption that kills it: staff trust a bulk action at all. If they don't, they keep tagging one book at a time.</p></div>
 </section>
 
+<!-- The estimate: the guess of the user in their words, and the guess in days on the section
+     (data-build, data-qa, data-rollout). `build` writes the Gantt chart between the markers,
+     with each page of the Depends on cell first. -->
+<section id="estimate" data-build="10" data-qa="3" data-rollout="2">
+  <h2>estimate</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Two weeks to build, I think. Three days of Q/A with two branches, then two days to turn it on for everyone.</p></div>
+  <div class="gantt" data-ste="off"><!-- skillsaw:gantt --><!-- /skillsaw:gantt --></div>
+</section>
+
 <section id="interview">
   <h2>Interview record</h2>
-  <p>7 free-text questions made this idea.</p>
+  <p>8 free-text questions made this idea.</p>
   <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
     <tbody>
@@ -83,6 +93,7 @@
       <tr><td>How much time is it worth?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
       <tr><td>Who and what does it touch, and what goes wrong for each?</td><td>In the page, in the words of the user.</td><td>User. The agent added the link to "More like this" (Code: src/catalogue/tags.ts).</td></tr>
       <tr><td>Which screens do you picture, and what do we not know yet?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
+      <tr><td>How long will it take to build, to Q/A and to do the rollout?</td><td>In the page. The agent made the guess into days: build 10, Q/A 3, rollout 2.</td><td>User; the days are an added fact.</td></tr>
     </tbody>
   </table></div></div></details>
 </section>

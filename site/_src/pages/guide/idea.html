@@ -10,6 +10,7 @@ description: The idea skill catches a feature idea in your own words. A free-tex
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
   <li><a href="#questions">The questions</a></li>
+  <li><a href="#estimate">The estimate</a></li>
   <li><a href="#polish">The polish</a></li>
   <li><a href="#artifact">The artifact</a></li>
   <li><a href="#commands">The commands</a></li>
@@ -18,7 +19,7 @@ description: The idea skill catches a feature idea in your own words. A free-tex
 <h2 id="why">Why this skill exists</h2>
 <p>
   An idea that an agent writes up grows. It gets a goal, three personas and a roadmap that
-  nobody asked for. This skill keeps the idea yours. You answer seven plain questions in your
+  nobody asked for. This skill keeps the idea yours. You answer eight plain questions in your
   own words. The agent reads the code that your answers name, finds the blast radius, and
   proposes a polish that keeps your voice.
 </p>
@@ -36,7 +37,7 @@ description: The idea skill catches a feature idea in your own words. A free-tex
 
 <h2 id="questions">The questions</h2>
 <p>
-  The agent asks all seven, in plain text, and nothing more. There are no options, no
+  The agent asks all eight, in plain text, and nothing more. There are no options, no
   recommended answer and no follow-up round. Each answer is necessary: if a question does not
   apply, you write "none" and the reason. The problem comes before the idea, so that the team
   agrees on the problem first.
@@ -49,7 +50,20 @@ description: The idea skill catches a feature idea in your own words. A free-tex
   <li>How much time is it worth: a week, a month, a quarter? This is the most time that the idea is worth. The PRD stays inside it.</li>
   <li>Who and what does it touch, and what goes wrong for each if we get it wrong?</li>
   <li>Which screens do you picture? What do we not know yet, and which assumption kills the idea if it is false?</li>
+  <li>How long will it take to build, to Q/A and to do the rollout? A guess is fine.</li>
 </ol>
+
+<h2 id="estimate">The estimate and the dependencies</h2>
+<p>
+  The last question asks for a guess: the time to build, the time for Q/A and the time for the rollout. The agent makes the guess into days and shows them in the polish. If other work must come
+  first, the agent links its page in the Depends on cell with the <code>depends</code> command.
+</p>
+<p>
+  The build then writes a Gantt chart in the Estimate section. Each page has one bar, with a
+  block for the build, the Q/A and the rollout. A page starts after the end of each page that
+  it depends on. The chart gives the delivery date. <code>check</code> fails when the chart is
+  out of date, when a link goes to no page, or when the links make a cycle.
+</p>
 
 <h2 id="polish">The polish</h2>
 <p>
@@ -82,6 +96,7 @@ description: The idea skill catches a feature idea in your own words. A free-tex
 <div class="install" data-copy-block>
   <pre><code>npx @skillsaw/cli idea new bulk-tags --title "Tag many books at one time" --owner "Sam Rivera"
 npx @skillsaw/cli idea ui docs/ideas/2026-03-01-bulk-tags tag-picker --title "The tag picker"
+npx @skillsaw/cli idea depends docs/ideas/2026-03-01-bulk-tags docs/ideas/2026-02-20-catalogue-search
 npx @skillsaw/cli idea build docs/ideas/2026-03-01-bulk-tags
 npx @skillsaw/cli idea check docs/ideas/2026-03-01-bulk-tags
 npx @skillsaw/cli prd new bulk-tags --title "Bulk tags" --owner "Sam Rivera" --idea docs/ideas/2026-03-01-bulk-tags</code></pre>

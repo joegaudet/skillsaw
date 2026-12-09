@@ -22,6 +22,7 @@
     <div><dt>Updated</dt><dd data-meta="date">__DATE__</dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
     <div><dt>Draft PR</dt><dd data-meta="pr">None</dd></div>
+    <div><dt>Depends on</dt><dd data-meta="depends">None</dd></div>
   </dl>
 </header>
 
@@ -91,6 +92,15 @@
   <h2>infrastructure changes</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>Does any infrastructure change? Does it go first, and can it ship apart?</p></div>
   <p class="todo">One sentence: new jobs, flags, alarms, services or costs. Or "This feature changes no infrastructure."</p>
+</section>
+
+<!-- The estimate: the guess of the user in their words, and the guess in days on the section
+     (data-build, data-qa, data-rollout). `build` writes the Gantt chart between the markers,
+     with each page of the Depends on cell first. -->
+<section id="estimate">
+  <h2>estimate</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>How long will it take to build, to Q/A and to do the rollout? A guess is fine.</p></div>
+  <div class="gantt" data-ste="off"><!-- skillsaw:gantt --><!-- /skillsaw:gantt --></div>
 </section>
 
 <section id="interview">

@@ -38,7 +38,7 @@ or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 ### 1. Interview
 
 Do the free-text interview of `skillsaw-interviews.md` (section 11) with
-[reference/interview.md](reference/interview.md). Ask all seven questions, and nothing more.
+[reference/interview.md](reference/interview.md). Ask all eight questions, and nothing more.
 Then read the code that the answers name, to find the blast radius and the facts for the polish.
 
 ### 2. Make the page
@@ -66,6 +66,7 @@ that the user chooses into the `div.authored` of the section. Remove each `todo`
 | `#blast-radius` | 6. Who and what it touches, and the worst case for each. Add the facts that you found in the code: tables, jobs, other screens, other teams. |
 | `#mockups` | 7. The screens. |
 | `#open-questions` | 7. What we do not know yet, and the assumption that kills the idea if it is false. |
+| `#estimate` | 8. The guess, in days, and the pages that the idea depends on (`skillsaw-interviews.md`, section 11). |
 
 ### 4. Draw the rough mock-ups
 

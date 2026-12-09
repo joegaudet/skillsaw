@@ -622,6 +622,21 @@ a.chip:hover{background:var(--line-strong)}
 
 .slice-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-family:var(--font-sans);font-size:14px}
 .slice-links .chips{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted)}
+/* The Gantt chart of the estimate (section#estimate). Each bar has three blocks in the order of the
+   work: build, Q/A, rollout. The CLI writes the chart; the widths are in % of the span. */
+.gantt-total{font-weight:600;color:var(--ink);margin:var(--space-3) 0 var(--space-2)}
+.gantt-legend{display:flex;flex-wrap:wrap;gap:var(--space-4);list-style:none;margin:0 0 var(--space-3);padding:0;font-size:13px;color:var(--muted)}
+.gantt-legend li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--seg)}
+.gantt-rows{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.gantt-row{display:grid;grid-template-columns:minmax(120px,11rem) minmax(0,1fr) auto;align-items:center;gap:var(--space-3);font-size:14px}
+.gantt-row small{color:var(--muted);font-size:12px;white-space:nowrap}
+.gantt-track{display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);height:22px;overflow:hidden}
+.gantt-bar{display:flex;height:100%}
+.gantt-bar .seg{display:block;height:100%;background:var(--seg);min-width:2px}
+.gantt .build{--seg:var(--accent)}
+.gantt .qa{--seg:var(--warn)}
+.gantt .rollout{--seg:var(--ok)}
+@media (max-width:640px){.gantt-row{grid-template-columns:1fr}.gantt-row small{order:3}}
 </style><!-- /skillsaw:style -->
 </head>
 <body>
@@ -638,6 +653,7 @@ a.chip:hover{background:var(--line-strong)}
     <div><dt>Owner</dt><dd data-meta="owner">Sam Rivera</dd></div>
     <div><dt>Updated</dt><dd data-meta="date">2026-03-01</dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
+    <div><dt>Depends on</dt><dd data-meta="depends">None</dd></div>
   </dl>
 </header>
 
@@ -688,9 +704,18 @@ a.chip:hover{background:var(--line-strong)}
   <div class="authored" data-author="human" data-ste="off"><p>Does undo need to work after the page reloads? The assumption that kills it: staff trust a bulk action at all. If they don't, they keep tagging one book at a time.</p></div>
 </section>
 
+<!-- The estimate: the guess of the user in their words, and the guess in days on the section
+     (data-build, data-qa, data-rollout). `build` writes the Gantt chart between the markers,
+     with each page of the Depends on cell first. -->
+<section id="estimate" data-build="10" data-qa="3" data-rollout="2">
+  <h2>estimate</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Two weeks to build, I think. Three days of Q/A with two branches, then two days to turn it on for everyone.</p></div>
+  <div class="gantt" data-ste="off"><!-- skillsaw:gantt --><p class="gantt-total">Delivery in 15 days, on 2026-03-16.</p><ul class="gantt-legend"><li class="build">Build: 10 days</li><li class="qa">Q/A: 3 days</li><li class="rollout">Rollout: 2 days</li></ul><ol class="gantt-rows"><li class="gantt-row" data-start="2026-03-01" data-end="2026-03-16"><b>Tag many books at one time</b><span class="gantt-track"><span class="gantt-bar" style="margin-left:0.00%;width:100.00%"><span class="seg build" data-days="10" style="flex:10" title="Build: 10 days"></span><span class="seg qa" data-days="3" style="flex:3" title="Q/A: 3 days"></span><span class="seg rollout" data-days="2" style="flex:2" title="Rollout: 2 days"></span></span></span><small>2026-03-01 to 2026-03-16</small></li></ol><!-- /skillsaw:gantt --></div>
+</section>
+
 <section id="interview">
   <h2>Interview record</h2>
-  <p>7 free-text questions made this idea.</p>
+  <p>8 free-text questions made this idea.</p>
   <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
     <tbody>
@@ -701,6 +726,7 @@ a.chip:hover{background:var(--line-strong)}
       <tr><td>How much time is it worth?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
       <tr><td>Who and what does it touch, and what goes wrong for each?</td><td>In the page, in the words of the user.</td><td>User. The agent added the link to "More like this" (Code: src/catalogue/tags.ts).</td></tr>
       <tr><td>Which screens do you picture, and what do we not know yet?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
+      <tr><td>How long will it take to build, to Q/A and to do the rollout?</td><td>In the page. The agent made the guess into days: build 10, Q/A 3, rollout 2.</td><td>User; the days are an added fact.</td></tr>
     </tbody>
   </table></div></div></details>
 </section>

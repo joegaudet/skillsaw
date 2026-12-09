@@ -1,6 +1,6 @@
 # Interview: idea
 
-The method is in `skillsaw-interviews.md` (section 11). Ask all seven questions in plain text,
+The method is in `skillsaw-interviews.md` (section 11). Ask all eight questions in plain text,
 and nothing more. Each answer is necessary: if a question does not apply, the answer is "none"
 and the reason.
 
@@ -13,6 +13,7 @@ and the reason.
 | 5 | How much time is it worth: a week, a month, a quarter? | `#appetite` |
 | 6 | Who and what does it touch, and what goes wrong for each if we get it wrong? | `#blast-radius` |
 | 7 | Which screens do you picture? What do we not know yet, and which assumption kills the idea if it is false? | `#mockups` and `#open-questions` |
+| 8 | How long will it take to build, to Q/A and to do the rollout? A guess is fine. | `#estimate`, and the days of its Gantt chart (section 11) |
 
 The problem comes before the idea, so that the team agrees on the problem first.
 

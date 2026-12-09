@@ -16,16 +16,15 @@ reason is an answer.
 | 6 | What are the key risks, from security risks to angry users? | `#risks` |
 | 7 | Which migrations are there? Which apps have migrations, are there data migrations or other schema changes, and is there an impact on search indices? | `#migrations` |
 | 8 | Which infrastructure changes are there? Does that change go first, and can it ship apart? | `#infrastructure` |
+| 9 | How long will it take to build, to Q/A and to do the rollout? A guess is fine. | `#estimate`, and its Gantt chart (`skillsaw-interviews.md`, section 11) |
 
 A team can change the words of a question in `onePager.questions` of `.skillsaw/config.json`,
 for example to name its own apps. Keep the order and the sections.
 
 ## Gaps to fill
 
-These are not questions for the user: the interview has only the free-text questions. Find
-each answer in the answers of the user and in the sources. If you cannot find it, use the first
-option, record it with the source "Assumption", and show it in the polish. An offer (a design
-review, tickets) stays an offer: start none with no yes.
+Do not ask these (`skillsaw-interviews.md`, section 11). Find each one in the sources, else use
+the first option as an assumption. Start no review and no ticket with no yes.
 
 ## Sources to read first
 

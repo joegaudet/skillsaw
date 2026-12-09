@@ -113,6 +113,7 @@ describe('the template', () => {
   it('gives each section an h2 as the first child, the words of the user, then a one-line summary', async () => {
     const { doc } = await page()
     const written = [
+      'estimate',
       'change',
       'codebase',
       'release',
@@ -129,7 +130,9 @@ describe('the template', () => {
         expect(rest[0]!.attrs.class, sec.attrs.id).toBe('authored todo')
         expect(rest[0]!.attrs['data-author'], sec.attrs.id).toBe('human')
       }
-      expect(rest[human ? 1 : 0]!.tag, sec.attrs.id).toBe('p')
+      // The estimate has its chart after the words of the user, and no summary line.
+      if (sec.attrs.id === 'estimate') expect(rest[1]!.attrs.class, sec.attrs.id).toBe('gantt')
+      else expect(rest[human ? 1 : 0]!.tag, sec.attrs.id).toBe('p')
     }
   })
 

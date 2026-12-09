@@ -132,6 +132,7 @@ describe('checkIdea', () => {
       'blast-radius',
       'mockups',
       'open-questions',
+      'estimate',
       'interview',
       'changelog',
     ])
