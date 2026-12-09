@@ -161,6 +161,14 @@ describe('checkIdea', () => {
     expect(problems(noUi)).toEqual([])
   })
 
+  it('shows each mock-up on the page in an iframe, not only as a link', () => {
+    expect(problems(example)).toEqual([])
+    const linkOnly = swap(/<iframe[^>]*><\/iframe>/g, '')
+    expect(problems(linkOnly)).toContain(
+      'the mock-up "tag-picker" has no iframe of its ui/ page and no img.shot',
+    )
+  })
+
   it('wants the header contract and a status of the kind', () => {
     const errors = problems(swap('data-status="in-review"', 'data-status="building"'))
     expect(errors.some(e => e.includes('data-status'))).toBe(true)

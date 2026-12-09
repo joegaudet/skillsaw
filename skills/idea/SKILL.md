@@ -77,8 +77,10 @@ npx @skillsaw/cli idea ui docs/ideas/<date>-<slug> <name> --title "<what the scr
 
 Draw only the parts that the user chose in question 15, in the design system of the repo. A rough mock-up shows the
 layout and the main action, with one or two states. It is not a design. Then add one
-`article.mockup[data-mockup="<name>"]` to `#mockups`, with a `p.viewer-say` that says what the
-screen shows in the words of the user, and a link to `ui/<name>.html`. If the user sent a sketch,
+`article.mockup[data-mockup="<name>"]` to `#mockups`. It holds a `div.viewer` with a
+`div.viewer-bar` (a `p.viewer-say` that says what the screen shows in the words of the user, and a
+link to `ui/<name>.html`), then an `iframe` of `ui/<name>.html`. The page shows the mock-up
+itself: `check` fails for a mock-up that is only a link. If the user sent a sketch,
 put it in the article as an `img.shot`.
 
 With no screen, delete the articles and put `data-ui="none"` on `section#mockups`.
