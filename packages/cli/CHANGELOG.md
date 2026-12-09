@@ -1,5 +1,15 @@
 # @skillsaw/cli
 
+## 0.13.0
+
+### Minor Changes
+
+- be533a2: The knowledge base sidebar shows each project in a fixed order: the idea, Decisions (each PRD with its ADRs under it), Build (each branch with its records under it), the release one-pager, and Walkthroughs. The project row now opens the pane of the project.
+
+### Patch Changes
+
+- be533a2: The knowledge base sidebar indents a page under its parent page in the same section, for example an ADR under its PRD.
+
 ## 0.12.0
 
 ### Minor Changes
