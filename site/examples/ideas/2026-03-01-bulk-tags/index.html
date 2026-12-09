@@ -644,34 +644,34 @@ a.chip:hover{background:var(--line-strong)}
 <!-- Each div.authored holds the words of the user from the interview, after the user accepts
      the polish. data-author="agent" marks a section that the user asked the agent to write.
      A fact that the agent added goes in <span class="added" data-source="Code: path">…</span>. -->
+<section id="problem">
+  <h2>the problem</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Branch staff who build displays. Today they open each book and add the tag by hand, so a summer reading list of 40 books takes most of an afternoon.</p></div>
+</section>
+
+<section id="evidence">
+  <h2>the proof</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Three branch managers asked us for a script this spring. One of them sent a spreadsheet of 212 books she tagged by hand.</p></div>
+</section>
+
 <section id="idea">
   <h2>the idea</h2>
   <div class="authored" data-author="human" data-ste="off"><p>Let staff tag a lot of books at once. You search, tick the ones you want, pick a tag and it's done. And you can undo it if you got it wrong.</p></div>
 </section>
 
-<section id="problem">
-  <h2>who has the problem</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Branch staff who build displays. Today they open each book and add the tag by hand, so a summer reading list of 40 books takes most of an afternoon.</p></div>
+<section id="why-now">
+  <h2>why now</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Summer reading starts in six weeks, and every branch builds the same displays.</p></div>
+</section>
+
+<section id="appetite">
+  <h2>appetite</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Two weeks. If it needs more, we ship tagging without undo first.</p></div>
 </section>
 
 <section id="blast-radius">
   <h2>blast radius</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Every branch can use it. It writes tags on books, and the public catalogue shows those tags, so readers see a wrong tag right away. <span class="added" data-source="Code: src/catalogue/tags.ts">Tags also feed the "More like this" list on each book page.</span></p></div>
-</section>
-
-<section id="worst-case">
-  <h2>worst case</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Someone tags the wrong 400 books and the catalogue is a mess for a day before anyone notices.</p></div>
-</section>
-
-<section id="success">
-  <h2>how we know it worked</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>A display list takes ten minutes, not an afternoon. Branch managers stop asking us for a script.</p></div>
-</section>
-
-<section id="scope">
-  <h2>not part of this idea</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>No bulk delete of tags, no tags for members, no new tag colours.</p></div>
+  <div class="authored" data-author="human" data-ste="off"><p>Every branch can use it. It writes tags on books, and the public catalogue shows those tags, so readers see a wrong tag right away. Worst case, someone tags the wrong 400 books and the catalogue is a mess for a day. <span class="added" data-source="Code: src/catalogue/tags.ts">Tags also feed the "More like this" list on each book page.</span></p></div>
 </section>
 
 <!-- One article.mockup for each screen that the user described. Make each rough mock-up with
@@ -685,23 +685,22 @@ a.chip:hover{background:var(--line-strong)}
 
 <section id="open-questions">
   <h2>open questions</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Is there a limit on how many books one tag action can change? Does the undo need to work after the page reloads?</p></div>
+  <div class="authored" data-author="human" data-ste="off"><p>Does undo need to work after the page reloads? The assumption that kills it: staff trust a bulk action at all. If they don't, they keep tagging one book at a time.</p></div>
 </section>
 
 <section id="interview">
   <h2>Interview record</h2>
-  <p>8 questions made this idea.</p>
+  <p>7 free-text questions made this idea.</p>
   <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>What is the idea, in your own words?</td><td>In the section "the idea".</td><td>User</td></tr>
-      <tr><td>Who has the problem, and how do they work around it today?</td><td>In the section "who has the problem".</td><td>User</td></tr>
-      <tr><td>Who and what does it touch?</td><td>In the section "blast radius". The agent added the link to "More like this".</td><td>User; Code (src/catalogue/tags.ts)</td></tr>
-      <tr><td>What is the worst thing that can happen if we get it wrong?</td><td>In the section "worst case".</td><td>User</td></tr>
-      <tr><td>How will we know it worked?</td><td>In the section "how we know it worked".</td><td>User</td></tr>
-      <tr><td>What is not part of this idea?</td><td>In the section "not part of this idea".</td><td>User</td></tr>
-      <tr><td>What screens do you picture?</td><td>One screen: the search results with a tag action.</td><td>User</td></tr>
-      <tr><td>What do you not know yet?</td><td>In the section "open questions".</td><td>User</td></tr>
+      <tr><td>Who has the problem, and what do they do about it today?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
+      <tr><td>What is the proof?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
+      <tr><td>What is the idea, in two or three sentences?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
+      <tr><td>Why now?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
+      <tr><td>How much time is it worth?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
+      <tr><td>Who and what does it touch, and what goes wrong for each?</td><td>In the page, in the words of the user.</td><td>User. The agent added the link to "More like this" (Code: src/catalogue/tags.ts).</td></tr>
+      <tr><td>Which screens do you picture, and what do we not know yet?</td><td>In the page, in the words of the user.</td><td>User</td></tr>
     </tbody>
   </table></div></div></details>
 </section>

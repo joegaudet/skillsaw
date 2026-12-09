@@ -1,18 +1,20 @@
 # Interview: idea
 
-The method is in `skillsaw-interviews.md` (section 11). Ask all eight questions in plain text.
-Each answer is necessary: if a question does not apply, the answer is "none" and the reason.
+The method is in `skillsaw-interviews.md` (section 11). Ask all seven questions in plain text,
+and nothing more. Each answer is necessary: if a question does not apply, the answer is "none"
+and the reason.
 
 | # | Question | Section |
 |---|----------|---------|
-| 1 | What is the idea, in your own words? | `#idea`, and the lead |
-| 2 | Who has the problem, and how do they work around it today? | `#problem` |
-| 3 | Who and what does it touch: users, customers, data, other teams, other systems? | `#blast-radius` |
-| 4 | What is the worst thing that can happen if we get it wrong? | `#worst-case` |
-| 5 | How will we know that it worked? A number, a ticket that stops, or a quote from a user. | `#success` |
-| 6 | What is not part of this idea? | `#scope` |
-| 7 | Which screens do you see? Describe each one: what is on it, and what the user does. Send a sketch if you have one. | `#mockups` |
-| 8 | What do you not know yet? | `#open-questions` |
+| 1 | Who has the problem, and what do they do about it today? | `#problem` |
+| 2 | What is the proof? A ticket, a quote, a number, or a thing that you saw. | `#evidence` |
+| 3 | What is the idea, in two or three sentences? | `#idea`, and the lead |
+| 4 | Why now? What changed, or what does it cost us to wait? | `#why-now` |
+| 5 | How much time is it worth: a week, a month, a quarter? | `#appetite` |
+| 6 | Who and what does it touch, and what goes wrong for each if we get it wrong? | `#blast-radius` |
+| 7 | Which screens do you picture? What do we not know yet, and which assumption kills the idea if it is false? | `#mockups` and `#open-questions` |
+
+The problem comes before the idea, so that the team agrees on the problem first.
 
 ## Sources to read after the interview
 

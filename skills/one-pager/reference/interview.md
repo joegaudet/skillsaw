@@ -20,14 +20,12 @@ reason is an answer.
 A team can change the words of a question in `onePager.questions` of `.skillsaw/config.json`,
 for example to name its own apps. Keep the order and the sections.
 
-## Choice questions
+## Gaps to fill
 
-After the free-text questions, ask only the gaps that the PRD and the answers leave.
-
-The method is in `skillsaw-interviews.md`. Read the sources first, then ask only the gaps.
-A feature with one slice and no UI is a small task: 0 to 3 questions. Most features are medium
-tasks: 4 to 10 questions. A feature with migrations, new infrastructure and 3 slices or more is
-a large task: 11 to 20 questions.
+These are not questions for the user: the interview has only the free-text questions. Find
+each answer in the answers of the user and in the sources. If you cannot find it, use the first
+option, record it with the source "Assumption", and show it in the polish. An offer (a design
+review, tickets) stays an offer: start none with no yes.
 
 ## Sources to read first
 
@@ -40,10 +38,7 @@ a large task: 11 to 20 questions.
 - The design tokens of the repo: CSS variables, theme files, the component library.
 - `.skillsaw/config.json` (the livery, the folders and the tracker), and the pages in `docs/one-pagers/`, `docs/prd/` and `docs/adr/`.
 
-## Question bank
-
-Ask in this order. The first rounds decide which later questions apply. The option that you
-recommend is first. Do not ask about paths, models or endpoints: read them in the code.
+## The gaps
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|

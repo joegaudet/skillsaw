@@ -17,12 +17,12 @@ export const STATUSES = ['draft', 'in-review', 'accepted', 'rejected', 'supersed
 
 /** The sections of an idea, in this order. The user writes each one in the interview. */
 export const SECTIONS = [
-  'idea',
   'problem',
+  'evidence',
+  'idea',
+  'why-now',
+  'appetite',
   'blast-radius',
-  'worst-case',
-  'success',
-  'scope',
   'mockups',
   'open-questions',
 ]

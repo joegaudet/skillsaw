@@ -278,6 +278,8 @@ section in their own words, so that the page sounds like the team and not like t
   With a question tool, ask one question in each call, with free text as the answer. With no
   tool, write the numbered questions in one message, then stop and wait.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
+- Ask no choice questions and no follow-up rounds. Fill each gap from the answers and the
+  sources, or record it as an assumption. The user sees each one in the polish.
 
 **Propose a polish.** After the interview, propose a polished text for each section:
 

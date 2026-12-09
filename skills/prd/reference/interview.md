@@ -1,7 +1,7 @@
 # Interview: prd
 
-The method is in `skillsaw-interviews.md`. Ask the six free-text questions first (section 11),
-then the gaps of the choice questions.
+The method is in `skillsaw-interviews.md`. Ask the six free-text questions (section 11), and
+nothing more.
 
 ## Free-text questions
 
@@ -16,7 +16,7 @@ then the gaps of the choice questions.
 
 ## Sources to read first
 
-- **The idea one-pager**, with its `ui/` mock-ups, blast radius and open questions. A skip rule that names a part of a one-pager means the same part of the idea.
+- **The idea one-pager**, with its `ui/` mock-ups, blast radius, appetite and open questions. The PRD stays inside the appetite. A skip rule that names a part of a one-pager means the same part of the idea.
 - The request, and the issue, PR or thread that it links.
 - Near PRDs in `docs/prd/` and ADRs in `docs/adr/`.
 - The code that the feature touches: today's behaviour (standard) or each connected system
@@ -25,9 +25,12 @@ then the gaps of the choice questions.
   the privacy, security and release documents of the repo.
 - Prior art, with the URL of each source. With no web search tool, ask the user.
 
-## Question bank
+## Gaps to fill
 
-Make each question specific to what you found. The first option is the recommended one.
+These are not questions for the user: the interview has only the free-text questions. Find
+each answer in the answers of the user and in the sources. If you cannot find it, use the first
+option, record it with the source "Assumption", and show it in the polish. An offer (a design
+review, tickets) stays an offer: start none with no yes.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|

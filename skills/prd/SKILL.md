@@ -57,7 +57,8 @@ state*.
 ### 3. Interview
 
 First, do the free-text interview of `skillsaw-interviews.md` (section 11) with the six
-questions of `reference/interview.md`. Then ask the gaps of the choice questions. Each open
+questions of `reference/interview.md`. Ask nothing more: fill the gaps of the bank from the
+sources, and show each one in the polish. Each open
 decision of the answers, and each open question of the idea, becomes a decision card with an
 ADR (the `adr` skill), or a row of *Open questions*. Write a compliance regime that the user names into
 `prd.regimes` before `prd new`.
