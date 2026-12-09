@@ -17,4 +17,4 @@ Each interview now ends with "Is there anything else to add?": the choice interv
 
 The polish of the idea, PRD and one-pager uses one form, "Polish details", when the agent has a
 form tool. Each section has A, B and the added facts, then **Accept**, **Edit** and **Keep my
-text**.
+text**. The form ends with "Anything else to add?".

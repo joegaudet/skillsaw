@@ -366,9 +366,12 @@ user writes the answer as free text. Each answer is necessary:
      question of the group is "n. <Section>: which text goes on the page?", with the warning
      line after it. Under the question, show A and B in full, and "Added:" with each fact and
      its source. Then the three buttons: **Accept**, **Edit** and **Keep my text**. **Edit**
-     opens a text field with B in it. The footer has **Skip** and **Continue**.
+     opens a text field with B in it. The last group of the form is "Anything else to add?",
+     with a text field. The footer has **Skip** and **Continue**.
    - **Show no button without A and B above it.** A section that the user already chose in
      this interview is not in the form.
+   - **Anything else.** Put each part of the answer in the section that it is about, and show
+     the changed sections in a new form.
    - **With only a question tool:** ask one call for each section. Start the question with
      "Section n of N: <name>" and the interview question. Then write A, B and "Added:" in the
      question text, above the options. Also put the text of each option in its `preview`.
