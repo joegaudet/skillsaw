@@ -337,6 +337,9 @@ user writes the answer as free text. Each answer is necessary:
 - Do not use a form or a widget in place of the question tool. Only an agent with no question
   tool writes the numbered questions in one message, then stops and waits.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
+- **Anything else, last.** After the last question of the bank, ask "Is there anything else to
+  add?" with the options **Nothing else** and **A link or a file**. Put each part of the answer
+  in the section that it is about.
 - An answer can be an image, alone or with text: a pasted screenshot or a file path. See
   "Images" below.
 
@@ -402,6 +405,8 @@ follow-up, and the options of a follow-up come from the code. The user selects, 
   follow-ups of the choices that the user made.
 - **New questions go into the bank.** Ask only the questions of the bank. If a new question is
   necessary, add it to `reference/interview.md` of the skill first, then ask it.
+- **Anything else, last.** The last question of the bank is "Is there anything else to add?",
+  with the options **Nothing else** and **A link or a file**.
 - **The polish.** The A side of each section shows the choices and the text of the user with no
   change. Then do the polish of section 11.
 

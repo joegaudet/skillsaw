@@ -11,3 +11,6 @@ skill before the agent asks it. The bank also asks how people solve the problem 
 
 The section headings of the idea, one-pager and PRD templates are now in Title Case, for example
 "Who Has the Problem" and "Data Model and API Changes". A test checks each template and example.
+
+Each interview now ends with "Is there anything else to add?": the choice interview of the
+`idea` skill, and the free-text interview of the `prd` and `one-pager` skills.

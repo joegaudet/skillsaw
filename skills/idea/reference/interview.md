@@ -61,6 +61,15 @@ Ask one question for each screen of 11, 4 or fewer in each call.
 
 The answers of 15 are the rough mock-up: draw only the parts that the user chose.
 
+## Round 5: anything else (last)
+
+| # | Question | Options | Skip when | Section |
+|---|----------|---------|-----------|---------|
+| 16 | Is there anything else to add? Write it in the free-text field. | **Nothing else**. **A link or a file**: write the link or the path in the free-text field. | Never. | The section that the answer is about, or `#open-questions` |
+
+Put each part of the answer in the section that it is about. If it is a new question for the
+interview, add it to this bank too.
+
 ## Sources to read
 
 - The code that the answers name: models, screens, jobs and tests.
