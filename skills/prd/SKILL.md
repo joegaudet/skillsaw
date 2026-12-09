@@ -57,8 +57,7 @@ state*.
 ### 3. Interview
 
 Do the choice interview of `skillsaw-interviews.md` (section 12) with the rounds of
-`reference/interview.md`. Then ask the gaps of the question bank, and "Is there anything else to
-add?" last. Each open
+`reference/interview.md`. Each open
 decision of the answers, and each open question of the idea, becomes a decision card with an
 ADR (the `adr` skill), or a row of *Open questions*. Write a compliance regime that the user names into
 `prd.regimes` before `prd new`.
@@ -82,13 +81,10 @@ Edit the page in parts that you can read in one piece. After `build`, edit only 
 
 Replace each `{{…}}` placeholder by the rules of [reference/sections.md](reference/sections.md).
 
-- Keep the layout of the page of `prd new`. Each section has its `h2`, then a one-line summary,
-  then the detail in a `details.more` fold. Each fold summary names its content ("Show the
-  risks"). Requirements, work items, future work and decisions are rows with a fold.
+- Keep the layout of the page of `prd new` (`sections.md`, "The layout").
 - The summary links up to the idea and has the table Problem, Change, Scope, Top risk and
   Ships as. It does not repeat the idea.
-- Seven sections are optional: glossary, customers, stakeholders, current state, observability,
-  future work and alternatives. Delete each one that has no content.
+- Delete each optional section that has no content.
 - An open decision goes only into *Open questions* or into an ADR. The release one-pager starts
   only when each ADR of the PRD is accepted or rejected.
 
@@ -121,8 +117,7 @@ one only on a yes, with the cards and screens that the user chooses.
    It writes the `p.review` line on each card. Do not write it by hand.
 2. The PRD stays Draft until each linked review is `applied`.
 3. After the close, apply the results as `design-review` says ("Apply the results to the
-   PRD"): the chosen option on each card, "Review" interview rows, `data-state="applied"`. The
-   user approves the edits. For a split, the owner decides in the question UI.
+   PRD"). The user approves the edits.
 
 ### 6. Build and check
 

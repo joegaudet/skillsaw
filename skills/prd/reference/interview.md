@@ -1,38 +1,21 @@
 # Interview: prd
 
-The method is in `skillsaw-interviews.md` (section 12): rounds of real choices, each with a
-follow-up, and the options come from the idea and the code. The idea already has the problem in
-the words of the user, so the PRD asks no free-text question. Ask each round with the question
-tool, 4 questions or fewer in each call. Read the sources below before round 1.
+The method is in `skillsaw-interviews.md` (section 12). The options come from the idea and the
+code. The PRD asks no free-text question. Read the sources first.
 
-## Round 1: the source and the owner (one call)
-
-| # | Question | Options | Skip when | Section |
-|---|----------|---------|-----------|---------|
-| 1 | Which idea is the source of this PRD? | As in the question bank below. | **Required.** | `--idea` |
-| 2 | Is this a change to a thing that exists, or a new thing? | **Standard** (the code has it). **Greenfield**. | The code or the request answers it. | `--greenfield` |
-| 3 | Who owns the PRD and approves it? | **The owner of the idea**. **A different person**. | **Required.** | `--owner` |
-
-## Round 2: what must be true, and what it must never do (one call)
-
-| # | Question | Options | Skip when | Section |
-|---|----------|---------|-----------|---------|
-| 4 | What must be true when it is done? Select each one. | Multi-select. Plain sentences from the idea: one for each screen, each part that the user chose, and the worst case turned around. The agent writes the Given/When/Then. | Never. | `FR-n` and their acceptance criteria |
-| 5 | What must it never do? Select each one. | Multi-select. The worst case of the idea, and the rules of the code that the feature touches: tenant and case scope, file parsing, limits, personal data. Give the path of each rule. | Never. | `NFR-n`, `#security` |
-| 6 | What is not in scope? Select each one that is out. | Multi-select. `#scope` of the idea, and the features next to the requirements of 4 that the user did not choose. | Never. | `#goals`, the non-goals |
-| 7 | Who must do what? Select each user and job. | Multi-select. Each group of `#problem` of the idea, with the one job that the idea gives it. | Never. | `#users` |
-
-## Round 3: one follow-up for each open question
-
-Ask one row for each open question of the idea, and for each new decision that round 2 shows,
-4 or fewer in each call.
-
-| # | Question | Options | Ask when | Section |
-|---|----------|---------|----------|---------|
-| 8 | <The open question>. How do we close it? | Single choice. Two or three real answers from the code and prior art, each with its cost in one line. Then **An ADR**, for a choice of runtime, store, boundary, protocol or library. Then **An open question** (a row of `#open-questions`). | One row for each open question. | A `DEC-n` card, an ADR or `#open-questions` |
-
-Then ask the rows of the question bank below that the idea, the code and rounds 1 to 3 do not
-answer. Ask "Is there anything else to add?" last (`skillsaw-interviews.md`, section 11).
+1. **Round 1.** Ask the first three rows of the bank: the idea, the variant and the owner.
+2. **Round 2.** Ask four multi-select questions in one call:
+   - "What must be true when it is done?" Give sentences from the idea: each screen, each
+     chosen part, the worst case turned around (`FR-n`).
+   - "What must it never do?" Give the worst case and the rules of the code that it touches
+     (scope, file parsing, limits, personal data), each with its path (`NFR-n`, `#security`).
+   - "What is not in scope?" Give `#scope` of the idea, and the near features that the user did
+     not choose (the non-goals).
+   - "Who must do what?" Give each group of `#problem` of the idea, with its job (`#users`).
+3. **Round 3.** For each open question and new decision, ask "<The question>. How do we close
+   it?" Give two or three real answers with their cost, then **An ADR** and **An open question**.
+4. Then ask the rows of the bank that the idea, the code and the rounds do not answer. Ask "Is
+   there anything else to add?" last (section 11).
 
 ## Sources to read first
 
@@ -51,7 +34,7 @@ Make each question specific to what you found. In this bank, the first option is
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Which idea is the source of this PRD? | **The accepted idea that you found** (recommended): name it and its path. No accepted idea: **Write it first** (`idea` skill). **Continue with none**. **Use one at another path**. Draft or In review: **Wait for its acceptance** (stop). **Continue with a Draft PRD** (Draft until the idea is accepted). | **Required.** | A stop, `--idea`, the budget. |
+| Which idea is the source of this PRD? | **The accepted idea that you found**, with its path. With none: **Write it first** (`idea` skill) or **Continue with none**. Not accepted: **Wait** (stop) or **Continue as Draft**. | **Required.** | A stop, `--idea`, the budget. |
 | Is this a change to a thing that exists, or a new thing? | **Standard** (the code has it). **Greenfield**. | The code or the request answers it. | `--greenfield`, section 5, the screen states. |
 | Who owns the PRD and approves it? | **The owner of the one-pager**. **A different person**. | **Required.** | `--owner`, the *Owner* cell. |
 | Which customers is this for? | **The groups of the one-pager**. **All**. **Some groups** (from `prd.audiences`). | `#change` of the one-pager says who uses the feature. | `#customers`, `data-customers`. |
