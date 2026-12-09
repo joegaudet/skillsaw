@@ -357,11 +357,18 @@ user writes the answer as free text. Each answer is necessary:
    - "Added:", with each fact that you added and its source.
    - A warning line for each conflict that the user must know before the choice. For example,
      an answer that stops in the middle, or a PRD that gives two values.
-4. Below that, the user chooses one: **Accept B** (your polish), **Edit** (the user changes B in
-   a text field), or **Keep A** (the words of the user with no change).
-   - **With a form tool** (for example `show_widget`): put all the sections in one form, each
-     in the order of step 3, with the three options under it. Show no option without A and B
-     above it.
+4. Below that, the user chooses one: **Accept** (your polish), **Edit** (the user changes B in
+   a text field), or **Keep my text** (the words of the user with no change).
+   - **Use the form tool first.** If the agent has a form tool (`show_widget` in Claude Code),
+     show the polish as one form, "Polish details". Do not use the question tool for the
+     polish when the agent has a form tool.
+   - **The layout of the form.** One group for each section, in the order of step 3. The
+     question of the group is "n. <Section>: which text goes on the page?", with the warning
+     line after it. Under the question, show A and B in full, and "Added:" with each fact and
+     its source. Then the three buttons: **Accept**, **Edit** and **Keep my text**. **Edit**
+     opens a text field with B in it. The footer has **Skip** and **Continue**.
+   - **Show no button without A and B above it.** A section that the user already chose in
+     this interview is not in the form.
    - **With only a question tool:** ask one call for each section. Start the question with
      "Section n of N: <name>" and the interview question. Then write A, B and "Added:" in the
      question text, above the options. Also put the text of each option in its `preview`.
