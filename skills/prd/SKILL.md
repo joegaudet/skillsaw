@@ -1,6 +1,6 @@
 ---
 name: prd
-description: Write a product requirements document (PRD) as one interactive HTML page from an accepted idea one-pager, with a free-text interview in the words of the user, with current and proposed state, FR and NFR requirements with Given/When/Then criteria, work items and Mermaid diagrams, for existing code or a greenfield product. Use when the user asks for a PRD, runs /skillsaw:prd <idea>, or asks for a product spec, a feature spec, a requirements document, or "write what we will build".
+description: Write a product requirements document (PRD) as one interactive HTML page from an accepted idea one-pager, with a choice interview from the idea and the code, with current and proposed state, FR and NFR requirements with Given/When/Then criteria, work items and Mermaid diagrams, for existing code or a greenfield product. Use when the user asks for a PRD, runs /skillsaw:prd <idea>, or asks for a product spec, a feature spec, a requirements document, or "write what we will build".
 ---
 
 # PRD
@@ -56,8 +56,9 @@ state*.
 
 ### 3. Interview
 
-First, do the free-text interview of `skillsaw-interviews.md` (section 11) with the six
-questions of `reference/interview.md`. Then ask the gaps of the choice questions. Each open
+Do the choice interview of `skillsaw-interviews.md` (section 12) with the rounds of
+`reference/interview.md`. Then ask the gaps of the question bank, and "Is there anything else to
+add?" last. Each open
 decision of the answers, and each open question of the idea, becomes a decision card with an
 ADR (the `adr` skill), or a row of *Open questions*. Write a compliance regime that the user names into
 `prd.regimes` before `prd new`.
@@ -91,7 +92,7 @@ Replace each `{{…}}` placeholder by the rules of [reference/sections.md](refer
 - An open decision goes only into *Open questions* or into an ADR. The release one-pager starts
   only when each ADR of the PRD is accepted or rejected.
 
-- Put the free-text answers of the user into the sections in their words: the problem, the
+- Put the answers of the user into the sections in their words: the problem, the
   users, the scope and the risks. Mark each fact that you add with its source.
 - Open each file that you cite.
 - An agent writes changelog rows as "<owner> (agent)".
