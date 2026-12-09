@@ -32,7 +32,7 @@ description: The polish-once skill runs one polish round on the current diff: si
   stable. The round works only on the current diff.
 </p>
 <ol>
-  <li><strong>Interview.</strong> The review level, and if you want a commit and a comment. A caller that gives the arguments gets no questions.</li>
+  <li><strong>Interview.</strong> The review level, and if you want a commit and a comment. Each question is required, with the guess from the diff first. A caller that gives the arguments gets no questions: the caller asks them.</li>
   <li><strong>Check the scope.</strong> The agent finds the base and tells you the number of files and lines.</li>
   <li><strong>Simplify pass.</strong> Smaller and clearer code, with the same behaviour.</li>
   <li><strong>Code-quality pass.</strong> The Review role of <a href="code-quality.html"><code>code-quality</code></a>: measure, then fix the findings.</li>

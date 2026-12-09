@@ -22,7 +22,7 @@ round.
 ### 1. Interview
 
 Do the interview one time, before round 1, as `skillsaw-interviews.md` says, with
-`reference/interview.md`. An argument or a config value answers its question. When a caller
+`reference/interview.md`. An argument or a config value gives the first option. When a caller
 (`pr`) gives the arguments, ask nothing.
 
 ### 2. Baseline

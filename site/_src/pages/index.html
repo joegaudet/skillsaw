@@ -121,8 +121,9 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li>
         <h3>It asks before it writes</h3>
         <p>
-          Each skill reads the repo first, then asks only what the repo does not answer. A small
-          task gets 0 to 3 questions. A large task gets up to 20.
+          Each skill reads the repo first. It confirms its required questions with its best guess
+          first, then asks only what the repo does not answer. A small task gets 0 to 3 more
+          questions. A large task gets up to 20.
         </p>
       </li>
       <li>
@@ -230,7 +231,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <ol class="steps">
         <li><strong>Read.</strong> The agent reads the request, the code, the linked documents and the config.</li>
         <li><strong>Tell.</strong> It tells you each answer that it found, in one line, so that you can correct it.</li>
-        <li><strong>Skip.</strong> It does not ask a question that a skip rule removes.</li>
+        <li><strong>Confirm.</strong> It asks its required questions each time, with its best guess first.</li>
+        <li><strong>Skip.</strong> It does not ask a gap that a skip rule removes.</li>
         <li><strong>Ask.</strong> It asks the gaps in rounds, with 2 to 4 options. The recommended option is first.</li>
         <li><strong>Adapt.</strong> You can answer in your own words. The later questions then change.</li>
         <li><strong>Record.</strong> The page keeps each question, each answer and each assumption.</li>
@@ -649,7 +651,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li class="card">
         <h3>Interviews</h3>
         <p>
-          Read first, ask only the gaps, give options, and record each answer. Each skill uses
+          Read first, confirm the required questions, ask the gaps, give options, and record each answer. Each skill uses
           this one method, so each interview feels the same.
         </p>
       </li>

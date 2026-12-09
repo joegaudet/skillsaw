@@ -78,14 +78,13 @@ If the base is the commit of `HEAD`, or the diff is empty, find a different base
 ### 2. Interview
 
 Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
-or a config value answers its question.
+or a config value gives the first option.
 
 ### 3. Confirm
 
 Tell the user, with real values: the case, the branch, the base, the count of commits, the
-title, draft or ready, the polish, the order, and the files of step 4.1. In case (b), say that
-no pull request opens, and give the file path. Wait for the answer. Skip this step only if the
-user said "no questions" or gave `title`.
+title, draft or ready, the polish, the level, the round limit, the order, and the files of step 4.1. In case (b), say that
+no pull request opens, and give the file path. Wait for the answer. Do not skip this step.
 
 ### 4. Commit and push the work
 
