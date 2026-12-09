@@ -315,9 +315,9 @@ of the skillsaw page: do not use it in a mock-up.
 
 ## 11. Free-text interview: the idea, the PRD and the release one-pager
 
-The `prd` and `one-pager` skills start with a free-text interview. The user writes each section
-in their own words, so that the page sounds like the team and not like the agent. The `idea`
-skill asks with the choice interview of section 12, then does the polish of this section.
+The `one-pager` skill starts with a free-text interview. The user writes each section in their
+own words, so that the page sounds like the team and not like the agent. The `idea` and `prd`
+skills ask with the choice interview of section 12, then do the polish of this section.
 
 **Ask.** Ask each question of the skill with the question tool, one question in each call. The
 user writes the answer as free text. Each answer is necessary:
@@ -395,16 +395,17 @@ user writes the answer as free text. Each answer is necessary:
 you added is also a row, with its source. An image of the user is a row with the source "User
 (image)" and its path.
 
-## 12. Choice interview: the idea
+## 12. Choice interview: the idea and the PRD
 
-The `idea` skill asks one free-text question, then rounds of real choices. A choice gets a
+The `idea` skill asks one free-text question, then rounds of real choices. The `prd` skill asks
+no free-text question: the idea has the words of the user. A choice gets a
 follow-up, and the options of a follow-up come from the code. The user selects, and writes in
 "Other" only what the options do not give. The question bank of the skill gives each round.
 
 - **Free text one time.** The idea is the only free-text answer. Take it from the argument of
   the command. With no argument, ask it as the first question.
-- **Real options.** Each option is a possible answer, with a description of one line. Mark no
-  option as recommended. Use multi-select when more than one answer can be true.
+- **Real options.** Each option is a possible answer, with a description of one line. In the
+  rounds, mark no option as recommended: the user chooses the words of the page. Use multi-select when more than one answer can be true.
 - **No placeholder options.** Do not give options such as "Ask me later", "Does not apply" or
   "I will type it". A user can choose one by accident, and the first option is selected at the
   start. An answer that can be "none" has a real option for it, for example "No screen" or
