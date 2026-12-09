@@ -4,6 +4,11 @@ Each skillsaw skill starts with an interview. It always asks its required questi
 with the facts that it found as the recommended answers. It asks the other questions only for
 the facts that the repo does not give.
 
+The interview always occurs, and it is always interactive (section 4). The agent asks each
+question in the console and waits for the answer. The work starts only after the user
+answers. Arguments, config values and "no questions" do not
+skip the interview: they only choose the recommended options.
+
 ## 1. Read before you ask
 
 1. Read the request, then the sources that `reference/interview.md` of the skill names: the
@@ -81,12 +86,16 @@ Stop when the answers are sufficient. If the user says "no questions" or gives a
 arguments, use the recommended option for each gap and list the assumptions in the result. Ask
 the required questions all the same.
 
-## 4. How to ask
+## 4. How to ask: always in the console
 
-- **With a question tool** (for example `AskUserQuestion`): 4 questions or fewer in each call.
-  Make more calls until you asked all of them.
-- **With no question tool:** write numbered questions with lettered options in one message,
-  then stop and wait:
+- Ask with the question tool of the agent (`AskUserQuestion` in Claude Code): 4 questions or
+  fewer in each call. Make more calls until you asked all of them.
+- If the question tool is deferred, load it first (in Claude Code, with `ToolSearch`).
+- Do not write the questions as text in place of the tool. Do not print the questions and then
+  continue with the recommended answers.
+- Wait for each answer before the next round, and before the work starts.
+- **Only an agent that has no question tool at all:** write numbered questions with lettered
+  options in one message. Then stop and wait for the answer. Do no other work in that turn:
 
   ```text
   1. Who reads this document?
@@ -312,9 +321,9 @@ section in their own words, so that the page sounds like the team and not like t
 - Give no options and no recommended answer. Do not write a draft answer for the user.
 - If a section does not apply, the user writes "none" and the reason. "none" with no reason is
   not an answer: ask again.
-- With a form tool (for example a widget with text areas), put each question in one text area.
-  With a question tool, ask one question in each call, with free text as the answer. With no
-  tool, write the numbered questions in one message, then stop and wait.
+- Ask with the question tool, in the console, one question in each call, with free text as the
+  answer. Do not use a form or a widget in place of the question tool. Only an agent with no
+  question tool writes the numbered questions in one message, then stops and waits.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
 
 **Propose a polish.** After the interview, propose a polished text for each section:
