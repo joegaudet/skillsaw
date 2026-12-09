@@ -315,8 +315,9 @@ of the skillsaw page: do not use it in a mock-up.
 
 ## 11. Free-text interview: the idea, the PRD and the release one-pager
 
-The `idea`, `prd` and `one-pager` skills start with a free-text interview. The user writes each
-section in their own words, so that the page sounds like the team and not like the agent.
+The `prd` and `one-pager` skills start with a free-text interview. The user writes each section
+in their own words, so that the page sounds like the team and not like the agent. The `idea`
+skill asks with the choice interview of section 12, then does the polish of this section.
 
 **Ask.** Ask each question of the skill with the question tool, one question in each call. The
 user writes the answer as free text. Each answer is necessary:
@@ -380,3 +381,27 @@ user writes the answer as free text. Each answer is necessary:
 **Record.** Each question is a row of the interview record, with the source "User". A fact that
 you added is also a row, with its source. An image of the user is a row with the source "User
 (image)" and its path.
+
+## 12. Choice interview: the idea
+
+The `idea` skill asks one free-text question, then rounds of real choices. A choice gets a
+follow-up, and the options of a follow-up come from the code. The user selects, and writes in
+"Other" only what the options do not give. The question bank of the skill gives each round.
+
+- **Free text one time.** The idea is the only free-text answer. Take it from the argument of
+  the command. With no argument, ask it as the first question.
+- **Real options.** Each option is a possible answer, with a description of one line. Mark no
+  option as recommended. Use multi-select when more than one answer can be true.
+- **No placeholder options.** Do not give options such as "Ask me later", "Does not apply" or
+  "I will type it". A user can choose one by accident, and the first option is selected at the
+  start. An answer that can be "none" has a real option for it, for example "No screen" or
+  "Only an annoyance".
+- **Read between the rounds.** The answers of one round tell you where to read. The next round
+  has options from what you found, each with its path in the description.
+- **A follow-up for each choice.** Start the question with "You chose <choice>." Ask only the
+  follow-ups of the choices that the user made.
+- **New questions go into the bank.** Ask only the questions of the bank. If a new question is
+  necessary, add it to `reference/interview.md` of the skill first, then ask it.
+- **The polish.** The A side of each section shows the choices and the text of the user with no
+  change. Then do the polish of section 11.
+
