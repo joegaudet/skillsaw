@@ -71,11 +71,13 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
 5. Match each glob against the files that you review. For the changed files of a branch:
 
    ```sh
-   git diff --name-only "$(git merge-base <base> HEAD)" -- ':(glob)<glob>'
+   git diff --name-only --diff-filter=d "$(git merge-base <base> HEAD)" -- ':(glob)<glob>'
    git ls-files --others --exclude-standard -- ':(glob)<glob>'
    ```
 
-   For all the files of the repo: `git ls-files -- ':(glob)<glob>'`.
+   The first command gives the files with a change, committed or not, and no deleted file.
+   The second gives the new files that git does not track. For all the files of the repo:
+   `git ls-files -- ':(glob)<glob>'`.
 6. A guide matches when one file or more matches one of its globs. Keep the list of the
    matched files of each guide.
 

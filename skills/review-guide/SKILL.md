@@ -20,6 +20,12 @@ context of the agent.
 
 This skill writes one file. It has no CLI command and no config key.
 
+| Argument | Values | Default |
+|----------|--------|---------|
+| `name` | The name of the area, in kebab-case | The name that you propose from the code |
+| `level` | `repo`, `user` | `repo` |
+| `paths` | Globs from the repo root, with a comma between them | The globs that you propose from the code |
+
 ## Procedure
 
 ### 1. Read

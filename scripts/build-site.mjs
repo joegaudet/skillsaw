@@ -551,14 +551,13 @@ function parse(source) {
   return page
 }
 
-/** All output files of the site build: a map from the path in site/ to the text. */
-export function build(root) {
+/** The directives of a page source: `<!--@name arg…-->`, each one a function that gives HTML. */
+function directivesOf(root) {
   const read = path => readFileSync(join(root, path), 'utf8')
   const interview = skill => JSON.parse(read(`site/examples/interviews/${skill}.json`))
   const readme = read('skills/README.md')
   const history = () => JSON.parse(read('site/examples/quality-history.json'))
-
-  const directives = {
+  return {
     interview: (skill, tab = '0') => interviewView(interview(skill), Number(tab)),
     chat: skill => chatView(interview(skill)),
     count: (skill, part) => String(interview(skill)[part].length),
@@ -592,6 +591,51 @@ export function build(root) {
     recomputed: () => RECOMPUTED,
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),
   }
+}
+
+/** The sitemap and llms.txt: one entry for the marketing page and for each guide page. */
+function siteMaps(home, pages) {
+  const out = new Map()
+  const all = [home, ...pages]
+  out.set(
+    'sitemap.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${all.map(p => `  <url><loc>${ORIGIN}${p.url}</loc></url>`).join('\n')}
+</urlset>
+`,
+  )
+  out.set(
+    'llms.txt',
+    `# skillsaw
+
+> ${home.description}
+
+skillsaw is a set of skills for AI coding agents, and a CLI, \`@skillsaw/cli\`, that builds
+their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
+does not answer. It is a part of Ember Workbench and has the MIT licence.
+
+Install as a Claude Code plugin: \`claude plugin marketplace add joegaudet/skillsaw\`, then
+\`claude plugin install skillsaw@skillsaw\`. Install for any agent: \`npx @skillsaw/cli install\`.
+
+## Guide
+
+${pages.map(p => `- [${p.title}](${ORIGIN}${p.url}): ${p.description}`).join('\n')}
+
+## Links
+
+- [Source](${GITHUB})
+- [npm package](${NPM})
+- [Ember Workbench](${FAMILY.workbench.url})
+`,
+  )
+  return out
+}
+
+/** All output files of the site build: a map from the path in site/ to the text. */
+export function build(root) {
+  const read = path => readFileSync(join(root, path), 'utf8')
+  const directives = directivesOf(root)
   const expand = body =>
     highlightBlocks(
       body.replace(/<!--@([\w-]+)((?: [^ >]+)*)-->/g, (all, name, args) => {
@@ -649,39 +693,7 @@ ${footer('../', `guide/${name}.html`)}
 
   out.set('workbench-footer.css', FOOTER_CSS)
 
-  const all = [home, ...pages.values()]
-  out.set(
-    'sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${all.map(p => `  <url><loc>${ORIGIN}${p.url}</loc></url>`).join('\n')}
-</urlset>
-`,
-  )
-  out.set(
-    'llms.txt',
-    `# skillsaw
-
-> ${home.description}
-
-skillsaw is a set of skills for AI coding agents, and a CLI, \`@skillsaw/cli\`, that builds
-their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
-does not answer. It is a part of Ember Workbench and has the MIT licence.
-
-Install as a Claude Code plugin: \`claude plugin marketplace add joegaudet/skillsaw\`, then
-\`claude plugin install skillsaw@skillsaw\`. Install for any agent: \`npx @skillsaw/cli install\`.
-
-## Guide
-
-${[...pages.values()].map(p => `- [${p.title}](${ORIGIN}${p.url}): ${p.description}`).join('\n')}
-
-## Links
-
-- [Source](${GITHUB})
-- [npm package](${NPM})
-- [Ember Workbench](${FAMILY.workbench.url})
-`,
-  )
+  for (const [name, text] of siteMaps(home, [...pages.values()])) out.set(name, text)
   return out
 }
 

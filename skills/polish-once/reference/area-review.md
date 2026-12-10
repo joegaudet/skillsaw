@@ -9,7 +9,8 @@ defines the guide, the chain of its levels and the match.
 1. Do "Find the guides that match" of `guide-format.md` for the changed files, or for the
    files that `polish-loop` gives.
 2. With no match, stop. Give one line in the result: "No review guide matches the diff."
-3. Fill the prompt below for each guide that matches.
+3. Fill the prompt below for each guide that matches. `{base}` is
+   `git merge-base <base> HEAD`.
    - **You are the main agent of the session, and you can start subagents:** start one
      read-only subagent for each guide, all at the same time. Give each one only its prompt.
    - **If not:** follow the prompt yourself, one guide at a time.
@@ -35,7 +36,7 @@ Changed files of the area:
 Review guide `{name}`:
 {guide}
 
-- Read each file in full, and its change: git diff {base}...HEAD -- <file>
+- Read each file in full, and its change: git diff {base} -- <file>
 - Record a finding only when the change breaks the guide. Do not look for general defects.
 - Do not record a problem in code that the change does not touch.
 - Give each finding as: path:line, what is wrong, what to do, and the section or the line
