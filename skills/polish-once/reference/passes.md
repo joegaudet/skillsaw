@@ -1,8 +1,8 @@
 # The passes
 
 Each pass reads the current diff: `git diff <base>...HEAD` and the changes that are not
-committed. Each pass has a method in this file. The method is a full replacement for a
-built-in command of the agent.
+committed. Each pass has a method in this file: a full replacement for a built-in
+command of the agent.
 
 | Pass | Built-in command, if the agent has it | Method |
 |------|----------------------------------------|--------|

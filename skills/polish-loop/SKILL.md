@@ -65,6 +65,7 @@ If no condition is true, start the next round.
 - Round 1 does the area review with each review guide that matches the diff
   (`polish-once/reference/area-review.md`). For each later round, give `polish-once` the files
   that the round before changed. Its area review then uses only the guides that match them.
+  With `reviewer` not `self`, each area review runs on the reviewer lab.
 - Each round does the verify phase before its review. In a stack, run the loop on each pull
   request from the bottom up (`polish-once/reference/stack-and-verify.md`).
 - With `comments=yes`, test the conditions after step 7 of the round, before its review.

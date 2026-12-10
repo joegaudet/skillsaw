@@ -39,7 +39,10 @@ e-mail address. If the reviewer lab is an author lab, tell the user. Do not stop
 
 1. Write `$P`: the method of the pass, the base, the level, the rule files to read, and this
    output format. One finding on each line: `Severity | path:line | what is wrong | what to
-   do`. With no finding: `NONE`.
+   do`. With no finding: `NONE`. For an area review, `$P` is the filled prompt of
+   `polish-once/reference/area-review.md`, then this output format. Put the section that a
+   finding breaks in "what is wrong". Run one command for each review guide that matches.
+   The general code review still reads all the changed files.
 2. Record `git status --porcelain` and `git diff`. Run the command, with a limit of 15
    minutes.
 3. If the status or the diff changed, stop. Tell the user which files the reviewer changed.
@@ -47,7 +50,8 @@ e-mail address. If the reviewer lab is an author lab, tell the user. Do not stop
 4. Each line is a claim. Make sure that it is real, as the method of the skill says. Then
    record it and fix it as the skill says.
 5. If the CLI is missing or fails, do the pass yourself. Leave out `reviewer`, and write the
-   reason in the notes of the round.
+   reason in the notes of the round. If only an area review fails, do it as the other lines
+   of its step 3 say, and keep `reviewer`.
 
 **Attribution**
 
