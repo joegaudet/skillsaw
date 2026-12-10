@@ -1,5 +1,11 @@
 # @skillsaw/cli
 
+## 0.16.0
+
+### Minor Changes
+
+- a1d9453: The quality report and the structure hints measure `.gts` and `.gjs` files. lizard measures the script, and each `<template>` is one function with its branches, its nested blocks and its code lines. A template has its own limit for code lines, `tfloc` (default 150), and its own fix text.
+
 ## 0.15.1
 
 ### Patch Changes
