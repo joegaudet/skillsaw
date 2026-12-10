@@ -1,5 +1,11 @@
 # @skillsaw/cli
 
+## 0.15.1
+
+### Patch Changes
+
+- 5deef9e: In the knowledge base sidebar, the line icon of each index row and pull request row is on the same line as its text.
+
 ## 0.15.0
 
 ### Minor Changes
