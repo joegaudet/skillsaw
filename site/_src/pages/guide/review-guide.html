@@ -1,0 +1,123 @@
+<!--
+title: review-guide
+nav: review-guide
+description: The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility. Only the reviewer of that area reads it, in the area review of each polish round. See the guide of this repo.
+-->
+<p class="eyebrow">Review</p>
+<h1><code>review-guide</code></h1>
+<p class="lead">What the reviewers of one area know, in one file that only the reviewer of that area reads.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#format">The format</a></li>
+  <li><a href="#chain">The chain</a></li>
+  <li><a href="#area-review">The area review</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  The agent reads each <a href="rules.html">rule</a> for each task, so a rule must be short. The
+  people who review one part of the code know much more than a short rule can hold. They know
+  the conventions of that part, the traps, and the reasons. That knowledge is long, and it needs
+  judgment. If you put it in the rules, each task pays for it, also a task that never touches
+  that part.
+</p>
+<p>
+  A review guide keeps that knowledge in one file for one area of responsibility. The agent
+  reads only its first lines to see which files it is for. The full text goes only to the
+  reviewer of that area, and only when a change touches the area.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it when a part of the code has its own reviewers, and their comments repeat. Run
+  <code>/skillsaw:review-guide</code>. The skill also changes a guide and switches one off.
+</p>
+<ol>
+  <li><strong>Read.</strong> The guides that exist, the agent instructions, each <code>REVIEW.md</code>, <code>CODEOWNERS</code> and the code of the area.</li>
+  <li><strong>Interview.</strong> Four required questions: the name of the area, the globs of its files, the level, and the lines that are mandatory. The agent proposes each answer from the code.</li>
+  <li><strong>Write.</strong> One file, with one section for each topic. A finding cites the section.</li>
+  <li><strong>Check.</strong> Each glob matches one file or more. No other guide of that level has the same name. The agent tells you which guide of a lower level the new guide replaces.</li>
+</ol>
+<p>The skill has no CLI command and no config key. A guide is a file that you read, change and commit.</p>
+
+<h2 id="format">The format</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a review guide">
+  <table>
+    <thead><tr><th>Part</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>The file</td><td><code>&lt;name&gt;.md</code>, with frontmatter and then the guide text.</td></tr>
+      <tr><td><code>name</code></td><td>The name of the area, in kebab-case, for example <code>components</code>.</td></tr>
+      <tr><td><code>paths</code></td><td>A list of globs from the repo root, for example <code>**/*.gts</code> and <code>app/components/**/*.ts</code>.</td></tr>
+      <tr><td><code>paths: []</code></td><td>The guide is off.</td></tr>
+      <tr><td><code>**Must:**</code></td><td>A line that starts with <code>**Must:**</code> is mandatory. Each other line is advice.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The <a href="#artifact">guide of this repo</a> shows each part.</p>
+
+<h2 id="chain">The chain</h2>
+<p>The agent looks for guides in four folders, in this order. The first folder is the nearest.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The four folders of the chain">
+  <table>
+    <thead><tr><th>Order</th><th>Folder</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>.claude/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>2</td><td><code>.agents/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>3</td><td><code>~/.claude/review-guides/</code> in your home folder</td><td><code>user</code></td></tr>
+      <tr><td>4</td><td><code>review-guides/</code> of the plugin</td><td><code>plugin</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>The agent collects the guides of all four folders by name.</li>
+  <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
+  <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
+  <li>skillsaw ships no guide. The folder of the plugin is empty.</li>
+  <li>A rule of the repo wins over a guide.</li>
+</ul>
+
+<h2 id="area-review">The area review</h2>
+<p>
+  <a href="polish-once.html"><code>polish-once</code></a> uses the guides. Its code-review pass
+  first does the general review of all the changed files, which finds defects. Then it matches
+  the globs of each guide against the changed files. Each guide that matches gets one area
+  review.
+</p>
+<ul>
+  <li>The area reviewer gets only its guide, the changed files of its area and the base. It is a prompt of the skill, so each agent can use it.</li>
+  <li>An agent that can start subagents starts one for each guide, at the same time. An agent that cannot follows the same prompt, one guide at a time.</li>
+  <li>The reviewer records a finding only when the change breaks the guide, and it cites the section. It does not look for general defects, and it changes no file.</li>
+  <li>A guide finding is a Nit. A break of a <code>**Must:**</code> line is Important.</li>
+  <li>The round record names the pass of the finding as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>, for example <code>Guide: components (user)</code>. So a reader sees when a guide from outside the repo gave a finding.</li>
+  <li>With no guide that matches, the round does nothing more, and its result says so in one line.</li>
+</ul>
+<p>
+  The review below is from the polish round of the change that added this skill. The round ran
+  with <code>comments=no</code>, so it posted no review: <code>polish review --out</code> wrote
+  the same text to a file. The Passes table has one row for the guide of this repo, and finding
+  4 is from that guide.
+</p>
+<!--@review review-guide/round-1.review.json-->
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  This is the run that wrote the guide of this repo. It was a scheduled run with no person at
+  the console, so the Asked tab is empty and each answer is an assumption.
+</p>
+<!--@interview review-guide 3-->
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The artifact is the file <code>.claude/review-guides/skill-text.md</code> of the skillsaw
+  repo. It is for the reviewer of the skill text. The frontmatter is first, then the text as a
+  reader sees it.
+</p>
+<!--@guide skill-text-->
+
+<h2 id="commands">The commands</h2>
+<p>The skill uses git and the prose check. It has no command of its own.</p>
+<!--@commands review-guide-->

@@ -64,6 +64,7 @@
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html" aria-current="page">polish-loop</a></li>
 <li><a href="pr.html">pr</a></li>
@@ -109,7 +110,7 @@
 <ol>
   <li><strong>Interview.</strong> The round limit, and the questions of <code>polish-once</code>. Each one is required, with the guess from the size of the diff first. The agent asks one time, before round 1.</li>
   <li><strong>Baseline.</strong> The agent checks the scope one time. Then it measures the quality score: the health of the change, from 0 to 100.</li>
-  <li><strong>Rounds.</strong> Each round is one <a href="polish-once.html"><code>polish-once</code></a>. After each round, the loop tests the stop conditions in this order.</li>
+  <li><strong>Rounds.</strong> Each round is one <a href="polish-once.html"><code>polish-once</code></a>. Round 1 does the area review with each <a href="review-guide.html">review guide</a> that matches the diff. A later round uses only the guides that match the files that the round before changed. After each round, the loop tests the stop conditions in this order.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The stop conditions">
   <table>

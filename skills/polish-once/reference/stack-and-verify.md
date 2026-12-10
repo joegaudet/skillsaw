@@ -25,19 +25,6 @@ For each finding the reviewer gives one result:
    each claim was true, `corrected` when the round corrected errors) and `notes` (one line for
    each correction).
 
-## A pass with no finding
-
-Write `passes` in the record, one entry for each of the four passes. For a pass with no
-finding, `checked` is necessary: one or two sentences that say what the pass read and checked,
-for example "The token view checks access to the case." The review shows it, so the reader
-sees the scope of the pass.
-
-## Anchors
-
-Give each finding with a `line` an `anchor`: `symbol` (the function, class or field) and
-`snippet` (a short unique part of the line). After a rebase, `polish remap` finds the line
-again with the anchor.
-
 ## A stack of pull requests
 
 A stack is a chain of pull requests, each one on the branch of the one below it.
@@ -57,8 +44,7 @@ A stack is a chain of pull requests, each one on the branch of the one below it.
 
 ## The review account
 
-A GitHub App posts the review, as `skillsaw-review` with a bot badge. So the review does not
-look like the person who runs it.
+A GitHub App posts the review, as `skillsaw-review` with a bot badge.
 
 1. Run `npx @skillsaw/cli polish app`. It tells which account posts.
 2. If no app is configured, it prints the five setup steps. Give them to the user. The user makes

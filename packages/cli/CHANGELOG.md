@@ -1,5 +1,55 @@
 # @skillsaw/cli
 
+## 0.17.0
+
+### Minor Changes
+
+- f0b4144: skillsaw measures the coupling (CQ-COUP) of TypeScript and JavaScript itself, so dependency-cruiser is not necessary. It reads the imports of each source file, with the `paths` aliases of the nearest `tsconfig.json`, and with `.gts` and `.gjs` files.
+
+## 0.16.1
+
+### Patch Changes
+
+- a770b56: The quality report and the structure hints use the linter and the dependency tool of the folder of an app (for example `frontend/node_modules`), and run them in that folder. Before, they looked only at the repo root, so a repo with its app in a subfolder got "the output of eslint was not readable". A repo with two languages also reports a coupling tool that is absent for one of them.
+
+## 0.16.0
+
+### Minor Changes
+
+- a1d9453: The quality report and the structure hints measure `.gts` and `.gjs` files. lizard measures the script, and each `<template>` is one function with its branches, its nested blocks and its code lines. A template has its own limit for code lines, `tfloc` (default 150), and its own fix text.
+
+## 0.15.1
+
+### Patch Changes
+
+- 5deef9e: In the knowledge base sidebar, the line icon of each index row and pull request row is on the same line as its text.
+
+## 0.15.0
+
+### Minor Changes
+
+- 025ec19: The knowledge base sidebar shows each stage of a project in its own card, in line with the title of the project. Each page has the line icon of its kind in place of an emoji, and a pull request has the icon of a branch. The idea row says only "Idea", and the open page has a soft background in place of a left bar.
+
+## 0.14.0
+
+### Minor Changes
+
+- 33f4b62: The `prd` skill now asks a choice interview (`skillsaw-interviews.md`, section 12), as the `idea`
+  skill does. The idea already has the words of the user, so the PRD asks no free-text question.
+  Round 1 asks the source and the owner. Round 2 asks what must be true, what it must never do, the
+  scope and the users, with options from the idea and the code. Round 3 asks one follow-up for each
+  open question of the idea: an answer now, an ADR, or an open question.
+
+## 0.13.0
+
+### Minor Changes
+
+- be533a2: The knowledge base sidebar shows each project in a fixed order: the idea, Decisions (each PRD with its ADRs under it), Build (each branch with its records under it), the release one-pager, and Walkthroughs. The project row now opens the pane of the project.
+
+### Patch Changes
+
+- be533a2: The knowledge base sidebar indents a page under its parent page in the same section, for example an ADR under its PRD.
+
 ## 0.12.0
 
 ### Minor Changes
