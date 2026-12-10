@@ -298,6 +298,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - A linter or a dependency tool can be in the folder of an app, for example
   `frontend/node_modules/.bin`. `toolHome` in `src/quality/run.ts` finds the nearest copy at or
   above each file, and the tool runs in that folder.
+- skillsaw measures the coupling of TypeScript and JavaScript itself (`src/quality/imports.ts`):
+  it reads the imports of each source file, with the `paths` of the nearest `tsconfig.json` and
+  with `.gts` and `.gjs` files. The other languages use their dependency tool.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the
