@@ -49,7 +49,7 @@ Do not flag:
 A field that is writable by accident lets the user set a value that the server must own.
 
 Flag:
-- `fields = '__all__'`, or `exclude` in place of an explicit list.
+- In a serializer or a form: `fields = '__all__'`, or `exclude` in place of an explicit list.
 - A new writable field that the user must not control: an owner, a tenant, a role, a price,
   a status.
 

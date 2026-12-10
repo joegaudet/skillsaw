@@ -16,8 +16,8 @@ The parent owns an arg. A copy of state is correct only until its source changes
 Flag:
 - An assignment to an arg, or a mutation of an object or an array that came in as an arg,
   where the component must call an action.
-- A tracked property that copies an arg or other tracked state, and that an effect or a
-  modifier keeps in sync, where a getter is correct.
+- A tracked property that copies an arg or other tracked state, and that a modifier or
+  other code keeps in sync, where a getter is correct.
 
 Do not flag:
 - A local copy that is the draft of a form, when the component sends it up with an action.
@@ -37,12 +37,14 @@ Flag:
 Flag:
 - A request in a component that renders for each row of a list.
 - Page data that a component loads, where the model hook of the route is correct.
-- A new route with no loading state or no error state.
+- A new route that loads data, with no loading state or no error state in the route or in
+  a parent route.
 
 ## Accessibility (Important)
 
 Flag:
-- A click handler on an element that is not a button or a link.
+- A click handler on an HTML element that is not interactive, such as a `div`, with no role
+  and no keyboard handler.
 - A form control with no label.
 - An image with no alt text.
 - A dialog that does not manage focus.

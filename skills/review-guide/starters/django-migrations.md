@@ -20,7 +20,8 @@ Do not flag:
 The model class of today does not match the schema at the time of an old migration.
 
 Flag:
-- An import of an app model. Use `apps.get_model`.
+- The use of an app model class from an import in the code of `RunPython`. Use
+  `apps.get_model`.
 
 ## Large tables and deployed code (Important)
 
@@ -28,7 +29,7 @@ Flag:
 - A schema change and a data change in one migration.
 - A column that is not null and has no default, on a table that has rows.
 - The removal or the rename of a column in the same release as the code that stops its use.
-- On PostgreSQL, an index on a large table that is not concurrent.
+- On PostgreSQL, an index on a large table that is not concurrent (`AddIndexConcurrently`).
 
 ## Names (Nit)
 

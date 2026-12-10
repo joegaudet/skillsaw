@@ -70,7 +70,8 @@ Two requests at the same time go past a validation. Only the database stops the 
 
 Flag:
 - A uniqueness validation with no unique index.
-- A `has_many` with no `dependent` decision.
+- A new `has_many` with no `through`, no `dependent` option and no rule for the delete in
+  the database.
 
 ## Jobs (Important)
 
@@ -80,7 +81,8 @@ Flag:
 - A job that is enqueued in a transaction before the commit.
 
 Do not flag:
-- An enqueue in a transaction, when the job class has `enqueue_after_transaction_commit`.
+- An enqueue in a transaction, when Active Job holds the enqueue until the commit
+  (`enqueue_after_transaction_commit`).
 
 ## Output of user data (Important)
 

@@ -5,6 +5,10 @@ paths:
   - '**/*.jsx'
   - '**/hooks/**/*.ts'
   - '**/hooks/**/*.js'
+  - '**/route.ts'
+  - '**/route.js'
+  - '**/actions.ts'
+  - '**/actions.js'
 ---
 # Review guide: React
 
@@ -37,7 +41,8 @@ React uses the key to keep the state of a row. With a wrong key, a row gets the 
 different row.
 
 Flag:
-- An index or a random value as the key of a list that reorders, inserts or removes.
+- A random value as a key.
+- An index as the key of a list that reorders, inserts or removes.
 
 Do not flag:
 - An index key on a static list.
@@ -48,14 +53,15 @@ This section applies only when the framework has server components, server actio
 handlers. A server action is a public endpoint: each client can call it with each input.
 
 Flag:
-- A server action or a route handler with no input validation and no access check.
+- A server action or a route handler with no input validation or no access check.
 - A secret or a server-only module that a client component imports.
 - `'use client'` higher in the tree than necessary (Nit).
 
 ## Accessibility (Important)
 
 Flag:
-- A click handler on an element that is not a button or a link.
+- A click handler on an HTML element that is not interactive, such as a `div`, with no role
+  and no keyboard handler.
 - A form control with no label.
 - An image with no alt text.
 - A dialog that does not manage focus.

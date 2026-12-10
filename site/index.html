@@ -467,7 +467,7 @@
       </div>
       <ul>
         <li>Each thread stays open, so a reviewer sees each finding and its reply with no click.</li>
-        <li>The code-review pass reads each <code>REVIEW.md</code> of the diff. It checks the diff against their rules. The review names the files.</li>
+        <li>The code-review pass reads the root <code>REVIEW.md</code>, and checks the diff against its rules. A <code>REVIEW.md</code> in a folder above a changed file gets an area review. The review names the files.</li>
         <li>A <a href="guide/review-guide.html">review guide</a> has what the reviewers of one area know. A change in that area gets an area review against it, and each finding names the guide.</li>
         <li>The quality report of the round is a page on claude.ai. The review has the link. The repo gets no report page.</li>
         <li>The review body has the order and the words of the report, so a reader finds each finding in both.</li>

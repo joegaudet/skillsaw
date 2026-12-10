@@ -15,6 +15,7 @@ Flag:
 Do not flag:
 - A migration that raises `ActiveRecord::IrreversibleMigration` in `down`, with a comment that
   gives the reason.
+- A `reversible` block in `change`.
 
 ## Deployed code (Important)
 
@@ -31,12 +32,13 @@ A lock on a large table stops each request that uses the table.
 
 Flag:
 - On PostgreSQL, an index that does not have `algorithm: :concurrently` with
-  `disable_ddl_transaction!`.
+  `disable_ddl_transaction!`. `add_reference` adds an index too.
 - A NOT NULL constraint or a foreign key that the migration adds and validates in one step.
 - A change of column type that rewrites the table.
 
 Do not flag:
 - A new table, or a table that the change shows to be small.
+- A new column with `null: false` and a constant default.
 
 ## Models in a migration (Important)
 

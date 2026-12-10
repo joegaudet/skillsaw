@@ -125,6 +125,10 @@ describe('readRecord', () => {
       'Guide: packages//cli (repo)',
       'Guide: ../cli (repo)',
       'Guide: packages/./cli (repo)',
+      // A name goes into the review body as it is: no character that Markdown or GitHub reads.
+      'Guide: packages/@scope (repo)',
+      'Guide: app/(shop) (repo)',
+      'Guide: a|b (repo)',
     ])
       expect(bad(p), p).toThrow(/"pass" must be one of/)
   })
