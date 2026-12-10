@@ -757,6 +757,17 @@ describe(`the viewer of the bundle${reason}`, () => {
       const idea = `document.querySelector('.kbv-tree .kbv-sec a[href="#idea-2026-12-01-camera"]')`
       expect(await page.evaluate<string>(`${idea}.textContent`)).toBe('Idea')
       expect(await page.evaluate<string>(`${idea}.getAttribute('title')`)).toBe('Camera upload')
+      // In each row, the icon and the first line of the text are on one line: the icon ends below
+      // the top of the text. The Indexes rows are not flex rows, so they need this too.
+      const rows = await page.evaluate<{ text: string; inline: boolean }[]>(
+        `[...document.querySelectorAll('.kbv-tree a')].filter(a => a.querySelector('.sk-kind') && a.getClientRects().length).map(a => {
+          const r = document.createRange()
+          r.selectNodeContents(a.lastChild)
+          return { text: a.textContent, inline: a.querySelector('.sk-kind').getBoundingClientRect().bottom > r.getClientRects()[0].top }
+        })`,
+      )
+      expect(rows.length).toBeGreaterThan(3)
+      expect(rows.filter(r => !r.inline)).toEqual([])
       expect(await inset(note)).toBeGreaterThan(await inset(adr))
       // Build: each branch, with the records of its polish rounds under it.
       const branch = `[...document.querySelectorAll('.kbv-tree .kbv-pr')].find(a => a.textContent.includes('The docs'))`
