@@ -72,6 +72,8 @@ function fixture() {
   put(src, 'design-review/2026-12-02-r/responses/ana.json', '{}')
   put(src, 'design-review/index-of-kind.html', index('2026-12-02-r'))
   put(src, 'design-review/interview.json', '{"skill":"design-review"}')
+  // A skill with no page has only its interview record.
+  put(src, 'review-guide/interview.json', '{"skill":"review-guide"}')
   return src
 }
 
@@ -99,6 +101,7 @@ describe('copyExamples', () => {
     assert.equal(read('pr/round-1.md'), '### Polish round 1 of 2')
     assert.equal(read('interviews/feature-one-pager.json'), '{"skill":"feature-one-pager"}')
     assert.match(read('interviews/prd.json'), /"~\/dev\/app\/cli\.js"/, 'no home folder name')
+    assert.equal(read('interviews/review-guide.json'), '{"skill":"review-guide"}')
   })
 
   it('writes the config and the tree.json of the knowledge base, so a copy keeps them', () => {

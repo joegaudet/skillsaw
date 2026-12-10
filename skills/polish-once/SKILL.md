@@ -10,8 +10,8 @@ argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]
 
 One round has four passes in a fixed order. Fix the findings of each pass before the next
 pass. In `reference/`, `interview.md` has the questions, `passes.md` the passes, severities
-and levels, `round-comment.md` the record and the review, and `stack-and-verify.md` the verify
-phase, stacks and the review account.
+and levels, `area-review.md` the area review, `round-comment.md` the record and the review, and
+`stack-and-verify.md` the verify phase, stacks and the review account.
 
 ## Safety rules
 
@@ -37,8 +37,7 @@ phase, stacks and the review account.
 | `pr`       | A pull request number   | The pull request of the branch, in case (a)                     |
 | `report`   | `artifact`, `repo`      | `polish.report`, else `artifact`                                |
 
-The agent reads the keys from `.skillsaw/config.json`; the CLI does not. `polish.rounds` is
-the round limit of `polish-loop`. `polish.gates` is a list of gate commands. `report=repo`
+The agent reads the keys from `.skillsaw/config.json`; the CLI does not. `report=repo`
 commits the report page into the quality folder (step 8). With no `tree.json`, use `artifact`
 and say so in `notes`.
 
@@ -101,13 +100,14 @@ To keep the code of an `Important` or `Nit` finding, accept it as "Accepted find
 
 ### 5. Code-review pass
 
-1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`), and read each guide
+1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`), and read each file
    that it prints: the `REVIEW.md` of the root and of each folder above a changed file.
 2. The command is `/code-review <level>`. Fix each real finding that the level includes.
-3. The command can miss a rule of a guide. Check the diff against each rule of each guide. A
-   break is `Important`, unless the guide gives a different level.
+3. The command can miss a rule of a `REVIEW.md`. Check the diff against each rule. A break is
+   `Important`, unless the file gives a different level.
 4. Put their paths in `guides` of the round record: `polish review` refuses a record that
    leaves one out.
+5. Do the area review (`reference/area-review.md`), also after a built-in command.
 
 ### 6. Security-review pass
 
@@ -164,8 +164,7 @@ If the round changed files, or with `report=repo`:
 
 Then put `git rev-parse HEAD` into `head`. In a loop, put the stop line of `polish-loop` in
 `stop`. Give the review as "Post it" in `reference/round-comment.md` says, also for a round
-that found nothing. Case (a): `polish review --post`. Case (b): `polish review --out`, then
-`round-<n>.md`; give the user the paths.
+that found nothing.
 
 ### 10. Knowledge base
 

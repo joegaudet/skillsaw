@@ -10,6 +10,22 @@ export const SEVERITIES = ['Critical', 'Important', 'Nit'] as const
 export const STATES = ['fixed', 'accepted', 'not-fixed'] as const
 export const VERIFY_RESULTS = ['confirmed', 'corrected'] as const
 export const LEVELS = ['low', 'medium', 'high'] as const
+/** The levels of the chain of a review guide (`review-guide/reference/guide-format.md`). */
+export const GUIDE_LEVELS = ['repo', 'user', 'plugin'] as const
+
+/** The pass of an area review: the name of the review guide, and the level that gave it. */
+export type GuidePass = `Guide: ${string} (${(typeof GUIDE_LEVELS)[number]})`
+/** One of the four passes, or the pass of one review guide. */
+export type Pass = (typeof PASSES)[number] | GuidePass
+
+const GUIDE_PASS = new RegExp(
+  `^Guide: [a-z0-9]+(?:-[a-z0-9]+)* \\((?:${GUIDE_LEVELS.join('|')})\\)$`,
+)
+const PASS_NAMES = `${PASSES.join(', ')}, or "Guide: <name> (${GUIDE_LEVELS.join('|')})"`
+
+export const isGuidePass = (v: unknown): v is GuidePass => text(v) && GUIDE_PASS.test(v)
+const isPass = (v: unknown): v is Pass =>
+  PASSES.includes(v as (typeof PASSES)[number]) || isGuidePass(v)
 
 /** Where a finding is in the code, so that `polish remap` finds its line at a new head. */
 export interface Anchor {
@@ -29,12 +45,12 @@ export interface Verify {
 
 /** What one pass checked: necessary for a pass with no finding. */
 export interface PassCheck {
-  pass: (typeof PASSES)[number]
+  pass: Pass
   checked: string
 }
 
 export interface RoundFinding {
-  pass: (typeof PASSES)[number]
+  pass: Pass
   severity: (typeof SEVERITIES)[number]
   /** A metric ID, for example `CQ-CC`. */
   id?: string
@@ -96,8 +112,7 @@ const goodVerify = (v: unknown) =>
   lines(v.notes)
 
 const goodPasses = (p: unknown) =>
-  Array.isArray(p) &&
-  p.every(c => isObject(c) && PASSES.includes(c.pass as PassCheck['pass']) && text(c.checked))
+  Array.isArray(p) && p.every(c => isObject(c) && isPass(c.pass) && text(c.checked))
 
 const RECORD_CHECKS: Check[] = [
   [r => count(r.round, 1), '"round" must be a number, 1 or more'],
@@ -118,7 +133,7 @@ const RECORD_CHECKS: Check[] = [
   ],
   [
     r => r.passes !== undefined && !goodPasses(r.passes),
-    `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASSES.join(', ')}, "checked" a text`,
+    `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASS_NAMES}, "checked" a text`,
   ],
   [
     r => r.verify !== undefined && !goodVerify(r.verify),
@@ -127,7 +142,7 @@ const RECORD_CHECKS: Check[] = [
 ]
 
 const FINDING_CHECKS: Check[] = [
-  [f => oneOf(PASSES)(f.pass), `"pass" must be one of ${PASSES.join(', ')}`],
+  [f => !isPass(f.pass), `"pass" must be one of ${PASS_NAMES}`],
   [f => oneOf(SEVERITIES)(f.severity), `"severity" must be one of ${SEVERITIES.join(', ')}`],
   [f => oneOf(STATES)(f.state), `"state" must be one of ${STATES.join(', ')}`],
   [f => !inRepo(f.file), '"file" must be a path inside the repo'],

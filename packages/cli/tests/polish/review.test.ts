@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { diffLines } from '../../src/polish/diff'
 import type { RoundRecord } from '../../src/polish/record'
-import { EMOJI, buildPlan, polishMarker, type ReviewFacts } from '../../src/polish/review'
+import {
+  EMOJI,
+  buildPlan,
+  passTexts,
+  polishMarker,
+  type ReviewFacts,
+} from '../../src/polish/review'
 import { DIFF, HEAD, fullRecord, record } from './helpers'
 
 const rec = (over: Partial<RoundRecord> = {}) => ({ ...(record() as RoundRecord), ...over })
@@ -349,6 +355,42 @@ describe('buildPlan: comments and replies use the words of the report (FR-11)', 
       '🟡 **Nit** · 📏 Code quality · finding 2 of 2 · round 2 · level medium',
       '🟠 **Important** · `CQ-CC` · 📏 Code quality · finding 1 of 2 · round 2 · level medium',
     ])
+  })
+})
+
+describe('buildPlan: the pass of a review guide', () => {
+  const pass = 'Guide: components (user)' as const
+  const guided = full({
+    findings: [...full().findings, { ...full().findings[0]!, pass, severity: 'Nit' }],
+    passes: [
+      ...full().passes!,
+      { pass: 'Guide: skill-text (repo)', checked: 'The two changed skills.' },
+    ],
+  })
+  const b = body(guided)
+
+  it('has one row for each guide pass, after the four passes', () => {
+    expect(b).toContain(
+      [
+        '| 🛡️ Security review | No finding | The new code adds no request and no secret. |',
+        '| 📘 Guide: skill-text (repo) | No finding | The two changed skills. |',
+        '| 📘 Guide: components (user) | 1 finding: 1 ✅ |  |',
+      ].join('\n'),
+    )
+  })
+
+  it('names the guide and its level in the row and in the comment of its finding', () => {
+    expect(rows(b).filter(r => r.includes('| 📘 Guide: components (user) |'))).toHaveLength(1)
+    const heads = plan(guided).review.comments.map(c => c.body.split('\n')[0])
+    expect(heads.filter(h => h!.includes(' · 📘 Guide: components (user) · '))).toHaveLength(1)
+  })
+
+  it('gives the guide passes to the report, and none for a record with no guide', () => {
+    expect(passTexts(guided).slice(4)).toEqual([
+      'Guide: skill-text (repo): no finding. Checked: The two changed skills.',
+      'Guide: components (user): 1 finding (1 ✅).',
+    ])
+    expect(passTexts(full())).toHaveLength(4)
   })
 })
 
