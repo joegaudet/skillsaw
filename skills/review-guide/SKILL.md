@@ -11,7 +11,8 @@ argument-hint: "[name=NAME] [level=repo|user] [paths=GLOB,GLOB] [starter=NAME|li
 A review guide has what the reviewers of one area of responsibility know: the conventions, the
 traps and the reasons. Only the reviewer of that area reads it, in the area review of
 `polish-once` (`polish-once/reference/area-review.md`). So a long guide adds nothing to the main
-context of the agent.
+context of the agent. With `reviewer` not `self`, the CLI of a different AI lab does that
+review (`cross-lab-review.md`).
 
 | File | Contents |
 |------|----------|

@@ -1,8 +1,8 @@
 # The passes
 
 Each pass reads the current diff: `git diff <base>...HEAD` and the changes that are not
-committed. Each pass has a method in this file. The method is a full replacement for a
-built-in command of the agent.
+committed. Each pass has a method in this file: a full replacement for a built-in
+command of the agent.
 
 | Pass | Built-in command, if the agent has it | Method |
 |------|----------------------------------------|--------|
@@ -18,8 +18,7 @@ For another agent, use its command for the same work, if it has one.
 Use a built-in command only when it runs in the current context, as it is. Each of these
 conditions is necessary:
 
-- The command does not start other agents. A command that starts review agents on the full
-  diff has a cost that this skill does not show, and a subagent must not always start agents.
+- The command does not start other agents: their cost does not show in the round.
 - The command does not ask the user a question. A round that a caller started has no user.
 - You are the main agent of the session.
 - The command keeps the review level of the round: it does not fix more than the level

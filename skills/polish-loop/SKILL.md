@@ -1,7 +1,7 @@
 ---
 name: polish-loop
 description: Repeat polish-once on the current diff until a round changes nothing, the quality score does not increase, or the loop is at the round limit of the interview. Use when you want to polish a change until it is stable.
-argument-hint: "[rounds=N] [level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo]"
+argument-hint: "[rounds=N] [level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo] [reviewer=self|auto|LAB/MODEL]"
 ---
 
 # Polish loop
@@ -15,7 +15,7 @@ round.
 | Argument                                    | Values              | Default                 |
 | ------------------------------------------- | ------------------- | ----------------------- |
 | `rounds`                                    | A number, 1 or more | `polish.rounds`, else 5 |
-| `level`, `comments`, `base`, `pr`, `report` | As in `polish-once` | As in `polish-once`     |
+| `level`, `comments`, `base`, `pr`, `report`, `reviewer` | As in `polish-once` | As in `polish-once`     |
 
 ## Steps
 
@@ -44,7 +44,7 @@ npx @skillsaw/cli quality measure --json --base <base>
 
 For each round, from 1 to `rounds`:
 
-1. Run `polish-once` with `level`, `comments`, `base`, `pr`, `report`, the round number and the
+1. Run `polish-once` with `level`, `comments`, `base`, `pr`, `report`, `reviewer`, the round number and the
    round limit. It asks no questions.
 2. Read `changed` and the score after the round. The score before a round is the score after
    the round before it, or the baseline.
@@ -65,6 +65,7 @@ If no condition is true, start the next round.
 - Round 1 does the area review with each review guide that matches the diff
   (`polish-once/reference/area-review.md`). For each later round, give `polish-once` the files
   that the round before changed. Its area review then uses only the guides that match them.
+  With `reviewer` not `self`, each area review runs on the reviewer lab.
 - Each round does the verify phase before its review. In a stack, run the loop on each pull
   request from the bottom up (`polish-once/reference/stack-and-verify.md`).
 - With `comments=yes`, test the conditions after step 7 of the round, before its review.

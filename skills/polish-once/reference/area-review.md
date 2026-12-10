@@ -11,8 +11,9 @@ defines the guide, its sections, the nested `REVIEW.md`, the chain and the match
 2. With no match, stop. Give one line in the result: "No review guide matches the diff."
 3. Fill the prompt below for each guide that matches. `{base}` is
    `git merge-base <base> HEAD`.
+   - **With `reviewer` not `self`:** run each prompt as `cross-lab-review.md` says.
    - **You are the main agent of the session, and you can start subagents:** start one
-     read-only subagent for each guide, all at the same time. Give each one only its prompt.
+     read-only subagent for each guide, at the same time. Give each one only its prompt.
    - **If not:** follow the prompt yourself, one guide at a time.
 4. Remove a finding that is not real ("A finding" in `passes.md`), or that a rule of the repo
    contradicts: the rule wins.
@@ -20,7 +21,7 @@ defines the guide, its sections, the nested `REVIEW.md`, the chain and the match
 6. Add one `passes` entry for each guide to the round record.
 
 "Severity" in `guide-format.md` gives the severity of a finding. Its `pass` is
-`Guide: <name> (<level>)`, with the level name of the guide: `repo`, `user` or `plugin`.
+`Guide: <name> (<level>)`, with the level of the guide: `repo`, `user` or `plugin`.
 
 ## The prompt
 

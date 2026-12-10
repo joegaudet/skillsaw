@@ -81,6 +81,18 @@ describe('readRecord', () => {
     expect(verify({ by: 'x', result: 'confirmed', notes: [1] })).toThrow(/"verify" must be/)
   })
 
+  it('reads the reviewer lab and the author labs, and refuses bad ones', () => {
+    const r = readRecord(write({ ...record(), reviewer: 'openai/gpt-5.5', authors: ['anthropic'] }))
+    expect(r.reviewer).toBe('openai/gpt-5.5')
+    expect(r.authors).toEqual(['anthropic'])
+    expect(readRecord(write({ ...record(), reviewer: 'google' })).reviewer).toBe('google')
+    expect(fails({ ...record(), reviewer: 'Open AI' })).toThrow(
+      /"reviewer" must be <lab> or <lab>\/<model>/,
+    )
+    expect(fails({ ...record(), authors: 'anthropic' })).toThrow(/"authors" must be a list of labs/)
+    expect(fails({ ...record(), authors: ['an thropic'] })).toThrow(/"authors" must be/)
+  })
+
   it('reads the passes with what each one checked, and refuses a bad one', () => {
     const passes = [{ pass: 'Security review', checked: 'The new input paths.' }]
     expect(readRecord(write({ ...record(), passes })).passes).toEqual(passes)

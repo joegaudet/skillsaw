@@ -12,6 +12,7 @@ description: The polish-once skill runs one polish round on the current diff: si
   <li><a href="#area-review">The area review</a></li>
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#reviewer">A reviewer from a different lab</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#learned">What we learned</a></li>
   <li><a href="#config">Config keys</a></li>
@@ -75,6 +76,7 @@ description: The polish-once skill runs one polish round on the current diff: si
   <li>A section heading or a <code>Flag:</code> line of a guide can give the <a href="review-guide.html#sections">severity</a>: Important or Nit. A break of a <code>**Must:**</code> line is Important. With no severity, a guide finding is a Nit. A rule of the repo wins over a guide.</li>
   <li>The review shows the pass as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>. The level is <code>repo</code>, <code>user</code> or <code>plugin</code>.</li>
   <li>With no guide that matches, the round does nothing more.</li>
+  <li>With <a href="#reviewer"><code>reviewer</code></a>, the CLI of a different AI lab does each area review. Your agent then makes sure that each finding is real.</li>
 </ul>
 <p>The <a href="review-guide.html#area-review"><code>review-guide</code></a> page has a review of a real round with a guide.</p>
 
@@ -128,6 +130,53 @@ description: The polish-once skill runs one polish round on the current diff: si
 </p>
 <!--@polish-->
 
+<h2 id="reviewer">A reviewer from a different lab</h2>
+<p>
+  A model that reviews its own code has the same blind spots as the model that wrote it. With
+  <code>reviewer</code>, the code-review pass and the security-review pass run on the CLI of a
+  different AI lab. Your agent then checks each claim of that reviewer before it fixes the code.
+  The simplify pass and the code-quality pass stay with your agent.
+</p>
+<p>
+  The <a href="#area-review">area review</a> obeys <code>reviewer</code> too. The reviewer lab
+  gets one prompt for each review guide that matches, with only that guide and its files. The
+  general code review still reads all the changed files. If the CLI is missing or fails, your
+  agent does the area review, and the round notes give the reason.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The values of reviewer">
+  <table>
+    <thead><tr><th>Value</th><th>Who does the two review passes</th></tr></thead>
+    <tbody>
+      <tr><td><code>self</code></td><td>Your agent. This is the default.</td></tr>
+      <tr><td><code>auto</code></td><td>The first lab with an installed CLI that did not write the code. The agent finds the author labs from the <code>Co-Authored-By</code> trailers of the branch.</td></tr>
+      <tr><td><code>openai</code>, <code>google/gemini-3-pro</code></td><td>That lab, with its default model or with that model.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  For example, <code>polish-once level=medium reviewer=openai</code>, or
+  <code>pr reviewer=auto</code>.
+</p>
+<p>
+  The diff goes to the service of that lab, so the agent never selects a lab itself. You give
+  the value as an argument or in <code>polish.reviewer</code>. Each reviewer CLI runs read-only.
+  If a file changes in the run, the round stops. The round record, the review and the commit
+  name the reviewer. So a review app such as Kiln can show who wrote the code and who reviewed
+  it. <a href="rules.html#cross-lab">The rule</a> lists the command for each lab.
+</p>
+<h3 id="reviewer-config">How to configure it</h3>
+<ol>
+  <li>Install the CLI of one other lab: <code>codex</code>, <code>gemini</code> or <code>claude</code>. For each other lab, install <code>opencode</code>.</li>
+  <li>Sign in to that CLI one time, so that it can run with no question.</li>
+  <li>Give the <code>reviewer</code> argument, or put <code>polish.reviewer</code> in <code>.skillsaw/config.json</code>.</li>
+</ol>
+<div class="install">
+  <pre><code>/skillsaw:polish-once reviewer=auto</code></pre>
+</div>
+<div class="install">
+  <pre><code>{ "polish": { "reviewer": "auto" } }</code></pre>
+</div>
+
 <h2 id="commands">The commands</h2>
 <p>The record of the two rounds has the tests that failed before each fix. It also has the errors of the agent that the gates found.</p>
 <!--@commands polish-once-->
@@ -161,4 +210,4 @@ description: The polish-once skill runs one polish round on the current diff: si
 
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
-<!--@config polish.level polish.comments polish.report polish.gates pr.base-->
+<!--@config polish.level polish.comments polish.report polish.reviewer polish.gates pr.base-->
