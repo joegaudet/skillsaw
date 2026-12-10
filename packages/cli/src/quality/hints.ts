@@ -8,7 +8,7 @@ import { FN_KEYS, limitsOf } from './health'
 import { mergeHits } from './measure-lint'
 import { lizard as measureFns } from './measure-stats'
 import { parseLint } from './parse'
-import { findTool, type Run } from './run'
+import { findTool, toolHome, type Run } from './run'
 import { isTest, languageOf, loadSpec, thresholdsFor, type Thresholds } from './spec'
 
 const ID = { cc: 'CQ-CC', floc: 'CQ-FLOC', param: 'CQ-PARAM', nest: 'CQ-NEST' } as const
@@ -60,12 +60,19 @@ function lintHints({ root, file, run }: Target, lang: string, touched: Touched):
   const spec = loadSpec()
   // A linter that reads the full project is too slow for a hint after each edit.
   const l = spec.languages[lang]!.linter
-  const linter = l.scope === 'files' ? findTool(spec, l.tool, root, run) : undefined
-  const linted = linter && run(linter, [...l.args, file], { cwd: root, timeout: TIMEOUT })
+  if (l.scope !== 'files') return []
+  // The linter of the folder of an app, else the linter of the repo root.
+  const home = toolHome(spec, l.tool, root, file) ?? {
+    dir: '.',
+    bin: findTool(spec, l.tool, root, run),
+  }
+  const cwd = join(root, home.dir)
+  const linted =
+    home.bin &&
+    run(home.bin, [...l.args, relative(cwd, join(root, file))], { cwd, timeout: TIMEOUT })
+  const hits = (linted ? parseLint(l.format, linted.stdout, cwd) : undefined) ?? []
   const out: string[] = []
-  for (const h of mergeHits(
-    (linted ? parseLint(l.format, linted.stdout, root) : undefined) ?? [],
-  )) {
+  for (const h of mergeHits(hits.map(x => ({ ...x, file: join(home.dir, x.file) })))) {
     const id = Object.keys(l.rules).find(i => l.rules[i]!.some(rule => h.rule.startsWith(rule)))
     if (id && !h.fatal && h.file === file && touched(h.line, h.end))
       out.push(`${file}:${h.line} ${id} ${h.rule} ${h.message}`)

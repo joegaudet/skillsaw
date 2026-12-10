@@ -295,6 +295,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   report was built. The trend shows the points in the order of the commits.
 - lizard reads a copy of a `.gts` or `.gjs` file with no `<template>`. `src/quality/embedded.ts`
   counts each template as one function; the limit of its code lines is `tfloc`.
+- A linter or a dependency tool can be in the folder of an app, for example
+  `frontend/node_modules/.bin`. `toolHome` in `src/quality/run.ts` finds the nearest copy at or
+  above each file, and the tool runs in that folder.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the
