@@ -4,9 +4,10 @@ import { existsSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { loadConfig } from '../core/config'
 import { changedRanges, type Range } from './git'
-import { FN_KEYS } from './health'
+import { FN_KEYS, limitsOf } from './health'
 import { mergeHits } from './measure-lint'
-import { parseLint, parseLizard } from './parse'
+import { lizard as measureFns } from './measure-stats'
+import { parseLint } from './parse'
 import { findTool, type Run } from './run'
 import { isTest, languageOf, loadSpec, thresholdsFor, type Thresholds } from './spec'
 
@@ -42,15 +43,17 @@ interface Target {
 
 function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touched): string[] {
   const lizard = findTool(loadSpec(), 'lizard', root, run)
-  const measured = lizard && run(lizard, ['-ENS', file], { cwd: root, timeout: TIMEOUT })
-  const fns = (measured ? parseLizard(measured.stdout).fns[file] : undefined) ?? []
+  const quick: Run = (cmd, args, opts) => run(cmd, args, { ...opts, timeout: TIMEOUT })
+  const fns = (lizard ? measureFns(quick, lizard, root, [file])?.fns[file] : undefined) ?? []
   return fns
     .filter(fn => touched(fn.line, fn.end))
-    .flatMap(fn =>
-      FN_KEYS.filter(key => fn[key] > t[key]).map(
-        key => `${file}:${fn.line} ${ID[key]} ${fn.name}: ${LABEL[key]} ${fn[key]} > ${t[key]}`,
-      ),
-    )
+    .flatMap(fn => {
+      const limits = limitsOf(fn, t)
+      return FN_KEYS.filter(key => fn[key] > limits[key]).map(
+        key =>
+          `${file}:${fn.line} ${ID[key]} ${fn.name}: ${LABEL[key]} ${fn[key]} > ${limits[key]}`,
+      )
+    })
 }
 
 function lintHints({ root, file, run }: Target, lang: string, touched: Touched): string[] {

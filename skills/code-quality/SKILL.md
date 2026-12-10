@@ -36,7 +36,7 @@ only.
 |----|--------|-----------|-------------|
 | CQ-HEALTH | Health | does not go down; 80 or more is healthy | skillsaw, from the lizard values |
 | CQ-CC | Cyclomatic complexity of a function | ≤ 10 | lizard (CCN) |
-| CQ-FLOC | Code lines of a function | ≤ 50 | lizard (NLOC) |
+| CQ-FLOC | Code lines of a function | ≤ 50; ≤ 150 for a template | lizard (NLOC) |
 | CQ-PARAM | Parameters of a function | ≤ 5 | lizard (PARAM) |
 | CQ-NEST | Nested control structures of a function | ≤ 5 | lizard -ENS (NS) |
 | CQ-BRANCH | Branches, returns and statements of a function | 0 new findings, with the defaults of the linter | the linter of the language |
@@ -86,7 +86,9 @@ npx @skillsaw/cli hints <file>…         # the findings on the changed lines
 - **`warnings`** not empty: find the cause, and measure again while no other tool writes files.
 - **A tool is absent:** its metrics are "not measured". Install it only when the user agrees,
   with the `quality doctor` command.
-- **`.gts`, `.mts`, `.cts`, `.vue`** are not measured. In Review, read each changed function,
+- **`.gts`, `.gjs`:** lizard measures the script. skillsaw counts each `<template>` as one
+  function, with the limit 150 for its code lines.
+- **`.mts`, `.cts`, `.vue`, `.svelte`** are not measured. In Review, read each changed function,
   and add one finding that names these files (`Nit` if no other).
 
 ## 5. Hints after each edit
