@@ -393,15 +393,15 @@ describe(`the viewer of the bundle${reason}`, () => {
         'https://claude.ai/r/3',
         `#${MAINT}`,
       ])
-      // The kind is an emoji with its name for a screen reader.
-      expect(items[2]!.text.startsWith('\u{1F9EA}')).toBe(true)
+      // The kind is a line icon with its name for a screen reader, and no text.
+      expect(items[2]!.text.startsWith('Code')).toBe(true)
       await page.click(`.kbv-tree a[href="#${MAINT}"]`)
       await showsPage(page, `/${MAINT.replace('-', '/')}/index.html`)
       expect(
         await page.evaluate<string[]>(
           `[...document.querySelectorAll('.sk-crumbs li')].map(l => l.textContent)`,
         ),
-      ).toEqual(['Overview', 'Maintenance', items[2]!.text.slice('\u{1F9EA}'.length)])
+      ).toEqual(['Overview', 'Maintenance', items[2]!.text])
       await page.close()
     },
   )
@@ -433,9 +433,9 @@ describe(`the viewer of the bundle${reason}`, () => {
         `[...document.querySelectorAll('.kbv-tree a.kbv-pr')].map(a => ({ text: a.textContent, href: a.href, target: a.target }))`,
       )
       expect(prs).toEqual([
-        { text: 'PR#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
-        { text: 'PR#13 The docs', href: `${base}/index.html#${REPORT}`, target: '' },
-        { text: 'PRFix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
+        { text: '#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
+        { text: '#13 The docs', href: `${base}/index.html#${REPORT}`, target: '' },
+        { text: 'Fix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
       ])
       // A report page in the bundle opens in the viewer, in the same tab.
       await page.click(`.kbv-tree a.kbv-pr[href="#${REPORT}"]`)
@@ -706,7 +706,7 @@ describe(`the viewer of the bundle${reason}`, () => {
   )
 
   it.skipIf(!found)(
-    'shows the pages of a plan in sections with the emoji of their kind, and folds the old pages',
+    'shows the pages of a plan in stage cards with the line icon of their kind, and folds the old pages',
     async () => {
       const page = await browser!.newPage({ viewport: { width: 1280, height: 800 } })
       await page.goto(`${base}/plan.html`)
@@ -752,10 +752,10 @@ describe(`the viewer of the bundle${reason}`, () => {
       expect(card[0]).not.toBe('0px')
       expect(card[1]).not.toBe('0px')
       expect(await page.evaluate<string>(`getComputedStyle(${adr}).borderLeftWidth`)).toBe('0px')
-      // The idea row of a project that the idea names says "Idea", with its emoji, and keeps the
+      // The idea row of a project that the idea names says "Idea", with its icon, and keeps the
       // title for a pointer.
       const idea = `document.querySelector('.kbv-tree .kbv-sec a[href="#idea-2026-12-01-camera"]')`
-      expect(await page.evaluate<string>(`${idea}.textContent`)).toBe('\u{1F4A1}Idea')
+      expect(await page.evaluate<string>(`${idea}.textContent`)).toBe('Idea')
       expect(await page.evaluate<string>(`${idea}.getAttribute('title')`)).toBe('Camera upload')
       expect(await inset(note)).toBeGreaterThan(await inset(adr))
       // Build: each branch, with the records of its polish rounds under it.
@@ -766,13 +766,30 @@ describe(`the viewer of the bundle${reason}`, () => {
           `!!${branch}.closest('li').querySelector(':scope > ul a[href="#${REPORT}"]')`,
         ),
       ).toBe(true)
-      // Each page has the emoji of its kind, with the name of the kind for a screen reader, and no
+      // Each page has the line icon of its kind, with the name of the kind for a screen reader, and no
       // text tag.
       expect(
         await page.evaluate<string[]>(
-          `(k => [k.textContent, k.getAttribute('role'), k.getAttribute('aria-label')])(${adr}.querySelector('.sk-kind'))`,
+          `(k => [k.textContent, k.getAttribute('role'), k.getAttribute('aria-label'), !!k.querySelector('svg')])(${adr}.querySelector('.sk-kind'))`,
         ),
-      ).toEqual(['⚖️', 'img', 'ADR'])
+      ).toEqual(['', 'img', 'ADR', true])
+      // A branch row has the line icon of a branch, and the stage headings have no icon.
+      expect(
+        await page.evaluate<boolean>(
+          `[...document.querySelectorAll('.kbv-tree a.kbv-pr')].every(a => !!a.querySelector('.sk-kind svg'))`,
+        ),
+      ).toBe(true)
+      expect(
+        await page.evaluate<string>(
+          `${adr}.closest('.kbv-sec').querySelector('.kbv-sec-head').textContent`,
+        ),
+      ).toBe('Decisions')
+      // The cards line up with the title of the project: no indent under it.
+      expect(
+        await page.evaluate<boolean>(
+          `${adr}.closest('.kbv-sec').getBoundingClientRect().left <= ${adr}.closest('.sk-project').querySelector('.sk-project-link').getBoundingClientRect().left + 4`,
+        ),
+      ).toBe(true)
       expect(
         await page.evaluate<number>(
           `document.querySelectorAll('.kbv-tree .sk-doc a:not(.kbv-pr) b, .kbv-tree .sk-project-link b').length`,
