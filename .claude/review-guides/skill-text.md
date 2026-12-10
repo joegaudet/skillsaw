@@ -42,7 +42,7 @@ result, with more steps.
 **Must:** A skill calls the CLI as `npx @skillsaw/cli <command>`.
 
 - A step that starts a subagent also says what an agent with no subagents does. See "Verify"
-  in `skills/polish-once/reference/stack-and-verify.md`.
+  in `skills/polish-once/reference/verify.md`.
 - A skill does not need a file of `agents/` or of `hooks/`. They are optional.
 - A built-in command (`/simplify`, `/code-review`) is only a short path. The skill has the full
   method. See "Built-in commands" in `skills/polish-once/reference/passes.md`.

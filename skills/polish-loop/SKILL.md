@@ -27,6 +27,10 @@ Do the interview one time, before round 1, as `skillsaw-interviews.md` says, wit
 
 ### 2. Baseline
 
+This skill works on one branch. In case (a), run `npx @skillsaw/cli polish stack`. If it
+lists two or more pull requests, the branch is a part of a stack: tell the user to use
+`polish-stack`, and stop. Continue on the one branch only if the user asks.
+
 Do step 2 of `polish-once` (the scope check) one time, and give its base to each round. Then,
 when no other tool writes files in the repo, measure:
 
@@ -66,8 +70,7 @@ If no condition is true, start the next round.
   (`polish-once/reference/area-review.md`). For each later round, give `polish-once` the files
   that the round before changed. Its area review then uses only the guides that match them.
   With `reviewer` not `self`, each area review runs on the reviewer lab.
-- Each round does the verify phase before its review. In a stack, run the loop on each pull
-  request from the bottom up (`polish-once/reference/stack-and-verify.md`).
+- Each round does the verify phase before its review (`polish-once/reference/verify.md`).
 - With `comments=yes`, test the conditions after step 7 of the round, before its review.
   If one is true, put the stop line in `stop` of its round record
   (`polish-once/reference/round-comment.md`).

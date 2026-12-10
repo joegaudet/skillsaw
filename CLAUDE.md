@@ -65,6 +65,25 @@ Write the test first, see it fail, then write the code.
   `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
   (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
   files.
+- `polish-stack` polishes a stack of pull requests as one change. Its state is the ledger,
+  `.skillsaw/polish/stack-<top>/ledger.json` (`src/polish/ledger.ts`): the stack, the saved
+  heads of each round, the contract map, the messages and the decisions. The agent writes the
+  three lists, and `polish stack check` validates them. `src/polish/wave.ts` has the git work
+  of a round: `save`, `restore`, `status` (with the restack commands and the one push command)
+  and `owner`. `src/polish/summary.ts` writes the stack summary. Its first line is the stack
+  marker, `<!-- skillsaw:polish-stack {…} -->`, with the ledger of the round as JSON. The CLI
+  never pushes. The stack text is only in `skills/polish-stack/`: `polish-loop` and `pr` point
+  to it.
+- The stack report of `polish-stack` is one page for the whole stack. `polish stack report`
+  (`src/polish/stack-report-run.ts`) reads the ledger, the round records of each pull request
+  and git. `src/polish/stack-report.ts` gives the text of the tokens of
+  `assets/polish/stack-report.html`, with no I/O. The page uses `report.css` of the quality
+  report and has no script of its own. With no `--out`, the page goes into the quality folder
+  as `<date>-stack-<top>` (`runFolder`), and `report` of the ledger gets its page key. With
+  `--out`, the page is for an artifact, and `--link` writes its link into `report`. The stack
+  summary links it, and the stack marker has `report`. The example page of the site is
+  `site/examples/polish-stack/`: `scripts/site-stack-example.mjs` writes it from an invented
+  ledger, so run that script after a change to the page.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
   each rule and each source page of the site (`site/_src/pages`).

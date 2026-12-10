@@ -448,6 +448,7 @@ describe('build', () => {
       'guide/review-guide.html',
       'guide/polish-once.html',
       'guide/polish-loop.html',
+      'guide/polish-stack.html',
       'guide/pr.html',
       'guide/rules.html',
       'guide/switchyard.html',
@@ -466,6 +467,28 @@ describe('build', () => {
     const url = 'https://ember-workbench.dev/skillsaw/guide/review-guide.html'
     assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
     assert.ok(first.get('llms.txt').includes(`- [review-guide](${url}): `))
+  })
+
+  it('puts polish-stack after polish-loop, and links it from the pages that name a stack', () => {
+    assert.match(
+      first.get('guide/index.html'),
+      /<li><a href="polish-loop\.html">polish-loop<\/a><\/li>\n<li><a href="polish-stack\.html">polish-stack<\/a><\/li>\n<li><a href="pr\.html">/,
+    )
+    for (const name of ['polish-loop', 'polish-once', 'pr', 'review-guide', 'index'])
+      assert.match(first.get(`guide/${name}.html`), /<a href="polish-stack\.html">/, name)
+    assert.match(first.get('index.html'), /href="guide\/polish-stack\.html"/)
+    const page = first.get('guide/polish-stack.html')
+    for (const id of ['why', 'when', 'wave', 'example', 'review', 'push', 'commands', 'config'])
+      assert.match(page, new RegExp(`<h2 id="${id}">`), id)
+    // The example is invented: the page says so before its first part.
+    assert.ok(
+      page.indexOf('This is an invented example.') < page.indexOf('id="example-stack"'),
+      'the example has its mark',
+    )
+    assert.match(
+      page,
+      /<span class="tok-cmd">git<\/span> push <span class="tok-flag">--atomic<\/span> origin holds-api/,
+    )
   })
 
   it('shows the interview of the review-guide run, and names the area review on the polish pages', () => {

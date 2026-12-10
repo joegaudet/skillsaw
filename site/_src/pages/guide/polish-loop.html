@@ -27,7 +27,9 @@ description: The polish-loop skill repeats polish-once. It stops when a round ch
 <h2 id="when">When to use it</h2>
 <p>
   Use it when you want to polish a change until it is stable. The
-  <a href="pr.html"><code>pr</code></a> skill calls it by default.
+  <a href="pr.html"><code>pr</code></a> skill calls it by default. The loop works on one
+  branch. When the branch is a part of a stack of pull requests, the loop stops and tells you to
+  use <a href="polish-stack.html"><code>polish-stack</code></a>.
 </p>
 <ol>
   <li><strong>Interview.</strong> The round limit, and the questions of <code>polish-once</code>. Each one is required, with the guess from the size of the diff first. The agent asks one time, before round 1.</li>
