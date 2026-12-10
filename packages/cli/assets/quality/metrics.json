@@ -4,6 +4,7 @@
   "defaults": {
     "cc": 10,
     "floc": 50,
+    "tfloc": 150,
     "param": 5,
     "nest": 5,
     "loc": 400,
@@ -32,9 +33,9 @@
       "id": "CQ-FLOC",
       "key": "floc",
       "name": "Code lines of a function",
-      "threshold": "≤ {floc}",
+      "threshold": "≤ {floc}; ≤ {tfloc} for a template",
       "measuredBy": "lizard (NLOC)",
-      "description": "The lines of a function, with no blank lines and no comment lines.",
+      "description": "The lines of a function, with no blank lines and no comment lines. Each `<template>` of a `.gts` or `.gjs` file is one function: skillsaw counts its lines, its branches (`{{#if}}`, `{{#unless}}`, `{{#each}}`, `{{else if}}`, and the inline `if`, `unless`, `and`, `or`) and its nested blocks.",
       "fix": "Extract the steps of the function into functions with clear names."
     },
     {
@@ -202,7 +203,7 @@
   "languages": {
     "typescript": {
       "name": "TypeScript and JavaScript",
-      "ext": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"],
+      "ext": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".gts", ".gjs"],
       "thresholds": { "param": 4 },
       "linter": {
         "tool": "eslint",

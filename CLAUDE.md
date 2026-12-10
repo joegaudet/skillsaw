@@ -293,6 +293,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   page outside the repo, with no page key.
 - A history point has `commitTime`, the commit date of the measured head, and `time`, when the
   report was built. The trend shows the points in the order of the commits.
+- lizard reads a copy of a `.gts` or `.gjs` file with no `<template>`. `src/quality/embedded.ts`
+  counts each template as one function; the limit of its code lines is `tfloc`.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the

@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadConfig } from '../core/config'
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
-import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, type Fn } from './health'
+import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
 import { parseGraph, type Graph } from './parse'
 import { realRun, type Run } from './run'
 import {
@@ -77,7 +77,8 @@ interface Body {
   violations: Violation[]
 }
 
-function growthViolations(path: string, fn: Fn, baseFns: Fn[], t: Thresholds): Violation[] {
+function growthViolations(path: string, fn: Fn, baseFns: Fn[], all: Thresholds): Violation[] {
+  const t = limitsOf(fn, all)
   return FN_KEYS.flatMap(key => {
     const was = max(baseFns.filter(b => b.name === fn.name).map(b => b[key]))
     if (fn[key] <= t[key] || fn[key] <= was) return []
@@ -87,6 +88,7 @@ function growthViolations(path: string, fn: Fn, baseFns: Fn[], t: Thresholds): V
         file: path,
         line: fn.line,
         name: fn.name,
+        ...(fn.template ? { template: true as const } : {}),
         measured: `${KEY_LABEL[key]} ${fn[key]} > ${t[key]}`,
         detail: `\`${fn.name}\` has ${KEY_LABEL[key]} ${fn[key]}${was ? `, up from ${was}` : ''}. The limit is ${t[key]}.`,
       },
@@ -145,7 +147,7 @@ function deductionOf(path: string, fn: Fn, t: Thresholds): Measurement['deductio
       line: fn.line,
       id: KEY_ID[worst.key],
       value: worst.value,
-      limit: t[worst.key],
+      limit: limitsOf(fn, t)[worst.key],
       health: Math.round(worst.health),
     },
   ]
