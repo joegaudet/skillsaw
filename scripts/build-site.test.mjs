@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { check } from './workbench-footer/footer.mjs'
+import { check, KINDS } from './workbench-footer/footer.mjs'
 import {
   build,
   chatView,
@@ -400,10 +400,11 @@ describe('footer', () => {
   })
 
   it('lists each Workbench tool once, in the order of the kit, and marks skillsaw', () => {
-    const list = /<ul class="wb-tools">([\s\S]*?)<\/ul>/.exec(html)[1]
+    // The kit puts the tools in one list for each kind (library, app, tooling).
+    const lists = [...html.matchAll(/<ul class="wb-tools"[^>]*>([\s\S]*?)<\/ul>/g)].map(m => m[1])
     assert.deepEqual(
-      [...list.matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1]),
-      family.tools.map(t => t.name),
+      lists.flatMap(list => [...list.matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])),
+      KINDS.flatMap(([kind]) => family.tools.filter(t => t.kind === kind).map(t => t.name)),
     )
     assert.equal(html.match(/aria-current=/g).length, 1)
     assert.match(html, /<a href="https:\/\/ember-workbench\.dev\/skillsaw\/" aria-current="page">/)
