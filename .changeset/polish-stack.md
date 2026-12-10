@@ -1,0 +1,5 @@
+---
+'@skillsaw/cli': minor
+---
+
+The new skill `polish-stack` polishes a stack of pull requests as one change. One loop of `polish-once` rounds runs for each pull request, and all loops review at one time against one snapshot. A ledger in `.skillsaw/polish/stack-<top>/ledger.json` has the stack, the contract map, the messages between the loops and the decisions of the user. A fix goes in the branch that owns the code. The agent asks the user before a change that has an effect on a different pull request. A seam reviewer reads the two sides of each contract entry together. The skill never pushes: it gives one push command for the stack. `polish stack` now takes `--pr`, `--branch`, `--top` and `--json`, and has the actions `init`, `check`, `save`, `restore`, `status`, `owner` and `summary`. The stack summary starts with the marker `<!-- skillsaw:polish-stack {…} -->`, so a review app can read the ledger of the round. `polish-loop` now works on one branch and tells the user to use `polish-stack` for a stack, and `pr` calls `polish-stack` for a stack. The file `polish-once/reference/stack-and-verify.md` is now `verify.md`.

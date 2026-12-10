@@ -30,7 +30,7 @@ const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
   ['Plan', ['idea', 'prd', 'adr', 'design-review', 'one-pager']],
   ['Track', ['ticket', 'tickets', 'triage']],
-  ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'pr']],
+  ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
   ['More', ['rules', 'switchyard']],
 ]

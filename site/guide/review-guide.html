@@ -67,6 +67,7 @@
 <li><a href="review-guide.html" aria-current="page">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
@@ -1159,6 +1160,7 @@
   <li>The <a href="#sections">severity</a> of a finding comes from its <code>Flag:</code> line, else from the heading of its section. A break of a <code>**Must:**</code> line is Important. With no severity, a guide finding is a Nit.</li>
   <li>The reviewer records nothing for a line of a <code>Do not flag:</code> list.</li>
   <li>A <a href="#nested">nested <code>REVIEW.md</code></a> gets an area review too.</li>
+  <li>In a stack of pull requests, <a href="polish-stack.html"><code>polish-stack</code></a> does the area review for each pull request: one reviewer for each guide that matches its changed files.</li>
   <li>The <a href="polish-once.html#reviewer"><code>reviewer</code></a> argument applies. With <code>/skillsaw:polish-loop reviewer=auto</code>, the CLI of a different AI lab does each area review, and the agent makes sure that each finding is real. If that CLI is missing or fails, the agent does the area review.</li>
   <li>The round record names the pass of the finding as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>, for example <code>Guide: components (user)</code>. So a reader sees when a guide from outside the repo gave a finding.</li>
   <li>With no guide that matches, the round does nothing more, and its result says so in one line.</li>
@@ -1359,7 +1361,7 @@
 <p><strong>Must:</strong> A step that names a tool of one agent says &quot;if the agent has it&quot;, and gives a second path with no tool.</p>
 <p><strong>Must:</strong> A skill calls the CLI as <code>npx @skillsaw/cli &lt;command&gt;</code>.</p>
 <ul>
-<li>A step that starts a subagent also says what an agent with no subagents does. See &quot;Verify&quot; in <code>skills/polish-once/reference/stack-and-verify.md</code>.</li>
+<li>A step that starts a subagent also says what an agent with no subagents does. See &quot;Verify&quot; in <code>skills/polish-once/reference/verify.md</code>.</li>
 <li>A skill does not need a file of <code>agents/</code> or of <code>hooks/</code>. They are optional.</li>
 <li>A built-in command (<code>/simplify</code>, <code>/code-review</code>) is only a short path. The skill has the full method. See &quot;Built-in commands&quot; in <code>skills/polish-once/reference/passes.md</code>.</li>
 </ul>
