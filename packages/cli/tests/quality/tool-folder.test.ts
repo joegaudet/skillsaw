@@ -3,17 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { hints } from '../../src/quality/hints'
 import { measure } from '../../src/quality/measure'
 import { realRun, type Run } from '../../src/quality/run'
-import { fakeRun, pyRepo, write } from './helpers'
+import { pyRepo, write } from './helpers'
 
 // An app in a subfolder has its own `node_modules`. The repo root has none.
 function appRepo() {
   const root = pyRepo()
   const app = join(root, 'frontend')
   const eslint = join(app, 'node_modules/.bin/eslint')
-  const depcruise = join(app, 'node_modules/.bin/depcruise')
   write(root, '.gitignore', 'node_modules\n')
   write(root, 'frontend/node_modules/.bin/eslint', '')
-  write(root, 'frontend/node_modules/.bin/depcruise', '')
   write(root, 'frontend/app/a.ts', "import { b } from './b'\nexport const a = b\n")
   write(root, 'frontend/app/b.ts', 'export const b = 1\n')
   const lint = JSON.stringify([
@@ -22,13 +20,6 @@ function appRepo() {
       messages: [{ ruleId: 'no-else-return', message: 'Else.', line: 1, endLine: 1 }],
     },
   ])
-  const dep = (resolved: string) => ({ resolved, dependencyTypes: ['local'] })
-  const graph = JSON.stringify({
-    modules: [
-      { source: 'app/a.ts', dependencies: [dep('app/b.ts')] },
-      { source: 'app/b.ts', dependencies: [] },
-    ],
-  })
   const calls: { cmd: string; args: string[]; cwd?: string }[] = []
   const run: Run = (cmd, args, opts) => {
     calls.push({ cmd, args, cwd: opts?.cwd })
@@ -40,10 +31,9 @@ function appRepo() {
         code: 0,
         stdout: args.includes('--print-config') ? '{"rules":{"no-else-return":[1]}}' : lint,
       }
-    if (cmd === depcruise && opts?.cwd === app) return { code: 0, stdout: graph }
     return null
   }
-  return { root, app, eslint, depcruise, run, calls }
+  return { root, app, eslint, run, calls }
 }
 
 describe('a tool in the folder of an app', () => {
@@ -61,7 +51,7 @@ describe('a tool in the folder of an app', () => {
     ])
   })
 
-  it('measures the coupling with the tool of the app', () => {
+  it('measures the coupling with no tool', () => {
     expect(file('frontend/app/a.ts').head).toMatchObject({ ce: 1, ca: 0 })
     expect(file('frontend/app/b.ts').head).toMatchObject({ ce: 0, ca: 1 })
   })
@@ -77,17 +67,5 @@ describe('a tool in the folder of an app', () => {
     expect(hints(r.root, ['frontend/app/a.ts'], r.run)).toContain(
       'frontend/app/a.ts:1 CQ-SIMP no-else-return Else.',
     )
-  })
-})
-
-describe('a repo with two languages and the coupling tool of one', () => {
-  it('reports the coupling tool that is absent', () => {
-    const root = pyRepo()
-    write(root, 'a.ts', 'export const a = 1\n')
-    const m = measure(root, { base: 'main', run: fakeRun(root) })
-    expect(m.notMeasured.find(n => n.tool === 'depcruise')).toMatchObject({
-      language: 'typescript',
-      metrics: ['CQ-COUP'],
-    })
   })
 })

@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { loadConfig } from '../core/config'
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
 import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
+import { importGraph, OWN } from './imports'
 import { parseGraph, type Graph } from './parse'
 import { realRun, type Run } from './run'
 import {
@@ -66,6 +67,15 @@ function graphs(env: Env, langs: string[], files: string[], baseDir: string | un
   for (const lang of langs) {
     const c = env.spec.languages[lang]!.coupling
     if (!c) continue
+    if (c.tool === OWN) {
+      // skillsaw reads the imports of the full project: the importers of a file can be in any folder.
+      out.found.add(lang)
+      out.measured.add(lang)
+      out.head = { byFolder: false, deps: { ...out.head?.deps, ...importGraph(env.root).deps } }
+      if (baseDir)
+        out.base = { byFolder: false, deps: { ...out.base?.deps, ...importGraph(baseDir).deps } }
+      continue
+    }
     const mine = files.filter(f => languageOf(env.spec, f) === lang)
     for (const { dir, bin } of toolGroups(env, c.tool, mine)) {
       if (!bin) continue

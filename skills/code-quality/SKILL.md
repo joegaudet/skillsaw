@@ -42,7 +42,7 @@ only.
 | CQ-BRANCH | Branches, returns and statements of a function | 0 new findings, with the defaults of the linter | the linter of the language |
 | CQ-SIMP | Simplification smells | 0 new findings | the linter of the language |
 | CQ-LOC | Code lines of a file | a file does not grow past 400 | lizard (file NLOC) |
-| CQ-COUP | Coupling: Ce, Ca and instability | instability goes up by no more than 0.05 on a module with 10 or more importers | the dependency tool of the language |
+| CQ-COUP | Coupling: Ce, Ca and instability | instability goes up by no more than 0.05 on a module with 10 or more importers | skillsaw for TypeScript and JavaScript, else the dependency tool of the language |
 | CQ-LCOM4 | Cohesion of a class | a class does one job | review |
 | SM-RULE | State machine rule | 0 new breaks | review, with rules/state-machines.md |
 | CQ-ENUM | String comparison where an enum is necessary | 0 new | review, with rules/enum-comparisons.md |
@@ -51,7 +51,7 @@ only.
 
 | Language | CQ-CC | CQ-FLOC | CQ-PARAM | CQ-NEST | CQ-LOC | Linter | CQ-COUP |
 |----------|-------|---------|----------|---------|--------|--------|---------|
-| TypeScript and JavaScript (`typescript`) | 10 | 50 | 4 | 5 | 400 | eslint: CQ-BRANCH, CQ-SIMP | depcruise |
+| TypeScript and JavaScript (`typescript`) | 10 | 50 | 4 | 5 | 400 | eslint: CQ-BRANCH, CQ-SIMP | skillsaw |
 | Python (`python`) | 10 | 50 | 5 | 5 | 400 | ruff: CQ-BRANCH, CQ-SIMP | ruff |
 | Ruby (`ruby`) | 10 | 25 | 5 | 5 | 400 | rubocop: CQ-BRANCH, CQ-SIMP | not measured |
 | Go (`go`) | 15 | 60 | 5 | 5 | 400 | staticcheck: CQ-SIMP | go |
