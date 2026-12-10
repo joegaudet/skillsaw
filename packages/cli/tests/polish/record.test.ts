@@ -104,6 +104,47 @@ describe('readRecord', () => {
     expect(bad({})).toThrow(msg)
   })
 
+  it('reads the pass of a review guide, with its name and its level', () => {
+    const pass = 'Guide: components (user)'
+    const r = readRecord(
+      write({
+        ...record(),
+        findings: [finding({ pass })],
+        passes: [{ pass: 'Guide: skill-text (repo)', checked: 'The two changed skills.' }],
+      }),
+    )
+    expect(r.findings[0]!.pass).toBe(pass)
+    expect(r.passes![0]!.pass).toBe('Guide: skill-text (repo)')
+    const bad = (p: string) => fails({ ...record(), findings: [finding({ pass: p })] })
+    const msg = /"pass" must be one of .*Security review, or "Guide: <name> \(repo\|user\|plugin\)"/
+    for (const p of [
+      'Guide: two words (user)',
+      'Guide: components (team)',
+      'Guide: components',
+      'Guide:  (repo)',
+    ])
+      expect(bad(p), p).toThrow(msg)
+  })
+
+  it('reads the pass of a nested REVIEW.md: the name is the path of its folder', () => {
+    const passes = ['Guide: packages/cli (repo)', 'Guide: App/Models.v2 (repo)']
+    const r = readRecord(write({ ...record(), findings: passes.map(pass => finding({ pass })) }))
+    expect(r.findings.map(f => f.pass)).toEqual(passes)
+    const bad = (p: string) => fails({ ...record(), findings: [finding({ pass: p })] })
+    for (const p of [
+      'Guide: /packages (repo)',
+      'Guide: packages/ (repo)',
+      'Guide: packages//cli (repo)',
+      'Guide: ../cli (repo)',
+      'Guide: packages/./cli (repo)',
+      // A name goes into the review body as it is: no character that Markdown or GitHub reads.
+      'Guide: packages/@scope (repo)',
+      'Guide: app/(shop) (repo)',
+      'Guide: a|b (repo)',
+    ])
+      expect(bad(p), p).toThrow(/"pass" must be one of/)
+  })
+
   it('refuses a gate with no command or no result', () => {
     expect(fails({ ...record(), gates: [{ command: 'pnpm test' }] })).toThrow(
       /gates 1 needs "command" and "result"/,

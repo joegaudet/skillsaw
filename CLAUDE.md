@@ -47,6 +47,24 @@ Write the test first, see it fail, then write the code.
   `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
+- A review guide is one Markdown file for one area of responsibility. It is different from a
+  rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
+  is the one definition of its format, of the severity of its sections, of the nested
+  `REVIEW.md` and of the chain of its four folders. The plugin ships no active guide. The guides
+  of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
+  `review-guide` page, so run `pnpm site` after a change to it.
+- A starter is a review guide in `skills/review-guide/starters/<name>.md`. It is not active:
+  the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
+  `review-guides/` of the plugin: that folder makes a guide active in each repo.
+  `tests/review-guide/starters.test.ts` checks the format of each starter. The site build
+  shows the starters on the `review-guide` page (`STARTERS` in `scripts/build-site.mjs`), so
+  run `pnpm site` after a change to one.
+- A nested `REVIEW.md` is a review guide for its folder, and its name is the path of the
+  folder. So the pass of a round record can be `Guide: packages/cli (repo)`.
+- The area review of `polish-once` (`reference/area-review.md`) is a prompt, with no file in
+  `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
+  (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
+  files.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
   each rule and each source page of the site (`site/_src/pages`).
@@ -294,6 +312,14 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   page outside the repo, with no page key.
 - A history point has `commitTime`, the commit date of the measured head, and `time`, when the
   report was built. The trend shows the points in the order of the commits.
+- lizard reads a copy of a `.gts` or `.gjs` file with no `<template>`. `src/quality/embedded.ts`
+  counts each template as one function; the limit of its code lines is `tfloc`.
+- A linter or a dependency tool can be in the folder of an app, for example
+  `frontend/node_modules/.bin`. `toolHome` in `src/quality/run.ts` finds the nearest copy at or
+  above each file, and the tool runs in that folder.
+- skillsaw measures the coupling of TypeScript and JavaScript itself (`src/quality/imports.ts`):
+  it reads the imports of each source file, with the `paths` of the nearest `tsconfig.json` and
+  with `.gts` and `.gjs` files. The other languages use their dependency tool.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the

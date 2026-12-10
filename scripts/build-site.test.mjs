@@ -1,15 +1,19 @@
 // Tests for the site build: the generated parts of the pages, and that site/ is up to date.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { check } from './workbench-footer/footer.mjs'
+import { check, KINDS } from './workbench-footer/footer.mjs'
 import {
   build,
   chatView,
   configKeys,
+  diffFiles,
+  findingExampleView,
+  sectionList,
   dataUri,
   footer,
   inline,
@@ -17,7 +21,12 @@ import {
   markdown,
   reviewThread,
   reviewView,
+  starterExample,
+  starterRows,
+  starterSection,
 } from './build-site.mjs'
+
+const esc = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -400,10 +409,11 @@ describe('footer', () => {
   })
 
   it('lists each Workbench tool once, in the order of the kit, and marks skillsaw', () => {
-    const list = /<ul class="wb-tools">([\s\S]*?)<\/ul>/.exec(html)[1]
+    // The kit puts the tools in one list for each kind (library, app, tooling).
+    const lists = [...html.matchAll(/<ul class="wb-tools"[^>]*>([\s\S]*?)<\/ul>/g)].map(m => m[1])
     assert.deepEqual(
-      [...list.matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1]),
-      family.tools.map(t => t.name),
+      lists.flatMap(list => [...list.matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])),
+      KINDS.flatMap(([kind]) => family.tools.filter(t => t.kind === kind).map(t => t.name)),
     )
     assert.equal(html.match(/aria-current=/g).length, 1)
     assert.match(html, /<a href="https:\/\/ember-workbench\.dev\/skillsaw\/" aria-current="page">/)
@@ -435,6 +445,7 @@ describe('build', () => {
       'guide/ticket.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
+      'guide/review-guide.html',
       'guide/polish-once.html',
       'guide/polish-loop.html',
       'guide/pr.html',
@@ -445,6 +456,300 @@ describe('build', () => {
     ])
       assert.ok(first.has(name), name)
     assert.doesNotMatch([...first.values()].join(''), /<!--@/, 'each directive is replaced')
+  })
+
+  it('puts review-guide in the Review group after code-quality, in the sitemap and in llms.txt', () => {
+    assert.match(
+      first.get('guide/index.html'),
+      /<li><a href="code-quality\.html">code-quality<\/a><\/li>\n<li><a href="review-guide\.html">review-guide<\/a><\/li>\n<li><a href="polish-once\.html">/,
+    )
+    const url = 'https://ember-workbench.dev/skillsaw/guide/review-guide.html'
+    assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
+    assert.ok(first.get('llms.txt').includes(`- [review-guide](${url}): `))
+  })
+
+  it('shows the interview of the review-guide run, and names the area review on the polish pages', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /iv-review-guide/)
+    // The guide of this repo, from its file: the frontmatter as it is, and the text as a page.
+    assert.match(page, /<span class="tok-cmd">name:<\/span> skill-text/)
+    assert.match(page, /<h5>The interview<\/h5>/)
+    assert.match(page, /<strong>Must:<\/strong> A skill calls the CLI as <code>npx @skillsaw\/cli/)
+    for (const name of ['guide/polish-once.html', 'guide/polish-loop.html'])
+      assert.match(first.get(name), /<a href="review-guide\.html">/, name)
+    assert.match(first.get('index.html'), /href="guide\/review-guide\.html"/)
+  })
+
+  it('shows the section form, the nested REVIEW.md and the six starters on the review-guide page', () => {
+    const page = first.get('guide/review-guide.html')
+    for (const id of ['sections', 'nested', 'starters'])
+      assert.match(page, new RegExp(`<h2 id="${id}">`), id)
+    // The tabs of the starters come from the files of skills/review-guide/starters.
+    const rows = starterRows(root)
+    assert.deepEqual(
+      rows.map(r => r.name),
+      ['django', 'django-migrations', 'rails', 'rails-migrations', 'ember', 'react'],
+    )
+    for (const { name, sections } of rows) {
+      assert.match(page, new RegExp(`role="tab" id="starters-tab-\\d"[^>]*>${name}</button>`), name)
+      assert.ok(sections.length > 2, name)
+      for (const section of sections) assert.ok(page.includes(esc(section)), `${name}: ${section}`)
+    }
+    assert.ok(rows[0].sections.includes('Object access by id (Important)'))
+    // One section of a starter is the example: its heading with the severity, and its two lists.
+    assert.match(page, /<h5>Object access by id \(Important\)<\/h5>/)
+    assert.match(page, /<p>Flag:<\/p>\n<ul>\n<li>An endpoint, a task or a serializer field/)
+    assert.match(page, /<p>Do not flag:<\/p>\n<ul>\n<li>A view that uses a base queryset/)
+    assert.match(page, /starter=django/)
+    assert.match(first.get('llms.txt'), /\[review-guide\]\([^)]+\): .*starter/)
+  })
+
+  // The five examples: the four framework starters and one migrations starter.
+  const EXAMPLES = ['django', 'django-migrations', 'rails', 'ember', 'react']
+
+  it('has the change and the findings of a real area review for five starters', () => {
+    for (const { name, sections } of starterRows(root)) {
+      const example = starterExample(root, name)
+      assert.equal(example !== undefined, EXAMPLES.includes(name), name)
+      if (!example) continue
+      const { files, review } = example
+      assert.equal(review.starter, name)
+      const added = files.flatMap(f => f.lines.filter(l => l.type === 'add'))
+      assert.ok(added.length >= 20 && added.length <= 60, `${name}: ${added.length} new lines`)
+      assert.ok(review.findings.length >= 2, name)
+      const cited = new Set()
+      for (const f of [...review.findings, ...review.notFlagged]) {
+        const at = `${name}: ${f.path}:${f.line}`
+        const file = files.find(file => file.path === f.path)
+        assert.ok(file, `${at} is not a file of the change`)
+        assert.ok(
+          file.lines.some(l => l.n === f.line && l.type !== 'del'),
+          `${at} is not a line of the change`,
+        )
+        // The section is a heading of the starter, and the severity is one that the heading or
+        // a line of the section gives.
+        const heading = sections.find(s => s.replace(/ \((Important|Nit)\)$/, '') === f.section)
+        assert.ok(heading, `${at}: no section "${f.section}"`)
+        if (!f.severity) continue
+        cited.add(f.section)
+        // The severity of the heading, else one that a line of the section gives.
+        const ofHeading = / \((Important|Nit)\)$/.exec(heading)?.[1]
+        const lines = starterSection(root, name, heading).split('\n').slice(1).join('\n')
+        assert.ok(
+          ofHeading
+            ? f.severity === ofHeading || lines.includes(`(${f.severity})`)
+            : lines.includes(`(${f.severity})`),
+          `${at}: the section does not give ${f.severity}`,
+        )
+        assert.ok(f.finding && f.remediation, at)
+      }
+      assert.ok(cited.size >= 2, `${name}: the findings cite two sections or more`)
+      assert.equal(review.notFlagged.length, 1, `${name}: one "Do not flag" item`)
+    }
+  })
+
+  it('reads the files of a unified diff, each line with its number in the new file', () => {
+    const [file, second] = diffFiles(
+      [
+        'diff --git a/app/a.rb b/app/a.rb',
+        'index 1..2 100644',
+        '--- a/app/a.rb',
+        '+++ b/app/a.rb',
+        '@@ -4,3 +4,4 @@ class A',
+        ' one',
+        '-two',
+        '+2',
+        '+3',
+        ' four',
+        'diff --git a/new.py b/new.py',
+        'new file mode 100644',
+        '--- /dev/null',
+        '+++ b/new.py',
+        '@@ -0,0 +1 @@',
+        '+x = 1',
+        '',
+      ].join('\n'),
+    )
+    assert.equal(file.path, 'app/a.rb')
+    assert.deepEqual(file.lines, [
+      { type: 'hunk', text: '@@ -4,3 +4,4 @@ class A' },
+      { type: 'ctx', text: 'one', n: 4 },
+      { type: 'del', text: 'two' },
+      { type: 'add', text: '2', n: 5 },
+      { type: 'add', text: '3', n: 6 },
+      { type: 'ctx', text: 'four', n: 7 },
+    ])
+    assert.deepEqual(second.lines[1], { type: 'add', text: 'x = 1', n: 1 })
+  })
+
+  it('reads two hunks, a line with no text and a note of diff, and refuses a hunk with no file', () => {
+    const [file] = diffFiles(
+      [
+        'diff --git a/a.js b/a.js',
+        '--- a/a.js',
+        '+++ b/a.js',
+        '@@ -1,3 +1,3 @@',
+        ' one',
+        '',
+        '-three',
+        '+3',
+        '\\ No newline at end of file',
+        '@@ -20,1 +20,2 @@',
+        ' twenty',
+        '+more',
+        '',
+      ].join('\n'),
+    )
+    assert.deepEqual(
+      file.lines.map(l => `${l.type}:${l.n ?? ''}`),
+      ['hunk:', 'ctx:1', 'ctx:2', 'del:', 'add:3', 'hunk:', 'ctx:20', 'add:21'],
+    )
+    assert.throws(() => diffFiles('@@ -1 +1 @@\n+x\n'), /a hunk before the first file/)
+  })
+
+  it('refuses an example with a severity that a guide does not have, or with no notFlagged', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'skillsaw-starter-'))
+    const example = join(dir, 'site/examples/review-guide/starters/django')
+    mkdirSync(example, { recursive: true })
+    writeFileSync(join(example, 'change.diff'), '')
+    const finding = { path: 'a.py', line: 1, section: 'S', severity: 'Critical' }
+    writeFileSync(
+      join(example, 'findings.json'),
+      JSON.stringify({ findings: [finding], notFlagged: [] }),
+    )
+    assert.throws(() => starterExample(dir, 'django'), /django: the severity "Critical"/)
+    writeFileSync(join(example, 'findings.json'), JSON.stringify({ findings: [] }))
+    assert.throws(() => starterExample(dir, 'django'), /django: no notFlagged list/)
+  })
+
+  it('refuses a finding of the marketing page that is not in the example', () => {
+    const example = starterExample(root, 'django')
+    assert.throws(() => findingExampleView(example, 9), /django has no finding 9/)
+    const moved = structuredClone(example)
+    moved.review.findings[0].line = 999
+    assert.throws(() => findingExampleView(moved, 0), /loans\/views\.py:999 is not in the change/)
+  })
+
+  it('marks each line of a finding and each line that the reviewer did not flag', () => {
+    const page = first.get('guide/review-guide.html')
+    for (const name of EXAMPLES) {
+      const { review } = starterExample(root, name)
+      const mark = (f, cls) =>
+        assert.match(
+          page,
+          new RegExp(
+            `<span class="dl [a-z]+ [a-z -]*${cls}[a-z -]*"><span class="dn">${f.line}</span>`,
+          ),
+          `${name}: ${f.path}:${f.line} has ${cls}`,
+        )
+      for (const f of review.findings) mark(f, 'is-hit')
+      for (const f of review.notFlagged) mark(f, 'is-clear')
+    }
+    // One line of django-migrations has a finding and a "Do not flag" item.
+    assert.match(page, /<span class="dl add is-hit is-clear"><span class="dn">24<\/span>/)
+    // A mark is not only a colour: a screen reader gets a word.
+    assert.match(page, /<span class="dn">38<\/span><span class="sr-only">Finding\. <\/span>/)
+  })
+
+  it('shows Nit for a section with no severity, and "On each line" for a Tests section', () => {
+    const html = sectionList([
+      ['Tests', 'Flag:\n- No test (Important).\n- Style\n  of a test (Nit).'],
+      ['Names', '- A name says what it does.'],
+      ['Money (Important)', 'Flag:\n- A float.'],
+    ])
+    assert.match(html, /<li>Tests <span class="sev lines">On each line<\/span><\/li>/)
+    assert.match(html, /<li>Names <span class="sev nit">Nit<\/span><\/li>/)
+    assert.match(html, /<li>Money <span class="sev important">Important<\/span><\/li>/)
+  })
+
+  it('says that the agent asked no question when the Asked tab is empty', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /<p class="iv-lead">The agent asked no question\.<\/p>/)
+  })
+
+  it('shows each starter in a tab: what it covers, its sections, its example and its full text', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /<h2 id="starters">/)
+    for (const [i, { name, sections }] of starterRows(root).entries()) {
+      assert.match(
+        page,
+        new RegExp(`<button type="button" role="tab" id="starters-tab-${i}"[^>]*>${name}</button>`),
+        name,
+      )
+      const panel = page.slice(
+        page.indexOf(`id="starters-panel-${i}"`),
+        i === 5 ? page.indexOf('<h3 id="copy">') : page.indexOf(`id="starters-panel-${i + 1}"`),
+      )
+      assert.match(panel, /<p class="starter-covers">/, name)
+      const { paths } = starterRows(root)[i]
+      assert.ok(paths.length > 0, name)
+      for (const glob of paths)
+        assert.ok(panel.includes(`<code>${glob}</code>`), `${name}: ${glob}`)
+      // The sections with their severity, then the full text from the starter file.
+      for (const section of sections) {
+        const [, title, severity] = /^(.*?)(?: \((Important|Nit)\))?$/.exec(section)
+        assert.ok(
+          panel.includes(
+            `<li>${esc(title)} <span class="sev ${severity ? severity.toLowerCase() : 'lines'}">`,
+          ),
+          `${name}: ${section}`,
+        )
+        assert.ok(panel.includes(`<h5>${esc(section)}</h5>`), `${name}: the text of ${section}`)
+      }
+      assert.match(panel, /<details class="starter-text">/, name)
+      // The build highlights the frontmatter, so `name:` is in a span.
+      assert.match(panel, new RegExp(`name:(</span>)? ${name}\n`), `${name}: the frontmatter`)
+      const example = starterExample(root, name)
+      assert.equal(panel.includes('class="xr"'), !!example, name)
+      for (const f of example?.review.findings ?? []) {
+        assert.ok(panel.includes(`<code>${esc(f.path)}:${f.line}</code>`), `${name}: ${f.path}`)
+        // The badge of the finding is in the head of its own card.
+        assert.ok(
+          panel.includes(
+            `<p class="finding-head"><span class="sev ${f.severity.toLowerCase()}">${f.severity}</span> <span class="finding-sec">${esc(f.section)}</span> <code>${esc(f.path)}:${f.line}</code></p>`,
+          ),
+          `${name}: the head of ${f.path}:${f.line}`,
+        )
+      }
+      if (example) assert.match(panel, /class="finding is-clear"/, `${name}: the Do not flag item`)
+    }
+    // A line of the diff with a finding has a mark, and a new line has its number.
+    assert.match(page, /<span class="dl add is-hit"><span class="dn">38<\/span>/)
+  })
+
+  it('shows a nested REVIEW.md and the real interview of starter= on the review-guide page', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /<h3 id="nested-example">/)
+    assert.match(page, /services\/billing\/REVIEW\.md/)
+    assert.match(page, /Guide: services\/billing \(repo\)/)
+    assert.match(page, /<h3 id="copy">How to copy a starter<\/h3>/)
+    assert.match(page, /id="iv-review-guide-starter-tab-0"/)
+    assert.match(page, /id="iv-review-guide-tab-0"/, 'the first interview stays')
+    assert.match(page, /\/skillsaw:review-guide starter=django/)
+  })
+
+  it('gives review guides their own section on the marketing page, with one real finding', () => {
+    const page = first.get('index.html')
+    const at = page.indexOf('<section class="section" id="guides"')
+    assert.ok(at > 0)
+    const section = page.slice(at, page.indexOf('</section>', at))
+    assert.match(section, /<h2 id="guides-title">/)
+    for (const name of ['django', 'rails', 'ember', 'react'])
+      assert.ok(section.includes(`<code>${name}</code>`), name)
+    const { review } = starterExample(root, 'django')
+    const f = review.findings[0]
+    assert.ok(section.includes(`<code>${f.path}:${f.line}</code>`))
+    assert.ok(section.includes(`<span class="finding-sec">${f.section}</span>`))
+    assert.match(section, /<span class="sev important">Important<\/span>/)
+    assert.match(section, /<span class="dl add is-hit"><span class="dn">38<\/span>/)
+    assert.equal(section.match(/class="finding"/g).length, 1, 'one finding')
+    assert.match(section, /href="guide\/review-guide\.html#starters"/)
+    // The section is after the polish review and before the ladder.
+    assert.ok(page.indexOf('id="review"') < at && at < page.indexOf('id="ladder"'))
+  })
+
+  it('refuses a starter section that does not exist', () => {
+    assert.throws(() => starterSection(root, 'django', 'No such section'), /no section/)
   })
 
   it('finds the committed site up to date: run `pnpm site` if this fails', () => {
