@@ -1,5 +1,11 @@
 # @skillsaw/cli
 
+## 0.17.0
+
+### Minor Changes
+
+- f0b4144: skillsaw measures the coupling (CQ-COUP) of TypeScript and JavaScript itself, so dependency-cruiser is not necessary. It reads the imports of each source file, with the `paths` aliases of the nearest `tsconfig.json`, and with `.gts` and `.gjs` files.
+
 ## 0.16.1
 
 ### Patch Changes
