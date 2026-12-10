@@ -27,8 +27,8 @@ body.kbv{display:flex;flex-direction:column;overflow:hidden}
 .kbv-kind>button span{margin-left:auto}
 /* The pages of a plan: one card for each stage (idea, decisions, build, release, walkthroughs). */
 .kbv-tree .sk-project>ul{margin:4px 0 var(--space-2);padding:0;border:0}
-.kbv-tree .sk-kind svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.kbv-tree .sk-kind{align-self:center}
+.kbv-tree .sk-kind svg{display:inline-block;vertical-align:-2px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kbv-tree .sk-kind{display:inline-block;align-self:center;line-height:0}
 .kbv-sec ul{list-style:none;margin:0;padding:0}
 .kbv-sec{list-style:none;margin:0 0 6px;padding:3px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
 .kbv-sec-head{display:flex;gap:6px;margin:0;padding:4px var(--space-2) 2px 8px;font:500 12px/1.4 var(--font-sans);color:var(--muted)}
