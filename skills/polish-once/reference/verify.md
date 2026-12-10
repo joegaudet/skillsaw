@@ -1,4 +1,4 @@
-# Verify, stacks and the review account
+# Verify and the review account
 
 ## Verify: before the review is posted
 
@@ -24,23 +24,6 @@ For each finding the reviewer gives one result:
 4. Write the result in `verify` of the record: `by` (the reviewer), `result` (`confirmed` when
    each claim was true, `corrected` when the round corrected errors) and `notes` (one line for
    each correction).
-
-## A stack of pull requests
-
-A stack is a chain of pull requests, each one on the branch of the one below it.
-
-1. Run `npx @skillsaw/cli polish stack`. It lists the pull requests from the bottom up, with
-   the base of each one.
-2. Polish from the bottom up. Measure each pull request against the head of its parent.
-3. When a lower pull request changes, rebase each upper branch onto its parent. Push it with
-   `git push --force-with-lease`. Do not make merge commits. This is the only push that the
-   safety rules permit with force.
-4. After each rebase, run
-   `npx @skillsaw/cli polish remap --record <file> --pr <number> --write`. It moves each finding
-   to its line at the new head. A finding that it cannot find goes to the body, and the
-   command lists it: check it.
-5. Post the reviews when the stack is final, from the bottom up. The CLI posts only when the
-   `head` of the record is the head of the pull request.
 
 ## The review account
 

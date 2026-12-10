@@ -11,16 +11,16 @@ argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]
 One round has four passes in a fixed order. Fix the findings of each pass before the next
 pass. In `reference/`, `interview.md` has the questions, `passes.md` the passes, severities
 and levels, `area-review.md` the area review, `round-comment.md` the record and the review, and
-`stack-and-verify.md` the verify phase, stacks and the review account.
+`verify.md` the verify phase and the review account. For a stack of pull requests, use
+`polish-stack`.
 
 ## Safety rules
 
-`polish-loop` and `pr` use these rules too.
+`polish-loop`, `polish-stack` and `pr` use these rules too.
 
 - Do not commit on the default branch. If the current branch is the default branch, stop.
 - Do not use `--no-verify`. Do not use `git add .` or `git add -A`: stage each path by name.
-- Do not force-push, except the rebase of a stack (`stack-and-verify.md`). Do not amend a
-  commit that is on the remote. Do not merge.
+- Do not force-push. Do not amend a commit that is on the remote. Do not merge.
 - Fix the cause of a finding. Do not suppress it (`@ts-ignore`, `# type: ignore`, a lint
   disable comment, a skipped test, a wider type).
 - Change only the files of the diff, unless a fix needs a different file.
@@ -130,7 +130,7 @@ counts.
 Write the JSON record as `reference/round-comment.md` says, in your own words, in STE: `polish
 review` refuses a record whose text fails `prose check`. Add `passes`
 and the `anchor` of each finding. Put `git rev-parse HEAD` into `head`. Then do the verify
-phase of `reference/stack-and-verify.md`.
+phase of `reference/verify.md`.
 
 If step 4 ran, build the report after the verify phase:
 

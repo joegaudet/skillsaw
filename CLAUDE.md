@@ -65,6 +65,15 @@ Write the test first, see it fail, then write the code.
   `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
   (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
   files.
+- `polish-stack` polishes a stack of pull requests as one change. Its state is the ledger,
+  `.skillsaw/polish/stack-<top>/ledger.json` (`src/polish/ledger.ts`): the stack, the saved
+  heads of each round, the contract map, the messages and the decisions. The agent writes the
+  three lists, and `polish stack check` validates them. `src/polish/wave.ts` has the git work
+  of a round: `save`, `restore`, `status` (with the restack commands and the one push command)
+  and `owner`. `src/polish/summary.ts` writes the stack summary. Its first line is the stack
+  marker, `<!-- skillsaw:polish-stack {…} -->`, with the ledger of the round as JSON. The CLI
+  never pushes. The stack text is only in `skills/polish-stack/`: `polish-loop` and `pr` point
+  to it.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
   each rule and each source page of the site (`site/_src/pages`).

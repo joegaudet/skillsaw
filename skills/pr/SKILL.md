@@ -123,8 +123,10 @@ The polish skills ask no questions when this skill calls them.
   one review (`polish-once/reference/round-comment.md`).
 - `pr-first` with `comments=no`: the changes stay in the working tree. Ask the user before you
   commit and push them.
-- A stack of pull requests (`npx @skillsaw/cli polish stack` lists two or more): polish each
-  one from the bottom up, as `polish-once/reference/stack-and-verify.md` says.
+- A stack of pull requests (`npx @skillsaw/cli polish stack` lists two or more): run
+  `polish-stack` with `branch`, `level`, `reviewer`, `rounds` and `comments`, in place of
+  `polish-once` and `polish-loop`. With `polish=once`, give `rounds=1`. It does not push:
+  give the user its push command.
 - `polish-first` with `comments=yes`: after step 5, post one review for each round record.
   First set its `commit` to the SHA of step 4 and its `head` to the pull request head. In
   case (b), write each review to its `round-<n>.json` and `round-<n>.md`. Only the report page of the last round shows the committed code.
