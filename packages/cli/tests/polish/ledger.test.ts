@@ -133,4 +133,14 @@ describe('the ledger of a stack', () => {
       ),
     ).toEqual([])
   })
+
+  it('accepts a finding of the seam review, and refuses the seam review as an owner', () => {
+    expect(problems(l => (l.messages[0]!.from = 'seam'))).toEqual([])
+    expect(problems(l => (l.messages[0]!.to = ['seam']))).toEqual([
+      'messages M-1: "to": seam is not a branch of the stack',
+    ])
+    expect(problems(l => (l.messages[0]!.from = 'nope'))).toEqual([
+      'messages M-1: "from" nope is not a branch of the stack, and is not "seam"',
+    ])
+  })
 })

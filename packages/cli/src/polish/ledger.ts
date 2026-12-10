@@ -9,6 +9,8 @@ import type { StackPr } from './stack'
 export const MESSAGE_TYPES = ['finding', 'contract-change', 'restack'] as const
 export const MESSAGE_STATES = ['open', 'closed', 'refused'] as const
 export const DECISION_STATES = ['pending', 'approved', 'refused'] as const
+/** The sender of a finding of the seam review, which is the loop of no branch. */
+export const SEAM = 'seam'
 
 /** One pull request of the stack. The list of the ledger is bottom up. */
 export interface StackBranch {
@@ -45,7 +47,7 @@ export interface Message {
   id: string
   round: number
   type: (typeof MESSAGE_TYPES)[number]
-  /** The branch of the loop that sent it. */
+  /** The branch of the loop that sent it, or `seam` for the seam review. */
   from: string
   /** The branches that get it. */
   to: string[]
@@ -224,7 +226,10 @@ const messageChecks = (c: Context): Check[] => [
   oneOf('type', MESSAGE_TYPES),
   oneOf('state', MESSAGE_STATES),
   roundOf(c),
-  inStack('from', c),
+  e =>
+    e.from === SEAM || c.place.has(e.from as string)
+      ? undefined
+      : `"from" ${String(e.from)} is not a branch of the stack, and is not "${SEAM}"`,
   eachInStack('to', c),
   need('text', text, 'is necessary'),
   optional('line', v => count(v, 1), 'must be a line number'),

@@ -376,6 +376,13 @@ describe('polish stack summary', () => {
     expect(r.out).toContain('| D-1 | 1 | Do you approve the fix in `listOrders`? |')
   })
 
+  it('names the seam review as the sender of its finding', async () => {
+    const f = await inRound1()
+    withMessage(f)
+    f.write(l => (l.messages[0]!.from = 'seam'))
+    expect((await run(['summary'], f)).out).toContain('| M-1 | 1 | Finding | Seam review | #1 |')
+  })
+
   it('cannot close the marker early with text of the ledger', async () => {
     const f = await inRound1()
     withMessage(f)

@@ -1,6 +1,6 @@
 // The stack summary of `polish-stack`: one comment on the top pull request of a stack, with the
 // rounds, each message and the contract entries that changed. No I/O here.
-import type { Decision, Ledger, Message } from './ledger'
+import { SEAM, type Decision, type Ledger, type Message } from './ledger'
 import { EMOJI } from './review'
 
 /** The data of the marker: the ledger of the round, with the head of each branch. */
@@ -92,7 +92,7 @@ export function stackSummary(
             m.id,
             String(m.round),
             TYPE_NAMES[m.type],
-            name.get(m.from)!,
+            m.from === SEAM ? 'Seam review' : name.get(m.from)!,
             names(m.to),
             `${place(m)}${m.text}`,
             state(m),
