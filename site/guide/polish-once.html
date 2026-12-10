@@ -64,6 +64,7 @@
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html" aria-current="page">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
 <li><a href="pr.html">pr</a></li>
@@ -86,6 +87,7 @@
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
+  <li><a href="#area-review">The area review</a></li>
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
   <li><a href="#commands">The commands</a></li>
@@ -113,7 +115,7 @@
   <li><strong>Check the scope.</strong> The agent finds the base and tells you the number of files and lines.</li>
   <li><strong>Simplify pass.</strong> Smaller and clearer code, with the same behaviour.</li>
   <li><strong>Code-quality pass.</strong> The Review role of <a href="code-quality.html"><code>code-quality</code></a>: measure, then fix the findings.</li>
-  <li><strong>Code-review pass.</strong> Defects, and the rules of each <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish guides</code> lists them. <code>polish review</code> refuses a round record that does not include all of them. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
+  <li><strong>Code-review pass.</strong> Defects, and the rules of each <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish guides</code> lists them. <code>polish review</code> refuses a round record that does not include all of them. Then the <a href="#area-review">area review</a>: one review for each <a href="review-guide.html">review guide</a> that matches the changed files. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
   <li><strong>Security-review pass.</strong> Input paths, links, dependencies and outside requests.</li>
   <li><strong>Gates.</strong> The lint, type and test commands of your repo, with the pass and fail counts. Then a second measurement.</li>
   <li><strong>Round record.</strong> The agent writes the record of each finding, then verifies the record against the code.</li>
@@ -135,6 +137,23 @@
   name. It does not force a push. It fixes the cause of a finding. It does not add a comment
   that tells the tool to ignore the line.
 </p>
+
+<h2 id="area-review">The area review</h2>
+<p>
+  The general code review reads all the changed files and finds defects. The area review comes
+  after it, in the same pass. A <a href="review-guide.html">review guide</a> has what the
+  reviewers of one area know, and the globs of the files of that area. The agent matches the
+  globs against the changed files. Each guide that matches gets one reviewer, with only that
+  guide and those files.
+</p>
+<ul>
+  <li>An agent that can start subagents starts one for each guide, at the same time. An agent that cannot does the reviews itself, one guide at a time.</li>
+  <li>An area reviewer records a finding only when the change breaks its guide, and it changes no file. The round fixes the findings.</li>
+  <li>A guide finding is a Nit. A break of a <code>**Must:**</code> line is Important. A rule of the repo wins over a guide.</li>
+  <li>The review shows the pass as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>. The level is <code>repo</code>, <code>user</code> or <code>plugin</code>.</li>
+  <li>With no guide that matches, the round does nothing more.</li>
+</ul>
+<p>The <a href="review-guide.html#area-review"><code>review-guide</code></a> page has a review of a real round with a guide.</p>
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
@@ -1078,7 +1097,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="code-quality.html" rel="prev"><span>Before</span>code-quality</a>
+<a class="pager-prev" href="review-guide.html" rel="prev"><span>Before</span>review-guide</a>
 <a class="pager-next" href="polish-loop.html" rel="next"><span>Next</span>polish-loop</a>
 </nav>
 </main>

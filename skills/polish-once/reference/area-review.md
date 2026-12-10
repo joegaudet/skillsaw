@@ -1,0 +1,44 @@
+# The area review
+
+The general code review finds defects in all the changed files. The area review checks the
+changed files of one area against its review guide. `review-guide/reference/guide-format.md`
+defines the guide, the chain of its levels and the match.
+
+## Procedure
+
+1. Do "Find the guides that match" of `guide-format.md` for the changed files, or for the
+   files that `polish-loop` gives.
+2. With no match, stop. Give one line in the result: "No review guide matches the diff."
+3. Fill the prompt below for each guide that matches.
+   - **You are the main agent of the session, and you can start subagents:** start one
+     read-only subagent for each guide, all at the same time. Give each one only its prompt.
+   - **If not:** follow the prompt yourself, one guide at a time.
+4. Remove a finding that is not real ("A finding" in `passes.md`), or that a rule of the repo
+   contradicts: the rule wins.
+5. Fix the findings that the level includes.
+6. Add one `passes` entry for each guide to the round record.
+
+A break of a `**Must:**` line is `Important`. Each other guide finding is a `Nit`. The `pass`
+of each one is `Guide: <name> (<level>)`, with the level name of the guide: `repo`, `user` or
+`plugin`. So a reader sees when a guide from outside the repo gave a finding.
+
+## The prompt
+
+```text
+You are the reviewer of one area of responsibility. Check the changed files of your area
+against your review guide. Change no file.
+
+Base: {base}
+Changed files of the area:
+{files}
+
+Review guide `{name}`:
+{guide}
+
+- Read each file in full, and its change: git diff {base}...HEAD -- <file>
+- Record a finding only when the change breaks the guide. Do not look for general defects.
+- Do not record a problem in code that the change does not touch.
+- Give each finding as: path:line, what is wrong, what to do, and the section or the line
+  of the guide that it breaks. Say "Must" for a line that starts with **Must:**.
+- With no finding, say in one line what you checked.
+```

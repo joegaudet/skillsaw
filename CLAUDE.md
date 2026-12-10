@@ -47,6 +47,15 @@ Write the test first, see it fail, then write the code.
   `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
+- A review guide is one Markdown file for one area of responsibility. It is different from a
+  rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
+  is the one definition of its format and of the chain of its four folders. The plugin ships no
+  guide. The guides of this repo are in `.claude/review-guides/`. The site build shows
+  `skill-text.md` on the `review-guide` page, so run `pnpm site` after a change to it.
+- The area review of `polish-once` (`reference/area-review.md`) is a prompt, with no file in
+  `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
+  (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
+  files.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
   each rule and each source page of the site (`site/_src/pages`).

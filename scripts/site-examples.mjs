@@ -70,6 +70,7 @@ const INTERVIEWS = {
   'polish-once': 'polish-once',
   'polish-loop': 'polish-loop',
   pr: 'pr',
+  'review-guide': 'review-guide',
 }
 
 // The knowledge base of the examples (`tree build`). The copy removes the target folder, so the

@@ -435,6 +435,7 @@ describe('build', () => {
       'guide/ticket.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
+      'guide/review-guide.html',
       'guide/polish-once.html',
       'guide/polish-loop.html',
       'guide/pr.html',
@@ -445,6 +446,28 @@ describe('build', () => {
     ])
       assert.ok(first.has(name), name)
     assert.doesNotMatch([...first.values()].join(''), /<!--@/, 'each directive is replaced')
+  })
+
+  it('puts review-guide in the Review group after code-quality, in the sitemap and in llms.txt', () => {
+    assert.match(
+      first.get('guide/index.html'),
+      /<li><a href="code-quality\.html">code-quality<\/a><\/li>\n<li><a href="review-guide\.html">review-guide<\/a><\/li>\n<li><a href="polish-once\.html">/,
+    )
+    const url = 'https://ember-workbench.dev/skillsaw/guide/review-guide.html'
+    assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
+    assert.ok(first.get('llms.txt').includes(`- [review-guide](${url}): `))
+  })
+
+  it('shows the interview of the review-guide run, and names the area review on the polish pages', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /iv-review-guide/)
+    // The guide of this repo, from its file: the frontmatter as it is, and the text as a page.
+    assert.match(page, /<span class="tok-cmd">name:<\/span> skill-text/)
+    assert.match(page, /<h5>The interview<\/h5>/)
+    assert.match(page, /<strong>Must:<\/strong> A skill calls the CLI as <code>npx @skillsaw\/cli/)
+    for (const name of ['guide/polish-once.html', 'guide/polish-loop.html'])
+      assert.match(first.get(name), /<a href="review-guide\.html">/, name)
+    assert.match(first.get('index.html'), /href="guide\/review-guide\.html"/)
   })
 
   it('finds the committed site up to date: run `pnpm site` if this fails', () => {

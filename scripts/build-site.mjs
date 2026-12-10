@@ -28,7 +28,7 @@ const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
   ['Plan', ['idea', 'prd', 'adr', 'design-review', 'one-pager']],
   ['Track', ['ticket', 'tickets', 'triage']],
-  ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
+  ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'pr']],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
   ['More', ['rules', 'switchyard']],
 ]
@@ -356,6 +356,17 @@ function historyView(history) {
 // The site address of the example pages. A review links its quality report with it.
 const SITE = 'https://ember-workbench.dev/skillsaw/'
 
+/** A review guide file: the frontmatter as it is in the file, then the guide text as a page. */
+export function guideView(source) {
+  const [, front, text] = /^(---\n[\s\S]*?\n---)\n([\s\S]*)$/.exec(source)
+  return `<div class="install">
+  <pre><code>${esc(front)}</code></pre>
+</div>
+<div class="review">
+<div class="review-body md">\n${markdown(text)}\n</div>
+</div>`
+}
+
 /** Inline comment `i` of a review plan, with its reply, as one item of a list of threads. */
 export function reviewThread(plan, i) {
   const c = plan.review.comments[i]
@@ -575,6 +586,8 @@ export function build(root) {
         JSON.parse(read(`site/examples/pr/round-${round}.review.json`)),
         Number(i),
       )}\n</ol>`,
+    guide: name => guideView(read(`.claude/review-guides/${name}.md`)),
+    review: path => reviewView(JSON.parse(read(`site/examples/${path}`))),
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),

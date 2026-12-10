@@ -21,10 +21,10 @@ When a caller (for example `polish-once`) gives the role and the base, ask nothi
 Read the rules for the paths of the task, usually `state-machines.md` and
 `enum-comparisons.md`. A rule wins over a metric; say so in the finding.
 
-Read each review guide of the repo: each `REVIEW.md` that
+Read each `REVIEW.md` that
 `npx @skillsaw/cli polish guides --base <base>` prints (the root and each folder above a changed
-file), and `CONTRIBUTING.md`. A guide sets the levels and adds rules. A break of a guide rule is a
-finding with the id `REVIEW`.
+file), and `CONTRIBUTING.md`. A `REVIEW.md` sets the levels and adds rules. A break of one of its
+rules is a finding with the id `REVIEW`.
 
 ## 3. Metrics
 

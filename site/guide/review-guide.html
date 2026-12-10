@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>review-guide · skillsaw guide</title>
+<meta name="description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility. Only the reviewer of that area reads it, in the area review of each polish round. See the guide of this repo.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="review-guide · skillsaw guide">
+<meta property="og:description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility. Only the reviewer of that area reads it, in the area review of each polish round. See the guide of this repo.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="tree.html">tree</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+<li><a href="one-pager.html">one-pager</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html" aria-current="page">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Review</p>
+<h1><code>review-guide</code></h1>
+<p class="lead">What the reviewers of one area know, in one file that only the reviewer of that area reads.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#format">The format</a></li>
+  <li><a href="#chain">The chain</a></li>
+  <li><a href="#area-review">The area review</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  The agent reads each <a href="rules.html">rule</a> for each task, so a rule must be short. The
+  people who review one part of the code know much more than a short rule can hold. They know
+  the conventions of that part, the traps, and the reasons. That knowledge is long, and it needs
+  judgment. If you put it in the rules, each task pays for it, also a task that never touches
+  that part.
+</p>
+<p>
+  A review guide keeps that knowledge in one file for one area of responsibility. The agent
+  reads only its first lines to see which files it is for. The full text goes only to the
+  reviewer of that area, and only when a change touches the area.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it when a part of the code has its own reviewers, and their comments repeat. Run
+  <code>/skillsaw:review-guide</code>. The skill also changes a guide and switches one off.
+</p>
+<ol>
+  <li><strong>Read.</strong> The guides that exist, the agent instructions, each <code>REVIEW.md</code>, <code>CODEOWNERS</code> and the code of the area.</li>
+  <li><strong>Interview.</strong> Four required questions: the name of the area, the globs of its files, the level, and the lines that are mandatory. The agent proposes each answer from the code.</li>
+  <li><strong>Write.</strong> One file, with one section for each topic. A finding cites the section.</li>
+  <li><strong>Check.</strong> Each glob matches one file or more. No other guide of that level has the same name. The agent tells you which guide of a lower level the new guide replaces.</li>
+</ol>
+<p>The skill has no CLI command and no config key. A guide is a file that you read, change and commit.</p>
+
+<h2 id="format">The format</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a review guide">
+  <table>
+    <thead><tr><th>Part</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>The file</td><td><code>&lt;name&gt;.md</code>, with frontmatter and then the guide text.</td></tr>
+      <tr><td><code>name</code></td><td>The name of the area, in kebab-case, for example <code>components</code>.</td></tr>
+      <tr><td><code>paths</code></td><td>A list of globs from the repo root, for example <code>**/*.gts</code> and <code>app/components/**/*.ts</code>.</td></tr>
+      <tr><td><code>paths: []</code></td><td>The guide is off.</td></tr>
+      <tr><td><code>**Must:**</code></td><td>A line that starts with <code>**Must:**</code> is mandatory. Each other line is advice.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The <a href="#artifact">guide of this repo</a> shows each part.</p>
+
+<h2 id="chain">The chain</h2>
+<p>The agent looks for guides in four folders, in this order. The first folder is the nearest.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The four folders of the chain">
+  <table>
+    <thead><tr><th>Order</th><th>Folder</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>.claude/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>2</td><td><code>.agents/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>3</td><td><code>~/.claude/review-guides/</code> in your home folder</td><td><code>user</code></td></tr>
+      <tr><td>4</td><td><code>review-guides/</code> of the plugin</td><td><code>plugin</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>The agent collects the guides of all four folders by name.</li>
+  <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
+  <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
+  <li>skillsaw ships no guide. The folder of the plugin is empty.</li>
+  <li>A rule of the repo wins over a guide.</li>
+</ul>
+
+<h2 id="area-review">The area review</h2>
+<p>
+  <a href="polish-once.html"><code>polish-once</code></a> uses the guides. Its code-review pass
+  first does the general review of all the changed files, which finds defects. Then it matches
+  the globs of each guide against the changed files. Each guide that matches gets one area
+  review.
+</p>
+<ul>
+  <li>The area reviewer gets only its guide, the changed files of its area and the base. It is a prompt of the skill, so each agent can use it.</li>
+  <li>An agent that can start subagents starts one for each guide, at the same time. An agent that cannot follows the same prompt, one guide at a time.</li>
+  <li>The reviewer records a finding only when the change breaks the guide, and it cites the section. It does not look for general defects, and it changes no file.</li>
+  <li>A guide finding is a Nit. A break of a <code>**Must:**</code> line is Important.</li>
+  <li>The round record names the pass of the finding as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>, for example <code>Guide: components (user)</code>. So a reader sees when a guide from outside the repo gave a finding.</li>
+  <li>With no guide that matches, the round does nothing more, and its result says so in one line.</li>
+</ul>
+<p>
+  The review below is from the polish round of the change that added this skill. The round had
+  no pull request review: the plan of <code>polish review --out</code> gives the same text. The
+  Passes table has one row for the guide of this repo.
+</p>
+<div class="review">
+<div class="review-body md">
+<p>placeholder</p>
+</div>
+<h4>The inline comments (0), each with its reply</h4>
+<ol class="threads">
+
+</ol>
+</div>
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  This is the run that wrote the guide of this repo. It was a scheduled run with no person at
+  the console, so the Asked tab is empty and each answer is an assumption.
+</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>Write one review guide for this repo itself, for the skill text: the SKILL.md and interview conventions of CLAUDE.md. Commit it in .claude/review-guides/. Work with no check-ins.</p></div>
+<p class="iv-note"><strong>Note.</strong> This run was a scheduled task, with no person at the console. So the agent asked nothing. It used its recommended option for each required question and recorded each one as an assumption. A run with a person asks the four required questions.</p>
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-review-guide-tab-0" aria-controls="iv-review-guide-panel-0" aria-selected="false">Found <span class="count">1</span></button>
+<button type="button" role="tab" id="iv-review-guide-tab-1" aria-controls="iv-review-guide-panel-1" aria-selected="false">Skipped <span class="count">1</span></button>
+<button type="button" role="tab" id="iv-review-guide-tab-2" aria-controls="iv-review-guide-panel-2" aria-selected="false">Asked <span class="count">0</span></button>
+<button type="button" role="tab" id="iv-review-guide-tab-3" aria-controls="iv-review-guide-panel-3" aria-selected="true">Assumptions <span class="count">5</span></button>
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-0" aria-labelledby="iv-review-guide-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Who gets this guide: each person who works in the repo, or only you?</p><p class="f-a"><code>repo</code>. The file is <code>.claude/review-guides/skill-text.md</code>. The repo has no <code>.agents/</code> folder, so there is no second copy.</p><p class="f-src"><span>Source</span> The request: &quot;Commit it in .claude/review-guides/&quot;.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-1" aria-labelledby="iv-review-guide-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">A rule or a <code>REVIEW.md</code> of the repo has this topic. Where do you want it?</p><p class="f-why">The repo has no <code>REVIEW.md</code> and no <code>.claude/rules/</code> folder. <code>CLAUDE.md</code> has the rules of the repo, and the first lines of the guide name it.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-2" aria-labelledby="iv-review-guide-tab-2" tabindex="0">
+<p class="iv-lead">The maintainer saw these questions. The first option is the recommended one.</p>
+
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-3" aria-labelledby="iv-review-guide-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>The name of the area is <code>skill-text</code>. The request names the area as the SKILL.md and interview conventions. The chain found no guide at any level, so the guide replaces nothing.</li>
+<li>The globs are <code>skills/*/SKILL.md</code> (20 files) and <code>skills/*/reference/*.md</code> (42 files). The request gave <code>skills/**/*.md</code> as an example. That glob also matches <code>skills/README.md</code>, which is a list for people.</li>
+<li>The globs also match the Switchyard copies, because a glob cannot leave a folder out. The guide tells the reviewer not to review their text, and has one Must line that stops a change by hand.</li>
+<li>The guide has four Must lines, each one from <code>CLAUDE.md</code>: no change by hand to the Switchyard copies, a second path for a tool of one agent, the CLI as <code>npx @skillsaw/cli &lt;command&gt;</code>, and one question bank table in each skill. A fifth Must line keeps private names out of the examples.</li>
+<li>The guide does not review the prose or the word budget: <code>tests/prose/repo.test.ts</code> and <code>scripts/skill-budget.test.mjs</code> check them.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The artifact is the file <code>.claude/review-guides/skill-text.md</code> of the skillsaw
+  repo. It is for the reviewer of the skill text. The frontmatter is first, then the text as a
+  reader sees it.
+</p>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> skill-text
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'skills/*/SKILL.md'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'skills/*/reference/*.md'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Skill text</h4>
+<p>This guide is for the reviewer of the skill text: each <code>SKILL.md</code> and each reference file. <code>CLAUDE.md</code> has the rules of the repo. This guide adds what a reviewer of a skill knows.</p>
+<p>The tests already check two things, so do not review them here:</p>
+<ul>
+<li>The prose: <code>tests/prose/repo.test.ts</code> runs the prose check on each skill.</li>
+<li>The word budget: <code>scripts/skill-budget.test.mjs</code>.</li>
+</ul>
+<h5>The Switchyard copies</h5>
+<p><code>skills/switchyard/</code> and <code>skills/switchyard-design/</code> are copies from a different repo. <code>scripts/sync-switchyard.mjs</code> writes them, and <code>scripts/switchyard.lock.json</code> locks them.</p>
+<p><strong>Must:</strong> A change does not edit a file of <code>skills/switchyard/</code> or <code>skills/switchyard-design/</code> by hand.</p>
+<p>Do not review the text of the copies against the other sections of this guide.</p>
+<h5>All agents</h5>
+<p>A skill works in each agent that reads <code>SKILL.md</code>. An agent with fewer tools must get the same result, with more steps.</p>
+<p><strong>Must:</strong> A step that names a tool of one agent says &quot;if the agent has it&quot;, and gives a second path with no tool.</p>
+<p><strong>Must:</strong> A skill calls the CLI as <code>npx @skillsaw/cli &lt;command&gt;</code>.</p>
+<ul>
+<li>A step that starts a subagent also says what an agent with no subagents does. See &quot;Verify&quot; in <code>skills/polish-once/reference/stack-and-verify.md</code>.</li>
+<li>A skill does not need a file of <code>agents/</code> or of <code>hooks/</code>. They are optional.</li>
+<li>A built-in command (<code>/simplify</code>, <code>/code-review</code>) is only a short path. The skill has the full method. See &quot;Built-in commands&quot; in <code>skills/polish-once/reference/passes.md</code>.</li>
+</ul>
+<h5>The frontmatter and the first lines</h5>
+<ul>
+<li><code>name</code> is the folder name.</li>
+<li><code>description</code> says what the skill does, then when to use it (&quot;Use when …&quot;). An agent selects a skill from this text only, so it names the words that a user says.</li>
+<li>A skill with arguments has an <code>argument-hint</code>, and a table of each argument with its default.</li>
+<li>The line &quot;<strong>Language and rules.</strong>&quot; comes before the first procedure. Copy it from a skill that has it.</li>
+</ul>
+<h5>The interview</h5>
+<p><code>rules/skillsaw-interviews.md</code> gives the method. A skill does not repeat it.</p>
+<p><strong>Must:</strong> Each skill has <code>reference/interview.md</code> with one question bank: a table with the columns Question, Options, Skip when, Changes.</p>
+<ul>
+<li>A required question has &quot;<strong>Required.</strong>&quot; first in its Skip when cell. If a fact can remove it, the cell says &quot;Removed when …&quot;.</li>
+<li>The Options cell puts the recommended option first, and gives the reason for each option. An option that comes from the repo says what the agent reads to find it.</li>
+<li>The Changes cell names the thing that the answer changes: an argument, a file or a step. A question that changes nothing is not in the bank.</li>
+<li>A skill that makes a page records the interview in <code>section#interview</code>. A skill with no page says so under &quot;Record&quot;, and gives the answers in its result.</li>
+<li>When a skill calls a different skill, the outer skill asks the required questions of the two. The inner skill says &quot;When a caller gives the arguments, ask nothing.&quot;</li>
+</ul>
+<h5>One fact, one place</h5>
+<p>The budget test counts the words. It does not see a fact that two files have.</p>
+<ul>
+<li>Each fact is in one file. A second file points to the first, with the path <code>&lt;skill&gt;/reference/&lt;file&gt;.md</code> and the section name in quotes.</li>
+<li>A reference file that other skills use says so in its first lines. See <code>skills/review-guide/reference/guide-format.md</code>.</li>
+<li>When a change adds text to a skill near its budget, the change removes a copy of a fact. It does not remove a step, a safety rule or an example that the agent copies.</li>
+<li>A table is for options, fields and conditions. A procedure is a numbered list with one action in each item.</li>
+</ul>
+<h5>Commands and config keys</h5>
+<ul>
+<li>Each command in a skill exists in <code>packages/cli/src/commands/</code>, with the flags that the skill gives.</li>
+<li><code>skills/README.md</code> has each config key that a skill reads. Its last column says &quot;Agent&quot; for a key that the CLI does not read.</li>
+<li>A skill writes to the repo only what its Result section names.</li>
+</ul>
+<h5>Examples</h5>
+<p><strong>Must:</strong> An example names an invented product or an open-source repo. It has no name and no content of a private company.</p>
+<ul>
+<li>An example has real values: a path, a SHA, a count. It does not have placeholder text that an agent can copy into a result.</li>
+</ul>
+<h5>A new skill</h5>
+<p>A new skill is also in these places. A change that adds a skill and leaves one out is a finding.</p>
+<ul>
+<li><code>skills/README.md</code>: one row in the Skills table.</li>
+<li><code>README.md</code>: one row in the skill table.</li>
+<li><code>scripts/build-site.mjs</code>: the <code>GUIDE</code> list, and the page list of <code>scripts/build-site.test.mjs</code>.</li>
+<li><code>site/_src/pages/guide/&lt;name&gt;.html</code>, and the built <code>site/</code> files.</li>
+<li><code>site/_src/pages/guide/index.html</code> and <code>site/_src/pages/index.html</code>: the row or the card of its group.</li>
+<li>One changeset for <code>@skillsaw/cli</code>: the package ships the skills.</li>
+</ul>
+</div>
+</div>
+
+<h2 id="commands">The commands</h2>
+<p>The skill uses git and the prose check. It has no command of its own.</p>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># 1. read</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> .claude/review-guides .agents ~/.claude/review-guides<span class="c">   # no such folder: the chain has no guide</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files <span class="tok-op">|</span> <span class="tok-cmd">grep</span> <span class="tok-flag">-i</span> <span class="tok-str">'REVIEW.md\|CODEOWNERS\|AGENTS.md\|CONTRIBUTING'</span><span class="c">   # nothing: CLAUDE.md has the rules</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)skills/**/*.md'</span> <span class="tok-op">|</span> <span class="tok-cmd">wc</span> <span class="tok-flag">-l</span><span class="c">   # 60, with skills/README.md</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> skills/*/reference<span class="c">   # each skill has interview.md</span>
+<span class="c"># 2. interview: no person at the console, so each required question is an assumption</span>
+<span class="c"># 3. write</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> .claude/review-guides/skill-text.md
+<span class="c"># 4. check</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)skills/*/SKILL.md'</span> <span class="tok-op">|</span> <span class="tok-cmd">wc</span> <span class="tok-flag">-l</span><span class="c">   # 20, with the new skill</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)skills/*/reference/*.md'</span> <span class="tok-op">|</span> <span class="tok-cmd">wc</span> <span class="tok-flag">-l</span><span class="c">   # 42</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> prettier <span class="tok-flag">--check</span> .claude/review-guides/skill-text.md<span class="c">   # the format check of the repo passes</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> prose check .claude/review-guides/skill-text.md<span class="c">   # ok</span></code></pre>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="code-quality.html" rel="prev"><span>Before</span>code-quality</a>
+<a class="pager-next" href="polish-once.html" rel="next"><span>Next</span>polish-once</a>
+</nav>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/ember-formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+</body>
+</html>
