@@ -7,6 +7,7 @@ import { polishCommand } from '../../src/commands/polish'
 import type { AppDeps } from '../../src/polish/app'
 import { realExec, type Exec } from '../../src/polish/exec'
 import type { Ledger } from '../../src/polish/ledger'
+import { pageRow } from '../../src/core/index-page'
 import { fakeFetch, type Call } from './helpers'
 
 const git = (root: string, ...args: string[]) =>
@@ -15,7 +16,7 @@ const git = (root: string, ...args: string[]) =>
 const LEDGER = '.skillsaw/polish/stack-c/ledger.json'
 const PRS = [
   { number: 1, headRefName: 'a', baseRefName: 'main' },
-  { number: 2, headRefName: 'b', baseRefName: 'a' },
+  { number: 2, headRefName: 'b', baseRefName: 'a', title: 'Add the b line' },
   { number: 3, headRefName: 'c', baseRefName: 'b' },
 ]
 
@@ -114,6 +115,7 @@ describe('polish stack init', () => {
     const r = await run(['init', '--rounds', '3'], f)
     expect(r.out).toBe(`Ledger: ${LEDGER}\n1. #1 a on main\n2. #2 b on a\n3. #3 c on b`)
     expect(f.read()).toMatchObject({ version: 1, trunk: 'main', round: 0, rounds: 3, waves: [] })
+    expect(f.read().branches[1]).toEqual({ branch: 'b', base: 'a', pr: 2, title: 'Add the b line' })
     f.write(l => (l.rounds = 4))
     const again = await run(['init'], f)
     expect(again.out).toBe(`Ledger: ${LEDGER} (it is there already, and it did not change)`)
@@ -198,6 +200,8 @@ describe('polish stack save and restore', () => {
     expect({ a: f.head('a'), b: f.head('b'), c: f.head('c') }).toEqual(start)
     expect(git(f.root, 'status', '--porcelain', '--untracked-files=no')).toBe('')
     expect(existsSync(join(f.root, '.git/rebase-merge'))).toBe(false)
+    // The stack report shows the restore of the round.
+    expect(f.read().waves.at(-1)).toMatchObject({ round: 1, restored: true })
   })
 
   it('refuses a restore with no saved heads', async () => {
@@ -376,6 +380,31 @@ describe('polish stack summary', () => {
     expect(r.out).toContain('| D-1 | 1 | Do you approve the fix in `listOrders`? |')
   })
 
+  it('links the stack report after the stack table, and gives it in the marker', async () => {
+    const f = await inRound1()
+    f.write(l => (l.report = 'https://claude.ai/code/artifact/stack-1'))
+    const linked = (await run(['summary'], f)).out
+    expect(JSON.parse(/^<!-- skillsaw:polish-stack (.*) -->/.exec(linked)![1]!).report).toBe(
+      'https://claude.ai/code/artifact/stack-1',
+    )
+    expect(linked).toContain(
+      '\n\nThe stack report: https://claude.ai/code/artifact/stack-1\n\n#### Rounds',
+    )
+    f.write(l => (l.report = 'quality/2026-12-10-stack-c'))
+    const missing = await run(['summary'], f)
+    expect(missing.code).toBe(1)
+    expect(missing.out).toContain('docs/quality/2026-12-10-stack-c: "report" names this folder')
+    mkdirSync(join(f.root, 'docs/quality/2026-12-10-stack-c'), { recursive: true })
+    writeFileSync(join(f.root, 'docs/quality/2026-12-10-stack-c/index.html'), '<h1>x</h1>')
+    const keyed = (await run(['summary'], f)).out
+    expect(keyed).toContain('"report":"quality/2026-12-10-stack-c"')
+    expect(keyed).toContain(
+      'The stack report: `docs/quality/2026-12-10-stack-c/index.html`\n\n#### Rounds',
+    )
+    f.write(l => delete l.report)
+    expect((await run(['summary'], f)).out).not.toContain('The stack report')
+  })
+
   it('names the seam review as the sender of its finding', async () => {
     const f = await inRound1()
     withMessage(f)
@@ -418,5 +447,118 @@ describe('polish stack summary', () => {
     await expect(run(['summary', '--post', '--repo', 'acme/widget'], f)).rejects.toThrow(
       /the head of pull request 3 is not the local head of c\. Push the stack, then post again/,
     )
+  })
+})
+
+describe('polish stack report', () => {
+  const SHA = 'c'.repeat(40)
+  /** The round record of round 1 of the branch `b`, with one fixed finding and a page key. */
+  const withRecord = (f: Awaited<ReturnType<typeof inRound1>>, report?: string) => {
+    mkdirSync(join(f.root, '.skillsaw/polish/b'), { recursive: true })
+    writeFileSync(
+      join(f.root, '.skillsaw/polish/b/round-1.record.json'),
+      JSON.stringify({
+        round: 1,
+        level: 'medium',
+        commit: 'abc1234',
+        head: SHA,
+        score: { before: 70, after: 82 },
+        gates: [],
+        reviewer: 'openai/gpt-5.5',
+        authors: ['anthropic'],
+        ...(report ? { report } : {}),
+        findings: [
+          {
+            pass: 'Code review',
+            severity: 'Important',
+            file: 'src/api.ts',
+            finding: 'The list has no stable order.',
+            remediation: 'Sort the list.',
+            state: 'fixed',
+          },
+        ],
+      }),
+    )
+  }
+  const html = (f: { root: string }, path: string) => readFileSync(join(f.root, path), 'utf8')
+
+  it('writes one page for the stack to --out, and does not change the ledger', async () => {
+    const f = await inRound1()
+    withRecord(f, 'https://claude.ai/code/artifact/report-b')
+    const before = f.read()
+    const r = await run(['report', '--out', 'tmp-report'], f)
+    expect(r).toMatchObject({ code: 0, out: 'Stack report: tmp-report/index.html' })
+    expect(f.read()).toEqual(before)
+    const page = html(f, 'tmp-report/index.html')
+    expect(pageRow(join(f.root, 'tmp-report/index.html'), 'x')).toMatchObject({
+      title: 'Polish stack: c',
+      status: 'Stable',
+      state: 'up',
+      author: 'A',
+      updated: '2027-01-15',
+    })
+    // The page has its styles in it, and no token of the template stays.
+    expect(page).toContain('.ps-stack')
+    expect(page).not.toMatch(/__[A-Z_]+__/)
+    expect(page).toContain('<h3>Add the b line</h3>')
+    expect(page).toContain('1 file, +1 −0')
+    expect(page).toContain('70 → 82')
+    expect(page).toContain('<a href="https://claude.ai/code/artifact/report-b">')
+    expect(page).toContain('<code>openai/gpt-5.5</code>')
+    expect(page).toContain('Nothing to push')
+    expect(existsSync(join(f.root, 'docs/quality'))).toBe(false)
+  })
+
+  it('writes the page into the quality folder, with the index, and records its page key', async () => {
+    const f = await inRound1()
+    mkdirSync(join(f.root, 'docs/quality/2027-01-15-b'), { recursive: true })
+    writeFileSync(join(f.root, 'docs/quality/2027-01-15-b/index.html'), '<h1>x</h1>')
+    withRecord(f, 'quality/2027-01-15-b')
+    await fixAndRestack(f)
+    const r = await run(['report'], f)
+    expect(r.out).toBe(
+      'Stack report: docs/quality/2027-01-15-stack-c/index.html\nPage key: quality/2027-01-15-stack-c',
+    )
+    expect(f.read().report).toBe('quality/2027-01-15-stack-c')
+    const page = html(f, 'docs/quality/2027-01-15-stack-c/index.html')
+    expect(page).toContain('<a href="../2027-01-15-b/index.html">')
+    expect(page).toContain('git push --atomic origin a b c')
+    expect(html(f, 'docs/quality/index.html')).toContain('2027-01-15-stack-c/index.html')
+    const again = await run(['report'], f)
+    expect(again.out).toContain('Page key: quality/2027-01-15-stack-c-02')
+    expect(f.read().report).toBe('quality/2027-01-15-stack-c-02')
+  })
+
+  it('builds the page of a run with no round, no round record and no message', async () => {
+    const f = fixture()
+    await run(['init'], f)
+    const r = await run(['report', '--out', 'tmp-report'], f)
+    expect(r.code).toBe(0)
+    const page = html(f, 'tmp-report/index.html')
+    expect(page).toContain('No round ran.')
+    expect(page).toContain('No loop sent a message.')
+    expect(page).toContain('The run has no round record.')
+  })
+
+  it('records the link of a published page with --link, and refuses a link that is not https', async () => {
+    const f = await inRound1()
+    const r = await run(['report', '--link', 'https://claude.ai/code/artifact/stack-1'], f)
+    expect(r.out).toBe('Stack report: https://claude.ai/code/artifact/stack-1')
+    expect(f.read().report).toBe('https://claude.ai/code/artifact/stack-1')
+    await expect(run(['report', '--link', 'http://example.com/x'], f)).rejects.toThrow(
+      /--link must be an https URL/,
+    )
+    expect(existsSync(join(f.root, 'docs/quality'))).toBe(false)
+  })
+
+  it('refuses a ledger with a problem, and a round record that is not correct', async () => {
+    const f = await inRound1()
+    mkdirSync(join(f.root, '.skillsaw/polish/a'), { recursive: true })
+    writeFileSync(join(f.root, '.skillsaw/polish/a/round-1.record.json'), '{"round":0}')
+    await expect(run(['report', '--out', 'tmp-report'], f)).rejects.toThrow(
+      /round-1\.record\.json: "round" must be a number, 1 or more/,
+    )
+    f.write(l => (l.branches[1]!.base = 'main'))
+    expect((await run(['report'], f)).code).toBe(1)
   })
 })

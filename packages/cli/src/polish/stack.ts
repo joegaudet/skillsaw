@@ -7,6 +7,8 @@ export interface StackPr {
   number: number | undefined
   head: string
   base: string
+  /** The title of the pull request. `gh stack` does not give it. */
+  title?: string
 }
 
 interface ViewJson {
@@ -39,6 +41,7 @@ interface ListPr {
   number: number
   headRefName: string
   baseRefName: string
+  title?: string
 }
 
 /** Where the stack starts, and which arm of a fork it follows. */
@@ -82,7 +85,7 @@ function fromBaseBranches(
   repo: string | undefined,
   at: StackStart,
 ): StackPr[] {
-  const fields = ['--json', 'number,headRefName,baseRefName']
+  const fields = ['--json', 'number,headRefName,baseRefName,title']
   const args = ['pr', 'list', '--state', 'open', '--limit', '1000', ...fields]
   const r = exec('gh', [...args, ...(repo ? ['--repo', repo] : [])])
   if (!r || r.code !== 0)
@@ -124,7 +127,12 @@ function fromBaseBranches(
     visit(above[0]!)
     chain.push(above[0]!)
   }
-  return chain.map(p => ({ number: p.number, head: p.headRefName, base: p.baseRefName }))
+  return chain.map(p => ({
+    number: p.number,
+    head: p.headRefName,
+    base: p.baseRefName,
+    ...(p.title ? { title: p.title } : {}),
+  }))
 }
 
 /**

@@ -142,7 +142,8 @@ Write one round record for each branch of phase 4, as
 
 Run `npx @skillsaw/cli polish stack restore`. It stops a rebase that did not complete, and
 puts each branch back to its saved head. The changes of the round that are not committed go
-too. It prints the old head of each branch, so the user can get a commit back. Then stop, and
+too. It prints the old head of each branch, so the user can get a commit back. It marks the
+round as restored in the ledger. Then stop, and
 tell the user what failed and in which branch.
 
 ## The report pass
@@ -157,7 +158,8 @@ the branch below it has them.
       `Restack:` command of `polish stack status` for this branch.
    2. Do step 8 of `polish-once`, items 1 to 5, with the last round record of the branch and
       `--base <below>`. With `report=repo`, the report page goes into the quality folder.
-   3. Stage each file that the commands wrote by name, as step 9.1 of `polish-once` says, and
+   3. On the top branch, build the stack report now (`stack-report.md`).
+   4. Stage each file that the commands wrote by name, as step 9.1 of `polish-once` says, and
       make one commit. With no such file, make no commit.
 3. Run `polish remap --record <file> --head <branch> --write` for each record of a branch
    whose head changed.

@@ -17,12 +17,16 @@ export interface StackBranch {
   branch: string
   base: string
   pr?: number
+  /** The title of the pull request, when `gh` gives it. */
+  title?: string
 }
 
 /** The head of each branch at the start of a round, or with `finish` at the start of the report pass. */
 export interface Wave {
   round: number
   finish?: true
+  /** True: `polish stack restore` put each branch back to these heads. */
+  restored?: true
   start: Record<string, string>
 }
 
@@ -85,6 +89,8 @@ export interface Ledger {
   contracts: Contract[]
   messages: Message[]
   decisions: Decision[]
+  /** The stack report: an https URL, or its page key in the quality folder (`quality/<folder>`). */
+  report?: string
 }
 
 /** The folder of the ledger in `.skillsaw/polish/`: `stack-` and the top branch as a slug. */
@@ -104,6 +110,7 @@ export function newLedger(stack: StackPr[], rounds: number | undefined): Ledger 
       branch: p.head,
       base: p.base,
       ...(p.number === undefined ? {} : { pr: p.number }),
+      ...(p.title ? { title: p.title } : {}),
     })),
     waves: [],
     contracts: [],
@@ -287,6 +294,8 @@ function branchProblems(raw: Raw): string[] {
       ]
     if (b.pr !== undefined && !count(b.pr, 1))
       return [`branches ${i + 1} (${b.branch}): "pr" must be a pull request number`]
+    if (b.title !== undefined && !text(b.title))
+      return [`branches ${i + 1} (${b.branch}): "title" must be a text`]
     return []
   })
 }
@@ -302,6 +311,10 @@ function waveProblems(raw: Raw): string[] {
       : [`waves ${i + 1}: must be {"round", "start"}, with a full SHA for each branch`],
   )
 }
+
+/** A value of `report`: an https URL with no space, or the page key of one folder of the quality folder. */
+export const isReport = (v: unknown): v is string =>
+  text(v) && /^(?:https:\/\/\S+|quality\/[A-Za-z0-9][A-Za-z0-9._-]*)$/.test(v)
 
 const entries = (list: unknown) =>
   new Map((Array.isArray(list) ? list : []).filter(isObject).map(e => [String(e.id), e]))
@@ -333,6 +346,9 @@ export function ledgerProblems(raw: unknown): string[] {
       : ['"rounds" must be a number, 1 or more']),
     ...branchProblems(raw),
     ...waveProblems(raw),
+    ...(raw.report === undefined || isReport(raw.report)
+      ? []
+      : ['"report" must be an https URL or a page key, quality/<folder>']),
   ]
   if (head.length) return head
   const c: Context = {

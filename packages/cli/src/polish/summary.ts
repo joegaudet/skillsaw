@@ -10,7 +10,8 @@ export interface StackMarker extends Omit<Ledger, 'branches' | 'waves'> {
 
 /**
  * The stack marker: an HTML comment with the ledger of the round as JSON. A review app reads the
- * stack, the messages and the decisions from it, and GitHub does not show it. Each `<` and `>`
+ * stack, the messages, the decisions and the link or the page key of the stack report (`report`)
+ * from it, and GitHub does not show it. Each `<` and `>`
  * of the JSON is an escape, so the comment cannot close early.
  */
 export function stackMarker(data: StackMarker): string {
@@ -42,7 +43,14 @@ const table = (head: string[], rows: string[][]) =>
 export function stackSummary(
   ledger: Ledger,
   heads: Record<string, string>,
-  { byUser = false }: { byUser?: boolean } = {},
+  {
+    byUser = false,
+    report,
+  }: {
+    byUser?: boolean
+    /** The stack report of `report` of the ledger: its link, else the path of its page. */
+    report?: { url?: string; path?: string } | undefined
+  } = {},
 ): string {
   const name = new Map(ledger.branches.map(b => [b.branch, b.pr ? `#${b.pr}` : `\`${b.branch}\``]))
   const names = (list: string[]) => list.map(b => name.get(b)).join(', ')
@@ -77,6 +85,11 @@ export function stackSummary(
         `\`${heads[b.branch]!.slice(0, 9)}\``,
       ]),
     ),
+    ...(report?.url
+      ? [`The stack report: ${report.url}`]
+      : report?.path
+        ? [`The stack report: \`${report.path}\``]
+        : []),
     '#### Rounds',
     waves.length
       ? table(
@@ -138,6 +151,7 @@ export function stackSummary(
     contracts: ledger.contracts,
     messages: ledger.messages,
     decisions: ledger.decisions,
+    ...(ledger.report === undefined ? {} : { report: ledger.report }),
   })
   // The marker is the first line, also before the skillsaw line of a comment by the user.
   return `${marker}\n\n${byUser ? `${EMOJI.saw} skillsaw review\n\n` : ''}${sections.join('\n\n')}`

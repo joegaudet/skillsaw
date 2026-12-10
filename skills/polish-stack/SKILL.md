@@ -15,8 +15,8 @@ pull request against its base. The loops share one ledger on disk, and the chang
 are one change to the stack.
 
 In `reference/`, `interview.md` has the questions, `ledger.md` the ledger with the contract
-map, the messages and the decisions, and `wave.md` the phases of a round, the prompts of the
-reviewers and the report pass.
+map, the messages and the decisions, `wave.md` the phases of a round, the prompts of the
+reviewers and the report pass, and `stack-report.md` the stack report.
 
 ## Safety rules
 
@@ -124,7 +124,8 @@ stop and tell the user what failed.
 ### 5. Reports
 
 Do the report pass of `reference/wave.md` one time, after the last round. Each pull request
-gets one quality report and one rung on its ladder for the run. A report in each round changes
+gets one quality report and one rung on its ladder for the run. The stack gets one stack
+report (`reference/stack-report.md`). A report in each round changes
 the same files in each branch, and that makes a conflict in each restack.
 
 ### 6. Reviews and the push command
@@ -136,7 +137,8 @@ the same files in each branch, and that makes a conflict in each restack.
 2. With `comments=yes`, run
    `npx @skillsaw/cli polish stack summary --out .skillsaw/polish/<stack-slug>/summary.md`. It
    is for the top pull request: the rounds, each message with where it was raised and fixed,
-   and the contract entries that changed. Its first line is the stack marker for review apps.
+   and the contract entries that changed. It links the stack report. Its first line is the
+   stack marker for review apps.
 3. Run `npx @skillsaw/cli polish stack status`, and give the user its `Push:` command. It
    pushes all the branches in one command, with `--force-with-lease` only for a rebased branch.
    Do not run it.
@@ -155,6 +157,6 @@ the same files in each branch, and that makes a conflict in each restack.
 - Each decision of the user, and each contract entry that changed.
 - The findings not fixed and the open messages, each with its reason.
 - The gate commands of the last round, with pass and fail counts.
-- The push command, and the paths or the URLs of the reviews and the summary.
+- The push command, and the paths or the URLs of the reviews, the summary and the stack report.
 - After a restore: what failed, and a note that each branch is at its saved head.
 - Each assumption that you made with no question.

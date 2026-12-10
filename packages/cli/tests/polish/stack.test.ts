@@ -55,7 +55,7 @@ describe('polish stack', () => {
       '--limit',
       '1000',
       '--json',
-      'number,headRefName,baseRefName',
+      'number,headRefName,baseRefName,title',
       '--repo',
       'acme/widget',
     ])

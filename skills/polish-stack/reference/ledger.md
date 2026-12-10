@@ -6,13 +6,14 @@ the stack run. Each loop and each reviewer reads it. No agent keeps the stack in
 | Field       | Contents                                                              | Who writes it               |
 | ----------- | --------------------------------------------------------------------- | --------------------------- |
 | `trunk`     | The base of the bottom branch.                                        | `polish stack init`         |
-| `branches`  | The stack, bottom up: `branch`, `base` and `pr` of each pull request. | `polish stack init`         |
+| `branches`  | The stack, bottom up: `branch`, `base`, `pr` and `title` of each one. | `polish stack init`         |
 | `round`     | The round that runs. 0 before round 1.                                | `polish stack save`         |
 | `rounds`    | The round limit.                                                      | `polish stack init`         |
-| `waves`     | The saved head of each branch at the start of each round.             | `polish stack save`         |
+| `waves`     | The saved heads of each round. `restored` marks a restored round.     | `polish stack save`         |
 | `contracts` | The contract map.                                                     | You, in step 3 and in a fix |
 | `messages`  | What the loops tell each other.                                       | You, in each phase          |
 | `decisions` | The answers of the user.                                              | You, in the Route phase     |
+| `report`    | The link or the page key of the stack report (`stack-report.md`).     | `polish stack report`       |
 
 Change only the three lists that you write. After each change, run
 `npx @skillsaw/cli polish stack check`. It prints each problem, and it refuses text that is not

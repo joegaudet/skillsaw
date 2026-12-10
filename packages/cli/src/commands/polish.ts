@@ -32,6 +32,7 @@ import {
   stackStatus,
   stackSummaryCommand,
 } from '../polish/wave'
+import { stackReportCommand } from '../polish/stack-report-run'
 import { formatProblem, lintBlocks } from '../prose/prose'
 import { readHistory } from '../quality/report'
 import { reportPage, reviewPlace } from '../tree/tree'
@@ -129,8 +130,21 @@ const USAGE = `skillsaw polish <action>
                        changed and the decisions. Its first line is the stack marker, an HTML
                        comment with the ledger of the round as JSON:
                        <!-- skillsaw:polish-stack {"round":2,"stack":[…],"messages":[…]} -->.
-                       --post posts it as one comment, only when the pull request has the local
-                       head of the top branch.
+                       With "report" in the ledger, the summary links the stack report, and the
+                       marker has that link or page key. --post posts it as one comment, only when
+                       the pull request has the local head of the top branch.
+
+  stack report [--out DIR] [--link URL] [--repo OWNER/NAME] [--ledger FILE]
+                       Write the stack report: one page for the whole stack, from the ledger and
+                       the round records of each pull request (.skillsaw/polish/<branch-slug>/).
+                       It has the stack, bottom first, with the size, the health, the findings and
+                       the quality report of each pull request, the contract map, the messages with
+                       the decisions, the rounds, the reviews, the end state and the push command.
+                       With no --out, the page goes into the quality folder, as
+                       <date>-stack-<top>, and "report" of the ledger gets its page key. With
+                       --out, the page is DIR/index.html, for a claude.ai artifact. --link writes
+                       the link of the published page into "report" of the ledger, and builds no
+                       page.
 
   ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
                        Record the round as one rung of the ladder of the current branch, in
@@ -425,6 +439,10 @@ function stack(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> |
       repo,
     )
   }
+  if (action === 'report') {
+    const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
+    return stackReportCommand(exec, args, io, deps.now, repo)
+  }
   const actions = {
     init: stackInit,
     check: stackCheck,
@@ -437,7 +455,7 @@ function stack(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> |
     const run = actions[action as keyof typeof actions]
     if (!run)
       throw new UsageError(
-        `use \`polish stack\` with no action, or with ${Object.keys(actions).join(', ')} or summary`,
+        `use \`polish stack\` with no action, or with ${Object.keys(actions).join(', ')}, summary or report`,
       )
     return run(exec, args, io)
   }

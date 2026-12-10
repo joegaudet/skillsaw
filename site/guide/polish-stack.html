@@ -91,6 +91,7 @@
   <li><a href="#wave">The wave</a></li>
   <li><a href="#example">A worked example</a></li>
   <li><a href="#review">The reviews and the summary</a></li>
+  <li><a href="#report">The stack report</a></li>
   <li><a href="#push">The push command</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#config">Config keys</a></li>
@@ -123,7 +124,7 @@
   <li><strong>Interview.</strong> The review level, the round limit, and if you want reviews. Each one is required.</li>
   <li><strong>The ledger and the contract map.</strong> The agent writes the ledger, <code>.skillsaw/polish/&lt;stack-slug&gt;/ledger.json</code>. It finds each thing that an upper pull request uses from a lower one, shows you the map, and you correct it.</li>
   <li><strong>Rounds.</strong> Each round is a wave of seven phases. The rounds stop when the stack is stable, or at the round limit.</li>
-  <li><strong>Reports.</strong> After the last round, each pull request gets one quality report and one rung on its ladder.</li>
+  <li><strong>Reports.</strong> After the last round, each pull request gets one quality report and one rung on its ladder. The stack gets one <a href="#report">stack report</a>.</li>
   <li><strong>Reviews and the push command.</strong> The agent writes one review for each pull request and one stack summary. Then it gives you one push command.</li>
 </ol>
 <p>
@@ -336,7 +337,8 @@
 </div>
 <p>
   The summary also has the stack, the heads that moved in each round, the contract entries
-  that changed (C-2) and the decisions (D-1, D-2). Its first line is the stack marker: an HTML
+  that changed (C-2) and the decisions (D-1, D-2). It links the stack report after the stack
+  table. Its first line is the stack marker: an HTML
   comment that GitHub does not show. A review app, for example Kiln, reads the ledger of the
   round from it:
 </p>
@@ -349,6 +351,7 @@
       <tr><td><code>contracts</code></td><td>The contract map, with the rounds that changed each entry.</td></tr>
       <tr><td><code>messages</code></td><td>Each message: its type, <code>from</code>, <code>to</code>, its state and <code>fixedIn</code>.</td></tr>
       <tr><td><code>decisions</code></td><td>Each question, its effect and its state: <code>pending</code>, <code>approved</code> or <code>refused</code>.</td></tr>
+      <tr><td><code>report</code></td><td>The stack report: its link, or its page key in the quality folder. A review app opens the page with it.</td></tr>
     </tbody>
   </table>
 </div>
@@ -357,6 +360,50 @@
   posts them only after you push, because GitHub must have the heads that the reviews name.
   The CLI refuses a post when the pull request does not have the local head.
 </p>
+
+<h2 id="report">The stack report</h2>
+<p>
+  The stack report is one page for the whole stack. Each pull request has its own quality
+  report, and the stack report shows them together. <code>polish stack report</code> writes it
+  from the ledger, the round records of each pull request and git. The agent builds it one
+  time, in the report pass, after the quality reports of the pull requests.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The sections of the stack report">
+  <table>
+    <thead><tr><th>Section</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>End state</td><td>Stable, round limit or stopped, and the push command.</td></tr>
+      <tr><td>The stack</td><td>Each pull request, bottom first, with its number, title, branch and size. It also has its health before and after, its findings fixed and accepted, and the link of its quality report.</td></tr>
+      <tr><td>Contract map</td><td>Each contract entry, with a mark on each entry that changed in the run.</td></tr>
+      <tr><td>Messages</td><td>The type of each message, the pull request that raised it (or the seam reviewer), its owner and its state. The decision of the user is next to it: <code>pending</code>, <code>approved</code> or <code>refused</code>.</td></tr>
+      <tr><td>Rounds</td><td>The loops that reviewed in each round, the heads that moved, the fix commits, and a round that was restored.</td></tr>
+      <tr><td>Reviews</td><td>One row for each round record, with the reviewer lab and the author labs when the record has them.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  A section with no data shows an empty state. For example, a pull request with no quality
+  report shows "None", and a run with no message shows "No loop sent a message."
+</p>
+<p>
+  The <a href="polish-once.html"><code>report</code></a> argument applies to the stack report
+  as it applies to a quality report:
+</p>
+<ul>
+  <li><strong><code>report=repo</code>.</strong> The page goes into the quality folder, as <code>&lt;date&gt;-stack-&lt;top&gt;</code>, in the commit of the top branch. The ledger gets its page key.</li>
+  <li><strong><code>report=artifact</code>.</strong> <code>polish stack report --out &lt;dir&gt;</code> writes the page outside the repo. The agent publishes it as a claude.ai artifact. Then <code>polish stack report --link &lt;url&gt;</code> writes the link into the ledger.</li>
+</ul>
+<p class="callout">
+  <strong>The data of this example page is invented.</strong> The current CLI built the page
+  from an invented ledger of the Shelfmark stack, and from invented round records. The run of
+  this page used <code>report=repo</code>, so each card shows the path of a report page. Those
+  report pages are not on this site. The top pull request has no report, as an example of an
+  empty state.
+</p>
+<figure class="frame">
+  <figcaption><span>The stack report of the example, live</span><span><a href="../examples/polish-stack/stack-report/index.html">Open the full page</a> · <a href="../examples/polish-stack/ledger.json">The ledger</a></span></figcaption>
+  <iframe src="../examples/polish-stack/stack-report/index.html" title="The stack report of the invented Shelfmark stack: four pull requests, stable after round 2" loading="lazy"></iframe>
+</figure>
 
 <h2 id="push">The push command</h2>
 <p>
@@ -394,6 +441,7 @@
       <tr><td><code>polish stack status</code></td><td>Prints which loop reviews again, the restack commands, if the stack is stable, and the push command.</td></tr>
       <tr><td><code>polish stack owner PATH:LINE</code></td><td>Prints the pull request that owns a line.</td></tr>
       <tr><td><code>polish stack summary</code></td><td>Writes the stack summary with its marker, and posts it with <code>--post</code>.</td></tr>
+      <tr><td><code>polish stack report [--out DIR | --link URL]</code></td><td>Writes the stack report: one page for the whole stack. With no argument, the page goes into the quality folder.</td></tr>
     </tbody>
   </table>
 </div>
@@ -407,7 +455,7 @@
 <tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.rounds</code></td><td><code>5</code></td><td>The default round limit of <code>polish-loop</code> and <code>polish-stack</code>.</td><td>Agent: <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of <code>polish-stack</code> goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>
 </tbody>
 </table></div>

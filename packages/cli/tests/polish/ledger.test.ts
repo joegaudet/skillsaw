@@ -27,6 +27,20 @@ describe('the ledger of a stack', () => {
     })
   })
 
+  it('keeps the title of a pull request, and accepts a report that is a link or a page key', () => {
+    const l = newLedger([{ number: 1, head: 'a', base: 'main', title: 'Add a' }], undefined)
+    expect(l.branches).toEqual([{ branch: 'a', base: 'main', pr: 1, title: 'Add a' }])
+    expect(problems(l => (l.report = 'quality/2026-12-10-stack-orders-filter'))).toEqual([])
+    expect(problems(l => (l.report = 'https://claude.ai/code/artifact/abc'))).toEqual([])
+    expect(problems(l => (l.waves[0]!.restored = true))).toEqual([])
+    expect(problems(l => (l.report = 'docs/quality/x/index.html'))).toEqual([
+      '"report" must be an https URL or a page key, quality/<folder>',
+    ])
+    expect(problems(l => (l.branches[0]!.title = ''))).toEqual([
+      'branches 1 (orders-model): "title" must be a text',
+    ])
+  })
+
   it('accepts a correct ledger', () => {
     expect(problems(() => {})).toEqual([])
   })

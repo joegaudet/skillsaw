@@ -1,7 +1,7 @@
 // The git work of a stack round (a wave) of `polish-stack`: the ledger file, the saved head of
 // each branch, the restore, the state of the round and the owner of a line.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, join } from 'node:path'
+import { dirname, isAbsolute, join, posix } from 'node:path'
 import { flag, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type IO } from '../core/command'
@@ -9,13 +9,14 @@ import type { Exec } from './exec'
 import { ledgerPath, ledgerProblems, newLedger, type Ledger, type StackBranch } from './ledger'
 import { readStack, type StackPr } from './stack'
 import { stackSummary } from './summary'
+import { reportPage } from '../tree/tree'
 
 const POLISH = '.skillsaw/polish'
 const short = (sha: string) => sha.slice(0, 9)
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** The output of a git command in the repo, trimmed, or undefined when it fails. */
-function git(exec: Exec, cwd: string, args: string[]): string | undefined {
+export function git(exec: Exec, cwd: string, args: string[]): string | undefined {
   const r = exec('git', ['-C', cwd, '-c', 'core.quotePath=false', ...args])
   return r && r.code === 0 ? r.stdout.trim() : undefined
 }
@@ -65,7 +66,7 @@ function findLedger(exec: Exec, args: Args, cwd: string): string {
   )
 }
 
-interface Opened {
+export interface Opened {
   /** The path as the user gave it, or from the repo root. */
   file: string
   path: string
@@ -74,7 +75,7 @@ interface Opened {
   problems: string[]
 }
 
-function open(exec: Exec, args: Args, cwd: string): Opened {
+export function open(exec: Exec, args: Args, cwd: string): Opened {
   const file = findLedger(exec, args, cwd)
   const path = isAbsolute(file) ? file : join(cwd, file)
   let raw: unknown
@@ -100,7 +101,7 @@ export function readLedger(exec: Exec, args: Args, cwd: string): Opened & { ledg
   return { ...o, ledger: o.raw as Ledger }
 }
 
-const write = (path: string, ledger: Ledger) =>
+export const write = (path: string, ledger: Ledger) =>
   writeFileSync(path, `${JSON.stringify(ledger, null, 2)}\n`)
 
 /** `polish stack init`: writes the ledger of a new stack run. A ledger that is there stays. */
@@ -133,7 +134,7 @@ export function stackCheck(exec: Exec, args: Args, io: IO): number {
 }
 
 /** The head of each branch of the stack. */
-function heads(exec: Exec, cwd: string, ledger: Ledger): Record<string, string> {
+export function heads(exec: Exec, cwd: string, ledger: Ledger): Record<string, string> {
   return Object.fromEntries(
     ledger.branches.map(b => {
       const head = sha(exec, cwd, `refs/heads/${b.branch}`)
@@ -182,7 +183,7 @@ function stopOperation(exec: Exec, cwd: string): void {
  * branches from different rounds. The changes of tracked files that are not committed go too.
  */
 export function stackRestore(exec: Exec, args: Args, io: IO): number {
-  const { ledger } = readLedger(exec, args, io.cwd)
+  const { ledger, path } = readLedger(exec, args, io.cwd)
   const wave = ledger.waves.at(-1)
   if (!wave) throw new UsageError('the ledger has no saved heads: `polish stack save` writes them')
   stopOperation(exec, io.cwd)
@@ -212,6 +213,9 @@ export function stackRestore(exec: Exec, args: Args, io: IO): number {
     )
     return 1
   }
+  // The stack report shows the restore of the round.
+  wave.restored = true
+  write(path, ledger)
   io.out(
     `Each branch is at its head of the start of ${wave.finish ? 'the report pass' : `round ${wave.round}`}.`,
   )
@@ -374,6 +378,10 @@ export function stackOwner(exec: Exec, args: Args, io: IO): number {
   return 0
 }
 
+/** The problem of a page key whose folder has no stack report page. The folder comes before it. */
+const NO_STACK_REPORT =
+  '"report" names this folder, and it has no stack report page. Run `polish stack report` with no --out.'
+
 /**
  * `polish stack summary`: the stack summary of the ledger, for the top pull request. It prints
  * the text or writes it to `--out`. With `--post`, `post` gets the text, as a comment by the user
@@ -392,8 +400,13 @@ export async function stackSummaryCommand(
   if (printCheckProblems(io, o)) return 1
   const ledger = o.raw as Ledger
   const now = heads(exec, io.cwd, ledger)
+  // A page key must name a stack report page, so the link of the summary opens.
+  const page = ledger.report?.startsWith('quality/') ? reportPage(io.cwd, ledger.report) : undefined
+  if (page && !existsSync(join(io.cwd, page.path)))
+    return printCheck(io, o.file, [`${posix.dirname(page.path)}: ${NO_STACK_REPORT}`]) ? 1 : 0
+  const report = page ?? (ledger.report ? { url: ledger.report } : undefined)
   if (!args.flags.post) {
-    const text = stackSummary(ledger, now)
+    const text = stackSummary(ledger, now, { report })
     const out = flag(args, 'out')
     if (!out) {
       io.out(text)
@@ -417,10 +430,12 @@ export async function stackSummaryCommand(
     throw new UsageError(
       `the head of pull request ${top.pr} is not the local head of ${top.branch}. Push the stack, then post again.`,
     )
-  io.out(`Summary: ${await post(repo, top.pr, byUser => stackSummary(ledger, now, { byUser }))}`)
+  io.out(
+    `Summary: ${await post(repo, top.pr, byUser => stackSummary(ledger, now, { byUser, report }))}`,
+  )
   return 0
 }
 
 /** Prints the problems of a ledger that has one or more. Returns true when it has a problem. */
-const printCheckProblems = (io: IO, o: Opened) =>
+export const printCheckProblems = (io: IO, o: Opened) =>
   o.problems.length > 0 && printCheck(io, o.file, o.problems)
