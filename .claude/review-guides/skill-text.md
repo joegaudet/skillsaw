@@ -9,20 +9,28 @@ paths:
 
 This guide is for the reviewer of the skill text: each `SKILL.md` and each reference file.
 `CLAUDE.md` has the rules of the repo. This guide adds what a reviewer of a skill knows.
+A section with `(Important)` on its heading gives Important findings. A break of a `**Must:**`
+line is Important too. Each other finding is a Nit.
 
 The tests already check two things, so do not review them here:
 
 - The prose: `tests/prose/repo.test.ts` runs the prose check on each skill.
 - The word budget: `scripts/skill-budget.test.mjs`.
 
-## The Switchyard copies
+## The Switchyard copies (Important)
 
 `skills/switchyard/` and `skills/switchyard-design/` are copies from a different repo.
-`scripts/sync-switchyard.mjs` writes them, and `scripts/switchyard.lock.json` locks them.
+`scripts/sync-switchyard.mjs` writes them, and `scripts/switchyard.lock.json` locks them. An
+edit by hand breaks the lock, and the next sync removes it.
 
-**Must:** A change does not edit a file of `skills/switchyard/` or `skills/switchyard-design/` by hand.
+Flag:
 
-Do not review the text of the copies against the other sections of this guide.
+- A change to a file of `skills/switchyard/` or `skills/switchyard-design/` with no change
+  to `scripts/switchyard.lock.json`.
+
+Do not flag:
+
+- The text of the copies against the other sections of this guide.
 
 ## All agents
 
@@ -93,9 +101,16 @@ The budget test counts the words. It does not see a fact that two files have.
 - An example has real values: a path, a SHA, a count. It does not have placeholder text that an
   agent can copy into a result.
 
-## A new skill
+## A new skill (Important)
 
-A new skill is also in these places. A change that adds a skill and leaves one out is a finding.
+A person finds a skill from the lists and the site. A skill that is in no list is not found.
+A new skill is also in each place of the list below.
+
+Flag:
+
+- A change that adds a skill and leaves out one of these places.
+
+The places:
 
 - `skills/README.md`: one row in the Skills table.
 - `README.md`: one row in the skill table.

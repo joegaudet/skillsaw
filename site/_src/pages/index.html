@@ -368,7 +368,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </div>
       <ul>
         <li>Each thread stays open, so a reviewer sees each finding and its reply with no click.</li>
-        <li>The code-review pass reads each <code>REVIEW.md</code> of the diff. It checks the diff against their rules. The review names the files.</li>
+        <li>The code-review pass reads the root <code>REVIEW.md</code>, and checks the diff against its rules. A <code>REVIEW.md</code> in a folder above a changed file gets an area review. The review names the files.</li>
         <li>A <a href="guide/review-guide.html">review guide</a> has what the reviewers of one area know. A change in that area gets an area review against it, and each finding names the guide.</li>
         <li>The quality report of the round is a page on claude.ai. The review has the link. The repo gets no report page.</li>
         <li>The review body has the order and the words of the report, so a reader finds each finding in both.</li>
@@ -399,7 +399,42 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
-<section class="section" id="ladder" aria-labelledby="ladder-title">
+<section class="section" id="guides" aria-labelledby="guides-title">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <p class="eyebrow">Review by area</p>
+        <h2 id="guides-title">A review guide for each area of the code</h2>
+        <p>
+          The agent reads each rule for each task, so a rule must be short. A
+          <a href="guide/review-guide.html">review guide</a> is long, and it needs judgment: it
+          has the traps of one part of the code, and the reasons. Only the reviewer of that area
+          reads it, and only when a change touches the area.
+        </p>
+      </div>
+      <ul>
+        <li>Each section is one risk, and its heading can give a severity. A <code>Flag:</code> line is a thing that the reviewer can check. A <code>Do not flag:</code> line stops a false finding.</li>
+        <li>Four starters give the first version for a framework: <code>django</code>, <code>rails</code>, <code>ember</code> and <code>react</code>. Django and Rails also have a starter for migrations.</li>
+        <li>A starter is not active. The skill copies it into your repo, and your team edits it.</li>
+        <li>A <code>REVIEW.md</code> in a folder is a guide for that folder.</li>
+      </ul>
+      <p class="small">
+        The example is a real run. The change is for Shelfmark, an invented library app: a
+        member renews a loan. A subagent got the <code>django</code> starter and the change. It
+        gave this finding and three more.
+      </p>
+      <p class="review-actions">
+        <a class="button" href="guide/review-guide.html#starters">See the six starters</a>
+        <a class="button ghost" href="guide/review-guide.html">Read about review-guide</a>
+      </p>
+    </div>
+    <div class="review-sample">
+    <!--@starter-finding django 0-->
+    </div>
+  </div>
+</section>
+
+<section class="section soft" id="ladder" aria-labelledby="ladder-title">
   <div class="container split">
     <div>
       <div class="section-head">
@@ -435,7 +470,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
-<section class="section soft" id="share" aria-labelledby="share-title">
+<section class="section" id="share" aria-labelledby="share-title">
   <div class="container split">
     <div>
       <div class="section-head">
@@ -472,7 +507,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
-<section class="section" id="video" aria-labelledby="video-title">
+<section class="section soft" id="video" aria-labelledby="video-title">
   <div class="container split">
     <div>
       <div class="section-head">

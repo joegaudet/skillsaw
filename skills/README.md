@@ -17,7 +17,7 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | `qa-steps` | Writes the Q/A steps of a feature from the one-pager and the PRD. Each check is a card with the steps, the expected result and the requirement IDs. The tester marks each check Pass, Fail or Blocked, and can link one Loom video. | `docs/qa-steps/YYYY-MM-DD-slug/index.html` | `qa-steps new`, `build`, `check` |
 | `e2e-tests` | Writes the end-to-end tests of a feature from the PRD criteria, as Gherkin scenarios with step definitions that drive Harnessed harnesses. Writes a harness for each component that has none, and links each scenario to the PRD, the Q/A steps and the walkthrough. | `e2e/features/*.feature` and their step files | `prd`, `qa-steps` and `walkthrough` `build`, `check` |
 | `code-quality` | Gives the quality method for plan, code and review work, and builds the quality report. | `docs/quality/YYYY-MM-DD-branch/index.html` (then `-02`, `-03` for the next reports of that day and branch) and `.skillsaw/quality-history.json` | `quality doctor`, `measure`, `report` (`--no-save`, `--accepted`), `check`; `hints` |
-| `review-guide` | Writes, changes or switches off a review guide: one Markdown file for one area of responsibility. It has the review knowledge of the area, the globs of its files and its mandatory lines. The area review of `polish-once` reads it. | `.claude/review-guides/<name>.md` in the repo (and `.agents/review-guides/<name>.md` when the repo has an `.agents/` folder), or `~/.claude/review-guides/<name>.md` for the user | None |
+| `review-guide` | Writes, changes or switches off a review guide: one Markdown file for one area of responsibility. It has the review knowledge of the area, the globs of its files, and its sections with their severity. It can start from a starter for Django, Rails, Ember or React. The area review of `polish-once` reads it. | `.claude/review-guides/<name>.md` in the repo (and `.agents/review-guides/<name>.md` when the repo has an `.agents/` folder), or `~/.claude/review-guides/<name>.md` for the user | None |
 | `polish-once` | Runs one polish round on the diff: simplify, code quality, code review, security review. Its code-quality pass is the Review role of `code-quality`. Its code-review pass ends with one area review for each review guide that matches the changed files. | A round record. With `comments=yes`: one commit and one pull request comment, or a comment file in `.skillsaw/polish/<branch-slug>/` when there is no pull request. One quality report for the round, built after its fixes and gates. The accepted findings in `.skillsaw/polish/<branch-slug>/accepted.json`. | `quality measure`, `quality report` |
 | `polish-loop` | Calls `polish-once` for each round until the diff is stable. | One round record and one quality report for each round | `quality measure` |
 | `ticket` | Writes or reviews one ticket in the issue tracker (build, decision or tracking). The ticket has its size, its priority, its epic or project and links back to the pages. | A ticket in the tracker, or its text when the agent has no tool for the tracker | `tracker show`, `tracker url` |
@@ -60,7 +60,13 @@ Code), in `.agents/rules/` (npm install, other agents), or in `rules/` of the sk
 
 A review guide is different from a rule: only the reviewer of its area reads it, so it stays
 out of the main context of the agent. `review-guide/reference/guide-format.md` defines its
-format and the four folders where an agent looks for it. skillsaw ships no review guide.
+format, the severity of its sections and the four folders where an agent looks for it. A
+`REVIEW.md` in a folder below the repo root is a review guide for that folder.
+
+skillsaw ships no active review guide. It ships six starters in `review-guide/starters/`:
+`django`, `django-migrations`, `rails`, `rails-migrations`, `ember` and `react`. A starter is a
+guide only after the `review-guide` skill copies it into a repo (`starter=<name>`), because a
+team owns its guide.
 
 ## Config keys
 

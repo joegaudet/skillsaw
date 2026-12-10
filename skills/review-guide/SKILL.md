@@ -1,7 +1,7 @@
 ---
 name: review-guide
-description: Write, change or switch off a review guide - one Markdown file with the review knowledge of one area of responsibility (AOR), the globs of its files and its mandatory lines. The polish skills then review each change of that area against it. Use when the user asks for a review guide, or wants to record how reviewers check one part of the code.
-argument-hint: "[name=NAME] [level=repo|user] [paths=GLOB,GLOB]"
+description: Write, change or switch off a review guide - one Markdown file with the review knowledge of one area of responsibility (AOR), the globs of its files, and its sections with their severity. It can start from a starter for Django, Rails, Ember or React. The polish skills then review each change of that area against it. Use when the user asks for a review guide, or wants to record how reviewers check one part of the code.
+argument-hint: "[name=NAME] [level=repo|user] [paths=GLOB,GLOB] [starter=NAME|list]"
 ---
 
 # Review guide
@@ -16,7 +16,8 @@ context of the agent.
 | File | Contents |
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank of the interview |
-| [reference/guide-format.md](reference/guide-format.md) | The format of a guide, the chain of its four levels, and how to find the guides that match |
+| [reference/guide-format.md](reference/guide-format.md) | The format of a guide and of its sections, and the severity. The chain of its four levels, the nested `REVIEW.md`, and how to find the guides that match |
+| `starters/<name>.md` | The starters: a first version of a guide for one framework ("Starters" below) |
 
 This skill writes one file. It has no CLI command and no config key.
 
@@ -25,6 +26,7 @@ This skill writes one file. It has no CLI command and no config key.
 | `name` | The name of the area, in kebab-case | The name that you propose from the code |
 | `level` | `repo`, `user` | `repo` |
 | `paths` | Globs from the repo root, with a comma between them | The globs that you propose from the code |
+| `starter` | The name of a starter, or `list` | None. The interview offers each starter that matches the repo. |
 
 ## Procedure
 
@@ -36,6 +38,7 @@ This skill writes one file. It has no CLI command and no config key.
    guide, and a guide does not copy a rule.
 3. `CODEOWNERS`, if it exists.
 4. The code of the area: `git ls-files`, then the files that show its conventions.
+5. The manifests of the repo, to find the starters that match ("Starters" below).
 
 ### 2. Interview
 
@@ -50,16 +53,19 @@ gives the first option.
 | `user` | `~/.claude/review-guides/<name>.md` |
 
 - Write the frontmatter and the text as `reference/guide-format.md` says.
-- Write one section for each topic. Give each section a heading that a finding can cite.
+- Write one section for each risk: a class of incident, such as "Object access by id". Do not
+  write one section for each layer of the code. Give each section the form of "A section" in
+  `reference/guide-format.md`, and the severity of the interview on its heading.
 - Write what a general review cannot see in the diff: a convention, its reason, and the error
   that occurs without it. Name a file of the repo that shows it.
-- Put each Must line of the interview in the section of its topic.
+- Make each `Flag:` line a thing that a reviewer can check. Where possible, ask for a proof,
+  such as a test.
 - For a topic that a rule or a `REVIEW.md` has, write one line with the name of that file.
 
 ### 4. Check
 
 1. Run `git ls-files -- ':(glob)<glob>'` for each glob. Each glob must match one file or more.
-   Correct a glob that matches nothing.
+   Correct a glob that matches nothing. For a starter, see "Starters", step 4.
 2. Make sure that no other guide of that level has the same `name`.
 3. Tell the user which guide of a lower level this guide replaces. The agent then reads only
    the new file.
@@ -77,16 +83,52 @@ gives the first option.
 To change a guide of the user or of the plugin for one repo, write a guide with the same `name`
 at the `repo` level. It replaces the whole file, so copy the text that you keep.
 
+## Starters
+
+A starter is a review guide for one framework that ships with this skill. It is not active:
+no folder of the chain has it. A team owns its guide, an active guide of the plugin gives
+findings that no person asked for, and the versions of a framework are different. So a starter
+becomes a guide only when this skill copies it into a repo.
+
+| Starter | Offer it when |
+|---------|---------------|
+| `django`, `django-migrations` | A `pyproject.toml` or a `requirements*.txt` names `django`. |
+| `rails`, `rails-migrations` | A `Gemfile` names `rails`. |
+| `ember` | A `package.json` names `ember-source`. |
+| `react` | A `package.json` names `react`. |
+
+Find the manifests with `git ls-files`. The files are in `starters/` of the folder of this
+skill.
+
+With `starter=list`, print each starter, its section headings, and if it matches the repo.
+Then stop: write no file.
+
+With `starter=<name>`, or when the user selects a starter in the interview:
+
+1. Read `starters/<name>.md`. For a name that is not there, print the list and stop.
+2. Do the interview. The starter gives the first option of each question: its `name`, its
+   `paths` and its sections.
+3. Copy the file to the folder of step 3 of the procedure. Then apply the answers.
+4. Check each glob as step 4 of the procedure says. When the manifest is in a folder below
+   the repo root, put that folder before each glob that does not start with `**`. Tell the
+   user each glob that matches nothing, then remove it. If no glob stays, do not write the
+   guide.
+5. Tell the user to edit the text. A guide is the knowledge of the team, and the starter is
+   only the first version: remove a section that does not apply, and add the traps of the
+   repo.
+
 ## Switch a guide off
 
 - At its own level: delete the file, after the user says yes.
 - A guide of the user or of the plugin, for one repo: write a guide with the same `name` and
   `paths: []` at the `repo` level. Give the reason in one line of text.
+- A nested `REVIEW.md`: see "A nested `REVIEW.md`" in `reference/guide-format.md`.
 
 ## Result
 
 - The path of each file that you wrote, the level and the `name`.
 - Each glob, with the count of files that it matches.
-- The Must lines.
+- The sections, each with its severity.
+- The starter that the guide came from, or "none".
 - The guide that this guide replaces, or "none".
 - Each question, its answer and each assumption.

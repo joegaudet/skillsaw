@@ -46,7 +46,7 @@ user, and commit that file with the round.
 | `notes`    | Optional. Lines in your own words for the report, for example why two scores do not compare.
 | `stop`     | Optional. The stop line of `polish-loop`, for example "The loop stopped after round 3: the round changed nothing." The Health section shows it.             |
 | `passes`   | One `{ "pass", "checked" }` for each of the four passes and for each guide of the area review. `checked` says in one or two sentences what the pass read and checked. It is necessary for a pass with no finding. |
-| `guides`   | The paths that `polish guides` printed: each `REVIEW.md` that the code-review pass read. `polish review` refuses a record that leaves one out. The guides of the area review are not in this list. |
+| `guides`   | The paths that `polish guides` printed: each `REVIEW.md` of the diff. `polish review` refuses a record that leaves one out. The other guides of the area review are not in this list. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
 | `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
 

@@ -49,9 +49,18 @@ Write the test first, see it fail, then write the code.
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
-  is the one definition of its format and of the chain of its four folders. The plugin ships no
-  guide. The guides of this repo are in `.claude/review-guides/`. The site build shows
-  `skill-text.md` on the `review-guide` page, so run `pnpm site` after a change to it.
+  is the one definition of its format, of the severity of its sections, of the nested
+  `REVIEW.md` and of the chain of its four folders. The plugin ships no active guide. The guides
+  of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
+  `review-guide` page, so run `pnpm site` after a change to it.
+- A starter is a review guide in `skills/review-guide/starters/<name>.md`. It is not active:
+  the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
+  `review-guides/` of the plugin: that folder makes a guide active in each repo.
+  `tests/review-guide/starters.test.ts` checks the format of each starter. The site build
+  shows the starters on the `review-guide` page (`STARTERS` in `scripts/build-site.mjs`), so
+  run `pnpm site` after a change to one.
+- A nested `REVIEW.md` is a review guide for its folder, and its name is the path of the
+  folder. So the pass of a round record can be `Guide: packages/cli (repo)`.
 - The area review of `polish-once` (`reference/area-review.md`) is a prompt, with no file in
   `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
   (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
