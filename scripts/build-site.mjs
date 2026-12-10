@@ -417,6 +417,8 @@ const STARTER_COVERS = {
 
 const EXAMPLE_DIR = 'site/examples/review-guide/starters'
 
+const DIFF_TYPE = { '+': 'add', '-': 'del', ' ': 'ctx' }
+
 /**
  * The files of a unified diff. Each file has its path and its lines. A line has a type (`hunk`,
  * `ctx`, `add` or `del`) and its text. A line of the new file also has its number, `n`.
@@ -426,16 +428,23 @@ export function diffFiles(text) {
   let n = 0
   for (const line of text.split('\n')) {
     const file = /^diff --git a\/.+ b\/(.+)$/.exec(line)
-    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(line)
+    if (file) {
+      files.push({ path: file[1], lines: [] })
+      continue
+    }
     const lines = files[files.length - 1]?.lines
-    if (file) files.push({ path: file[1], lines: [] })
-    else if (hunk) {
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(line)
+    if (hunk) {
       n = Number(hunk[1])
       lines.push({ type: 'hunk', text: line })
-    } else if (!lines?.length) continue
-    else if (line[0] === '+') lines.push({ type: 'add', text: line.slice(1), n: n++ })
-    else if (line[0] === '-') lines.push({ type: 'del', text: line.slice(1) })
-    else if (line[0] === ' ') lines.push({ type: 'ctx', text: line.slice(1), n: n++ })
+      continue
+    }
+    // The header lines of a file (`---`, `+++`) are before its first hunk.
+    const type = DIFF_TYPE[line[0]]
+    if (!type || !lines?.length) continue
+    lines.push(
+      type === 'del' ? { type, text: line.slice(1) } : { type, text: line.slice(1), n: n++ },
+    )
   }
   return files
 }
