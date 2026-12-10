@@ -110,7 +110,9 @@ description: The polish-stack skill polishes a stack of pull requests as one cha
   The lower two change server code. The third changes server and client code. The top one
   changes client code only. The user starts the skill on the third one.
 </p>
-<pre><code>/skillsaw:polish-stack pr=23 comments=yes</code></pre>
+<div class="install">
+  <pre><code>/skillsaw:polish-stack pr=23 comments=yes</code></pre>
+</div>
 
 <h3 id="example-stack">1. The detected stack</h3>
 <p>
@@ -158,7 +160,9 @@ description: The polish-stack skill polishes a stack of pull requests as one cha
   The cause is in <code>server/holds/routes.py</code>, which #24 does not change. So the loop
   does not fix it. It gives the line to the coordinator, and the coordinator finds the owner:
 </p>
-<pre><code>npx @skillsaw/cli polish stack owner server/holds/routes.py:42 --at holds-filter</code></pre>
+<div class="install">
+  <pre><code>npx @skillsaw/cli polish stack owner server/holds/routes.py:42 --at holds-filter</code></pre>
+</div>
 <p>
   The command prints <code>Owner: holds-api (#22), commit &lt;SHA&gt;</code>. The coordinator
   writes message M-1 in the ledger, from <code>holds-filter</code> to <code>holds-api</code>.
@@ -283,15 +287,19 @@ description: The polish-stack skill polishes a stack of pull requests as one cha
   commit. The two upper branches were rebased, so only they get
   <code>--force-with-lease</code>:
 </p>
-<pre><code>git push --atomic origin holds-api holds-queue holds-filter --force-with-lease=holds-queue --force-with-lease=holds-filter</code></pre>
+<div class="install">
+  <pre><code>git push --atomic origin holds-api holds-queue holds-filter --force-with-lease=holds-queue --force-with-lease=holds-filter</code></pre>
+</div>
 <ul>
   <li><code>--atomic</code>: the remote takes all the branches or none. So the remote never has branches from different rounds.</li>
   <li>A lease refuses the push when the remote branch changed after your last fetch.</li>
   <li>Shelfmark in this example has no knowledge base, so the report pass made no commit. In a repo with a <a href="tree.html">knowledge base</a>, each branch gets one commit with its ladder rung, and each branch above the bottom is rebased.</li>
 </ul>
 <p>After the push, the agent posts the reviews from the bottom up, then the summary:</p>
-<pre><code>npx @skillsaw/cli polish review --record .skillsaw/polish/holds-api/round-1.record.json --pr 22 --post
+<div class="install">
+  <pre><code>npx @skillsaw/cli polish review --record .skillsaw/polish/holds-api/round-1.record.json --pr 22 --post
 npx @skillsaw/cli polish stack summary --post</code></pre>
+</div>
 
 <h2 id="commands">The commands</h2>
 <p>These are the CLI commands that the skill runs. No command pushes.</p>
