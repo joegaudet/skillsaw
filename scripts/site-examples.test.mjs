@@ -79,7 +79,11 @@ function fixture() {
   put(src, 'review-guide/round-1.review.json', '{"review":{}}')
   put(src, 'review-guide-starter/interview.json', '{"skill":"review-guide"}')
   put(src, 'review-guide/starters/django/change.diff', 'diff --git a/a.py b/a.py\n')
-  put(src, 'review-guide/starters/django/findings.json', '{"starter":"django"}')
+  put(
+    src,
+    'review-guide/starters/django/findings.json',
+    '{"starter":"django","reviewer":"/Users/ana/dev/app/cli.js"}',
+  )
   put(src, 'review-guide/starters/django/notes.txt', 'the work file of a run')
   return src
 }
@@ -117,12 +121,12 @@ describe('copyExamples', () => {
     const read = path => readFileSync(join(dest, path), 'utf8')
     assert.equal(read('review-guide/round-1.review.json'), '{"review":{}}')
     assert.equal(read('interviews/review-guide-starter.json'), '{"skill":"review-guide"}')
+    assert.equal(read('review-guide/starters/django/change.diff'), 'diff --git a/a.py b/a.py\n')
+    // The text of a run goes to a public site: no home folder name, as in each interview.
     assert.equal(
-      read('review-guide/starters/django/change.diff'),
-      'diff --git a/a.py b/a.py\n',
-      'byte for byte',
+      read('review-guide/starters/django/findings.json'),
+      '{"starter":"django","reviewer":"~/dev/app/cli.js"}',
     )
-    assert.equal(read('review-guide/starters/django/findings.json'), '{"starter":"django"}')
     assert.ok(!existsSync(join(dest, 'review-guide/starters/django/notes.txt')))
   })
 

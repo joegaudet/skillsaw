@@ -235,7 +235,7 @@ ${tabs(
     ],
     [
       label('Asked', asked.length),
-      `<p class="iv-lead">${run.asked.every(q => q.options) ? 'The maintainer saw these questions. The first option is the recommended one.' : 'The owner answered these questions. The run did not record their options.'}</p>\n${asked.join('\n')}`,
+      `<p class="iv-lead">${!run.asked.length ? 'The agent asked no question.' : run.asked.every(q => q.options) ? 'The maintainer saw these questions. The first option is the recommended one.' : 'The owner answered these questions. The run did not record their options.'}</p>\n${asked.join('\n')}`,
     ],
     [
       label('Assumptions', run.assumptions.length),
@@ -426,7 +426,7 @@ const DIFF_TYPE = { '+': 'add', '-': 'del', ' ': 'ctx' }
 export function diffFiles(text) {
   const files = []
   let n = 0
-  for (const line of text.split('\n')) {
+  for (const line of text.replace(/\n$/, '').split('\n')) {
     const file = /^diff --git a\/.+ b\/(.+)$/.exec(line)
     if (file) {
       files.push({ path: file[1], lines: [] })
@@ -435,12 +435,14 @@ export function diffFiles(text) {
     const lines = files[files.length - 1]?.lines
     const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(line)
     if (hunk) {
+      if (!lines) throw new Error('a diff has a hunk before the first file')
       n = Number(hunk[1])
       lines.push({ type: 'hunk', text: line })
       continue
     }
     // The header lines of a file (`---`, `+++`) are before its first hunk.
-    const type = DIFF_TYPE[line[0]]
+    // An editor can remove the space of a context line that has no text.
+    const type = DIFF_TYPE[line[0] ?? ' ']
     if (!type || !lines?.length) continue
     lines.push(
       type === 'del' ? { type, text: line.slice(1) } : { type, text: line.slice(1), n: n++ },
@@ -456,21 +458,28 @@ export function diffFiles(text) {
 export function starterExample(root, name) {
   const dir = join(root, EXAMPLE_DIR, name)
   if (!existsSync(join(dir, 'findings.json'))) return undefined
-  return {
-    files: diffFiles(readFileSync(join(dir, 'change.diff'), 'utf8')),
-    review: JSON.parse(readFileSync(join(dir, 'findings.json'), 'utf8')),
-  }
+  const review = JSON.parse(readFileSync(join(dir, 'findings.json'), 'utf8'))
+  if (!Array.isArray(review.notFlagged)) throw new Error(`starter ${name}: no notFlagged list`)
+  // The severity goes into a class name, so it is one of the two that a guide gives.
+  const wrong = review.findings.find(f => !['Important', 'Nit'].includes(f.severity))
+  if (wrong)
+    throw new Error(`starter ${name}: the severity "${wrong.severity}" is not one of a guide`)
+  return { files: diffFiles(readFileSync(join(dir, 'change.diff'), 'utf8')), review }
 }
 
 const DIFF_MARK = { add: '+', del: '-', ctx: ' ' }
 
-// One file of a change. `marks` gives the lines that the review names: `hit` for a finding,
-// `clear` for a "Do not flag" item. Not a `pre`: the build highlights each `pre` as a command.
+const MARK_WORD = { hit: 'Finding. ', clear: 'Not flagged. ' }
+
+// One file of a change. `marks` gives the lines that the review names, each with a list:
+// `hit` for a finding, `clear` for a "Do not flag" item. A mark is a colour and a word for a
+// screen reader. Not a `pre`: the build highlights each `pre` as a command.
 function diffView(file, marks, lines = file.lines) {
   const rows = lines.map(l => {
     if (l.type === 'hunk') return `<span class="dl hunk">${esc(l.text)}</span>`
-    const mark = l.n === undefined ? undefined : marks.get(`${file.path}:${l.n}`)
-    return `<span class="dl ${l.type}${mark ? ` is-${mark}` : ''}"><span class="dn">${l.n ?? ''}</span><span class="dm">${DIFF_MARK[l.type]}</span>${esc(l.text)}</span>`
+    const on = (l.n !== undefined && marks.get(`${file.path}:${l.n}`)) || []
+    const words = on.map(m => `<span class="sr-only">${MARK_WORD[m]}</span>`).join('')
+    return `<span class="dl ${[l.type, ...on.map(m => `is-${m}`)].join(' ')}"><span class="dn">${l.n ?? ''}</span>${words}<span class="dm">${DIFF_MARK[l.type]}</span>${esc(l.text)}</span>`
   })
   return `<figure class="diff">
 <figcaption><code>${esc(file.path)}</code></figcaption>
@@ -492,11 +501,18 @@ ${body}
 </li>`
 }
 
-const marksOf = review =>
-  new Map([
-    ...review.notFlagged.map(f => [`${f.path}:${f.line}`, 'clear']),
-    ...review.findings.map(f => [`${f.path}:${f.line}`, 'hit']),
-  ])
+// The marks of each line that a review names. One line can have the two marks.
+function marksOf(review) {
+  const marks = new Map()
+  const add = (f, mark) => {
+    const key = `${f.path}:${f.line}`
+    const on = marks.get(key) ?? []
+    if (!on.includes(mark)) marks.set(key, [...on, mark])
+  }
+  for (const f of review.findings) add(f, 'hit')
+  for (const f of review.notFlagged) add(f, 'clear')
+  return marks
+}
 
 /** The example of a starter: the change, then each finding of the area review. */
 export function exampleView({ files, review }) {
@@ -510,11 +526,11 @@ export function exampleView({ files, review }) {
 ${files.map(f => diffView(f, marks)).join('\n')}
 </div>
 <div class="xr-found">
-<h4>The area review: ${n} findings, and 1 item that it did not flag</h4>
+<h4>The area review: ${plural(n, 'finding')}, and ${plural(review.notFlagged.length, 'item')} that it did not flag</h4>
 <ol class="findings">
 ${[...review.findings, ...review.notFlagged].map(findingView).join('\n')}
 </ol>
-<p class="small">${inline(review.reviewer)} The text of each finding is the text of the reviewer.</p>
+<p class="small">${inline(review.reviewer)} The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
 </div>
 </div>
 </div>`
@@ -523,22 +539,35 @@ ${[...review.findings, ...review.notFlagged].map(findingView).join('\n')}
 /** Finding `i` of the example of a starter, with the lines of the change around it. */
 export function findingExampleView({ files, review }, i) {
   const f = review.findings[i]
+  if (!f) throw new Error(`the example of ${review.starter} has no finding ${i}`)
   const file = files.find(x => x.path === f.path)
-  const at = file.lines.findIndex(l => l.n === f.line)
+  const at = file?.lines.findIndex(l => l.n === f.line) ?? -1
+  if (at === -1) throw new Error(`${review.starter}: ${f.path}:${f.line} is not in the change`)
   const lines = file.lines.slice(Math.max(at - 3, 0), at + 5).filter(l => l.type !== 'hunk')
   return `<div class="xr xr-one">
-${diffView(file, new Map([[`${f.path}:${f.line}`, 'hit']]), lines)}
+${diffView(file, new Map([[`${f.path}:${f.line}`, ['hit']]]), lines)}
 <ol class="findings">
 ${findingView(f)}
 </ol>
 </div>`
 }
 
-// The sections of a starter, each with the severity of its heading.
-function sectionList(sections) {
-  const items = sections.map(s => {
-    const [, title, sev] = /^(.*?)(?: \((Important|Nit)\))?$/.exec(s)
-    return `<li>${esc(title)} ${sev ? severity(sev) : severity('lines', 'On each line')}</li>`
+/**
+ * The sections of a guide, each with its severity. `sections` has the heading and the text of
+ * each one. A heading with no severity gives a Nit ("Severity" in guide-format.md), unless
+ * each line of its list has its own severity.
+ */
+export function sectionList(sections) {
+  const items = sections.map(([heading, text]) => {
+    const [, title, sev] = /^(.*?)(?: \((Important|Nit)\))?$/.exec(heading)
+    // One list item can have two lines of text: join them before the test.
+    const lines = text
+      .replace(/\n {2,}/g, ' ')
+      .split('\n')
+      .filter(l => l.startsWith('- '))
+    const each = lines.length > 0 && lines.every(l => /\((Important|Nit)\)\.?$/.test(l))
+    const badge = sev ? severity(sev) : each ? severity('lines', 'On each line') : severity('Nit')
+    return `<li>${esc(title)} ${badge}</li>`
   })
   return `<ul class="starter-sections">\n${items.join('\n')}\n</ul>`
 }
@@ -557,7 +586,9 @@ function startersView(root) {
       [
         `<p class="starter-covers">${inline(STARTER_COVERS[r.name])}</p>`,
         `<p class="starter-files"><strong>Files.</strong> ${r.paths.map(p => `<code>${esc(p)}</code>`).join(' ')}</p>`,
-        sectionList(r.sections),
+        sectionList(
+          r.sections.map(h => [h, starterSection(root, r.name, h).split('\n').slice(1).join('\n')]),
+        ),
         example
           ? exampleView(example)
           : '<p class="small">This starter has no example run on this page.</p>',

@@ -222,11 +222,12 @@ export function writeTreeInputs(dest) {
 const STARTER_FILES = ['change.diff', 'findings.json']
 
 // The examples of the review-guide page: each review of a polish round, and each starter
-// example. The copy is byte for byte, and it leaves out each other file of a run.
+// example. The copy leaves out each other file of a run, and it has no home folder name and
+// no private link, as each interview.
 function copyGuideExamples(src, dest) {
   const put = path => {
     mkdirSync(dirname(join(dest, path)), { recursive: true })
-    cpSync(join(src, path), join(dest, path))
+    writeFileSync(join(dest, path), scrub(readFileSync(join(src, path), 'utf8')))
   }
   const list = dir => (existsSync(dir) ? readdirSync(dir).sort() : [])
   for (const name of list(src).filter(n => n.endsWith('.review.json'))) put(name)

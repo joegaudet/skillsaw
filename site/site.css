@@ -2311,7 +2311,8 @@ td:first-child code {
 }
 
 .sev.important {
-  background: color-mix(in oklab, var(--amber) 14%, var(--surface));
+  /* 7%: the text is 4.6:1 or more on the tint in the two schemes. */
+  background: color-mix(in oklab, var(--amber) 7%, var(--surface));
   color: var(--amber);
 }
 
@@ -2458,6 +2459,13 @@ td:first-child code {
   box-shadow: inset 3px 0 0 #6fcf97;
 }
 
+/* A line with a finding and a "Do not flag" item has the two bars. */
+.dl.is-hit.is-clear {
+  box-shadow:
+    inset 3px 0 0 #fbbf24,
+    inset 6px 0 0 #6fcf97;
+}
+
 .dl.is-clear .dn {
   color: #6fcf97;
   font-weight: 600;
@@ -2513,4 +2521,13 @@ td:first-child code {
 .starter-files {
   margin-bottom: 0.75rem;
   font-size: 0.9rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

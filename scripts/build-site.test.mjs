@@ -1,6 +1,7 @@
 // Tests for the site build: the generated parts of the pages, and that site/ is up to date.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +12,8 @@ import {
   chatView,
   configKeys,
   diffFiles,
+  findingExampleView,
+  sectionList,
   dataUri,
   footer,
   inline,
@@ -528,8 +531,15 @@ describe('build', () => {
         assert.ok(heading, `${at}: no section "${f.section}"`)
         if (!f.severity) continue
         cited.add(f.section)
-        const text = starterSection(root, name, heading)
-        assert.ok(text.includes(`(${f.severity})`), `${at}: ${f.severity} is not in the section`)
+        // The severity of the heading, else one that a line of the section gives.
+        const ofHeading = / \((Important|Nit)\)$/.exec(heading)?.[1]
+        const lines = starterSection(root, name, heading).split('\n').slice(1).join('\n')
+        assert.ok(
+          ofHeading
+            ? f.severity === ofHeading || lines.includes(`(${f.severity})`)
+            : lines.includes(`(${f.severity})`),
+          `${at}: the section does not give ${f.severity}`,
+        )
         assert.ok(f.finding && f.remediation, at)
       }
       assert.ok(cited.size >= 2, `${name}: the findings cite two sections or more`)
@@ -571,6 +581,91 @@ describe('build', () => {
     assert.deepEqual(second.lines[1], { type: 'add', text: 'x = 1', n: 1 })
   })
 
+  it('reads two hunks, a line with no text and a note of diff, and refuses a hunk with no file', () => {
+    const [file] = diffFiles(
+      [
+        'diff --git a/a.js b/a.js',
+        '--- a/a.js',
+        '+++ b/a.js',
+        '@@ -1,3 +1,3 @@',
+        ' one',
+        '',
+        '-three',
+        '+3',
+        '\\ No newline at end of file',
+        '@@ -20,1 +20,2 @@',
+        ' twenty',
+        '+more',
+        '',
+      ].join('\n'),
+    )
+    assert.deepEqual(
+      file.lines.map(l => `${l.type}:${l.n ?? ''}`),
+      ['hunk:', 'ctx:1', 'ctx:2', 'del:', 'add:3', 'hunk:', 'ctx:20', 'add:21'],
+    )
+    assert.throws(() => diffFiles('@@ -1 +1 @@\n+x\n'), /a hunk before the first file/)
+  })
+
+  it('refuses an example with a severity that a guide does not have, or with no notFlagged', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'skillsaw-starter-'))
+    const example = join(dir, 'site/examples/review-guide/starters/django')
+    mkdirSync(example, { recursive: true })
+    writeFileSync(join(example, 'change.diff'), '')
+    const finding = { path: 'a.py', line: 1, section: 'S', severity: 'Critical' }
+    writeFileSync(
+      join(example, 'findings.json'),
+      JSON.stringify({ findings: [finding], notFlagged: [] }),
+    )
+    assert.throws(() => starterExample(dir, 'django'), /django: the severity "Critical"/)
+    writeFileSync(join(example, 'findings.json'), JSON.stringify({ findings: [] }))
+    assert.throws(() => starterExample(dir, 'django'), /django: no notFlagged list/)
+  })
+
+  it('refuses a finding of the marketing page that is not in the example', () => {
+    const example = starterExample(root, 'django')
+    assert.throws(() => findingExampleView(example, 9), /django has no finding 9/)
+    const moved = structuredClone(example)
+    moved.review.findings[0].line = 999
+    assert.throws(() => findingExampleView(moved, 0), /loans\/views\.py:999 is not in the change/)
+  })
+
+  it('marks each line of a finding and each line that the reviewer did not flag', () => {
+    const page = first.get('guide/review-guide.html')
+    for (const name of EXAMPLES) {
+      const { review } = starterExample(root, name)
+      const mark = (f, cls) =>
+        assert.match(
+          page,
+          new RegExp(
+            `<span class="dl [a-z]+ [a-z -]*${cls}[a-z -]*"><span class="dn">${f.line}</span>`,
+          ),
+          `${name}: ${f.path}:${f.line} has ${cls}`,
+        )
+      for (const f of review.findings) mark(f, 'is-hit')
+      for (const f of review.notFlagged) mark(f, 'is-clear')
+    }
+    // One line of django-migrations has a finding and a "Do not flag" item.
+    assert.match(page, /<span class="dl add is-hit is-clear"><span class="dn">24<\/span>/)
+    // A mark is not only a colour: a screen reader gets a word.
+    assert.match(page, /<span class="dn">38<\/span><span class="sr-only">Finding\. <\/span>/)
+  })
+
+  it('shows Nit for a section with no severity, and "On each line" for a Tests section', () => {
+    const html = sectionList([
+      ['Tests', 'Flag:\n- No test (Important).\n- Style\n  of a test (Nit).'],
+      ['Names', '- A name says what it does.'],
+      ['Money (Important)', 'Flag:\n- A float.'],
+    ])
+    assert.match(html, /<li>Tests <span class="sev lines">On each line<\/span><\/li>/)
+    assert.match(html, /<li>Names <span class="sev nit">Nit<\/span><\/li>/)
+    assert.match(html, /<li>Money <span class="sev important">Important<\/span><\/li>/)
+  })
+
+  it('says that the agent asked no question when the Asked tab is empty', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /<p class="iv-lead">The agent asked no question\.<\/p>/)
+  })
+
   it('shows each starter in a tab: what it covers, its sections, its example and its full text', () => {
     const page = first.get('guide/review-guide.html')
     assert.match(page, /<h2 id="starters">/)
@@ -607,7 +702,13 @@ describe('build', () => {
       assert.equal(panel.includes('class="xr"'), !!example, name)
       for (const f of example?.review.findings ?? []) {
         assert.ok(panel.includes(`<code>${esc(f.path)}:${f.line}</code>`), `${name}: ${f.path}`)
-        assert.ok(panel.includes(`<span class="sev ${f.severity.toLowerCase()}">`), name)
+        // The badge of the finding is in the head of its own card.
+        assert.ok(
+          panel.includes(
+            `<p class="finding-head"><span class="sev ${f.severity.toLowerCase()}">${f.severity}</span> <span class="finding-sec">${esc(f.section)}</span> <code>${esc(f.path)}:${f.line}</code></p>`,
+          ),
+          `${name}: the head of ${f.path}:${f.line}`,
+        )
       }
       if (example) assert.match(panel, /class="finding is-clear"/, `${name}: the Do not flag item`)
     }
