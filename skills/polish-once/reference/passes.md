@@ -103,7 +103,7 @@ So `low` fixes nothing, `medium` fixes the Important findings and `high` fixes a
 ## Code review
 
 1. Read the rules that apply: the agent instructions of the repo (`CLAUDE.md`, `AGENTS.md`),
-   each `REVIEW.md` that `polish guides` prints (`SKILL.md`, step 5), and the skillsaw rules
+   the root `REVIEW.md` (`SKILL.md`, step 5), and the skillsaw rules
    (`state-machines.md`, `enum-comparisons.md`). `SKILL.md` says where the rules are.
 2. For each changed function, check:
    - Correctness: empty input, a null value, the first and the last item, an error from a

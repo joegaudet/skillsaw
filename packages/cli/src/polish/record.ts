@@ -13,13 +13,19 @@ export const LEVELS = ['low', 'medium', 'high'] as const
 /** The levels of the chain of a review guide (`review-guide/reference/guide-format.md`). */
 export const GUIDE_LEVELS = ['repo', 'user', 'plugin'] as const
 
-/** The pass of an area review: the name of the review guide, and the level that gave it. */
+/**
+ * The pass of an area review: the name of the review guide, and the level that gave it. The name
+ * of a nested `REVIEW.md` is the path of its folder.
+ */
 export type GuidePass = `Guide: ${string} (${(typeof GUIDE_LEVELS)[number]})`
 /** One of the four passes, or the pass of one review guide. */
 export type Pass = (typeof PASSES)[number] | GuidePass
 
+// The name of a guide file is in kebab-case. The name of a nested `REVIEW.md` is the path of its
+// folder, so a name can have `/`, capital letters, `.` and `_`. A `.` or `..` part is no folder.
+const GUIDE_PART = String.raw`(?!\.{1,2}[/ ])[\w.-]+`
 const GUIDE_PASS = new RegExp(
-  `^Guide: [a-z0-9]+(?:-[a-z0-9]+)* \\((?:${GUIDE_LEVELS.join('|')})\\)$`,
+  `^Guide: ${GUIDE_PART}(?:/${GUIDE_PART})* \\((?:${GUIDE_LEVELS.join('|')})\\)$`,
 )
 const PASS_NAMES = `${PASSES.join(', ')}, or "Guide: <name> (${GUIDE_LEVELS.join('|')})"`
 

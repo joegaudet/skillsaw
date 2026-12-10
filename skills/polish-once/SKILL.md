@@ -100,13 +100,13 @@ To keep the code of an `Important` or `Nit` finding, accept it as "Accepted find
 
 ### 5. Code-review pass
 
-1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`), and read each file
-   that it prints: the `REVIEW.md` of the root and of each folder above a changed file.
+1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`). It prints the
+   `REVIEW.md` of the root and of each folder above a changed file. Read the root file.
 2. The command is `/code-review <level>`. Fix each real finding that the level includes.
-3. The command can miss a rule of a `REVIEW.md`. Check the diff against each rule. A break is
+3. The command can miss a rule of the root file. Check the diff against each rule. A break is
    `Important`, unless the file gives a different level.
-4. Put their paths in `guides` of the round record: `polish review` refuses a record that
-   leaves one out.
+4. Put each printed path in `guides` of the round record: `polish review` refuses a record
+   that leaves one out.
 5. Do the area review (`reference/area-review.md`), also after a built-in command.
 
 ### 6. Security-review pass

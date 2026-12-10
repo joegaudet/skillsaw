@@ -1,0 +1,35 @@
+---
+name: django-migrations
+paths:
+  - '**/migrations/*.py'
+---
+# Review guide: Django migrations
+
+## Reversible (Important)
+
+A migration that cannot go back makes a bad release permanent.
+
+Flag:
+- `RunPython` with no reverse function, or `RunSQL` with no `reverse_sql`.
+
+Do not flag:
+- `RunPython.noop` as the reverse, with a comment that gives the reason.
+
+## Models in a migration (Important)
+
+The model class of today does not match the schema at the time of an old migration.
+
+Flag:
+- An import of an app model. Use `apps.get_model`.
+
+## Large tables and deployed code (Important)
+
+Flag:
+- A schema change and a data change in one migration.
+- A column that is not null and has no default, on a table that has rows.
+- The removal or the rename of a column in the same release as the code that stops its use.
+- On PostgreSQL, an index on a large table that is not concurrent.
+
+## Names (Nit)
+
+- A migration name says what the migration does.

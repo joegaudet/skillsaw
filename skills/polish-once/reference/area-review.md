@@ -2,7 +2,7 @@
 
 The general code review finds defects in all the changed files. The area review checks the
 changed files of one area against its review guide. `review-guide/reference/guide-format.md`
-defines the guide, the chain of its levels and the match.
+defines the guide, its sections, the nested `REVIEW.md`, the chain and the match.
 
 ## Procedure
 
@@ -19,9 +19,8 @@ defines the guide, the chain of its levels and the match.
 5. Fix the findings that the level includes.
 6. Add one `passes` entry for each guide to the round record.
 
-A break of a `**Must:**` line is `Important`. Each other guide finding is a `Nit`. The `pass`
-of each one is `Guide: <name> (<level>)`, with the level name of the guide: `repo`, `user` or
-`plugin`. So a reader sees when a guide from outside the repo gave a finding.
+"Severity" in `guide-format.md` gives the severity of a finding. Its `pass` is
+`Guide: <name> (<level>)`, with the level name of the guide: `repo`, `user` or `plugin`.
 
 ## The prompt
 
@@ -38,8 +37,10 @@ Review guide `{name}`:
 
 - Read each file in full, and its change: git diff {base} -- <file>
 - Record a finding only when the change breaks the guide. Do not look for general defects.
+- Record nothing for a line of a "Do not flag:" list.
 - Do not record a problem in code that the change does not touch.
-- Give each finding as: path:line, what is wrong, what to do, and the section or the line
-  of the guide that it breaks. Say "Must" for a line that starts with **Must:**.
+- Give each finding as: path:line, what is wrong, what to do, the section that it breaks,
+  and its severity: the (Important) or (Nit) of its "Flag:" line, else Important for a
+  **Must:** line, else the severity of the section heading, else Nit.
 - With no finding, say in one line what you checked.
 ```

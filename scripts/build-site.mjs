@@ -12,7 +12,7 @@
 // The output is committed, because GitHub Pages publishes site/ with no build step. The pages
 // use no `fetch`, so they also work from `file://`. Two runs give the same bytes. The build
 // highlights each code block (scripts/highlight.mjs), so a page loads no highlighter.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -367,6 +367,47 @@ export function guideView(source) {
 </div>`
 }
 
+// The starters of the review-guide skill, in the order of the page.
+const STARTERS = ['django', 'django-migrations', 'rails', 'rails-migrations', 'ember', 'react']
+const STARTER_DIR = 'skills/review-guide/starters'
+
+/** Each starter: its name, its globs and its section headings, from its file. */
+export function starterRows(root) {
+  const files = readdirSync(join(root, STARTER_DIR)).filter(f => f.endsWith('.md'))
+  const unknown = files.filter(f => !STARTERS.includes(f.slice(0, -3)))
+  if (unknown.length) throw new Error(`a starter is not in STARTERS: ${unknown.join(', ')}`)
+  return STARTERS.map(name => {
+    const source = readFileSync(join(root, STARTER_DIR, `${name}.md`), 'utf8')
+    const [, front, text] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source)
+    return {
+      name,
+      paths: [...front.matchAll(/^ {2}- '(.+)'$/gm)].map(m => m[1]),
+      sections: [...text.matchAll(/^## (.+)$/gm)].map(m => m[1]),
+    }
+  })
+}
+
+/** The Markdown of one section of a starter: its heading and the text below it. */
+export function starterSection(root, name, heading) {
+  const source = readFileSync(join(root, STARTER_DIR, `${name}.md`), 'utf8')
+  const start = source.indexOf(`\n## ${heading}\n`)
+  if (start === -1) throw new Error(`starter ${name}: no section "${heading}"`)
+  const end = source.indexOf('\n## ', start + 1)
+  return source.slice(start + 1, end === -1 ? undefined : end).trim()
+}
+
+/** The table of the starters: the name, the globs and the sections of each one. */
+function startersView(root) {
+  return table(
+    ['Starter', 'Files', 'Sections'],
+    starterRows(root).map(r => [
+      `\`${r.name}\``,
+      r.paths.map(p => `\`${p}\``).join(' '),
+      r.sections.join(' · '),
+    ]),
+  )
+}
+
 /** Inline comment `i` of a review plan, with its reply, as one item of a list of threads. */
 export function reviewThread(plan, i) {
   const c = plan.review.comments[i]
@@ -586,6 +627,11 @@ function directivesOf(root) {
         Number(i),
       )}\n</ol>`,
     guide: name => guideView(read(`.claude/review-guides/${name}.md`)),
+    starters: () => startersView(root),
+    starter: (name, ...heading) =>
+      `<div class="review">\n<div class="review-body md">\n${markdown(
+        starterSection(root, name, heading.join(' ')),
+      )}\n</div>\n</div>`,
     review: path => reviewView(JSON.parse(read(`site/examples/${path}`))),
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,

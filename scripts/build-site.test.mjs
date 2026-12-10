@@ -17,7 +17,11 @@ import {
   markdown,
   reviewThread,
   reviewView,
+  starterRows,
+  starterSection,
 } from './build-site.mjs'
+
+const esc = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -468,6 +472,34 @@ describe('build', () => {
     for (const name of ['guide/polish-once.html', 'guide/polish-loop.html'])
       assert.match(first.get(name), /<a href="review-guide\.html">/, name)
     assert.match(first.get('index.html'), /href="guide\/review-guide\.html"/)
+  })
+
+  it('shows the section form, the nested REVIEW.md and the six starters on the review-guide page', () => {
+    const page = first.get('guide/review-guide.html')
+    for (const id of ['sections', 'nested', 'starters'])
+      assert.match(page, new RegExp(`<h2 id="${id}">`), id)
+    // The table of the starters comes from the files of skills/review-guide/starters.
+    const rows = starterRows(root)
+    assert.deepEqual(
+      rows.map(r => r.name),
+      ['django', 'django-migrations', 'rails', 'rails-migrations', 'ember', 'react'],
+    )
+    for (const { name, sections } of rows) {
+      assert.match(page, new RegExp(`<td><code>${name}</code></td>`), name)
+      assert.ok(sections.length > 2, name)
+      for (const section of sections) assert.ok(page.includes(esc(section)), `${name}: ${section}`)
+    }
+    assert.ok(rows[0].sections.includes('Object access by id (Important)'))
+    // One section of a starter is the example: its heading with the severity, and its two lists.
+    assert.match(page, /<h5>Object access by id \(Important\)<\/h5>/)
+    assert.match(page, /<p>Flag:<\/p>\n<ul>\n<li>An endpoint, a task or a serializer field/)
+    assert.match(page, /<p>Do not flag:<\/p>\n<ul>\n<li>A view that uses a base queryset/)
+    assert.match(page, /starter=django/)
+    assert.match(first.get('llms.txt'), /\[review-guide\]\([^)]+\): .*starter/)
+  })
+
+  it('refuses a starter section that does not exist', () => {
+    assert.throws(() => starterSection(root, 'django', 'No such section'), /no section/)
   })
 
   it('finds the committed site up to date: run `pnpm site` if this fails', () => {

@@ -106,12 +106,27 @@ describe('readRecord', () => {
     const bad = (p: string) => fails({ ...record(), findings: [finding({ pass: p })] })
     const msg = /"pass" must be one of .*Security review, or "Guide: <name> \(repo\|user\|plugin\)"/
     for (const p of [
-      'Guide: Components (user)',
+      'Guide: two words (user)',
       'Guide: components (team)',
       'Guide: components',
       'Guide:  (repo)',
     ])
       expect(bad(p), p).toThrow(msg)
+  })
+
+  it('reads the pass of a nested REVIEW.md: the name is the path of its folder', () => {
+    const passes = ['Guide: packages/cli (repo)', 'Guide: App/Models.v2 (repo)']
+    const r = readRecord(write({ ...record(), findings: passes.map(pass => finding({ pass })) }))
+    expect(r.findings.map(f => f.pass)).toEqual(passes)
+    const bad = (p: string) => fails({ ...record(), findings: [finding({ pass: p })] })
+    for (const p of [
+      'Guide: /packages (repo)',
+      'Guide: packages/ (repo)',
+      'Guide: packages//cli (repo)',
+      'Guide: ../cli (repo)',
+      'Guide: packages/./cli (repo)',
+    ])
+      expect(bad(p), p).toThrow(/"pass" must be one of/)
   })
 
   it('refuses a gate with no command or no result', () => {
