@@ -46,7 +46,7 @@ Do not flag:
 
 | Part | Rule |
 |------|------|
-| `name` | The name of the area, in kebab-case: small letters, digits and `-`. It is also the file name. |
+| `name` | The name of the area, in kebab-case: small letters, digits and `-`. It is also the file name. The one exception is the name of a nested `REVIEW.md` (see below). |
 | `paths` | A list of globs from the repo root. `*` matches in one folder. `**` matches each number of folders, also zero. Git reads the globs, so a brace list (`*.{ts,js}`) matches nothing: write one glob for each file type. |
 | `paths: []` | The guide is off. It matches no file. |
 | The text | One section for each risk or topic, with a heading that a finding can cite. |
@@ -86,7 +86,7 @@ frontmatter.
 
 | Part | Value |
 |------|-------|
-| `name` | The path of its folder from the repo root, for example `packages/cli`. |
+| `name` | The path of its folder from the repo root, for example `packages/cli`. A round record accepts letters, digits, `.`, `_` and `-` in each part of the path: write `-` for each other character. |
 | `paths` | `<folder>/**` |
 | Level | `repo` |
 | The text | The full file. Its sections and their severity are as in each other guide. |
