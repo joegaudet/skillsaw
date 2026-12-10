@@ -206,6 +206,25 @@ describe(`the viewer of the bundle${reason}`, () => {
     const old = { ...adrDoc, key: 'adr/0000-old', link: 'adr-0000-old', title: 'Old ADR' }
     old.status = 'Superseded'
     plan.docs.push(adrDoc, note, walk, old)
+    // A project that starts with an idea: the project row has the title of the idea, so the idea
+    // row shows only "Idea".
+    viewer.groups[0].projects.push({
+      key: 'idea/2026-12-01-camera',
+      title: 'Camera upload',
+      pane: 'p-idea-2026-12-01-camera',
+      docs: [
+        {
+          ...adrDoc,
+          key: 'idea/2026-12-01-camera',
+          kind: 'idea',
+          label: 'Idea',
+          link: 'idea-2026-12-01-camera',
+          title: 'Camera upload',
+          status: 'Accepted',
+          depth: 0,
+        },
+      ],
+    })
     for (const g of viewer.groups)
       g.projects = g.projects.filter((p: { docs: unknown[] }) => p.docs.length)
     writeFileSync(
@@ -725,6 +744,19 @@ describe(`the viewer of the bundle${reason}`, () => {
           `${a}.getBoundingClientRect().left + parseFloat(getComputedStyle(${a}).paddingLeft)`,
         )
       expect(await inset(adr)).toBeGreaterThan(await inset(prd))
+      // Each stage is a card: a box with a border and round corners. The rows in it have no line
+      // of their own at the left.
+      const card = await page.evaluate<string[]>(
+        `(s => [s.borderTopWidth, s.borderTopLeftRadius])(getComputedStyle(${adr}.closest('.kbv-sec')))`,
+      )
+      expect(card[0]).not.toBe('0px')
+      expect(card[1]).not.toBe('0px')
+      expect(await page.evaluate<string>(`getComputedStyle(${adr}).borderLeftWidth`)).toBe('0px')
+      // The idea row of a project that the idea names says "Idea", with its emoji, and keeps the
+      // title for a pointer.
+      const idea = `document.querySelector('.kbv-tree .kbv-sec a[href="#idea-2026-12-01-camera"]')`
+      expect(await page.evaluate<string>(`${idea}.textContent`)).toBe('\u{1F4A1}Idea')
+      expect(await page.evaluate<string>(`${idea}.getAttribute('title')`)).toBe('Camera upload')
       expect(await inset(note)).toBeGreaterThan(await inset(adr))
       // Build: each branch, with the records of its polish rounds under it.
       const branch = `[...document.querySelectorAll('.kbv-tree .kbv-pr')].find(a => a.textContent.includes('The docs'))`

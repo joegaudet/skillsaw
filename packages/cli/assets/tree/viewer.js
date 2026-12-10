@@ -218,7 +218,13 @@
   }
   const docRow = d => {
     const di = make('li', 'sk-doc')
-    di.append(link(d, ''))
+    const a = link(d, '')
+    // The project row already has the title of its idea, so the idea row says only "Idea".
+    if (d.kind === 'idea' && d.first) {
+      a.lastChild.textContent = d.label || 'Idea'
+      a.title = d.title
+    }
+    di.append(a)
     return di
   }
   // The build: each branch, with the records of its rounds under it, then the records of no branch.
