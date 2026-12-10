@@ -22,6 +22,9 @@
 //   walkthrough-video/walkthrough/   the narrated run: a newer copy of the walkthrough page,
 //                               with video/ (the MP4, the poster, the captions, the timeline)
 //   code-quality/quality-history.json   one point for each quality report
+//   review-guide/*.review.json   the review of a polish round with an area review
+//   review-guide/starters/<name>/   change.diff and findings.json: the example change of a starter
+//                               and the findings of its area review
 //   pr/*.md                     the pull request text and the round comments
 import {
   cpSync,
@@ -71,6 +74,7 @@ const INTERVIEWS = {
   'polish-loop': 'polish-loop',
   pr: 'pr',
   'review-guide': 'review-guide',
+  'review-guide-starter': 'review-guide-starter',
 }
 
 // The knowledge base of the examples (`tree build`). The copy removes the target folder, so the
@@ -214,6 +218,23 @@ export function writeTreeInputs(dest) {
   writeFileSync(join(dest, 'skillsaw/tree.json'), `${JSON.stringify(EXAMPLE_TREE, null, 2)}\n`)
 }
 
+// The files of one starter example: the change, and the findings of its area review.
+const STARTER_FILES = ['change.diff', 'findings.json']
+
+// The examples of the review-guide page: each review of a polish round, and each starter
+// example. The copy is byte for byte, and it leaves out each other file of a run.
+function copyGuideExamples(src, dest) {
+  const put = path => {
+    mkdirSync(dirname(join(dest, path)), { recursive: true })
+    cpSync(join(src, path), join(dest, path))
+  }
+  const list = dir => (existsSync(dir) ? readdirSync(dir).sort() : [])
+  for (const name of list(src).filter(n => n.endsWith('.review.json'))) put(name)
+  for (const starter of list(join(src, 'starters')))
+    for (const file of STARTER_FILES)
+      if (existsSync(join(src, 'starters', starter, file))) put(join('starters', starter, file))
+}
+
 export function copyExamples(src, dest) {
   // The copy removes the target first. Refuse a folder that is not the examples folder.
   if (basename(dest) !== 'examples')
@@ -233,6 +254,8 @@ export function copyExamples(src, dest) {
     mkdirSync(join(dest, 'interviews'), { recursive: true })
     writeFileSync(join(dest, 'interviews', `${skill}.json`), scrub(readFileSync(file, 'utf8')))
   }
+
+  copyGuideExamples(join(src, 'review-guide'), join(dest, 'review-guide'))
 
   writeTreeInputs(dest)
 

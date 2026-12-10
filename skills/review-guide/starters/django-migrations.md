@@ -27,7 +27,7 @@ Flag:
 
 Flag:
 - A schema change and a data change in one migration.
-- A column that is not null and has no default, on a table that has rows.
+- A new column that is not null and has no default, on a table that has rows.
 - The removal or the rename of a column in the same release as the code that stops its use.
 - On PostgreSQL, an index on a large table that is not concurrent (`AddIndexConcurrently`).
 

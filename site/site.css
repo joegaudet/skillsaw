@@ -2293,3 +2293,224 @@ td:first-child code {
   color: var(--muted);
   font-size: 0.92rem;
 }
+
+/* ---------- the example run of a starter of review-guide ---------- */
+
+/* The severity of a section or of a finding. */
+.sev {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  vertical-align: 0.12em;
+}
+
+.sev.important {
+  background: color-mix(in oklab, var(--amber) 14%, var(--surface));
+  color: var(--amber);
+}
+
+.sev.clear {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.starter-covers {
+  margin-bottom: 0.75rem;
+}
+
+.starter-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.starter-sections li {
+  margin: 0;
+  padding: 0.2rem 0.4rem 0.2rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.starter-text {
+  margin: 0 0 1.25rem;
+}
+
+.starter-text > summary {
+  margin-bottom: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.xr {
+  margin: 0 0 1.25rem;
+}
+
+.xr-head {
+  margin-bottom: 1rem;
+}
+
+.xr-cols {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+}
+
+.xr-cols > * {
+  min-width: 0;
+}
+
+.xr h4 {
+  margin: 0 0 0.75rem;
+}
+
+/* One file of a change. Dark in the two schemes, as each code block. */
+.diff {
+  overflow: hidden;
+  margin: 0 0 1rem;
+  border: 1px solid var(--band-line);
+  border-radius: 0.7rem;
+  background: var(--code-bg);
+  color: #e2e8f0;
+}
+
+.diff figcaption {
+  padding: 0.45rem 0.9rem;
+  border-bottom: 1px solid var(--band-line);
+  color: #a8b3c4;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.diff figcaption code {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+.diff-code {
+  display: grid;
+  grid-template-columns: minmax(100%, max-content);
+  overflow-x: auto;
+  padding: 0.4rem 0;
+  font: 0.78rem/1.7 var(--font-mono);
+}
+
+.dl {
+  display: block;
+  padding-right: 1rem;
+  white-space: pre;
+}
+
+.dl.hunk {
+  padding-left: 1rem;
+  color: #a8b3c4;
+}
+
+.dl.add {
+  background: rgb(46 160 67 / 0.16);
+}
+
+.dl.del {
+  background: rgb(248 81 73 / 0.16);
+}
+
+.dn,
+.dm {
+  display: inline-block;
+  color: #a8b3c4;
+  user-select: none;
+}
+
+.dn {
+  width: 2.6rem;
+  padding-right: 0.5rem;
+  text-align: right;
+}
+
+.dm {
+  width: 1.1rem;
+}
+
+/* A line that a finding names, and a line of a "Do not flag" item. */
+.dl.is-hit {
+  background: rgb(251 191 36 / 0.2);
+  box-shadow: inset 3px 0 0 #fbbf24;
+}
+
+.dl.is-hit .dn {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.dl.is-clear {
+  box-shadow: inset 3px 0 0 #6fcf97;
+}
+
+.dl.is-clear .dn {
+  color: #6fcf97;
+  font-weight: 600;
+}
+
+.findings {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  margin: 0;
+  padding: 0.8rem 1rem 0.2rem;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.finding.is-clear {
+  border-left-color: var(--ok);
+}
+
+.finding p {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.finding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+
+.finding-sec {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.finding-head code {
+  font-size: 0.78rem;
+}
+
+.xr-one .diff {
+  margin-bottom: 0.75rem;
+}
+
+.starter-files {
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}

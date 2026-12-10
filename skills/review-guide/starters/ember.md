@@ -55,8 +55,8 @@ Do not flag:
 ## Tests
 
 Flag:
-- New behaviour of a component or a route with no rendering test or application test
-  (Important).
+- New behaviour of a component or a route, with no rendering test or application test
+  that checks that behaviour (Important).
 - A selector on a CSS class (Nit).
 - A wait on a timer (Nit).
 

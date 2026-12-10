@@ -10,6 +10,7 @@ import {
   build,
   chatView,
   configKeys,
+  diffFiles,
   dataUri,
   footer,
   inline,
@@ -17,6 +18,7 @@ import {
   markdown,
   reviewThread,
   reviewView,
+  starterExample,
   starterRows,
   starterSection,
 } from './build-site.mjs'
@@ -478,14 +480,14 @@ describe('build', () => {
     const page = first.get('guide/review-guide.html')
     for (const id of ['sections', 'nested', 'starters'])
       assert.match(page, new RegExp(`<h2 id="${id}">`), id)
-    // The table of the starters comes from the files of skills/review-guide/starters.
+    // The tabs of the starters come from the files of skills/review-guide/starters.
     const rows = starterRows(root)
     assert.deepEqual(
       rows.map(r => r.name),
       ['django', 'django-migrations', 'rails', 'rails-migrations', 'ember', 'react'],
     )
     for (const { name, sections } of rows) {
-      assert.match(page, new RegExp(`<td><code>${name}</code></td>`), name)
+      assert.match(page, new RegExp(`role="tab" id="starters-tab-\\d"[^>]*>${name}</button>`), name)
       assert.ok(sections.length > 2, name)
       for (const section of sections) assert.ok(page.includes(esc(section)), `${name}: ${section}`)
     }
@@ -496,6 +498,152 @@ describe('build', () => {
     assert.match(page, /<p>Do not flag:<\/p>\n<ul>\n<li>A view that uses a base queryset/)
     assert.match(page, /starter=django/)
     assert.match(first.get('llms.txt'), /\[review-guide\]\([^)]+\): .*starter/)
+  })
+
+  // The five examples: the four framework starters and one migrations starter.
+  const EXAMPLES = ['django', 'django-migrations', 'rails', 'ember', 'react']
+
+  it('has the change and the findings of a real area review for five starters', () => {
+    for (const { name, sections } of starterRows(root)) {
+      const example = starterExample(root, name)
+      assert.equal(example !== undefined, EXAMPLES.includes(name), name)
+      if (!example) continue
+      const { files, review } = example
+      assert.equal(review.starter, name)
+      const added = files.flatMap(f => f.lines.filter(l => l.type === 'add'))
+      assert.ok(added.length >= 20 && added.length <= 60, `${name}: ${added.length} new lines`)
+      assert.ok(review.findings.length >= 2, name)
+      const cited = new Set()
+      for (const f of [...review.findings, ...review.notFlagged]) {
+        const at = `${name}: ${f.path}:${f.line}`
+        const file = files.find(file => file.path === f.path)
+        assert.ok(file, `${at} is not a file of the change`)
+        assert.ok(
+          file.lines.some(l => l.n === f.line && l.type !== 'del'),
+          `${at} is not a line of the change`,
+        )
+        // The section is a heading of the starter, and the severity is one that the heading or
+        // a line of the section gives.
+        const heading = sections.find(s => s.replace(/ \((Important|Nit)\)$/, '') === f.section)
+        assert.ok(heading, `${at}: no section "${f.section}"`)
+        if (!f.severity) continue
+        cited.add(f.section)
+        const text = starterSection(root, name, heading)
+        assert.ok(text.includes(`(${f.severity})`), `${at}: ${f.severity} is not in the section`)
+        assert.ok(f.finding && f.remediation, at)
+      }
+      assert.ok(cited.size >= 2, `${name}: the findings cite two sections or more`)
+      assert.equal(review.notFlagged.length, 1, `${name}: one "Do not flag" item`)
+    }
+  })
+
+  it('reads the files of a unified diff, each line with its number in the new file', () => {
+    const [file, second] = diffFiles(
+      [
+        'diff --git a/app/a.rb b/app/a.rb',
+        'index 1..2 100644',
+        '--- a/app/a.rb',
+        '+++ b/app/a.rb',
+        '@@ -4,3 +4,4 @@ class A',
+        ' one',
+        '-two',
+        '+2',
+        '+3',
+        ' four',
+        'diff --git a/new.py b/new.py',
+        'new file mode 100644',
+        '--- /dev/null',
+        '+++ b/new.py',
+        '@@ -0,0 +1 @@',
+        '+x = 1',
+        '',
+      ].join('\n'),
+    )
+    assert.equal(file.path, 'app/a.rb')
+    assert.deepEqual(file.lines, [
+      { type: 'hunk', text: '@@ -4,3 +4,4 @@ class A' },
+      { type: 'ctx', text: 'one', n: 4 },
+      { type: 'del', text: 'two' },
+      { type: 'add', text: '2', n: 5 },
+      { type: 'add', text: '3', n: 6 },
+      { type: 'ctx', text: 'four', n: 7 },
+    ])
+    assert.deepEqual(second.lines[1], { type: 'add', text: 'x = 1', n: 1 })
+  })
+
+  it('shows each starter in a tab: what it covers, its sections, its example and its full text', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /<h2 id="starters">/)
+    for (const [i, { name, sections }] of starterRows(root).entries()) {
+      assert.match(
+        page,
+        new RegExp(`<button type="button" role="tab" id="starters-tab-${i}"[^>]*>${name}</button>`),
+        name,
+      )
+      const panel = page.slice(
+        page.indexOf(`id="starters-panel-${i}"`),
+        i === 5 ? page.indexOf('<h3 id="copy">') : page.indexOf(`id="starters-panel-${i + 1}"`),
+      )
+      assert.match(panel, /<p class="starter-covers">/, name)
+      const { paths } = starterRows(root)[i]
+      assert.ok(paths.length > 0, name)
+      for (const glob of paths)
+        assert.ok(panel.includes(`<code>${glob}</code>`), `${name}: ${glob}`)
+      // The sections with their severity, then the full text from the starter file.
+      for (const section of sections) {
+        const [, title, severity] = /^(.*?)(?: \((Important|Nit)\))?$/.exec(section)
+        assert.ok(
+          panel.includes(
+            `<li>${esc(title)} <span class="sev ${severity ? severity.toLowerCase() : 'lines'}">`,
+          ),
+          `${name}: ${section}`,
+        )
+        assert.ok(panel.includes(`<h5>${esc(section)}</h5>`), `${name}: the text of ${section}`)
+      }
+      assert.match(panel, /<details class="starter-text">/, name)
+      // The build highlights the frontmatter, so `name:` is in a span.
+      assert.match(panel, new RegExp(`name:(</span>)? ${name}\n`), `${name}: the frontmatter`)
+      const example = starterExample(root, name)
+      assert.equal(panel.includes('class="xr"'), !!example, name)
+      for (const f of example?.review.findings ?? []) {
+        assert.ok(panel.includes(`<code>${esc(f.path)}:${f.line}</code>`), `${name}: ${f.path}`)
+        assert.ok(panel.includes(`<span class="sev ${f.severity.toLowerCase()}">`), name)
+      }
+      if (example) assert.match(panel, /class="finding is-clear"/, `${name}: the Do not flag item`)
+    }
+    // A line of the diff with a finding has a mark, and a new line has its number.
+    assert.match(page, /<span class="dl add is-hit"><span class="dn">38<\/span>/)
+  })
+
+  it('shows a nested REVIEW.md and the real interview of starter= on the review-guide page', () => {
+    const page = first.get('guide/review-guide.html')
+    assert.match(page, /<h3 id="nested-example">/)
+    assert.match(page, /services\/billing\/REVIEW\.md/)
+    assert.match(page, /Guide: services\/billing \(repo\)/)
+    assert.match(page, /<h3 id="copy">How to copy a starter<\/h3>/)
+    assert.match(page, /id="iv-review-guide-starter-tab-0"/)
+    assert.match(page, /id="iv-review-guide-tab-0"/, 'the first interview stays')
+    assert.match(page, /\/skillsaw:review-guide starter=django/)
+  })
+
+  it('gives review guides their own section on the marketing page, with one real finding', () => {
+    const page = first.get('index.html')
+    const at = page.indexOf('<section class="section" id="guides"')
+    assert.ok(at > 0)
+    const section = page.slice(at, page.indexOf('</section>', at))
+    assert.match(section, /<h2 id="guides-title">/)
+    for (const name of ['django', 'rails', 'ember', 'react'])
+      assert.ok(section.includes(`<code>${name}</code>`), name)
+    const { review } = starterExample(root, 'django')
+    const f = review.findings[0]
+    assert.ok(section.includes(`<code>${f.path}:${f.line}</code>`))
+    assert.ok(section.includes(`<span class="finding-sec">${f.section}</span>`))
+    assert.match(section, /<span class="sev important">Important<\/span>/)
+    assert.match(section, /<span class="dl add is-hit"><span class="dn">38<\/span>/)
+    assert.equal(section.match(/class="finding"/g).length, 1, 'one finding')
+    assert.match(section, /href="guide\/review-guide\.html#starters"/)
+    // The section is after the polish review and before the ladder.
+    assert.ok(page.indexOf('id="review"') < at && at < page.indexOf('id="ladder"'))
   })
 
   it('refuses a starter section that does not exist', () => {

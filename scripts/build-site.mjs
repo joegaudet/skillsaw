@@ -5,6 +5,8 @@
 // Sources:  site/_src/pages/**/*.html   the text of each page, with `<!--@name args-->` directives
 //           site/examples/interviews/   the interview record of each example run
 //           site/examples/pr/           the pull request text and the round comments
+//           site/examples/review-guide/ a review, and the example run of each starter
+//           skills/review-guide/starters/   the text of each starter
 //           skills/README.md            the table of the config keys
 // Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt,
 //           site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css)
@@ -12,7 +14,7 @@
 // The output is committed, because GitHub Pages publishes site/ with no build step. The pages
 // use no `fetch`, so they also work from `file://`. Two runs give the same bytes. The build
 // highlights each code block (scripts/highlight.mjs), so a page loads no highlighter.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -202,7 +204,8 @@ ${extra.join('\n')}
 
 /** The interactive view of one interview record. */
 export function interviewView(run, firstTab = 0) {
-  const id = `iv-${run.skill}`
+  // Two runs of one skill on one page: the second one has its own `id`.
+  const id = `iv-${run.id ?? run.skill}`
   const found = run.found.map(
     f =>
       `<li><p class="f-q">${inline(f.question)}</p><p class="f-a">${inline(f.answer)}</p><p class="f-src"><span>Source</span> ${inline(f.source)}</p></li>`,
@@ -396,16 +399,164 @@ export function starterSection(root, name, heading) {
   return source.slice(start + 1, end === -1 ? undefined : end).trim()
 }
 
-/** The table of the starters: the name, the globs and the sections of each one. */
+// What each starter covers, in one sentence.
+const STARTER_COVERS = {
+  django:
+    'The Python code of a Django app, with Django REST framework: models, views, serializers, forms, signals, tasks, the admin and the URLs.',
+  'django-migrations':
+    'The migration files of a Django app. A migration has its own risks, so it has its own guide and its own reviewer.',
+  rails:
+    'The Ruby code and the views of a Rails app: models, controllers, jobs, mailers, helpers, the routes and `lib/`.',
+  'rails-migrations':
+    'The migration files of a Rails app, in `db/migrate/`. The lines about locks are for PostgreSQL.',
+  ember:
+    'The components, routes, services and templates of an Ember app, in `.gts`, `.gjs`, TypeScript, JavaScript and `.hbs` files.',
+  react:
+    'The components and the hooks of a React app. One section is for a framework with server components, server actions or route handlers.',
+}
+
+const EXAMPLE_DIR = 'site/examples/review-guide/starters'
+
+/**
+ * The files of a unified diff. Each file has its path and its lines. A line has a type (`hunk`,
+ * `ctx`, `add` or `del`) and its text. A line of the new file also has its number, `n`.
+ */
+export function diffFiles(text) {
+  const files = []
+  let n = 0
+  for (const line of text.split('\n')) {
+    const file = /^diff --git a\/.+ b\/(.+)$/.exec(line)
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(line)
+    const lines = files[files.length - 1]?.lines
+    if (file) files.push({ path: file[1], lines: [] })
+    else if (hunk) {
+      n = Number(hunk[1])
+      lines.push({ type: 'hunk', text: line })
+    } else if (!lines?.length) continue
+    else if (line[0] === '+') lines.push({ type: 'add', text: line.slice(1), n: n++ })
+    else if (line[0] === '-') lines.push({ type: 'del', text: line.slice(1) })
+    else if (line[0] === ' ') lines.push({ type: 'ctx', text: line.slice(1), n: n++ })
+  }
+  return files
+}
+
+/**
+ * The example of one starter: the files of its change, and the record of the area review
+ * (`findings.json`). A starter with no example gives `undefined`.
+ */
+export function starterExample(root, name) {
+  const dir = join(root, EXAMPLE_DIR, name)
+  if (!existsSync(join(dir, 'findings.json'))) return undefined
+  return {
+    files: diffFiles(readFileSync(join(dir, 'change.diff'), 'utf8')),
+    review: JSON.parse(readFileSync(join(dir, 'findings.json'), 'utf8')),
+  }
+}
+
+const DIFF_MARK = { add: '+', del: '-', ctx: ' ' }
+
+// One file of a change. `marks` gives the lines that the review names: `hit` for a finding,
+// `clear` for a "Do not flag" item. Not a `pre`: the build highlights each `pre` as a command.
+function diffView(file, marks, lines = file.lines) {
+  const rows = lines.map(l => {
+    if (l.type === 'hunk') return `<span class="dl hunk">${esc(l.text)}</span>`
+    const mark = l.n === undefined ? undefined : marks.get(`${file.path}:${l.n}`)
+    return `<span class="dl ${l.type}${mark ? ` is-${mark}` : ''}"><span class="dn">${l.n ?? ''}</span><span class="dm">${DIFF_MARK[l.type]}</span>${esc(l.text)}</span>`
+  })
+  return `<figure class="diff">
+<figcaption><code>${esc(file.path)}</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to ${esc(file.path)}">${rows.join('')}</div>
+</figure>`
+}
+
+const severity = (name, text = name) => `<span class="sev ${name.toLowerCase()}">${text}</span>`
+
+// One finding of an area review, or one "Do not flag" item that the reviewer left.
+function findingView(f) {
+  const head = f.severity ? severity(f.severity) : severity('clear', 'No finding')
+  const body = f.severity
+    ? `<p>${inline(f.finding)}</p>\n<p class="finding-do"><strong>What to do.</strong> ${inline(f.remediation)}</p>`
+    : `<p>${inline(f.text)}</p>`
+  return `<li class="finding${f.severity ? '' : ' is-clear'}">
+<p class="finding-head">${head} <span class="finding-sec">${esc(f.section)}</span> <code>${esc(f.path)}:${f.line}</code></p>
+${body}
+</li>`
+}
+
+const marksOf = review =>
+  new Map([
+    ...review.notFlagged.map(f => [`${f.path}:${f.line}`, 'clear']),
+    ...review.findings.map(f => [`${f.path}:${f.line}`, 'hit']),
+  ])
+
+/** The example of a starter: the change, then each finding of the area review. */
+export function exampleView({ files, review }) {
+  const marks = marksOf(review)
+  const n = review.findings.length
+  return `<div class="xr">
+<p class="xr-head"><span class="chip">A real run</span> <strong>${inline(review.title)}.</strong> ${inline(review.summary)} The product is ${inline(review.product)}.</p>
+<div class="xr-cols">
+<div class="xr-change">
+<h4>The change</h4>
+${files.map(f => diffView(f, marks)).join('\n')}
+</div>
+<div class="xr-found">
+<h4>The area review: ${n} findings, and 1 item that it did not flag</h4>
+<ol class="findings">
+${[...review.findings, ...review.notFlagged].map(findingView).join('\n')}
+</ol>
+<p class="small">${inline(review.reviewer)} The text of each finding is the text of the reviewer.</p>
+</div>
+</div>
+</div>`
+}
+
+/** Finding `i` of the example of a starter, with the lines of the change around it. */
+export function findingExampleView({ files, review }, i) {
+  const f = review.findings[i]
+  const file = files.find(x => x.path === f.path)
+  const at = file.lines.findIndex(l => l.n === f.line)
+  const lines = file.lines.slice(Math.max(at - 3, 0), at + 5).filter(l => l.type !== 'hunk')
+  return `<div class="xr xr-one">
+${diffView(file, new Map([[`${f.path}:${f.line}`, 'hit']]), lines)}
+<ol class="findings">
+${findingView(f)}
+</ol>
+</div>`
+}
+
+// The sections of a starter, each with the severity of its heading.
+function sectionList(sections) {
+  const items = sections.map(s => {
+    const [, title, sev] = /^(.*?)(?: \((Important|Nit)\))?$/.exec(s)
+    return `<li>${esc(title)} ${sev ? severity(sev) : severity('lines', 'On each line')}</li>`
+  })
+  return `<ul class="starter-sections">\n${items.join('\n')}\n</ul>`
+}
+
+/**
+ * The starters: one tab for each starter, with what it covers, its globs, its sections, its
+ * example run and its full text.
+ */
 function startersView(root) {
-  return table(
-    ['Starter', 'Files', 'Sections'],
-    starterRows(root).map(r => [
-      `\`${r.name}\``,
-      r.paths.map(p => `\`${p}\``).join(' '),
-      r.sections.join(' · '),
-    ]),
-  )
+  const rows = starterRows(root)
+  const read = name => readFileSync(join(root, STARTER_DIR, `${name}.md`), 'utf8')
+  const panels = rows.map(r => {
+    const example = starterExample(root, r.name)
+    return [
+      r.name,
+      [
+        `<p class="starter-covers">${inline(STARTER_COVERS[r.name])}</p>`,
+        `<p class="starter-files"><strong>Files.</strong> ${r.paths.map(p => `<code>${esc(p)}</code>`).join(' ')}</p>`,
+        sectionList(r.sections),
+        example
+          ? exampleView(example)
+          : '<p class="small">This starter has no example run on this page.</p>',
+        `<details class="starter-text">\n<summary>The full text of <code>${r.name}.md</code></summary>\n${guideView(read(r.name))}\n</details>`,
+      ].join('\n'),
+    ]
+  })
+  return tabs('starters', 'The starters', panels)
 }
 
 /** Inline comment `i` of a review plan, with its reply, as one item of a list of threads. */
@@ -628,6 +779,7 @@ function directivesOf(root) {
       )}\n</ol>`,
     guide: name => guideView(read(`.claude/review-guides/${name}.md`)),
     starters: () => startersView(root),
+    'starter-finding': (name, i) => findingExampleView(starterExample(root, name), Number(i)),
     starter: (name, ...heading) =>
       `<div class="review">\n<div class="review-body md">\n${markdown(
         starterSection(root, name, heading.join(' ')),
