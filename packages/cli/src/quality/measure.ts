@@ -31,31 +31,57 @@ import {
   whole,
 } from './measure-stats'
 import { couplingOf } from './measure-coupling'
-import { lintLanguage, makeEnv, type Env, type LintState, type Ranges } from './measure-lint'
+import {
+  lintLanguage,
+  makeEnv,
+  toolGroups,
+  type Env,
+  type LintState,
+  type Ranges,
+} from './measure-lint'
 
 type Lizard = ReturnType<typeof lizard>
 type ScoredFns = { fn: Fn; t: Thresholds }[]
 
-/** The dependency graphs of the languages, joined into one graph for each side. */
-function graphs(env: Env, langs: string[], baseDir: string | undefined) {
+/** The graph with each node under `dir`, the folder where the tool ran. */
+const under = (dir: string, deps: Graph['deps']): Graph['deps'] =>
+  Object.fromEntries(
+    Object.entries(deps).map(([id, to]) => [join(dir, id), to.map(d => join(dir, d))]),
+  )
+
+/**
+ * The dependency graphs of the languages, joined into one graph for each side. The tool runs in
+ * each folder that has its own copy of it, for example the folder of an app in the repo.
+ */
+function graphs(env: Env, langs: string[], files: string[], baseDir: string | undefined) {
   const out = {
     head: undefined as Graph | undefined,
     base: undefined as Graph | undefined,
     folders: new Set<string>(),
+    /** The languages whose tool is present. */
+    found: new Set<string>(),
+    /** The languages with a graph of the head. */
+    measured: new Set<string>(),
   }
   for (const lang of langs) {
     const c = env.spec.languages[lang]!.coupling
-    const bin = c && env.tool(c.tool)
-    if (!c || !bin) continue
-    for (const [key, cwd] of [
-      ['head', env.root],
-      ['base', baseDir],
-    ] as const) {
-      const r = cwd && env.run(bin, c.args, { cwd })
-      const graph = r && parseGraph(c.format, r.stdout, cwd)
-      if (!graph) continue
-      out[key] = { byFolder: false, deps: { ...out[key]?.deps, ...graph.deps } }
-      if (graph.byFolder) out.folders.add(lang)
+    if (!c) continue
+    const mine = files.filter(f => languageOf(env.spec, f) === lang)
+    for (const { dir, bin } of toolGroups(env, c.tool, mine)) {
+      if (!bin) continue
+      out.found.add(lang)
+      for (const [key, side] of [
+        ['head', env.root],
+        ['base', baseDir],
+      ] as const) {
+        const cwd = side && join(side, dir)
+        const r = cwd && existsSync(cwd) && env.run(bin, c.args, { cwd })
+        const graph = r && parseGraph(c.format, r.stdout, cwd)
+        if (!graph) continue
+        out[key] = { byFolder: false, deps: { ...out[key]?.deps, ...under(dir, graph.deps) } }
+        if (key === 'head') out.measured.add(lang)
+        if (graph.byFolder) out.folders.add(lang)
+      }
     }
   }
   return out
@@ -219,10 +245,10 @@ function missLizard(env: Env, langs: string[], bin: string | undefined) {
   for (const l of langs) (bin ? env.unreadable : env.miss)(l, 'lizard', LIZARD_METRICS)
 }
 
-function missCoupling(env: Env, langs: string[]) {
+function missCoupling(env: Env, langs: string[], found: Set<string>) {
   for (const lang of langs) {
     const c = env.spec.languages[lang]!.coupling
-    if (c) (env.tool(c.tool) ? env.unreadable : env.miss)(lang, c.tool, ['CQ-COUP'])
+    if (c) (found.has(lang) ? env.unreadable : env.miss)(lang, c.tool, ['CQ-COUP'])
   }
 }
 
@@ -244,8 +270,12 @@ function measureBody(env: Env, input: Input) {
   const st: LintState = { lint: new Map(), violations: [], ranges }
   for (const lang of langs) lintLanguage(env, lang, files, st)
 
-  const g = graphs(env, langs, baseDir)
-  if (!g.head) missCoupling(env, langs)
+  const g = graphs(env, langs, files, baseDir)
+  missCoupling(
+    env,
+    langs.filter(l => !g.measured.has(l)),
+    g.found,
+  )
   const nodeOf = (f: string) => (g.folders.has(languageOf(env.spec, f)!) ? dirname(f) : f)
   const body: Body = {
     env,
