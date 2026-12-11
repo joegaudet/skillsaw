@@ -287,7 +287,8 @@
       n.textContent = card.querySelector('.lc-head').textContent
       head.appendChild(h)
       head.appendChild(n)
-      head.appendChild(more.cloneNode(true))
+      // A step with no skill has no guide page, so it has no link.
+      if (more) head.appendChild(more.cloneNode(true))
       panel.appendChild(head)
       panel.appendChild(card.querySelector('.lc-steps').cloneNode(true))
     }
