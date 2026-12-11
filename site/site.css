@@ -2884,7 +2884,7 @@ td:first-child code {
 /* The ladder: phases, then skills, then steps, from left to right. */
 .lc-ladder {
   display: grid;
-  grid-template-columns: minmax(12rem, 0.8fr) minmax(15rem, 1fr) minmax(0, 2.2fr);
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr) minmax(0, 2.2fr);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -3023,7 +3023,24 @@ td:first-child code {
   font-size: 0.92rem;
 }
 
-@media (max-width: 860px) {
+/* A narrow window keeps the three columns: the phases and the skills lose their second line. */
+@media (max-width: 1000px) {
+  .lc-rung {
+    padding: 0.6rem;
+  }
+
+  .lc-phases .lc-pick span:not(.lc-n),
+  .lc-skills .lc-pick span:not(.lc-count) {
+    display: none;
+  }
+
+  .lc-detail .lc-steps {
+    padding-inline: 0.25rem;
+  }
+}
+
+/* Only a phone puts the columns one under the other. */
+@media (max-width: 560px) {
   .lc-ladder {
     grid-template-columns: minmax(0, 1fr);
   }
