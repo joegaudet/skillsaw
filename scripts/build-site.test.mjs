@@ -469,6 +469,28 @@ describe('build', () => {
     assert.ok(first.get('llms.txt').includes(`- [review-guide](${url}): `))
   })
 
+  it('puts one-pager and release-checklist in a Rollout group after Prove, in the sitemap and in llms.txt', () => {
+    const page = first.get('guide/index.html')
+    assert.match(
+      page,
+      /<li><p>Prove<\/p><ul>[\s\S]*?<\/ul><\/li>\n<li><p>Rollout<\/p><ul>\n<li><a href="one-pager\.html">one-pager<\/a><\/li>\n<li><a href="release-checklist\.html">release-checklist<\/a><\/li>\n<\/ul><\/li>/,
+    )
+    assert.doesNotMatch(/<li><p>Plan<\/p><ul>[\s\S]*?<\/ul><\/li>/.exec(page)[0], /one-pager/)
+    assert.match(first.get('guide/one-pager.html'), /<p class="eyebrow">Rollout<\/p>/)
+    assert.match(first.get('guide/release-checklist.html'), /<p class="eyebrow">Rollout<\/p>/)
+    const url = 'https://ember-workbench.dev/skillsaw/guide/release-checklist.html'
+    assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
+    assert.ok(first.get('llms.txt').includes(`- [release-checklist](${url}): `))
+  })
+
+  it('names the Rollout and Measure phases in the chain of the guide', () => {
+    const chain = /<h2 id="chain">[\s\S]*?<\/table>/.exec(first.get('guide/index.html'))[0]
+    assert.match(chain, /<td>Rollout<\/td><td><a href="one-pager\.html">/)
+    assert.match(chain, /<td>Rollout<\/td><td><a href="release-checklist\.html">/)
+    assert.match(chain, /<td>Rollout<\/td><td>Feature flags/)
+    assert.match(chain, /<td>Measure<\/td><td>On the bench/)
+  })
+
   it('puts polish-stack after polish-loop, and links it from the pages that name a stack', () => {
     assert.match(
       first.get('guide/index.html'),
@@ -787,7 +809,14 @@ describe('build', () => {
     for (const [name, html] of first) {
       if (!name.endsWith('.html')) continue
       const blocks = [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(m => m[1])
-      for (const block of blocks) assert.match(block, /<span class="tok-cmd">/, `${name}: ${block}`)
+      // A `text` block is a file, for example a Markdown file: it has no tokens.
+      for (const block of blocks.filter(b => !b.startsWith('<code data-lang="text">')))
+        assert.match(block, /<span class="tok-cmd">/, `${name}: ${block}`)
+      if (name === 'guide/release-checklist.html')
+        assert.ok(
+          blocks.some(b => b.startsWith('<code data-lang="text">---\napp: web')),
+          name,
+        )
       const scripts = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]*)"/g)].map(m => m[1])
       assert.deepEqual(scripts, [`${name.includes('/') ? '../' : ''}site.js`], name)
     }

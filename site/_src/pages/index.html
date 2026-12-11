@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <div class="wood" aria-hidden="true"></div>
@@ -84,7 +84,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li>
         <h3>The plan that people agree on</h3>
         <p class="was">Without it, the agent builds its first idea, and the team sees the design in the diff.</p>
-        <p><a href="guide/idea.html"><code>idea</code></a>, <a href="guide/prd.html"><code>prd</code></a> and <a href="guide/adr.html"><code>adr</code></a>, then <a href="guide/one-pager.html"><code>one-pager</code></a></p>
+        <p><a href="guide/idea.html"><code>idea</code></a>, <a href="guide/prd.html"><code>prd</code></a> and <a href="guide/adr.html"><code>adr</code></a></p>
       </li>
       <li>
         <h3>Plans that sound like your team</h3>
@@ -115,6 +115,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <h3>The proof that it works</h3>
         <p class="was">Without it, "it works" is a sentence in a pull request.</p>
         <p><a href="guide/walkthrough.html"><code>walkthrough</code></a>, <a href="guide/qa-steps.html"><code>qa-steps</code></a>, <a href="guide/e2e-tests.html"><code>e2e-tests</code></a></p>
+      </li>
+      <li>
+        <h3>A release that goes the same way each time</h3>
+        <p class="was">Without it, the release steps are in the head of one person, and a step that the person forgets goes to production.</p>
+        <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
       </li>
     </ul>
     <ul class="answers">

@@ -6,10 +6,16 @@
 //
 //   <!--@lifecycle kanban-->   one column for each phase, a card for each skill
 //   <!--@lifecycle ladder-->   phases, then skills, then steps, from left to right
+//
+// A phase can have a step that is not a skill (`MANUAL`): the team does it in its own tool. A
+// phase on the bench has no skill yet: its skills are in work.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** The phases, in order, and the skills of each. A skill with no bank has `steps` of its own. */
+/**
+ * The phases, in order, and the skills of each. A skill with no bank has `steps` of its own.
+ * The fifth item is optional: `{ bench: true }` for a phase whose skills are in work.
+ */
 export const PHASES = [
   [
     'start',
@@ -20,8 +26,8 @@ export const PHASES = [
   [
     'plan',
     'Plan',
-    'Agree on the feature, and on how it goes to users, before the build starts.',
-    ['idea', 'prd', 'adr', 'design-review', 'switchyard-design', 'one-pager'],
+    'Agree on the feature before the build starts.',
+    ['idea', 'prd', 'adr', 'design-review', 'switchyard-design'],
   ],
   [
     'track',
@@ -47,6 +53,19 @@ export const PHASES = [
     'Show that each feature works, with real screenshots and real test runs.',
     ['walkthrough', 'qa-steps', 'e2e-tests'],
   ],
+  [
+    'rollout',
+    'Rollout',
+    'Plan the release, check each application, then give the feature to users in steps.',
+    ['one-pager', 'release-checklist', 'feature-flags'],
+  ],
+  [
+    'measure',
+    'Measure',
+    'Compare the result of the release with the success measure of the idea.',
+    [],
+    { bench: true },
+  ],
 ]
 
 /** The guide page and the one-line summary of each skill. */
@@ -63,6 +82,10 @@ const SKILLS = {
   'one-pager': [
     'one-pager',
     'The release plan in your words: the flag, the steps, the rollback, the risks.',
+  ],
+  'release-checklist': [
+    'release-checklist',
+    'The checklist of each application, and a check of each release against it.',
   ],
   ticket: ['tickets', 'One ticket: build, decision or tracking, with size and priority.'],
   tickets: ['tickets', 'A set of tickets from a PRD, in one epic, in dependency order.'],
@@ -87,6 +110,41 @@ const SKILLS = {
   ],
   'qa-steps': ['qa-steps', 'A check card for each requirement, with Pass, Fail and Blocked.'],
   'e2e-tests': ['e2e-tests', 'A Gherkin scenario for each PRD criterion.'],
+}
+
+/**
+ * The steps of the loop that are not skills. The team does them in its own tool, so each step
+ * is a thing that a person does, with the time to do it.
+ */
+const MANUAL = {
+  'feature-flags': {
+    title: 'feature flags',
+    lead: 'Turn on the flag for each group of users, in the flag tool of your team.',
+    about:
+      'The one-pager names the flag and who gets the feature first. The release checklist makes sure that the flag is there and is off. skillsaw does not change a flag.',
+    steps: [
+      {
+        q: 'Turn on the flag for the first group.',
+        note: 'The first group of the one-pager: internal users, a percentage, or a group of customers.',
+        when: 'The release check says Ready, and the release is in production.',
+      },
+      {
+        q: 'Watch the alarms and the numbers.',
+        note: 'The items of "After the release" in the release checklist of the application.',
+        when: 'After each change of the flag.',
+      },
+      {
+        q: 'Give the feature to the next group, or turn off the flag.',
+        note: 'To turn off the flag is the rollback of each step, until the point of no rollback of the one-pager.',
+        when: 'The numbers stay at their usual level. Else, turn off the flag.',
+      },
+      {
+        q: 'Remove the flag and the old code.',
+        note: 'Write a ticket for it with the `ticket` skill.',
+        when: 'Each user has the feature, and the team keeps it.',
+      },
+    ],
+  },
 }
 
 /** Steps that are not in a question bank. */
@@ -237,34 +295,74 @@ export function bankSteps(skill, text) {
   return steps
 }
 
+/** One step of the loop that is not a skill, in the form of a skill with no guide page. */
+function manualEntry(name) {
+  const { title, lead, about, steps } = MANUAL[name]
+  return {
+    name,
+    title,
+    page: null,
+    lead,
+    about,
+    manual: true,
+    steps: steps.map(s => ({
+      group: '',
+      q: s.q,
+      kind: 'manual',
+      opts: [],
+      note: s.note,
+      rule: 'when',
+      when: s.when,
+      sample: '',
+    })),
+  }
+}
+
 /** All phases, with the skills of each and the steps of each skill. */
 export function lifecycle(root) {
-  return PHASES.map(([id, title, lead, names]) => ({
+  return PHASES.map(([id, title, lead, names, { bench = false } = {}]) => ({
     id,
     title,
     lead,
+    bench,
     skills: names.map(name => {
+      if (MANUAL[name]) return manualEntry(name)
       const path = join(root, 'skills', name, 'reference', 'interview.md')
       const steps = existsSync(path) ? bankSteps(name, readFileSync(path, 'utf8')) : []
       return {
         name,
+        title: name,
         page: SKILLS[name][0],
         lead: SKILLS[name][1],
+        manual: false,
         steps: [...steps, ...(EXTRA[name] ?? [])],
       }
     }),
   }))
 }
 
-const KIND = { free: 'Free text', choice: 'Pick one', multi: 'Pick any', approve: 'Approve' }
-const RULE = { required: 'Required', always: 'Always', skip: 'Skipped when', ask: 'Asked when' }
+const KIND = {
+  free: 'Free text',
+  choice: 'Pick one',
+  multi: 'Pick any',
+  approve: 'Approve',
+  manual: 'The team does it',
+}
+const RULE = {
+  required: 'Required',
+  always: 'Always',
+  skip: 'Skipped when',
+  ask: 'Asked when',
+  when: 'When',
+}
 
-/** The "#" link of a part of the ladder, to share it. site.js opens the ladder at the part. */
+/** The "#" link of a part of the ladder, to share it. */
 const link = (id, label) =>
   `<a class="section-link" href="#${id}" aria-label="Link to ${esc(label)}">#</a>`
 
-/** One step where a person is in the loop, at full detail. With `skill`, the step has an id and a link. */
+/** One step where a person is in the loop, at full detail. */
 function stepView(s, i, skill) {
+  // With `skill`, the step has an id and a "#" link. site.js opens the ladder at the step.
   const id = skill ? `lc-${skill}-${i + 1}` : ''
   const answer =
     s.kind === 'free'
@@ -278,10 +376,9 @@ function stepView(s, i, skill) {
             )
             .join('')}</ul>`
         : `<p class="lc-note">${md(s.note || 'The options come from what the agent read.')}</p>`
-  const rule =
-    s.rule === 'skip' || s.rule === 'ask'
-      ? `${RULE[s.rule]}: ${md(s.when)}`
-      : `${RULE[s.rule]}${s.when ? `. ${md(s.when)}` : ''}`
+  const rule = ['skip', 'ask', 'when'].includes(s.rule)
+    ? `${RULE[s.rule]}: ${md(s.when)}`
+    : `${RULE[s.rule]}${s.when ? `. ${md(s.when)}` : ''}`
   return `<li class="lc-step lc-${s.kind}${s.rule === 'required' || s.rule === 'always' ? ' lc-must' : ''}"${id && ` id="${id}"`}>
 <span class="lc-num" aria-hidden="true">${i + 1}</span>
 <div class="lc-body">
@@ -293,42 +390,60 @@ ${answer}
 </li>`
 }
 
-/** The steps of one skill: read, the human steps, write. With `linked`, each human step has a link. */
+/** The steps of one skill: read, the human steps, write. A step with no skill: the team. */
 function stepsView(skill, linked = false) {
   const human = skill.steps.length
     ? skill.steps.map((s, i) => stepView(s, i, linked ? skill.name : '')).join('\n')
     : `<li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">No questions</p><p class="lc-rule">The rules and the hints run on each edit. A person reads the hints in the diff.</p></div></li>`
+  const first = skill.manual
+    ? `<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">No skill: the team does this step</p><p class="lc-rule">${md(skill.about)}</p></div></li>`
+    : `<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>`
   return `<ol class="lc-steps">
-<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+${first}
 ${human}
 </ol>`
 }
 
+/** The text of a phase on the bench, in place of its skills. */
+const BENCH = {
+  tag: 'On the bench',
+  lead: 'The skills of this phase are in work. No release has them yet.',
+  text: 'They will compare the numbers after a release with the success measure of the idea: a usage number, the support tickets, a user quote or the revenue.',
+}
+
+const tag = text => `<em class="lc-tag">${esc(text)}</em>`
+
 const count = skill => {
+  const n = `${skill.steps.length} ${skill.steps.length === 1 ? 'step' : 'steps'}`
+  if (skill.manual) return `${n} for the team`
   const must = skill.steps.filter(s => s.rule === 'required' || s.rule === 'always').length
   const free = skill.steps.filter(s => s.kind === 'free').length
-  return `${skill.steps.length} ${skill.steps.length === 1 ? 'step' : 'steps'}${must ? ` · ${must} always` : ''}${free ? ` · ${free} free text` : ''}`
+  return `${n}${must ? ` · ${must} always` : ''}${free ? ` · ${free} free text` : ''}`
 }
+
+/** The link to the guide page of a skill. A step with no skill has no guide page. */
+const guideLink = (s, cls, text) =>
+  s.page ? `<a${cls ? ` class="${cls}"` : ''} href="guide/${s.page}.html">${text}</a>` : ''
+
+/** One card of the kanban: a skill, or a step that is not a skill. */
+const cardView =
+  s => `<details class="lc-card${s.manual ? ' lc-manual' : ''}" data-skill="${s.name}"${s.name === 'one-pager' ? ' data-start' : ''}>
+<summary><b>${esc(s.title)}</b><span>${esc(s.lead)}</span><span class="lc-count">${count(s)}</span>${s.manual ? tag('No skill') : ''}
+<span class="lc-dots" aria-hidden="true">${s.steps.map(x => `<i class="lc-d-${x.kind}${x.rule === 'required' || x.rule === 'always' ? ' lc-must' : ''}"></i>`).join('')}</span></summary>
+${stepsView(s)}
+${guideLink(s, 'lc-more', 'The guide, with a real run →')}
+<span class="lc-count lc-head">${count(s)}</span>
+</details>`
 
 /** One column for each phase. Each skill is a card that opens to its steps. */
 export function kanbanView(data) {
   return `<div class="lc-board" data-lifecycle="kanban">
 ${data
   .map(
-    (p, i) => `<section class="lc-col" aria-labelledby="lc-${p.id}">
+    (p, i) => `<section class="lc-col${p.bench ? ' lc-bench' : ''}" aria-labelledby="lc-${p.id}">
 <h3 id="lc-${p.id}"><span class="lc-n">${i + 1}</span>${esc(p.title)} <small>${p.skills.length}</small></h3>
 <p class="lc-lead">${esc(p.lead)}</p>
-${p.skills
-  .map(
-    s => `<details class="lc-card" data-skill="${s.name}"${s.name === 'one-pager' ? ' data-start' : ''}>
-<summary><b>${esc(s.name)}</b><span>${esc(s.lead)}</span><span class="lc-count">${count(s)}</span>
-<span class="lc-dots" aria-hidden="true">${s.steps.map(x => `<i class="lc-d-${x.kind}${x.rule === 'required' || x.rule === 'always' ? ' lc-must' : ''}"></i>`).join('')}</span></summary>
-${stepsView(s)}
-<a class="lc-more" href="guide/${s.page}.html">The guide, with a real run →</a>
-<span class="lc-count lc-head">${count(s)}</span>
-</details>`,
-  )
-  .join('\n')}
+${p.bench ? `${tag(BENCH.tag)}\n<p class="lc-lead">${esc(BENCH.lead)} ${esc(BENCH.text)}</p>` : p.skills.map(cardView).join('\n')}
 </section>`,
   )
   .join('\n')}
@@ -336,6 +451,18 @@ ${stepsView(s)}
 <div class="lc-detail lc-panel" aria-live="polite"></div>
 ${legend()}`
 }
+
+/** The entry and the panel of a phase on the bench, so that a click on it shows text. */
+const benchPick = p =>
+  `<li><button type="button" class="lc-pick lc-bench" data-skill="bench-${p.id}"><b>${esc(BENCH.tag)}</b><span>${esc(BENCH.lead)}</span></button></li>`
+
+const benchPanel =
+  p => `<section data-skill="bench-${p.id}" class="lc-bench" aria-label="${esc(p.title)}, on the bench">
+<header><h3>${esc(p.title)}</h3>${tag(BENCH.tag)}</header>
+<ol class="lc-steps">
+<li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">${esc(BENCH.lead)}</p><p class="lc-rule">${esc(BENCH.text)}</p></div></li>
+</ol>
+</section>`
 
 /** Phases, then the skills of a phase, then the steps of a skill, from left to right. */
 export function ladderView(data) {
@@ -345,7 +472,7 @@ export function ladderView(data) {
 ${data
   .map(
     (p, i) =>
-      `<li><button type="button" class="lc-pick" data-phase="${p.id}" aria-pressed="${p === first}"><span class="lc-n">${i + 1}</span><b>${esc(p.title)}</b><span>${esc(p.lead)}</span></button></li>`,
+      `<li><button type="button" class="lc-pick${p.bench ? ' lc-bench' : ''}" data-phase="${p.id}" aria-pressed="${p === first}"><span class="lc-n">${i + 1}</span><b>${esc(p.title)}</b><span>${esc(p.lead)}</span>${p.bench ? tag(BENCH.tag) : ''}</button></li>`,
   )
   .join('\n')}
 </ol>
@@ -353,12 +480,16 @@ ${data
 ${data
   .map(
     p => `<ol data-phase="${p.id}" aria-label="Skills of ${esc(p.title)}">
-${p.skills
-  .map(
-    s =>
-      `<li><button type="button" class="lc-pick" data-skill="${s.name}"><b>${esc(s.name)}</b><span>${esc(s.lead)}</span><span class="lc-count">${count(s)}</span></button></li>`,
-  )
-  .join('\n')}
+${
+  p.bench
+    ? benchPick(p)
+    : p.skills
+        .map(
+          s =>
+            `<li><button type="button" class="lc-pick${s.manual ? ' lc-manual' : ''}" data-skill="${s.name}"><b>${esc(s.title)}</b><span>${esc(s.lead)}</span><span class="lc-count">${count(s)}</span>${s.manual ? tag('No skill') : ''}</button></li>`,
+        )
+        .join('\n')
+}
 </ol>`,
   )
   .join('\n')}
@@ -366,12 +497,14 @@ ${p.skills
 <div class="lc-rung lc-detail">
 ${data
   .flatMap(p =>
-    p.skills.map(
-      s => `<section data-skill="${s.name}" id="lc-${s.name}" aria-label="Steps of ${esc(s.name)}">
-<header><h3>${esc(s.name)}${link(`lc-${s.name}`, `the steps of ${s.name}`)}</h3><span>${count(s)}</span><a href="guide/${s.page}.html">The guide →</a></header>
+    p.bench
+      ? [benchPanel(p)]
+      : p.skills.map(
+          s => `<section data-skill="${s.name}" id="lc-${s.name}"${s.manual ? ' class="lc-manual"' : ''} aria-label="Steps of ${esc(s.title)}">
+<header><h3>${esc(s.title)}${link(`lc-${s.name}`, `the steps of ${s.title}`)}</h3><span>${count(s)}</span>${s.manual ? tag('No skill') : guideLink(s, '', 'The guide →')}</header>
 ${stepsView(s, true)}
 </section>`,
-    ),
+        ),
   )
   .join('\n')}
 </div>
@@ -380,7 +513,7 @@ ${legend()}`
 }
 
 const legend = () =>
-  `<p class="lc-legend"><span><i class="lc-d-choice lc-must"></i>Asked each time</span><span><i class="lc-d-choice"></i>Asked only when the repo does not say</span><span><i class="lc-d-free lc-must"></i>Free text, in your words</span><span><i class="lc-d-approve lc-must"></i>You approve before it acts</span></p>`
+  `<p class="lc-legend"><span><i class="lc-d-choice lc-must"></i>Asked each time</span><span><i class="lc-d-choice"></i>Asked only when the repo does not say</span><span><i class="lc-d-free lc-must"></i>Free text, in your words</span><span><i class="lc-d-approve lc-must"></i>You approve before it acts</span><span><i class="lc-d-manual"></i>The team does it, with no skill</span></p>`
 
 export const lifecycleView = (root, form) =>
   (form === 'ladder' ? ladderView : kanbanView)(lifecycle(root))

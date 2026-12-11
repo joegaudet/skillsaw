@@ -59,6 +59,12 @@ Write the test first, see it fail, then write the code.
   `tests/review-guide/starters.test.ts` checks the format of each starter. The site build
   shows the starters on the `review-guide` page (`STARTERS` in `scripts/build-site.mjs`), so
   run `pnpm site` after a change to one.
+- A release checklist is one Markdown file for one application:
+  `.skillsaw/release-checklists/<app>.md`. `skills/release-checklist/reference/checklist-format.md`
+  is the one definition of its format and of the result of a check. The CLI does not read it,
+  and the skill never deploys or changes a flag. Feature flags are a step of the Rollout phase
+  of the site with no skill (`MANUAL` in `scripts/site-lifecycle.mjs`), and Measure is a phase
+  on the bench (`{ bench: true }`): it has no skill yet.
 - A nested `REVIEW.md` is a review guide for its folder, and its name is the path of the
   folder. So the pass of a round record can be `Guide: packages/cli (repo)`.
 - The area review of `polish-once` (`reference/area-review.md`) is a prompt, with no file in

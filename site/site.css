@@ -2535,7 +2535,7 @@ td:first-child code {
 /* The lifecycle map: phases, skills, and each step where a person is in the loop. */
 .lc-board {
   display: grid;
-  grid-template-columns: repeat(6, minmax(10.5rem, 1fr));
+  grid-template-columns: repeat(8, minmax(10.5rem, 1fr));
   gap: 0.75rem;
   overflow-x: auto;
   padding-bottom: 0.75rem;
@@ -2743,6 +2743,56 @@ td:first-child code {
   border-style: dashed;
   color: var(--muted);
   background: var(--surface);
+}
+
+/* A step with no skill: the team does it, in its own tool. A square marks it. */
+.lc-manual .lc-num {
+  border-radius: 0.4rem;
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.lc-dots .lc-d-manual,
+.lc-legend .lc-d-manual {
+  border-color: var(--ink);
+  border-radius: 2px;
+}
+
+.lc-pick.lc-manual b,
+.lc-card.lc-manual summary b,
+.lc-detail .lc-manual h3,
+.lc-detail .lc-bench h3,
+.lc-skills .lc-bench b {
+  font-family: var(--font-sans);
+}
+
+/* A tag: "No skill" on a step of the team, "On the bench" on a phase whose skills are in work. */
+.lc-tag {
+  justify-self: start;
+  align-self: center;
+  padding: 0.05rem 0.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.lc-phases .lc-pick .lc-tag {
+  grid-column: 2;
+}
+
+.lc-bench .lc-n {
+  border: 1.5px dashed var(--muted);
+  background: none;
+  color: var(--muted);
+}
+
+.lc-col.lc-bench {
+  border-style: dashed;
 }
 
 .lc-body {
