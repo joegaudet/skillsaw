@@ -223,6 +223,17 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   disabled controls for a check that waits), each requirement chip (a requirement id of a PRD
   page) and the optional `a.loom` link. A Q/A steps page that `note new` made still passes
   `note check`.
+- An idea page records feedback (`src/idea/feedback.ts`). `feedback.json` in the folder of the
+  idea is the record: one entry for each comment of a reviewer, on an element (`anchor`, and an
+  optional `quote`) or on the document, with a state (`open`, `in-page`, `for-prd`, `declined`)
+  and the result text of the owner. `idea feedback add` and `idea feedback set` write it.
+  `applyFeedback` in `idea build` gives a stable id to each paragraph, list item and figure of a
+  `div.authored` (`<section>-p<n>`) and to each mock-up (`mockup-<name>`). Then it writes the
+  feedback parts between `<!-- skillsaw:feedback -->` or `<!-- skillsaw:fb -->` markers, and
+  each quote in `mark.fb-quote`. It removes the parts of the last build first, so a second build
+  gives the same text. The page has no script and no store for comments. `idea check` fails for
+  an invalid record and for a page that does not show it, and warns about an unknown anchor.
+  The record has the names of reviewers, and `publish` copies no `.json`.
 - An ADR or a one-pager can have the optional header cell
   `dd[data-meta="tracker"][data-tracker]` (`epic` or `project`) with one http(s) link.
   `adr new` and `one-pager new` write it with `--epic <url>` or `--project <url>`. `check`
