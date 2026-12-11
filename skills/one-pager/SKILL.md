@@ -12,6 +12,8 @@ A release one-pager tells the team what will ship and how: one HTML page,
 2. One PRD or more (`prd` skill), each with its ADRs (`adr` skill).
 3. The release one-pager (this skill), from a finished PRD.
 
+After the approval, the `release-checklist` skill checks each application before each release.
+
 A finished PRD has the status `approved`, `building` or `shipped`, and each ADR of the PRD is
 accepted or rejected. `one-pager new --prd` refuses a PRD that is not finished.
 
