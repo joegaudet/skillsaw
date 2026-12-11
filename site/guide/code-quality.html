@@ -147,12 +147,14 @@
   The command also names each <a href="review-guide.html">review guide</a> that matches the
   file. So the agent that writes the code knows the guide of the area before the review.
 </p>
-<pre><code><span class="tok-cmd">Review</span> guides (advisory) of the files that you just changed:
+<div class="install">
+  <pre><code><span class="tok-cmd">Review</span> guides (advisory) of the files that you just changed:
 <span class="tok-cmd">app/components/cart.gts</span>
   <span class="tok-cmd">components</span> (repo): .claude/review-guides/components.md
     <span class="tok-cmd">Arguments</span> (Important)
     <span class="tok-cmd">Tests</span>
 <span class="tok-cmd">Read</span> each guide before you change more code of its area.</code></pre>
+</div>
 <ul>
   <li>A guide has one line with its name, its level and its path. Its section headings follow, each with its severity.</li>
   <li>The hint does not print the text of a guide. A guide is long, and the hint runs after each edit.</li>
