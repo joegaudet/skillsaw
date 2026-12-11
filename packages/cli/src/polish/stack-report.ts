@@ -275,7 +275,9 @@ export function stackReportFill(d: StackReportData): Record<string, string> {
     CONTRACTS: p.contracts.length
       ? line(
           `${plural(p.contracts.length, 'contract entry', 'contract entries')}. ` +
-            (changed.length ? `Changed in this run: ${changed.join(', ')}.` : 'No change in this run.'),
+            (changed.length
+              ? `Changed in this run: ${changed.join(', ')}.`
+              : 'No change in this run.'),
         ) +
         fold(
           'Show the contract map',
@@ -292,7 +294,16 @@ export function stackReportFill(d: StackReportData): Record<string, string> {
           'Show the messages',
           '<p>A loop sends a message when a change has an effect on a different pull request. The user decides before the fix.</p>' +
             table(
-              ['ID', 'Round', 'Type', 'Raised in', 'Owner', 'Message', 'State', 'Decision of the user'],
+              [
+                'ID',
+                'Round',
+                'Type',
+                'Raised in',
+                'Owner',
+                'Message',
+                'State',
+                'Decision of the user',
+              ],
               p.messages,
             ),
           // An open message or a pending decision is not optional: the user must see it.
@@ -318,7 +329,15 @@ export function stackReportFill(d: StackReportData): Record<string, string> {
           'Show the reviews',
           '<p>One row for each round record. The reviewer lab is there when a different lab did the review.</p>' +
             table(
-              ['Round', 'Pull request', 'Findings', 'Fixed', 'Commit', 'Reviewer lab', 'Author labs'],
+              [
+                'Round',
+                'Pull request',
+                'Findings',
+                'Fixed',
+                'Commit',
+                'Reviewer lab',
+                'Author labs',
+              ],
               p.reviews,
             ),
         )

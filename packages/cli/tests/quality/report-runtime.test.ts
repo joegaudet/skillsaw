@@ -45,13 +45,25 @@ describe(`quality report runtime (report.js and the hover card of base.js) in a 
       file,
       JSON.stringify({
         owner: 'A',
-        findings: [{ id: 'CQ-CC', level: 'Nit', file: 'sample.py', line: 8, evidence: 'Five arms.', fix: 'Extract.' }],
+        findings: [
+          {
+            id: 'CQ-CC',
+            level: 'Nit',
+            file: 'sample.py',
+            line: 8,
+            evidence: 'Five arms.',
+            fix: 'Extract.',
+          },
+        ],
         commands: [],
         interview: [],
       }),
     )
     const { readFindings } = await import('../../src/quality/report')
-    const r = writeReport(root, m, readFindings(file), { now: new Date('2026-12-02T10:00:00Z'), owner: 'Dev' })
+    const r = writeReport(root, m, readFindings(file), {
+      now: new Date('2026-12-02T10:00:00Z'),
+      owner: 'Dev',
+    })
     expect(readFileSync(r.path, 'utf8')).toContain('sk-tips')
     browser = await launch<Browser>(found)
     page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
@@ -87,7 +99,9 @@ describe(`quality report runtime (report.js and the hover card of base.js) in a 
 
   it.skipIf(!found)('shows one row for each finding, and the title opens it', async () => {
     const pre = `getComputedStyle(document.querySelector('.q-card details.more > .more-body') || document.body).display`
-    expect(await page.evaluate(`document.querySelectorAll('.q-card > h3 + details.more').length`)).toBeGreaterThan(0)
+    expect(
+      await page.evaluate(`document.querySelectorAll('.q-card > h3 + details.more').length`),
+    ).toBeGreaterThan(0)
     expect(await page.evaluate(`document.querySelector('.q-card details.more').open`)).toBe(false)
     await page.click('.q-card > h3 code')
     expect(await page.evaluate(`document.querySelector('.q-card details.more').open`)).toBe(true)
@@ -100,7 +114,9 @@ describe(`quality report runtime (report.js and the hover card of base.js) in a 
 
   it.skipIf(!found)('puts the card below the metric on a narrow page', async () => {
     await page.setViewportSize({ width: 420, height: 800 })
-    await page.evaluate(`document.querySelector(${JSON.stringify(CC)}).scrollIntoView({ block: 'center', behavior: 'instant' })`)
+    await page.evaluate(
+      `document.querySelector(${JSON.stringify(CC)}).scrollIntoView({ block: 'center', behavior: 'instant' })`,
+    )
     await page.hover(CC)
     const row = await page.evaluate<{ bottom: number }>(box(CC))
     const card = await page.evaluate<{ top: number; left: number; right: number }>(box('#sk-tip'))

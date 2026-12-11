@@ -119,13 +119,19 @@ describe('the links of the ladder', () => {
     assert.equal(new Set(ids).size, ids.length)
     for (const s of data.flatMap(p => p.skills)) {
       assert.ok(ids.includes(`lc-${s.name}`), s.name)
-      s.steps.forEach((_, i) => assert.ok(ids.includes(`lc-${s.name}-${i + 1}`), `${s.name} ${i + 1}`))
+      s.steps.forEach((_, i) =>
+        assert.ok(ids.includes(`lc-${s.name}-${i + 1}`), `${s.name} ${i + 1}`),
+      )
     }
   })
 
   it('has a "#" link to each id, with a label', () => {
     for (const id of ids)
-      assert.match(html, new RegExp(`<a class="section-link" href="#${id}" aria-label="Link to [^"]+">#</a>`), id)
+      assert.match(
+        html,
+        new RegExp(`<a class="section-link" href="#${id}" aria-label="Link to [^"]+">#</a>`),
+        id,
+      )
   })
 
   it('adds no id to the kanban board, which copies its steps into a panel', () => {

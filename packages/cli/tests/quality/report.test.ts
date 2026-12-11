@@ -353,7 +353,17 @@ describe('the folds and the hover cards of the report page', () => {
 
   it('folds the list of what was not measured, and keeps a warning open: a warning is not optional', () => {
     const m = { ...r.m, warnings: ['The base has no commit.'], noTool: ['notes.xyz'] }
-    const html = pageFill({ spec: loadSpec(), m, review: undefined, findings: [], runs: [], owner: 'A', date: 'd', counts: '', health: '' }).NOT_MEASURED!
+    const html = pageFill({
+      spec: loadSpec(),
+      m,
+      review: undefined,
+      findings: [],
+      runs: [],
+      owner: 'A',
+      date: 'd',
+      counts: '',
+      health: '',
+    }).NOT_MEASURED!
     const part = parse(html)
     const list = part.findAll('details', 'more')[0]!
     expect(list.findAll('summary')[0]!.text()).toBe('Show what was not measured')

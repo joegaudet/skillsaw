@@ -35,12 +35,7 @@ export const PHASES = [
     'Put the work in the tracker, in dependency order.',
     ['ticket', 'tickets', 'triage'],
   ],
-  [
-    'build',
-    'Build',
-    'Write the code with rules that the agent follows each time.',
-    ['rules'],
-  ],
+  ['build', 'Build', 'Write the code with rules that the agent follows each time.', ['rules']],
   [
     'review',
     'Review',

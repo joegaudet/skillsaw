@@ -252,7 +252,10 @@ describe('the stack report page', () => {
     // The fold is directly after the title: the base runtime opens such a row from its title.
     expect(kids.slice(kids.indexOf('h3'), kids.indexOf('h3') + 2)).toEqual(['h3', 'details'])
     expect(api.findAll('p', 'ps-sum')[0]!.text()).toBe('Health 71 → 78 · 2 fixed')
-    expect(api.findAll('p', 'ps-sum')[0]!.findAll('span')[0]!.attrs).toMatchObject({ 'data-tip': 'tip-health', tabindex: '0' })
+    expect(api.findAll('p', 'ps-sum')[0]!.findAll('span')[0]!.attrs).toMatchObject({
+      'data-tip': 'tip-health',
+      tabindex: '0',
+    })
     expect(api.findAll('details')[0]!.findAll('dl', 'q-facts')).toHaveLength(1)
     expect(rows[3]!.findAll('p', 'ps-sum')).toEqual([])
   })
