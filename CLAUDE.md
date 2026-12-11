@@ -48,11 +48,18 @@ Write the test first, see it fail, then write the code.
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
-  rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
-  is the one definition of its format, of the severity of its sections, of the nested
+  rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
+  of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
   `REVIEW.md` and of the chain of its four folders. The plugin ships no active guide. The guides
   of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
   `review-guide` page, so run `pnpm site` after a change to it.
+- `src/review-guide/match.ts` is the one copy of the match of a file against the guides: the
+  chain, the globs of `paths` and the nested `REVIEW.md`. `hints` and `polish guides --areas`
+  use it. A test compares its globs with the `:(glob)` pathspec of git.
+- `hints` names the guides of a file after the structure hints: the name, the level, the path
+  and the section headings. In hook mode, it names a guide one time for each session and repo.
+  The state is one small file in `skillsaw-hints/` of the temporary folder of the system. With
+  no session id, the hook names each guide in one line.
 - A starter is a review guide in `skills/review-guide/starters/<name>.md`. It is not active:
   the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
   `review-guides/` of the plugin: that folder makes a guide active in each repo.

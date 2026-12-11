@@ -59,8 +59,9 @@ Code), in `.agents/rules/` (npm install, other agents), or in `rules/` of the sk
 
 ## Review guides
 
-A review guide is different from a rule: only the reviewer of its area reads it, so it stays
-out of the main context of the agent. `review-guide/reference/guide-format.md` defines its
+A review guide is different from a rule: the reviewer of its area reads it, and `hints` names
+it to the agent that edits a file of the area. So it stays out of the main context of each
+other task. `review-guide/reference/guide-format.md` defines its
 format, the severity of its sections and the four folders where an agent looks for it. A
 `REVIEW.md` in a folder below the repo root is a review guide for that folder.
 
