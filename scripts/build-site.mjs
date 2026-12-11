@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { highlight, highlightBlocks } from './highlight.mjs'
+import { lifecycleView } from './site-lifecycle.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://ember-workbench.dev/skillsaw/'
@@ -827,6 +828,7 @@ function directivesOf(root) {
     review: path => reviewView(JSON.parse(read(`site/examples/${path}`))),
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
+    lifecycle: form => lifecycleView(root, form),
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),
   }
 }

@@ -2531,3 +2531,556 @@ td:first-child code {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The lifecycle map: phases, skills, and each step where a person is in the loop. */
+.lc-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scroll-snap-type: x proximity;
+}
+
+.lc-col {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  scroll-snap-align: start;
+}
+
+.lc-col h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.lc-col h3 small {
+  margin-left: auto;
+  padding: 0 0.5rem;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.lc-n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--button);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.lc-lead {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.lc-card {
+  margin-top: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.lc-card[open] {
+  border-color: var(--accent);
+}
+
+.lc-card summary {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.lc-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.lc-card summary b,
+.lc-pick b,
+.lc-detail h3 {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.lc-count {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.lc-dots,
+.lc-legend span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.lc-dots i,
+.lc-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+}
+
+.lc-dots i.lc-must,
+.lc-legend i.lc-must {
+  background: var(--accent);
+}
+
+.lc-dots .lc-d-free,
+.lc-legend .lc-d-free {
+  border-color: var(--ok);
+  background: var(--ok);
+  border-radius: 2px;
+  width: 16px;
+}
+
+.lc-dots .lc-d-approve,
+.lc-legend .lc-d-approve {
+  border-color: var(--amber);
+  background: var(--amber);
+  border-radius: 2px;
+}
+
+.lc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.lc-legend span {
+  gap: 0.4rem;
+}
+
+.lc-more {
+  display: block;
+  padding: 0 0.75rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+/* The steps of one skill, at full detail. */
+.lc-steps {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.75rem;
+  list-style: none;
+}
+
+.lc-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding-bottom: 0.9rem;
+}
+
+.lc-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 0.8rem;
+  top: 1.7rem;
+  bottom: 0.15rem;
+  border-left: 1.5px dashed var(--line-strong);
+}
+
+.lc-num {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.lc-must .lc-num {
+  background: var(--accent);
+  color: #fff;
+}
+
+.lc-free.lc-step .lc-num {
+  border-color: var(--ok);
+}
+
+.lc-free.lc-must .lc-num {
+  background: var(--ok);
+}
+
+.lc-approve .lc-num {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #fff;
+}
+
+.lc-agent .lc-num,
+.lc-none .lc-num {
+  border-style: dashed;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.lc-body {
+  min-width: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.lc-body p {
+  margin: 0;
+}
+
+.lc-meta {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.lc-kind {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lc-q {
+  margin: 0.1rem 0 0.45rem !important;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lc-rule {
+  margin-top: 0.4rem !important;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.lc-note {
+  color: var(--text);
+  font-style: italic;
+}
+
+.lc-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-opts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  font-size: 0.78rem;
+}
+
+.lc-opts li.lc-rec {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lc-opts em {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-style: normal;
+}
+
+.lc-mark {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.lc-multi .lc-mark {
+  border-radius: 2px;
+}
+
+.lc-rec .lc-mark {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--surface);
+  background: var(--accent);
+}
+
+.lc-approve li {
+  border-radius: 99px;
+}
+
+.lc-approve li .lc-mark {
+  display: none;
+}
+
+.lc-approve li.lc-rec {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #fff;
+}
+
+/* A free-text answer: a text field with the words of the user in it. */
+.lc-field {
+  display: block;
+  min-height: 3.6rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  box-shadow: inset 0 1px 2px rgb(20 10 15 / 0.06);
+}
+
+.lc-field::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--ok);
+}
+
+.lc-aside {
+  margin-top: 0.35rem;
+}
+
+.lc-chip {
+  padding: 0.05rem 0.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+/* The ladder: phases, then skills, then steps, from left to right. */
+.lc-ladder {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.8fr) minmax(15rem, 1fr) minmax(0, 2.2fr);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.lc-rung {
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem;
+  list-style: none;
+}
+
+.lc-rung + .lc-rung {
+  border-left: 1px solid var(--line);
+}
+
+.lc-phases,
+.lc-skills {
+  background: var(--bg-soft);
+}
+
+.lc-skills ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-js .lc-skills ol + ol,
+.lc-js .lc-detail section + section {
+  margin-top: 0;
+}
+
+.lc-skills ol + ol,
+.lc-detail section + section {
+  margin-top: 1.5rem;
+}
+
+.lc-pick {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  margin-bottom: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lc-phases .lc-pick {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.55rem;
+}
+
+.lc-phases .lc-pick span:not(.lc-n) {
+  grid-column: 2;
+  color: var(--muted);
+}
+
+.lc-phases .lc-pick b {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+
+.lc-pick:hover {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.lc-pick[aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.lc-pick[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: -1.05rem;
+  top: 50%;
+  width: 1rem;
+  border-top: 1.5px solid var(--accent);
+}
+
+.lc-detail header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+  margin: 0 0 0.75rem;
+  padding: 0 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.lc-detail h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.lc-detail header span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.lc-detail header a {
+  margin-left: auto;
+  font-size: 0.82rem;
+}
+
+.lc-detail .lc-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  column-gap: 1.25rem;
+}
+
+.lc-detail .lc-step::before {
+  display: none;
+}
+
+.lc-detail .lc-step {
+  padding: 0.6rem 0.6rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lc-detail .lc-free {
+  grid-column: 1 / -1;
+}
+
+.lc-detail .lc-field {
+  min-height: 4.5rem;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 860px) {
+  .lc-ladder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lc-rung + .lc-rung {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .lc-pick[aria-pressed='true']::after {
+    display: none;
+  }
+
+  .lc-js .lc-phases {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+  }
+
+  .lc-js .lc-phases li {
+    flex: none;
+  }
+
+  .lc-js .lc-phases .lc-pick span:not(.lc-n) {
+    display: none;
+  }
+}
+
+/* The kanban with a script: the cards stay closed, and the panel shows the steps of one. */
+.lc-head {
+  display: none;
+}
+
+.lc-panel {
+  display: none;
+}
+
+.lc-js + .lc-panel {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 1rem 0.5rem 0.25rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.lc-js .lc-card > :not(summary) {
+  display: none;
+}
+
+.lc-js .lc-card.lc-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.lc-panel .lc-more {
+  margin-left: auto;
+  padding: 0;
+}
