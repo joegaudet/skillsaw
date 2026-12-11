@@ -125,7 +125,7 @@ export function newPrd(
         cell: 'prd',
         to: path,
         label: opts.title,
-        build: page => buildIdeaText(page, root),
+        build: page => buildIdeaText(page, root, resolve(root, opts.idea!)),
       })
     : undefined
   mkdirSync(dirname(path), { recursive: true })
