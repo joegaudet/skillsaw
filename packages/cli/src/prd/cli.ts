@@ -1,8 +1,9 @@
 import { runTests } from '../tests/run'
+import { targetName } from '../tests/targets'
 import { prdRunItems, prdTestWarnings } from './tests'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { parseArgs, type Args } from '../core/args'
+import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type IO } from '../core/command'
 import { updateIndex } from '../core/index-page'
@@ -81,8 +82,12 @@ export function runPages(kind: PageKind, argv: string[], io: IO, hooks: PageHook
   for (const file of rest) {
     const path = pagePath(root, file)
     if (action === 'build' && args.flags.run === true && kind === 'prd')
-      runTests(root, dirname(path), prdRunItems(readFileSync(path, 'utf8')), m =>
-        io.err(`warning: ${m}`),
+      runTests(
+        root,
+        dirname(path),
+        prdRunItems(readFileSync(path, 'utf8')),
+        m => io.err(`warning: ${m}`),
+        targetName(flag(args, 'target')),
       )
     if (action === 'build') buildOne({ file, path }, kind, args.flags.inline === true, io)
     else {

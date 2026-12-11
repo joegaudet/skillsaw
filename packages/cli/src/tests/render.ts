@@ -14,6 +14,7 @@ import javascript from 'shiki/langs/javascript.mjs'
 import typescript from 'shiki/langs/typescript.mjs'
 import { escapeHtml } from '../core/html'
 import { findScenario, stepDefinitions, type StepDefinition } from './gherkin'
+import { isTarget, type Target } from './targets'
 import {
   findClass,
   findTest,
@@ -41,6 +42,8 @@ export interface RunResult {
 export interface RunFile {
   ranAt: string
   commit: string
+  /** The target of the run. Absent in a run.json of an older CLI. */
+  target?: Target
   /** The result of each test, by its ref (`path#name`). */
   tests: Record<string, RunResult>
 }
@@ -220,13 +223,15 @@ export function readRun(dir: string): RunFile | undefined {
   return {
     ranAt: typeof raw.ranAt === 'string' ? raw.ranAt : '',
     commit: typeof raw.commit === 'string' ? raw.commit : '',
+    ...(isTarget(raw.target) ? { target: raw.target } : {}),
     tests,
   }
 }
 
-/** ` at <commit>`, or nothing in a repo with no commit. */
+/** ` on the target <target>`, then ` at <commit>`: each one only when the run has it. */
 export const atCommit = (run: RunFile) =>
-  run.commit ? ` at <code>${escapeHtml(run.commit)}</code>` : ''
+  (run.target ? ` on the target ${run.target}` : '') +
+  (run.commit ? ` at <code>${escapeHtml(run.commit)}</code>` : '')
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 

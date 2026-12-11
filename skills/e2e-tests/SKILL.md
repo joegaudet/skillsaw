@@ -1,6 +1,6 @@
 ---
 name: e2e-tests
-description: Write the end-to-end tests of a feature from the acceptance criteria of its PRD, as Gherkin scenarios (Given, When, Then) in feature files. The step definitions drive Harnessed harnesses and assert with should matchers. The skill writes a harness for each component that has none, and links each scenario to the PRD criterion, the Q/A check and the walkthrough step that it proves. Use when the user asks for e2e tests, acceptance tests, feature files, Gherkin scenarios, test harnesses, or "test the PRD".
+description: Write the end-to-end tests of a feature from the acceptance criteria of its PRD, as Gherkin scenarios (Given, When, Then) in feature files. The step definitions drive Harnessed harnesses and assert with should matchers. The skill writes a harness for each component that has none, and links each scenario to the PRD criterion, the Q/A check and the walkthrough step that it proves. One scenario runs on four targets - local, test, staging (sandbox) and production - and only read-only smoke scenarios run on production. Use when the user asks for e2e tests, acceptance tests, feature files, Gherkin scenarios, smoke tests, test harnesses, a test run on staging or production, or "test the PRD".
 ---
 
 # E2E tests
@@ -18,6 +18,7 @@ rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in
 | File | Contents |
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
+| [reference/targets.md](reference/targets.md) | The four targets of a run, the config, the target module, the smoke rules, the run commands and CI |
 
 The `qa-steps` and `walkthrough` skills run this procedure when the user wants the missing tests.
 
@@ -43,6 +44,7 @@ The `qa-steps` and `walkthrough` skills run this procedure when the user wants t
    `@ember-formwright/test-support`. Search the repo for `extends ComponentHarness` too.
 5. Read the existing feature files and step definitions. Use each step that is there; do not
    write a second step with the same words.
+6. Read `tests.targets` of `.skillsaw/config.json` and the target module, if they are there.
 
 ### 2. Interview
 
@@ -60,7 +62,7 @@ Do not write one file for each requirement, and do not put the whole PRD in one 
 | `Feature:` | The name of the area, and one line: what the reader can do. |
 | `Background:` | The `Given` steps that each scenario of the file has, for example the sign-in. |
 | `Scenario:` | One scenario for each criterion. The name says the behavior, with no requirement ID. |
-| Tags | `@FR-n` above each scenario. A criterion whose code is not there yet gets `@planned`. |
+| Tags | `@FR-n` above each scenario. A criterion whose code is not there yet gets `@planned`. `@smoke` and `@local-only` say where the scenario runs (`reference/targets.md`). |
 | Steps | The Given, When and Then of the criterion, in the words of the user. Quote the text of the screen. |
 
 A planned scenario must not fail the build. With playwright-bdd, also tag it `@fixme`. With
@@ -89,11 +91,25 @@ Write one step file for each feature file, for example `e2e/steps/holds.steps.ts
 - A `Then` step asserts through a harness with a `should` matcher:
   `await title.read('queueLine').should.equal(text)`.
 - Do not use a raw selector or a raw locator in a step. Put it in a harness.
+- Do not write a host name, a URL or a sign-in in a step or a feature file. The target module
+  gives the base URL and the sign-in.
+- A step that creates, changes or deletes data calls `writes()` on its first line.
 
-Run each scenario that is not planned. It must pass. If it fails because the feature has a bug,
+Run each scenario that is not planned, on local. It must pass. If it fails because the feature has a bug,
 tell the user; do not change the scenario to make it pass.
 
-### 6. Link the tests
+### 6. Make the scenarios run on each target
+
+Do `reference/targets.md` when the repo has a remote target, or the user wants one.
+
+1. Write the targets into the config (section 1), and write the target module one time (section 2).
+2. Tag the smoke scenarios with the checklist of section 4.
+3. Run `npx @skillsaw/cli tests check`. Correct each problem.
+4. Run on a remote target only when the user asks. Run on production only when the user names
+   production as the target in the request for this run. A default, a config value or your
+   decision never selects production.
+
+### 7. Link the tests
 
 The ref of a scenario is `<feature file>#<scenario name>`, from the repo root.
 
@@ -111,11 +127,14 @@ npx @skillsaw/cli qa-steps build docs/qa-steps/<dir> [--run]
 npx @skillsaw/cli walkthrough build docs/walkthroughs/<dir>/index.html [--run]
 ```
 
+`--run --target <name>` runs on one target, and the page shows the target of the run.
+
 `check` gives an error for a ref with no scenario, and a warning for each FR with a criterion
 that has no test. Correct each error.
 
-### 7. Result
+### 8. Result
 
-Tell the user the feature files, the scenarios for each FR, the planned scenarios, the new
-harnesses and where they are, and each step that failed. Add a changelog row to each page that
+Tell the user the feature files, the scenarios for each FR, the planned scenarios, the smoke
+scenarios, the `@local-only` scenarios, the new harnesses and where they are, the target of
+each run, and each step that failed. Add a changelog row to each page that
 you changed.

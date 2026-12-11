@@ -251,7 +251,7 @@
           <li><a class="node" href="guide/walkthrough.html"><b><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>walkthrough</b>A test script for QA and a help guide for users, for each feature.</a></li>
           <li><a class="node" href="guide/walkthrough.html#video"><b><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg>narrated video</b>The same capture as a video, with a voice, captions and chapters.</a></li>
           <li><a class="node" href="guide/qa-steps.html"><b><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>qa-steps</b>A check card for each requirement, with Pass, Fail and Blocked, the automated test and a GIF of its run.</a></li>
-          <li><a class="node" href="guide/e2e-tests.html"><b><svg class="ico" aria-hidden="true"><use href="#i-checks"/></svg>e2e-tests</b>A Gherkin scenario for each PRD criterion, with step definitions that drive harnesses.</a></li>
+          <li><a class="node" href="guide/e2e-tests.html"><b><svg class="ico" aria-hidden="true"><use href="#i-checks"/></svg>e2e-tests</b>A Gherkin scenario for each PRD criterion, with step definitions that drive harnesses. It runs on local, test, staging and production.</a></li>
           <li><a class="node" href="guide/one-pager.html"><b><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg>one-pager</b>The release plan in your words, from a finished PRD: steps, rollback, risks.</a></li>
         </ol>
       </li>
@@ -684,6 +684,10 @@
         definitions, with their file and line, and each step that has no definition.
         <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
         Q/A check from the Playwright video.
+      </p>
+      <p>
+        One scenario runs on four targets: local, test, staging and production. Only read-only
+        smoke scenarios run on production, and only when you name production as the target.
       </p>
       <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a></p>
     </div>
