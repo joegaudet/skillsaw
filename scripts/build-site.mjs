@@ -28,10 +28,10 @@ const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
-  ['Plan', ['idea', 'prd', 'adr', 'design-review', 'one-pager']],
+  ['Plan', ['idea', 'prd', 'adr', 'design-review']],
   ['Track', ['ticket', 'tickets', 'triage']],
   ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
-  ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
+  ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests', 'one-pager']],
   ['More', ['rules', 'switchyard']],
 ]
 const GUIDE_PAGES = GUIDE.flatMap(([, names]) => names)
