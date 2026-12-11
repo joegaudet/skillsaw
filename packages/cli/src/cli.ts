@@ -22,6 +22,7 @@ import { command as publish } from './commands/publish'
 import { command as qaSteps } from './commands/qa-steps'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
+import { command as tests } from './commands/tests'
 import { command as tracker } from './commands/tracker'
 import { command as tree } from './commands/tree'
 import { command as triage } from './commands/triage'
@@ -48,6 +49,7 @@ export const COMMANDS: Command[] = [
   triage,
   note,
   qaSteps,
+  tests,
   tree,
   markdown,
   publish,
