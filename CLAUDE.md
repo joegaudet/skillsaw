@@ -47,6 +47,15 @@ Write the test first, see it fail, then write the code.
   `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
+- A test run has a target: `local` (the default), `test`, `staging` (or `sandbox`) or
+  `production` (`src/tests/targets.ts`). `build --run --target <name>` gives it to the test
+  command in `E2E_TARGET`, and `run.json` records it. Only the argument selects the target: the
+  environment and the config do not. `tests.targets` of the config has `baseUrl` and `signIn` (the
+  name of an environment variable) for each target, and never a secret value. `tests check`
+  (`src/tests/smoke.ts`) refuses a `@smoke` scenario with a step that calls `writes()`, and a
+  step with `writes('local')` in a scenario with no `@local-only`. A run on production stops
+  while that check finds a problem. The target text is only in
+  `skills/e2e-tests/reference/targets.md`.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
   is the one definition of its format, of the severity of its sections, of the nested
