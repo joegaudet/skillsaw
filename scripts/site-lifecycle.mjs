@@ -259,8 +259,13 @@ export function lifecycle(root) {
 const KIND = { free: 'Free text', choice: 'Pick one', multi: 'Pick any', approve: 'Approve' }
 const RULE = { required: 'Required', always: 'Always', skip: 'Skipped when', ask: 'Asked when' }
 
-/** One step where a person is in the loop, at full detail. */
-function stepView(s, i) {
+/** The "#" link of a part of the ladder, to share it. site.js opens the ladder at the part. */
+const link = (id, label) =>
+  `<a class="section-link" href="#${id}" aria-label="Link to ${esc(label)}">#</a>`
+
+/** One step where a person is in the loop, at full detail. With `skill`, the step has an id and a link. */
+function stepView(s, i, skill) {
+  const id = skill ? `lc-${skill}-${i + 1}` : ''
   const answer =
     s.kind === 'free'
       ? `<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">${md(s.sample || 'Your answer, in your own words.')}</span>
@@ -277,21 +282,21 @@ function stepView(s, i) {
     s.rule === 'skip' || s.rule === 'ask'
       ? `${RULE[s.rule]}: ${md(s.when)}`
       : `${RULE[s.rule]}${s.when ? `. ${md(s.when)}` : ''}`
-  return `<li class="lc-step lc-${s.kind}${s.rule === 'required' || s.rule === 'always' ? ' lc-must' : ''}">
+  return `<li class="lc-step lc-${s.kind}${s.rule === 'required' || s.rule === 'always' ? ' lc-must' : ''}"${id && ` id="${id}"`}>
 <span class="lc-num" aria-hidden="true">${i + 1}</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">${KIND[s.kind]}</span>${s.topic ? ` · ${esc(s.topic)}` : ''}${s.group ? ` · ${esc(s.group)}` : ''}</p>
-<p class="lc-q">${md(s.q)}</p>
+<p class="lc-q">${md(s.q)}${id && link(id, `step ${i + 1} of ${skill}`)}</p>
 ${answer}
 <p class="lc-rule">${rule}</p>
 </div>
 </li>`
 }
 
-/** The steps of one skill: read, the human steps, write. */
-function stepsView(skill) {
+/** The steps of one skill: read, the human steps, write. With `linked`, each human step has a link. */
+function stepsView(skill, linked = false) {
   const human = skill.steps.length
-    ? skill.steps.map(stepView).join('\n')
+    ? skill.steps.map((s, i) => stepView(s, i, linked ? skill.name : '')).join('\n')
     : `<li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">No questions</p><p class="lc-rule">The rules and the hints run on each edit. A person reads the hints in the diff.</p></div></li>`
   return `<ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
@@ -362,9 +367,9 @@ ${p.skills
 ${data
   .flatMap(p =>
     p.skills.map(
-      s => `<section data-skill="${s.name}" aria-label="Steps of ${esc(s.name)}">
-<header><h3>${esc(s.name)}</h3><span>${count(s)}</span><a href="guide/${s.page}.html">The guide →</a></header>
-${stepsView(s)}
+      s => `<section data-skill="${s.name}" id="lc-${s.name}" aria-label="Steps of ${esc(s.name)}">
+<header><h3>${esc(s.name)}${link(`lc-${s.name}`, `the steps of ${s.name}`)}</h3><span>${count(s)}</span><a href="guide/${s.page}.html">The guide →</a></header>
+${stepsView(s, true)}
 </section>`,
     ),
   )
