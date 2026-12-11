@@ -223,6 +223,7 @@
 <li><button type="button" class="lc-pick" data-skill="prd"><b>prd</b><span>The requirements, the criteria, the diagrams and the work items.</span><span class="lc-count">20 steps · 3 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="adr"><b>adr</b><span>One architecture decision: the options, the choice and the reason.</span><span class="lc-count">12 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="design-review"><b>design-review</b><span>The verdicts of the team on the options and the mock-ups.</span><span class="lc-count">10 steps · 4 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="switchyard-design"><b>switchyard-design</b><span>A state machine and a page that people use before the build.</span><span class="lc-count">12 steps · 12 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="one-pager"><b>one-pager</b><span>The release plan in your words: the flag, the steps, the rollback, the risks.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
 </ol>
 <ol data-phase="track" aria-label="Skills of Track">
@@ -232,7 +233,6 @@
 </ol>
 <ol data-phase="build" aria-label="Skills of Build">
 <li><button type="button" class="lc-pick" data-skill="rules"><b>rules</b><span>State machines, enum comparisons and clear text, with hints after each edit.</span><span class="lc-count">0 steps</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="switchyard-design"><b>switchyard-design</b><span>A state machine and a page that people use before the build.</span><span class="lc-count">12 steps · 12 always</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Skills of Review">
 <li><button type="button" class="lc-pick" data-skill="code-quality"><b>code-quality</b><span>Metrics with IDs and limits, on changed code only.</span><span class="lc-count">8 steps · 3 always</span></button></li>
@@ -908,6 +908,120 @@
 </li>
 </ol>
 </section>
+<section data-skill="switchyard-design" aria-label="Steps of switchyard-design">
+<header><h3>switchyard-design</h3><span>12 steps · 12 always</span><a href="guide/switchyard.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Boundary</p>
+<p class="lc-q">The page machine keeps the selected tool. Does the editor machine read it as an input, or keep its own?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: What this machine owns, and what another machine or component owns</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Regions</p>
+<p class="lc-q">Can the find bar be open while a save runs? If yes, they are two regions.</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: The parts that change independently (parallel regions)</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · States</p>
+<p class="lc-q">Is a failed payment its own state, or the payment form with an error?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: The states of each region, and the first one</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · User events</p>
+<p class="lc-q">Does an arrow key close the menu, or move the highlight in it?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: Gestures, clicks and keys</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Outside events</p>
+<p class="lc-q">Does the API answer with saved and failed events, or does the app poll?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: API results, other machines, the URL, timers</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Guards and inputs</p>
+<p class="lc-q">Is 'can refund' fixed for the page, or can it change while the dialog is open?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: What the machine reads but does not own, and the conditions on transitions</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Actions</p>
+<p class="lc-q">When the order ships, does the app send the email, or does the server?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: What the app does on each emit or entry action</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Failure</p>
+<p class="lc-q">After a failed save, does the editor keep the text that the user typed?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: Saves, retries, timeouts, a lost connection</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Esc and layers</p>
+<p class="lc-q">Esc with the help open above the menu: close the help only, or the two together?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: What closes what, and in which order</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Rendered UI</p>
+<p class="lc-q">Draw the real editor with a text selection, or one button for each gesture?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: Which screen to draw in <code>ui.html</code>, and how near to the app</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Walkthroughs</p>
+<p class="lc-q">Which three paths must never break? (The usual path, a failed save, the keyboard path?)</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: The paths that must stay correct; each becomes a tour and a check</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Home</p>
+<p class="lc-q">Put the design in <code>docs/machines/</code>, or beside the spec that it serves?</p>
+<p class="lc-note">The options come from what the agent read.</p>
+<p class="lc-rule">Always. Decides: Where the design lives and who reads it</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="one-pager" aria-label="Steps of one-pager">
 <header><h3>one-pager</h3><span>17 steps · 12 always · 8 free text</span><a href="guide/one-pager.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -1305,120 +1419,6 @@
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">No questions</p><p class="lc-rule">The rules and the hints run on each edit. A person reads the hints in the diff.</p></div></li>
-</ol>
-</section>
-<section data-skill="switchyard-design" aria-label="Steps of switchyard-design">
-<header><h3>switchyard-design</h3><span>12 steps · 12 always</span><a href="guide/switchyard.html">The guide →</a></header>
-<ol class="lc-steps">
-<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">1</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Boundary</p>
-<p class="lc-q">The page machine keeps the selected tool. Does the editor machine read it as an input, or keep its own?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: What this machine owns, and what another machine or component owns</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">2</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Regions</p>
-<p class="lc-q">Can the find bar be open while a save runs? If yes, they are two regions.</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: The parts that change independently (parallel regions)</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">3</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · States</p>
-<p class="lc-q">Is a failed payment its own state, or the payment form with an error?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: The states of each region, and the first one</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">4</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · User events</p>
-<p class="lc-q">Does an arrow key close the menu, or move the highlight in it?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: Gestures, clicks and keys</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">5</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Outside events</p>
-<p class="lc-q">Does the API answer with saved and failed events, or does the app poll?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: API results, other machines, the URL, timers</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">6</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Guards and inputs</p>
-<p class="lc-q">Is 'can refund' fixed for the page, or can it change while the dialog is open?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: What the machine reads but does not own, and the conditions on transitions</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">7</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Actions</p>
-<p class="lc-q">When the order ships, does the app send the email, or does the server?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: What the app does on each emit or entry action</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">8</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Failure</p>
-<p class="lc-q">After a failed save, does the editor keep the text that the user typed?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: Saves, retries, timeouts, a lost connection</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">9</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Esc and layers</p>
-<p class="lc-q">Esc with the help open above the menu: close the help only, or the two together?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: What closes what, and in which order</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">10</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Rendered UI</p>
-<p class="lc-q">Draw the real editor with a text selection, or one button for each gesture?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: Which screen to draw in <code>ui.html</code>, and how near to the app</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">11</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Walkthroughs</p>
-<p class="lc-q">Which three paths must never break? (The usual path, a failed save, the keyboard path?)</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: The paths that must stay correct; each becomes a tour and a check</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must">
-<span class="lc-num" aria-hidden="true">12</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span> · Home</p>
-<p class="lc-q">Put the design in <code>docs/machines/</code>, or beside the spec that it serves?</p>
-<p class="lc-note">The options come from what the agent read.</p>
-<p class="lc-rule">Always. Decides: Where the design lives and who reads it</p>
-</div>
-</li>
 </ol>
 </section>
 <section data-skill="code-quality" aria-label="Steps of code-quality">

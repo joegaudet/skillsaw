@@ -21,7 +21,7 @@ export const PHASES = [
     'plan',
     'Plan',
     'Agree on the feature, and on how it goes to users, before the build starts.',
-    ['idea', 'prd', 'adr', 'design-review', 'one-pager'],
+    ['idea', 'prd', 'adr', 'design-review', 'switchyard-design', 'one-pager'],
   ],
   [
     'track',
@@ -33,7 +33,7 @@ export const PHASES = [
     'build',
     'Build',
     'Write the code with rules that the agent follows each time.',
-    ['rules', 'switchyard-design'],
+    ['rules'],
   ],
   [
     'review',
