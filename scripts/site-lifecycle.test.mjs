@@ -139,3 +139,14 @@ describe('the links of the ladder', () => {
     assert.doesNotMatch(kanbanView(data), /section-link/)
   })
 })
+
+describe('the bug-report skill on the ladder', () => {
+  const track = data.find(p => p.id === 'track')
+  const skill = track.skills.find(s => s.name === 'bug-report')
+
+  it('is in the Track phase, with the steps of its question bank', () => {
+    assert.ok(skill, 'bug-report is not in Track')
+    assert.ok(skill.steps.length >= 3)
+    assert.ok(skill.steps.some(s => s.rule === 'required'))
+  })
+})

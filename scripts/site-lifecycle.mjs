@@ -33,7 +33,7 @@ export const PHASES = [
     'track',
     'Track',
     'Put the work in the tracker, in dependency order.',
-    ['ticket', 'tickets', 'triage'],
+    ['ticket', 'tickets', 'bug-report', 'triage'],
   ],
   ['build', 'Build', 'Write the code with rules that the agent follows each time.', ['rules']],
   [
@@ -84,6 +84,10 @@ const SKILLS = {
   ],
   ticket: ['tickets', 'One ticket: build, decision or tracking, with size and priority.'],
   tickets: ['tickets', 'A set of tickets from a PRD, in one epic, in dependency order.'],
+  'bug-report': [
+    'bug-report',
+    'One bug: the steps, the expected and the actual result, and the severity.',
+  ],
   triage: ['triage', 'Each project and epic, worst first, with a verdict that you approve.'],
   rules: ['rules', 'State machines, enum comparisons and clear text, with hints after each edit.'],
   'switchyard-design': [

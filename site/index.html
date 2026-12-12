@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillsaw: skills that make your AI coding agent ask before it writes</title>
-<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, bug reports and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="skillsaw: skills that make your AI coding agent ask before it writes">
-<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, bug reports and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -135,7 +135,7 @@
       <li>
         <h3>A tracker that tells the truth</h3>
         <p class="was">Without it, the board is full of old projects and empty epics, and nobody reads it.</p>
-        <p><a href="guide/tickets.html"><code>tickets</code></a> then <a href="guide/triage.html"><code>triage</code></a></p>
+        <p><a href="guide/tickets.html"><code>tickets</code></a> and <a href="guide/bug-report.html"><code>bug-report</code></a>, then <a href="guide/triage.html"><code>triage</code></a></p>
       </li>
       <li>
         <h3>One place to find each document</h3>
@@ -235,6 +235,7 @@
 <ol data-phase="track" aria-label="Skills of Track">
 <li><button type="button" class="lc-pick" data-skill="ticket"><b>ticket</b><span>One ticket: build, decision or tracking, with size and priority.</span><span class="lc-count">4 steps · 3 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="tickets"><b>tickets</b><span>A set of tickets from a PRD, in one epic, in dependency order.</span><span class="lc-count">7 steps · 4 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug-report"><b>bug-report</b><span>One bug: the steps, the expected and the actual result, and the severity.</span><span class="lc-count">6 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="triage"><b>triage</b><span>Each project and epic, worst first, with a verdict that you approve.</span><span class="lc-count">12 steps · 3 always</span></button></li>
 </ol>
 <ol data-phase="build" aria-label="Skills of Build">
@@ -1143,6 +1144,66 @@
 <p class="lc-q">Do you approve the titles, sizes and priorities of the set before I file?<a class="section-link" href="#lc-tickets-7" aria-label="Link to step 7 of tickets">#</a></p>
 <ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
 <p class="lc-rule">Required. Ask it with the path, before you file.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug-report" id="lc-bug-report" aria-label="Steps of bug-report">
+<header><h3>bug-report<a class="section-link" href="#lc-bug-report" aria-label="Link to the steps of bug-report">#</a></h3><span>6 steps · 1 always</span><a href="guide/bug-report.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-bug-report-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">An open ticket looks like this bug. What do you want to do?<a class="section-link" href="#lc-bug-report-1" aria-label="Link to step 1 of bug-report">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Add the new facts to that ticket as a comment<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>File a new ticket</li></ul>
+<p class="lc-rule">Skipped when: The search finds no open ticket that fits.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-report-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What did you do immediately before the failure?<a class="section-link" href="#lc-bug-report-2" aria-label="Link to step 2 of bug-report">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The steps that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other steps</li></ul>
+<p class="lc-rule">Skipped when: The agent reproduced the bug, or the evidence gives each step.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-report-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What did you expect at that step?<a class="section-link" href="#lc-bug-report-3" aria-label="Link to step 3 of bug-report">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The result that the code or the docs promise<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another result</li></ul>
+<p class="lc-rule">Skipped when: The expected result is clear from the evidence.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-report-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who has this problem, and how frequently?<a class="section-link" href="#lc-bug-report-4" aria-label="Link to step 4 of bug-report">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>One user, one time<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Some users, or some of the time</li><li><span class="lc-mark" aria-hidden="true"></span>All users, each time</li><li><span class="lc-mark" aria-hidden="true"></span>Not known</li></ul>
+<p class="lc-rule">Skipped when: The evidence gives the number, for example a monitor.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-report-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is there a workaround?<a class="section-link" href="#lc-bug-report-5" aria-label="Link to step 5 of bug-report">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>None that we know<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: The severity is S4, or the evidence gives the workaround.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must" id="lc-bug-report-6">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Do you approve this title, severity and priority before I file the ticket?<a class="section-link" href="#lc-bug-report-6" aria-label="Link to step 6 of bug-report">#</a></p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
+<p class="lc-rule">Required. Ask it last, before you file.</p>
 </div>
 </li>
 </ol>
