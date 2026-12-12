@@ -727,6 +727,8 @@ function head(page, up) {
 <link rel="stylesheet" href="${up}site.css">
 <link rel="stylesheet" href="${up}workbench-footer.css">
 <script src="${up}site.js"></script>
+<link rel="stylesheet" href="${up}vendor/scribe-palette/palette.css">
+<script type="module" src="${up}vendor/scribe-palette/palette.js"></script>
 </head>`
 }
 
@@ -738,6 +740,7 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 <li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
 <li><a href="${up}guide/index.html">Guide</a></li>
 <li><a href="${GITHUB}">GitHub</a></li>
+<li><div data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
