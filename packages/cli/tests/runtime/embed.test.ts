@@ -127,6 +127,39 @@ describe(`embed mode of a page in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
+    'shows On this page and the read bar in a frame with &onpage=1, and hides them with ?kb=1 alone',
+    { timeout: 60_000 },
+    async () => {
+      const alone = await framed(prdUrl())
+      expect(await shown(alone.frame, 'nav.sk-onpage')).toBe(false)
+      expect(await shown(alone.frame, '.sk-readbar')).toBe(false)
+      await alone.page.close()
+      const { page, frame } = await framed(prdUrl('?kb=1&onpage=1'))
+      expect(await shown(frame, 'nav.sk-onpage')).toBe(true)
+      expect(await shown(frame, '.sk-readbar')).toBe(true)
+      expect(await shown(frame, '.sk-top')).toBe(false)
+      // The page fills the frame, and the column is on its right: the frame has no tree column.
+      const box = await frame.evaluate<number[]>(`(() => {
+        const s = document.querySelector('main.sheet').getBoundingClientRect()
+        const r = document.querySelector('nav.sk-onpage').getBoundingClientRect()
+        return [s.left, s.right, r.left, r.width, innerWidth]
+      })()`)
+      const [left, right, navLeft, navWidth, width] = box as [
+        number,
+        number,
+        number,
+        number,
+        number,
+      ]
+      expect(left).toBeLessThan(5)
+      expect(navLeft).toBeGreaterThanOrEqual(right - 1)
+      expect(navWidth).toBeLessThan(260)
+      expect(right - left).toBeGreaterThan(width - 300)
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
     'stays a page alone with no frame, or in a frame with no ?kb=1',
     { timeout: 60_000 },
     async () => {
@@ -251,6 +284,27 @@ describe(`embed mode of a page in a browser${reason}`, () => {
           `[...document.querySelectorAll('.sk-share-row input')].map((i) => i.value)`,
         ),
       ).toEqual(['https://claude.ai/artifact/0f0e#prd-2026-11-03-hold'])
+      await page.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'opens the fold after the h2 of a section, and each fold around a part, on go',
+    { timeout: 60_000 },
+    async () => {
+      const { page, frame } = await framed(prdUrl())
+      await frame.evaluate(`(() => {
+        document.querySelector('#users > h2').insertAdjacentHTML('afterend',
+          '<details id="users-fold"><summary>4 scenarios</summary><p>Text</p></details>')
+        document.querySelector('#goals > h2').insertAdjacentHTML('afterend',
+          '<details id="outer"><summary>More</summary><details id="inner"><summary>Detail</summary><p id="deep">Deep</p></details></details>')
+      })()`)
+      await page.evaluate(`send({ go: 'users' })`)
+      await frame.waitForFunction(`document.getElementById('users-fold').open`)
+      await page.evaluate(`send({ go: 'deep' })`)
+      await frame.waitForFunction(
+        `document.getElementById('outer').open && document.getElementById('inner').open`,
+      )
       await page.close()
     },
   )

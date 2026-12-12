@@ -5,7 +5,7 @@ import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { updateIndex } from '../core/index-page'
 import { today } from '../core/repo'
-import { buildNote, checkNoteFile, gitOwner, newNote } from '../note/note'
+import { buildNote, checkNoteFile, gitOwner, newNote, noteKind } from '../note/note'
 import { pagePath } from '../prd/cli'
 
 const USAGE = `skillsaw note <action>
@@ -54,12 +54,14 @@ function runNew({ args, rest, io }: Call): number {
 
 function runBuild({ rest, io }: Call): number {
   if (!rest.length) throw new UsageError('note build needs one file or more')
+  const kinds = new Set<'note' | 'qa-steps'>()
   for (const file of rest) {
     const path = pagePath(io.cwd, file)
-    writeFileSync(path, buildNote(readFileSync(path, 'utf8'), io.cwd))
+    writeFileSync(path, buildNote(readFileSync(path, 'utf8'), io.cwd, path))
+    kinds.add(noteKind(io.cwd, path))
     io.out(`built ${file}`)
   }
-  updateIndex(io.cwd, 'note')
+  for (const kind of kinds) updateIndex(io.cwd, kind)
   return 0
 }
 
