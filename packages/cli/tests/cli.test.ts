@@ -67,6 +67,7 @@ describe('skillsaw', () => {
     const shown = run(['docs', 'show'], r.cwd)
     expect(await shown.code).toBe(0)
     expect(JSON.parse(shown.out.join('\n'))).toEqual({
+      idea: 'docs/ideas',
       adr: 'decisions',
       prd: 'docs/prd',
       'one-pager': 'plans',
@@ -75,6 +76,7 @@ describe('skillsaw', () => {
       'design-review': 'docs/design-reviews',
       triage: 'docs/triage',
       note: 'docs/notes',
+      'qa-steps': 'docs/qa-steps',
       tree: 'docs',
     })
     expect(shown.err.join('\n')).toContain('adr: decisions (config)')

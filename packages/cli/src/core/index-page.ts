@@ -148,6 +148,7 @@ export function updateIndex(
   const text = readFileSync(assetDir('runtime', 'index-page.html'), 'utf8')
     .replaceAll('__LABEL__', type.label)
     .replaceAll('__TITLE__', type.title)
+    .replace('__EMOJI__', type.emoji)
     .replaceAll('__SKILL__', writer)
     .replaceAll('__BY__', by)
     .replaceAll('__KIND__', kind)

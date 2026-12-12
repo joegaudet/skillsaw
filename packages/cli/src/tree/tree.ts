@@ -7,7 +7,7 @@ import { join, posix, relative, resolve } from 'node:path'
 import { UsageError } from '../core/command'
 import { loadConfig, type Config } from '../core/config'
 import { setCrumbs } from '../core/crumbs'
-import { escapeHtml, parse, type Node } from '../core/html'
+import { cardTitle, escapeHtml, parse, type Node } from '../core/html'
 import { docRow } from '../core/index-page'
 import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
@@ -115,7 +115,7 @@ function workItemsOf(doc: Node): WorkItem[] {
     .filter(a => /^WI-\d+$/.test(a.attrs.id ?? ''))
     .map(a => ({
       id: a.attrs.id!,
-      title: flat(a.findAll('h3')[0]?.text() ?? '').replace(/^WI-\d+\s*/, ''),
+      title: cardTitle(a.findAll('h3')[0]).replace(/^WI-\d+\s*/, ''),
       issue: a.attrs['data-issue'] ?? '',
     }))
 }
@@ -394,7 +394,14 @@ interface Nav {
     projects: {
       title: string
       href: string
-      docs: { key: string; label: string; title: string; href: string }[]
+      docs: {
+        key: string
+        label: string
+        title: string
+        href: string
+        status?: string
+        state?: string
+      }[]
     }[]
   }[]
 }
@@ -465,6 +472,9 @@ function navData(
     title: d.page.title,
     // The own entry links to the page itself, so its publish does not change it again.
     href: d.key === key ? '#' : href(d.key),
+    // The feature toolbar of base.js shows the status of each document of a project. A quality
+    // report is not a document of a feature, so it gets none.
+    ...(d.page.kind === 'quality' ? {} : { status: d.page.status, state: d.page.state }),
   })
   // The Maintenance group: each ladder with no parent, then its report pages.
   const reports = maintenanceDocs(groups).filter(listed)
@@ -717,7 +727,7 @@ function docItem(
   const roll = mine.length
     ? `<p class="kb-roll-line">${esc(`Polish: ${rollText(rollUp(mine), true)}.`)}</p>`
     : ''
-  return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from, local), q.title)} <span class="tag">${esc(q.status)}</span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}${roll}</li>`
+  return `<li${old ? ' data-old' : ''}>${link(hrefOf(repo, tree, q.key, from, local), q.title)} <span data-status="${esc(q.state)}"><span class="tag">${esc(q.status)}</span></span>${sub || replaced ? `<p>${esc(sub)}${replaced}</p>` : ''}${roll}</li>`
 }
 
 /** The row of one kind in a pane, with "None yet" when it has no page. */
@@ -738,7 +748,7 @@ function paneHtml(
   const docs = flatten(n)
   const all = projectLadders(n, ladders).map(x => x.ladder)
   const tags = [
-    `<span class="tag">${esc(p.status)}</span>`,
+    `<span data-status="${esc(p.state)}"><span class="tag">${esc(p.status)}</span></span>`,
     p.owner && `<span>${esc(p.owner)}</span>`,
     p.project && `<span>${link(p.project.url, projectName(p.project))}</span>`,
     lastChange(p) && `<span>Changed ${esc(lastChange(p))}</span>`,
@@ -852,6 +862,8 @@ export interface PrLink {
   title: string
   state: string
   href: string
+  /** The page keys of the report pages of the rounds (`report=repo`), when there are some. */
+  reports?: string[]
 }
 
 /**
@@ -880,7 +892,18 @@ export function viewerLadders(
   const links = (nodes: LadderNode[]) =>
     nodes.flatMap(({ key, ladder }) => {
       const href = report(ladder.rungs.at(-1)?.url ?? '')
-      return href ? [{ key, title: ladderLabel(ladder), state: ladder.state, href }] : []
+      const reports = ladder.rungs.map(r => r.url).filter(u => isReport(repo, u))
+      return href
+        ? [
+            {
+              key,
+              title: ladderLabel(ladder),
+              state: ladder.state,
+              href,
+              ...(reports.length ? { reports } : {}),
+            },
+          ]
+        : []
     })
   return {
     project: n => links(projectLadders(n, ladders)),
